@@ -52,7 +52,6 @@
 }
 .reader-search-scope.ui-resource-views > button {
   padding-inline: var(--space-2);
-  min-height: var(--h-compact);
 }
 .reader-search-result mark {
   color: var(--read-text);
