@@ -185,9 +185,11 @@ try {
   await page.getByLabel("识别方式", { exact: true }).selectOption("demo");
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "生成字幕", exact: true }).click();
+  // Progressive previews already render inputs, but the editor is inert until the final cues arrive.
+  await page.getByRole("button", { name: "下载字幕", exact: true }).waitFor();
   const cue = page.locator('[data-testid="cue-editor"] input').nth(1);
-  await cue.waitFor();
   await cue.fill("音频证据时间点");
+  assert.equal(await cue.inputValue(), "音频证据时间点");
   await openSearch("音频证据时间点");
   await page.getByRole("tab", { name: /^媒体/u }).click();
   await page.getByRole("option").filter({ hasText: "音频证据时间点" }).waitFor();
