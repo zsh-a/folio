@@ -1,3 +1,4 @@
+import { withStorageLock } from "@folio/browser-storage/locks";
 import type { RuntimeMetadata } from "@folio/core";
 import {
   DIAGRAM_INDEX,
@@ -189,7 +190,7 @@ export class DiagramStore {
       .then(async () => {
         await this.ready;
         if (typeof navigator !== "undefined" && navigator.locks)
-          return navigator.locks.request("bcr-diagrams-write", write);
+          return withStorageLock(navigator.locks, "folio-diagrams-write", write);
         return write();
       });
     this.tail = operation;

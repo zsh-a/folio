@@ -148,15 +148,6 @@ export function connectablePorts(
   );
 }
 
-/** 兼容旧调用方：返回可连端口对承载的唯一 artifact types。 */
-export function connectableTypes(
-  registry: ReadonlyArray<OperationDef>,
-  fromOperation: string,
-  toOperation: string,
-): ReadonlyArray<string> {
-  return [...new Set(connectablePorts(registry, fromOperation, toOperation).map((p) => p.type))];
-}
-
 /** 新增 from→to 是否成环：沿现有边从 to 出发能回到 from 即成环。 */
 export function createsCycle(graph: Graph, from: string, to: string): boolean {
   const downstream = new Map<string, string[]>();
@@ -177,16 +168,13 @@ export function createsCycle(graph: Graph, from: string, to: string): boolean {
   return false;
 }
 
-/**
- * 连边：端口不可唯一推导 / 目标端口已占用 / 成环时返回 null。
- * string 参数保留给旧调用方；同类型存在多个候选端口时必须显式传端口对。
- */
+/** 连边：端口对不可唯一推导时须显式指定；目标端口已占用或成环时返回 null。 */
 export function addEdge(
   graph: Graph,
   registry: ReadonlyArray<OperationDef>,
   from: string,
   to: string,
-  selection?: string | Pick<PortConnection, "fromPort" | "toPort">,
+  selection?: Pick<PortConnection, "fromPort" | "toPort">,
 ): Graph | null {
   if (from === to) return null;
   const fromNode = graph.nodes.find((n) => n.id === from);
@@ -195,14 +183,12 @@ export function addEdge(
 
   const ports = connectablePorts(registry, fromNode.operation, toNode.operation);
   const candidates =
-    typeof selection === "string"
-      ? ports.filter((candidate) => candidate.type === selection)
-      : selection === undefined
-        ? ports
-        : ports.filter(
-            (candidate) =>
-              candidate.fromPort === selection.fromPort && candidate.toPort === selection.toPort,
-          );
+    selection === undefined
+      ? ports
+      : ports.filter(
+          (candidate) =>
+            candidate.fromPort === selection.fromPort && candidate.toPort === selection.toPort,
+        );
   if (candidates.length !== 1) return null;
   const connection = candidates[0] as PortConnection;
   if (createsCycle(graph, from, to)) return null;

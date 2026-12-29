@@ -19,7 +19,15 @@ describe("project writer lease", () => {
         }
       },
     } as unknown as Pick<LockManager, "request">;
+    const names = ["folio:project:same-project", "bcr:project:same-project"];
+    for (const name of names) {
+      held.add(name);
+      await expect(acquireProjectLease(locks, "same-project")).rejects.toThrow("already open");
+      expect([...held]).toEqual([name]); // No half-acquired lock after a failed request.
+      held.delete(name);
+    }
     const release = await acquireProjectLease(locks, "same-project");
+    expect([...held]).toEqual(names);
     await expect(acquireProjectLease(locks, "same-project")).rejects.toThrow("already open");
     const other = await acquireProjectLease(locks, "other-project");
     await other();

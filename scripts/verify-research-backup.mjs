@@ -214,14 +214,13 @@ try {
   const second = await context.newPage();
   await second.goto(`${origin}/studio`);
   await second.getByRole("alert").filter({ hasText: "此应用需要工作区写入权限" }).waitFor();
-  assert.equal(
-    await second.evaluate(
-      async () =>
-        (await navigator.locks.query()).held.filter((lock) => lock.name === "bcr:project:studio")
-          .length,
-    ),
-    1,
+  const held = await second.evaluate(async () =>
+    (await navigator.locks.query()).held
+      .filter((lock) => lock.name === "folio:project:studio" || lock.name === "bcr:project:studio")
+      .map((lock) => lock.clientId),
   );
+  assert.equal(held.length, 2);
+  assert.equal(held[0], held[1], "both locks belong to the same writer");
   await second.close();
 
   await page.getByRole("button", { name: "删除集合", exact: true }).click();

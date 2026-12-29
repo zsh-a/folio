@@ -106,7 +106,6 @@ export interface ReaderRestoreDiagnostics {
   readonly attemptedBooks: number;
   readonly restoredBooks: number;
   readonly skippedBooks: ReadonlyArray<ReaderRestoreIssue>;
-  readonly usedLegacyLibrary: boolean;
 }
 
 export interface RestoredBookResult {

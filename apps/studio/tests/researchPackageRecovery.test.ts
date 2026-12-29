@@ -18,7 +18,7 @@ import {
 import {
   saveRecoverySnapshot,
   saveRecoveryProgress,
-  loadRecoverySnapshot,
+  resumeRecoverySnapshot,
 } from "../src/research/recoveryJournal";
 import type { PreparedResearchPackage } from "../src/research/package";
 
@@ -421,7 +421,7 @@ describe("research import recovery", () => {
       if (damage === "missing") await store.writePackageRecord("recovery-snapshot", "");
       if (damage === "corrupt") await store.writePackageRecord("recovery-snapshot", "broken");
       const record = damage === "wrong-task" ? { ...progress, id: "another" } : progress;
-      await expect(loadRecoverySnapshot(store, record)).rejects.toThrow("恢复快照");
+      await expect(resumeRecoverySnapshot(store, record)).rejects.toThrow("恢复快照");
       expect(getReaderState().library.some((book) => book.id.startsWith("research-"))).toBe(false);
     },
   );

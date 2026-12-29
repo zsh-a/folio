@@ -417,6 +417,7 @@
       "name": "@folio/runtime-browser",
       "version": "0.1.0",
       "dependencies": {
+        "@folio/browser-storage": "workspace:*",
         "@folio/core": "workspace:*",
         "@folio/storage-opfs": "workspace:*",
         "@folio/storage-sqlite": "workspace:*",

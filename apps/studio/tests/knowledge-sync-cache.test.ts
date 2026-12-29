@@ -6,7 +6,13 @@ import { newNote, pendingCount } from "@folio/knowledge-core/model";
 import { attachmentPath } from "@folio/knowledge-core/attachmentModel";
 import { GitHubKnowledge } from "@folio/knowledge-core/github";
 import { syncKnowledge } from "../src/knowledge/sync/sync";
-import { noteMarkdown } from "@folio/knowledge-core/files";
+import {
+  contentFiles,
+  filesContent,
+  importMarkdown,
+  MANIFEST,
+  noteMarkdown,
+} from "@folio/knowledge-core/files";
 
 const target = { owner: "alice", repo: "notes", branch: "main" };
 const stores: KnowledgeStore[] = [];
@@ -54,6 +60,63 @@ async function seeded() {
 }
 
 const background = { background: true };
+
+describe("knowledge wire format", () => {
+  it("uses Folio for new repositories and exports; does not downgrade unknown notes", async () => {
+    const { fixture, note } = await seeded();
+    const files = fixture.files();
+    expect(JSON.parse(files[MANIFEST])).toEqual({ format: "folio-knowledge", version: 4 });
+    const markdown = files[`knowledge/notes/${note.id}.md`];
+    expect(markdown).toContain("format: folio-note");
+    expect(markdown).not.toContain("bcr:");
+    expect(importMarkdown(markdown, "a.md").body).toBe(note.body);
+    expect(() => importMarkdown(markdown.replace("version: 1", "version: 99"), "a.md")).toThrow();
+    expect(() =>
+      filesContent({ ...files, [MANIFEST]: '{"format":"future","version":1}' }),
+    ).toThrow();
+  });
+
+  it("keeps shared repositories compatible until explicit upgrade, then syncs both devices", async () => {
+    const fixture = createKnowledgeGitHub();
+    const oldNote = { ...newNote("旧笔记"), id: "old", body: "原文", path: "资料/旧笔记.md" };
+    const original = contentFiles(
+      { notes: { old: oldNote }, folders: [], collections: {} },
+      "bcr-knowledge",
+    );
+    const path = "knowledge/notes/old.md";
+    expect(original[path]).toContain("bcr: 2");
+    expect(importMarkdown(original[path]!, "old.md").body).toBe("原文");
+    const first = fixture.advance(original);
+    const remote = new GitHubKnowledge(target, "fixture-token", fixture.fetch as typeof fetch);
+    const { store } = device(),
+      second = device().store;
+    await store.configure(target);
+    await second.configure(target);
+    const complete = vi.fn();
+    await syncKnowledge(store, remote, undefined, { onComplete: complete });
+    expect(complete).toHaveBeenCalledWith({ uploaded: 0, downloaded: 1, legacyFormat: true });
+    expect(fixture.state.head).toBe(first);
+    await syncKnowledge(second, remote);
+    const base = store.getSnapshot().notes.old!;
+    await store.saveNote({ ...base, body: "修改" }, base);
+    await syncKnowledge(store, remote, undefined, {}, { background: true, upgradeFormat: true });
+    expect(fixture.files()[path]).toContain("bcr: 2");
+    const before = fixture.state.head;
+    await syncKnowledge(store, remote, undefined, {}, { upgradeFormat: true });
+    expect(fixture.state.head).not.toBe(before);
+    expect(fixture.files()[path]).toContain("format: folio-note");
+    expect(JSON.parse(fixture.files()[MANIFEST])).toEqual({
+      format: "folio-knowledge",
+      version: 2,
+    });
+    expect((await remote.noteAt(first, "old")).body).toBe("原文");
+    expect((await remote.noteAt(fixture.state.head, "old")).body).toBe("修改");
+    const upgraded = fixture.state.head;
+    await syncKnowledge(second, remote);
+    expect(second.getSnapshot().notes.old!.body).toBe("修改");
+    expect(fixture.state.head).toBe(upgraded);
+  });
+});
 
 describe("knowledge background sync cache", () => {
   it("checks privacy and HEAD but skips trees and attachment hashes for a warm unchanged snapshot", async () => {

@@ -11,7 +11,6 @@ import {
   reclaimDataStorage,
   removeDataAsset,
   restoreDataCatalog,
-  restoreDataTable,
   type DataTableSnapshot,
 } from "../src/runtime";
 
@@ -99,7 +98,7 @@ describe("Data Studio asset catalog", () => {
 
     const selected = await activateDataAsset(services, "data-asset/hash-first");
     expect(selected?.table.sourceName).toBe("first.json");
-    expect((await restoreDataTable(services))?.table.sourceName).toBe("first.json");
+    expect((await restoreDataCatalog(services)).active?.table.sourceName).toBe("first.json");
 
     const afterRemove = await removeDataAsset(services, "data-asset/hash-first");
     expect(afterRemove.assets.map((asset) => asset.sourceName)).toEqual(["second.json"]);

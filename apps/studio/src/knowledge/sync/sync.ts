@@ -11,6 +11,7 @@ import type { SyncPhase } from "./syncFeedback";
 export interface SyncSummary {
   uploaded: number;
   downloaded: number;
+  legacyFormat?: true;
 }
 
 interface SyncObserver {
@@ -45,7 +46,7 @@ export async function syncKnowledge(
   remote: KnowledgeRemote,
   beforeSync?: () => Promise<void>,
   observer: SyncObserver = {},
-  options: RemoteReadOptions = {},
+  options: RemoteReadOptions & { upgradeFormat?: boolean } = {},
 ): Promise<"synced" | "conflicts"> {
   return store.runSync(async () => {
     notify(observer.onProgress, "saving");
@@ -60,6 +61,8 @@ export async function syncKnowledge(
         captured = contentOf(state);
       notify(observer.onProgress, "reading");
       const fetched = await remote.read(state.sync.base, options);
+      const previousFormat = fetched.legacyFormat ? { legacyFormat: true as const } : {};
+      const upgrade = !options.background && !!options.upgradeFormat && !!fetched.legacyFormat;
       // This durable baseline already names the same immutable commit. A quiet
       // background poll needs no merge, Git serialization or local disk write.
       // Edits saved while read() was in flight remain pending in the Store.
@@ -69,7 +72,7 @@ export async function syncKnowledge(
         !state.sync.pending &&
         pendingCount(state) === 0
       ) {
-        notify(observer.onComplete, { uploaded: 0, downloaded: 0 });
+        notify(observer.onComplete, { uploaded: 0, downloaded: 0, ...previousFormat });
         return store.getSnapshot().conflicts.length ? "conflicts" : "synced";
       }
       let base = state.sync.base,
@@ -85,13 +88,14 @@ export async function syncKnowledge(
       if (merged.conflicts.length) {
         await store.integrate(fetched.content, fetched.head, base);
         notify(observer.onComplete, {
+          ...previousFormat,
           uploaded: 0,
           downloaded: changedItems(captured, merged.content),
         });
         return "conflicts";
       }
       notify(observer.onProgress, "uploading");
-      const commit = await remote.prepare(fetched, merged.content);
+      const commit = await remote.prepare(fetched, merged.content, upgrade);
       if (commit !== fetched.head) {
         await store.recordPending(commit, merged.content);
         try {
@@ -106,6 +110,7 @@ export async function syncKnowledge(
       notify(observer.onProgress, "confirming");
       await store.integrate(merged.content, commit, captured);
       notify(observer.onComplete, {
+        ...(upgrade ? {} : previousFormat),
         uploaded: changedItems(fetched.content, merged.content),
         downloaded: changedItems(captured, merged.content),
       });

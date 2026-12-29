@@ -1,3 +1,5 @@
+import { previousName } from "./namespace";
+
 // These databases have one object store each. Import only while creating
 // the destination: another tab's existing Folio records always take priority.
 type Schema =
@@ -44,8 +46,8 @@ function readRows(db: IDBDatabase, store: string): Promise<Rows> {
 }
 
 async function openStore({ name, store, keyPath }: Schema) {
-  const target = "folio-" + name;
-  const source = "bcr-" + name;
+  const target = `folio-${name}` as const;
+  const source = previousName(target);
   let rows: Rows | undefined;
   const databases = await indexedDB.databases?.();
   if (

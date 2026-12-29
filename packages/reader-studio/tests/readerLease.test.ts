@@ -11,21 +11,22 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe("Reader writer ownership", () => {
   it("keeps the lease through final persistence, blocks late mirrors, and allows reopening", async () => {
-    let held = false;
+    const held = new Set<string>();
+    const readerLocks = ["folio:project:reader", "bcr:project:reader"];
     vi.stubGlobal("window", {});
     vi.stubGlobal("navigator", {
       locks: {
         request: async (
-          _name: string,
+          name: string,
           _options: unknown,
           callback: (lock: object | null) => Promise<void>,
         ) => {
-          if (held) return callback(null);
-          held = true;
+          if (held.has(name)) return callback(null);
+          held.add(name);
           try {
-            await callback({});
+            await callback({ name });
           } finally {
-            held = false;
+            held.delete(name);
           }
         },
       },
@@ -57,6 +58,7 @@ describe("Reader writer ownership", () => {
     } as never;
     const closing = closeReaderRuntime(runtime);
     await writing;
+    expect([...held]).toEqual(readerLocks);
     await expect(createReaderRuntime()).rejects.toThrow("其他页面");
     const mirror = local.get("folio.reader.session.v1");
     reader.setSettings({ fontSize: 28 });
@@ -64,9 +66,10 @@ describe("Reader writer ownership", () => {
     expect(local.get("folio.reader.session.v1")).toBe(mirror);
     release();
     await closing;
-    expect(held).toBe(false);
+    expect(held.size).toBe(0);
     const reopened = await createReaderRuntime();
+    expect([...held]).toEqual(readerLocks);
     await reopened.dispose?.();
-    expect(held).toBe(false);
+    expect(held.size).toBe(0);
   });
 });

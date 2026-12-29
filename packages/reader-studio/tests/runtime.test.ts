@@ -137,7 +137,9 @@ it("restores a combined Reader record once, then only reads and writes split rec
       settings: state.settings,
     });
     metadata.set("reader/state", combined);
-    expect((await restoreReader(runtime))?.recovery.usedLegacyLibrary).toBe(true);
+    const restored = await restoreReader(runtime);
+    expect(restored?.books.map((entry) => entry.id)).toEqual([book.id]);
+    expect(restored?.activeBookId).toBe(book.id);
     await persistReader(runtime, state);
     expect(metadata.get("reader/state")).toBe(combined);
     expect(values.has("bcr.reader.state.v1")).toBe(false);
@@ -336,7 +338,6 @@ describe("reader durable Document handoff", () => {
     expect(restored?.recovery).toMatchObject({
       attemptedBooks: 2,
       restoredBooks: 1,
-      usedLegacyLibrary: false,
     });
     expect(restored?.recovery.skippedBooks[0]).toMatchObject({
       bookId: "book-missing",

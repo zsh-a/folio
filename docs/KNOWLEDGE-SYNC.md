@@ -36,17 +36,29 @@ Token 默认仅存页面内存，刷新或关闭页面后需重新输入；可�
 
 私有仓库**不是端到端加密**：GitHub、仓库协作者及持有 Token 的人可能访问笔记。不要存入不适合上传 GitHub 的敏感资料。删除当前文件也不会擦除 Git 历史中的旧内容。
 
+## 已有仓库如何升级
+
+新仓库、完整 ZIP 备份和单篇笔记导出使用 Folio 格式。已有 `bcr-knowledge` 仓库在连接、手动同步和自动同步时沿用原格式，避免中断其他设备。旧 ZIP 和 Markdown 仍可导入。
+
+所有设备都更新后，先导出一份完整 ZIP，再同步一次。在「同步设置 → 管理 → 升级旧版同步格式」选择「确认升级并同步」。此入口仅在同步检测到旧仓库后出现。升级会在当前分支同步修改并在一次 Git 提交内更新清单和 Markdown 元数据，保留笔记 ID、路径和 Git 历史。遇到合并冲突时先处理冲突，再重新确认升级。
+
+升级后 Folio v1.0.0 和更早的客户端无法同步该分支。仍需与这些设备协作时，继续使用原格式。
+
 ## 存储格式
 
 ```text
 knowledge/
-  manifest.json               # 格式声明：folio-knowledge / version 1
+  manifest.json               # folio-knowledge，按内容选择版本 1–4
+  folders.json                # 显式目录（如有）
+  attachments.json            # 附件清单（如有）
   notes/<stable-id>.md         # YAML 元数据 + 原始 Markdown 正文
   citations/<stable-id>.json   # 引用快照、来源身份与本地回跳位置
   collections/<stable-id>.json
 ```
 
-标题重命名和逻辑路径移动不改变文件身份。可以在外部编辑器修改 Markdown 正文，但需保留 YAML 中的 `bcr`、`id`、标题、时间、标签、集合以及存在的 `path` 字段，且物理文件名必须与 ID 一致。导入一般 Markdown 不要求这些元数据；应用会分配新身份。可读路径的格式升级、备份及旧客户端兼容限制见[路径与文件夹](./KNOWLEDGE-PATHS.md)。
+清单版本 1 表示基本笔记与集合，版本 2 增加逻辑路径，版本 3 支持显式目录，版本 4 支持附件。Markdown 的 YAML 使用 `format: folio-note`，无显式路径时 `version: 1`，有路径时为 `version: 2`。旧版 Markdown 使用 `bcr: 1` 或 `bcr: 2`。
+
+标题重命名和逻辑路径移动不改变文件身份。可以在外部编辑器修改 Markdown 正文，但需保留 YAML 中的格式、版本、`id`、标题、时间、标签、集合以及存在的 `path` 字段，且物理文件名必须与 ID 一致。导入一般 Markdown 不要求这些元数据；应用会分配新身份。可读路径的格式升级、备份及旧客户端兼容限制见[路径与文件夹](./KNOWLEDGE-PATHS.md)。
 
 仓库中其他文件不受影响。不上传 SQLite 数据库、检索索引、模型、缓存、Token、本机修订记录，也不上传 Reader 原书及其阅读缓存。笔记中导入的本机附件随同步传输，单文件上限 16 MiB，附件合计上限 512 MiB。引用文字在另一台设备可读；「回到原文」需要该设备已有对应源资料。
 

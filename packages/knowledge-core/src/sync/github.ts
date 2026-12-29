@@ -1,11 +1,23 @@
 import {
   contentFiles,
+  contentManifest,
+  PREVIOUS_KNOWLEDGE_FORMAT,
+  knowledgeManifest,
+  MANIFEST,
+  parseNoteMarkdown,
   FILE_LIMIT,
   filesContent,
   isManagedPath,
   TRANSFER_LIMIT,
 } from "../storage/files";
-import { decodeTarget, object, type GitTarget, type KnowledgeContent } from "../session/model";
+import {
+  decodeTarget,
+  object,
+  same,
+  validId,
+  type GitTarget,
+  type KnowledgeContent,
+} from "../session/model";
 import { parseRepository } from "./repository";
 import {
   attachmentArchivePath,
@@ -19,6 +31,7 @@ export interface RemoteKnowledge {
   tree: string;
   content: KnowledgeContent;
   files: Record<string, string>;
+  legacyFormat?: true;
   binaryFiles?: Record<string, { sha: string; size: number }>;
 }
 export interface RemoteReadOptions {
@@ -29,7 +42,11 @@ export interface KnowledgeRemote {
   readonly target: GitTarget;
   read(base?: KnowledgeContent, options?: RemoteReadOptions): Promise<RemoteKnowledge>;
   isAncestor(base: string, head: string): Promise<boolean>;
-  prepare(remote: RemoteKnowledge, content: KnowledgeContent): Promise<string>;
+  prepare(
+    remote: RemoteKnowledge,
+    content: KnowledgeContent,
+    upgradeFormat?: boolean,
+  ): Promise<string>;
   publish(expected: string, commit: string): Promise<void>;
   useAttachments?(storage: KnowledgeAttachments): void;
 }
@@ -236,12 +253,27 @@ export class GitHubKnowledge implements KnowledgeRemote {
       bytes += entry.size;
     }
     if (bytes > TRANSFER_LIMIT) throw new Error("知识库同步内容超过 16 MiB，请减少内容");
-    const files: Record<string, string> = {},
-      cached = base ? contentFiles(base) : {};
-    // Four concurrent reads; unchanged canonical files can be recovered from the durable baseline.
-    for (let start = 0; start < managed.length; start += 4) {
+    // Select the wire format before encoding the baseline. This avoids fetching
+    // every unchanged Markdown blob when an existing repository still uses v1.0.
+    const files: Record<string, string> = {};
+    const manifest = managed.find((entry) => entry.path === MANIFEST);
+    let legacyFormat = false;
+    if (manifest) {
+      const previous = checked?.value.files[MANIFEST] ?? (base && contentManifest(base));
+      const raw =
+        previous !== undefined && (await gitBlobId(previous)) === sha(manifest.sha)
+          ? previous
+          : await this.blob(sha(manifest.sha));
+      files[MANIFEST] = raw;
+      legacyFormat = knowledgeManifest(raw).format === PREVIOUS_KNOWLEDGE_FORMAT;
+    }
+    const cached = base
+      ? contentFiles(base, legacyFormat ? PREVIOUS_KNOWLEDGE_FORMAT : undefined)
+      : {};
+    const entriesToRead = managed.filter((entry) => entry !== manifest);
+    for (let start = 0; start < entriesToRead.length; start += 4) {
       await Promise.all(
-        managed.slice(start, start + 4).map(async (entry) => {
+        entriesToRead.slice(start, start + 4).map(async (entry) => {
           const path = entry.path as string,
             previous = cached[path];
           if (previous !== undefined && (await gitBlobId(previous)) === sha(entry.sha))
@@ -274,6 +306,7 @@ export class GitHubKnowledge implements KnowledgeRemote {
       tree,
       files,
       content,
+      ...(legacyFormat ? { legacyFormat: true as const } : {}),
       ...(Object.keys(binaryFiles).length ? { binaryFiles } : {}),
     };
     this.checked = { value, at: Date.now() };
@@ -319,8 +352,16 @@ export class GitHubKnowledge implements KnowledgeRemote {
     const comparison = object(await this.request(`/compare/${sha(base)}...${sha(head)}`));
     return comparison.status === "ahead" || comparison.status === "identical";
   }
-  async prepare(remote: RemoteKnowledge, content: KnowledgeContent): Promise<string> {
-    const files = contentFiles(content);
+  async prepare(
+    remote: RemoteKnowledge,
+    content: KnowledgeContent,
+    upgradeFormat = false,
+  ): Promise<string> {
+    // A repository is shared by all devices. Only an explicit upgrade may
+    // switch a previously compatible repository to the new wire format.
+    const preserveFormat = remote.legacyFormat && !upgradeFormat;
+    if (preserveFormat && same(remote.content, content)) return remote.head;
+    const files = contentFiles(content, preserveFormat ? PREVIOUS_KNOWLEDGE_FORMAT : undefined);
     const sizes = Object.values(files).map((text) => new TextEncoder().encode(text).length);
     if (sizes.some((size) => size > FILE_LIMIT))
       throw new Error("笔记或引用快照超过单文件 2 MiB 限制");
@@ -402,10 +443,9 @@ export class GitHubKnowledge implements KnowledgeRemote {
     });
   }
   async noteAt(head: string, id: string) {
+    if (!validId(id)) throw new Error("历史笔记身份无效");
     const { entries } = await this.treeAt(head);
-    const files: Record<string, string> = {
-      "knowledge/manifest.json": '{"format":"bcr-knowledge","version":1}',
-    };
+    const files: Record<string, string> = {};
     for (const path of [`knowledge/notes/${id}.md`, `knowledge/citations/${id}.json`]) {
       const entry = entries.find((item) => item.path === path);
       if (entry) {
@@ -413,9 +453,10 @@ export class GitHubKnowledge implements KnowledgeRemote {
         files[path] = await this.blob(sha(entry.sha));
       }
     }
-    const note = filesContent(files).notes[id];
-    if (!note) throw new Error("该提交中笔记已删除，请选择更早版本");
-    return note;
+    const note = files[`knowledge/notes/${id}.md`];
+    if (note === undefined) throw new Error("该提交中笔记已删除，请选择更早版本");
+    const citations = files[`knowledge/citations/${id}.json`];
+    return parseNoteMarkdown(note, id, citations === undefined ? [] : JSON.parse(citations));
   }
 }
 async function gitBlobId(text: string): Promise<string> {

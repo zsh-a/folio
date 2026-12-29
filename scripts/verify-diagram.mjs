@@ -241,10 +241,24 @@ try {
     );
     db.close();
   }, new URL(originalUrl).searchParams.get("diagram"));
+  // A legacy writer holds only its old lock until the window closes.
+  await second.evaluate(
+    () =>
+      new Promise((ready) => {
+        void navigator.locks.request("bcr-diagrams-write", () => new Promise(() => ready()));
+      }),
+  );
   await page.getByLabel("图表名称").fill("过期窗口的修改");
   await page.getByLabel("图表名称").press("Enter");
-  await page.getByRole("alert").filter({ hasText: "其他窗口" }).waitFor();
+  await page.waitForFunction(async () => {
+    const { held, pending } = await navigator.locks.query();
+    return (
+      held.some((lock) => lock.name === "folio-diagrams-write") &&
+      pending.some((lock) => lock.name === "bcr-diagrams-write")
+    );
+  });
   await second.close();
+  await page.getByRole("alert").filter({ hasText: "其他窗口" }).waitFor();
   page.once("dialog", (dialog) => dialog.accept());
   await page.reload({ waitUntil: "networkidle" });
   await page.locator(".excalidraw").waitFor();

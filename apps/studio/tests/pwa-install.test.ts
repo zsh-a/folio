@@ -2,6 +2,10 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+const shell = readFileSync(new URL("../src/pwa/shell-cache.js", import.meta.url), "utf8").replace(
+  /^export /gmu,
+  "",
+);
 const origin = "https://folio.example";
 const assets = Array.from({ length: 16 }, (_, index) => `/assets/chunk-${index}.js`);
 
@@ -28,7 +32,9 @@ function installer(
     /^import .*;\n/gmu,
     "",
   );
-  const worker = runInNewContext(`${source}\n;({stageShell});`, {
+  type Extendable = (event: { waitUntil(task: Promise<void>): void }) => void;
+  const listeners = new Map<string, Extendable>();
+  runInNewContext(`${shell}\n${source}`, {
     kernelUrl: "/assets/folio_kernels_bg-test.wasm",
     __FOLIO_READER_BUILD_ID__: "123",
     __FOLIO_NOTES_BUILD_ID__: "123",
@@ -44,7 +50,8 @@ function installer(
     ],
     location: { href: `${origin}/pwa/sw.js?app=workspace` },
     registration: { scope: `${origin}/pwa/workspace/` },
-    addEventListener: vi.fn(),
+    addEventListener: (type: string, handler: Extendable) => listeners.set(type, handler),
+    clients: { claim: vi.fn() },
     URL,
     AbortController,
     setTimeout,
@@ -56,6 +63,7 @@ function installer(
       }
     },
     caches: {
+      keys: async () => [...stored.keys()],
       async delete(name: string) {
         events.push(`delete:${name}`);
         return stored.delete(name);
@@ -72,8 +80,23 @@ function installer(
         };
       },
     },
-  }) as { stageShell: () => Promise<void> };
-  return { ...worker, fetch, stored, events };
+  });
+  const dispatch = (type: string) => {
+    let pending!: Promise<void>;
+    listeners.get(type)!({
+      waitUntil: (task) => {
+        pending = task;
+      },
+    });
+    return pending;
+  };
+  return {
+    stageShell: () => dispatch("install"),
+    activate: () => dispatch("activate"),
+    fetch,
+    stored,
+    events,
+  };
 }
 
 afterEach(() => vi.useRealTimers());
@@ -83,6 +106,23 @@ describe.each([
   "../src/knowledge/service-worker.js",
   "../src/pwa/service-worker.js",
 ])("PWA installation: %s", (path) => {
+  it("retains the current shell and one previous generation across both prefixes", async () => {
+    const setup = installer(path, async () => new Response("asset"));
+    await setup.stageShell();
+    const current = [...setup.stored.keys()].find((name) => name.startsWith("folio-"))!;
+    const older = current.replace(/123$/u, "9");
+    const previous = current.replace("folio-", "bcr-").replace(/123$/u, "110");
+    for (const name of [older, previous, "bcr-pwa-markets-shell-99"])
+      setup.stored.set(name, new Map());
+    await setup.activate();
+    expect([...setup.stored.keys()]).toEqual([
+      "previous-release",
+      current,
+      previous,
+      "bcr-pwa-markets-shell-99",
+    ]);
+  });
+
   it("allows responses after 12 seconds without flooding the network", async () => {
     vi.useFakeTimers();
     let active = 0;

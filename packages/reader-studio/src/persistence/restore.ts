@@ -271,7 +271,7 @@ async function readLibrary(runtime: ReaderRuntime, needLegacySession = false) {
     : legacy?.version === 1 && Array.isArray(legacy.books)
       ? legacy.books
       : undefined;
-  return { booksPayload, hasCanonicalLibrary, legacy };
+  return { booksPayload, legacy };
 }
 
 export async function restoreReader(
@@ -285,10 +285,7 @@ export async function restoreReader(
     true,
   );
   const session = parsePersisted<Partial<PersistedReaderSession>>(sessionRaw);
-  const { booksPayload, hasCanonicalLibrary, legacy } = await readLibrary(
-    runtime,
-    session?.version !== 1,
-  );
+  const { booksPayload, legacy } = await readLibrary(runtime, session?.version !== 1);
   if (booksPayload === undefined) return undefined;
   try {
     const source = session?.version === 1 ? session : legacy?.version === 1 ? legacy : undefined;
@@ -346,7 +343,6 @@ export async function restoreReader(
         attemptedBooks: persistedBooks.length,
         restoredBooks: books.length,
         skippedBooks: deferBinary ? [] : skippedBooks,
-        usedLegacyLibrary: !hasCanonicalLibrary,
       },
       pendingBookIds: deferBinary
         ? persistedBooks

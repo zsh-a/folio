@@ -14,8 +14,9 @@ const SETTINGS: StudioSettings = {
 describe("withTranslate", () => {
   it("默认图带 translate：单条 cues 输入边（opus-mt 文本翻译）", () => {
     const g = defaultGraph(SETTINGS);
-    const into = g.edges.filter((e) => e.to === "translate").map((e) => e.type);
-    expect(into).toEqual(["subtitle/cues"]);
+    expect(g.edges.filter((e) => e.to === "translate")).toMatchObject([
+      { fromPort: "cues", toPort: "cues", type: "subtitle/cues" },
+    ]);
   });
 
   it("节点已存在但缺边（旧持久化图）时补齐输入边", () => {

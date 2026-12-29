@@ -8,6 +8,7 @@
     "./project-lease": "./src/project-lease.ts"
   },
   "dependencies": {
+    "@folio/browser-storage": "workspace:*",
     "@folio/core": "workspace:*",
     "@folio/storage-opfs": "workspace:*",
     "@folio/storage-sqlite": "workspace:*",

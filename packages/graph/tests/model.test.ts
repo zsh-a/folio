@@ -6,7 +6,7 @@ import {
   addNode,
   autoWire,
   compile,
-  connectableTypes,
+  connectablePorts,
   createsCycle,
   emptyGraph,
   removeNode,
@@ -57,12 +57,12 @@ function chain(): Graph {
   return g;
 }
 
-describe("connectableTypes / addEdge", () => {
-  it("按类型交集连线", () => {
-    expect(connectableTypes(OPS, "media.decode-audio", "asr.transcribe")).toEqual([
-      "audio/pcm-f32",
+describe("connectablePorts / addEdge", () => {
+  it("列出匹配的命名端口对", () => {
+    expect(connectablePorts(OPS, "media.decode-audio", "asr.transcribe")).toEqual([
+      { fromPort: "pcm", toPort: "pcm", type: "audio/pcm-f32" },
     ]);
-    expect(connectableTypes(OPS, "subtitle.segment", "asr.transcribe")).toEqual([]);
+    expect(connectablePorts(OPS, "subtitle.segment", "asr.transcribe")).toEqual([]);
   });
 
   it("类型不兼容 / 自连 / 重复边返回 null", () => {
@@ -70,7 +70,7 @@ describe("connectableTypes / addEdge", () => {
     expect(addEdge(g, OPS, "segment", "asr")).toBeNull();
     expect(addEdge(g, OPS, "asr", "asr")).toBeNull();
     g = addEdge(g, OPS, "decode", "asr") ?? g;
-    expect(addEdge(g, OPS, "decode", "asr", "audio/pcm-f32")).toBeNull();
+    expect(addEdge(g, OPS, "decode", "asr", { fromPort: "pcm", toPort: "pcm" })).toBeNull();
     expect(g.edges).toHaveLength(1);
   });
 
@@ -276,13 +276,13 @@ describe("compile", () => {
     g = addEdge(g, ops, "asr", "segment") ?? g;
     g = addNode(g, TRANSLATE, "translate", 600, 0);
     // 只接 cues 边，缺 decode→translate 的 pcm 边（editor 删边/旧持久化图的情形）
-    g = addEdge(g, ops, "segment", "translate", "subtitle/cues") ?? g;
+    g = addEdge(g, ops, "segment", "translate", { fromPort: "cues", toPort: "cues" }) ?? g;
 
     expect(() => compile(g, ops, { sourceInputs: [SOURCE] })).toThrow(
       'node "translate" (subtitle.translate) missing inputs: pcm',
     );
 
-    g = addEdge(g, ops, "decode", "translate", "audio/pcm-f32") ?? g;
+    g = addEdge(g, ops, "decode", "translate", { fromPort: "pcm", toPort: "pcm" }) ?? g;
     expect(() => compile(g, ops, { sourceInputs: [SOURCE] })).not.toThrow();
   });
 

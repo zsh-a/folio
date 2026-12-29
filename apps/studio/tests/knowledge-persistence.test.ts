@@ -45,6 +45,30 @@ const note = (id: string, body = "original") => ({ ...newNote(id), id, body });
 const key = (section: string, id: string) => `workspace/knowledge.records/${section}/${id}`;
 
 describe("knowledge record persistence", () => {
+  it("upgrades the previous record manifest only on a successful atomic write", async () => {
+    const f = fixture(),
+      original = note("a");
+    const first = new KnowledgeStore(f.metadata);
+    await first.saveNote(original, null);
+    await first.close();
+    const root = JSON.parse(f.data.get(KNOWLEDGE_KEY)!);
+    expect(root.format).toBe("folio-knowledge-records");
+    const legacy = JSON.stringify({ ...root, format: "bcr-knowledge-records" });
+    f.data.set(KNOWLEDGE_KEY, legacy);
+    const store = new KnowledgeStore(f.metadata);
+    await store.ready;
+    expect(f.data.get(KNOWLEDGE_KEY)).toBe(legacy);
+    const saved = store.getSnapshot().notes.a!;
+    f.fail(true);
+    await expect(store.saveNote({ ...saved, body: "failed" }, saved)).rejects.toThrow();
+    expect(f.data.get(KNOWLEDGE_KEY)).toBe(legacy);
+    f.fail(false);
+    await store.saveNote({ ...saved, body: "updated" }, saved);
+    expect(JSON.parse(f.data.get(KNOWLEDGE_KEY)!).format).toBe("folio-knowledge-records");
+    const reopened = new KnowledgeStore(f.metadata);
+    await reopened.ready;
+    expect(reopened.getSnapshot().notes.a!.body).toBe("updated");
+  });
   it("migrates and reopens through the real SQLite adapter", async () => {
     const binary = new MemoryStore(),
       sqlite3 = await initSqlite();

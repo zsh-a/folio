@@ -1,9 +1,10 @@
+import { holdStorageLock, withStorageLock } from "@folio/browser-storage/locks";
 import { createContentHasher } from "@folio/core";
 
 export const IMPORT_MEMORY_LIMIT = 32 * 1024 * 1024;
 const ROOT = "folio-research-imports-v1";
 const OLD_ROOT = "bcr-research-imports-v1";
-const lockName = (id: string) => `bcr:research-import:${id}`;
+const lockName = (id: string) => `folio:research-import:${id}` as const;
 export interface PackageStaging {
   readonly mode: "disk" | "memory";
   write(
@@ -13,28 +14,6 @@ export interface PackageStaging {
   ): Promise<Blob>;
   acquire(): () => Promise<void>;
   dispose(): Promise<void>;
-}
-async function holdLock(id: string): Promise<() => Promise<void>> {
-  let release!: () => void;
-  const held = new Promise<void>((resolve) => {
-    release = resolve;
-  });
-  let ready!: () => void;
-  let failed!: (error: unknown) => void;
-  const acquired = new Promise<void>((resolve, reject) => {
-    ready = resolve;
-    failed = reject;
-  });
-  const task = navigator.locks.request(lockName(id), async () => {
-    ready();
-    await held;
-  });
-  void task.catch(failed);
-  await acquired;
-  return async () => {
-    release();
-    await task;
-  };
 }
 async function removeDirectory(root: FileSystemDirectoryHandle, id: string) {
   try {
@@ -46,9 +25,12 @@ async function removeDirectory(root: FileSystemDirectoryHandle, id: string) {
 async function sweep(root: FileSystemDirectoryHandle) {
   for await (const [id, handle] of root as unknown as AsyncIterable<[string, FileSystemHandle]>) {
     if (handle.kind !== "directory" || !/^[a-f0-9-]{36}$/u.test(id)) continue;
-    await navigator.locks.request(lockName(id), { ifAvailable: true }, async (lock) => {
-      if (lock) await removeDirectory(root, id);
-    });
+    await withStorageLock(
+      navigator.locks,
+      lockName(id),
+      () => removeDirectory(root, id),
+      () => undefined,
+    );
   }
 }
 function storageError(error: unknown): unknown {
@@ -86,7 +68,7 @@ export async function createPackageStaging(signal?: AbortSignal): Promise<Packag
       root = await base.getDirectoryHandle(ROOT, { create: true });
       await sweep(root);
       signal?.throwIfAborted();
-      unlock = await holdLock(id);
+      unlock = await holdStorageLock(navigator.locks, lockName(id));
       directory = await root.getDirectoryHandle(id, { create: true });
     } catch (error) {
       await unlock?.();

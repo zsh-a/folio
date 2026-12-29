@@ -10,7 +10,7 @@ import {
 export const KNOWLEDGE_KEY = "workspace/knowledge.v1";
 export const KNOWLEDGE_RECORD_BACKUP_KEY = "workspace/knowledge.before-records.v1";
 const PREFIX = "workspace/knowledge.records/";
-const FORMAT = "bcr-knowledge-records";
+const FORMAT = "folio-knowledge-records";
 const LIMIT = 32 * 1024 * 1024;
 const recordKey = (section: string, id: string) => `${PREFIX}${section}/${encodeURIComponent(id)}`;
 const bytes = (value: string) => new TextEncoder().encode(value).length;
@@ -100,7 +100,10 @@ export class KnowledgePersistence {
       this.partitioned = false;
       return state;
     }
-    if (manifest.format !== FORMAT || !validId(manifest.commit))
+    if (
+      (manifest.format !== FORMAT && manifest.format !== "bcr-knowledge-records") ||
+      !validId(manifest.commit)
+    )
       throw new Error("知识库分记录格式不支持，原数据已保留");
     if (!this.metadata.batch)
       throw new Error("当前存储不支持知识库原子批量写入，请使用新版运行环境");

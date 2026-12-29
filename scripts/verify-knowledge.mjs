@@ -324,8 +324,29 @@ try {
   await closeTopBar(a.page);
   await a.page.getByLabel("笔记正文", { exact: true }).waitFor();
 
+  // Start on the previous format. A normal sync must still support older devices.
+  const manifest = "knowledge/manifest.json";
+  fixture.advance({ [manifest]: JSON.stringify({ format: "bcr-knowledge", version: 1 }) + "\n" });
   await connect(a.page);
   await sync(a.page);
+  assert.equal(JSON.parse(fixture.files()[manifest]).format, "bcr-knowledge");
+  const panel = await openSyncPopover(a.page);
+  await panel.getByRole("button", { name: "同步设置…" }).click();
+  const upgrade = a.page.getByText("升级旧版同步格式", { exact: true });
+  await upgrade.click();
+  const confirm = a.page.getByRole("button", { name: "确认升级并同步", exact: true });
+  await confirm.scrollIntoViewIfNeeded();
+  await mkdir("scripts/shots", { recursive: true });
+  await a.page.screenshot({
+    path: "scripts/shots/knowledge-format-upgrade.png",
+    animations: "disabled",
+  });
+  await confirm.click();
+  await upgrade.waitFor({ state: "hidden" });
+  await a.page.getByText("同步仓库已使用 Folio 格式。", { exact: true }).waitFor();
+  assert.equal(JSON.parse(fixture.files()[manifest]).format, "folio-knowledge");
+  await a.page.getByRole("button", { name: "关闭同步设置", exact: true }).click();
+  await closeSyncPopover(a.page);
   await connect(b.page);
   await sync(b.page);
   await matchesBody(b.page, "# 独立手写知识\n\n第一段\n\n第三段\n");
@@ -427,7 +448,11 @@ try {
   await a.page.getByRole("menuitem", { name: "导出这篇笔记", exact: true }).click();
   const download = await downloadEvent,
     markdown = await readFile(await download.path(), "utf8");
-  assert(markdown.includes("bcr: 1") && markdown.endsWith(merged));
+  assert(
+    markdown.includes("format: folio-note") &&
+      markdown.includes("version: 1") &&
+      markdown.endsWith(merged),
+  );
   await a.page.getByLabel("导入 Markdown 笔记").setInputFiles({
     name: "imported.md",
     mimeType: "text/markdown",

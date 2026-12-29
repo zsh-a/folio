@@ -1,3 +1,4 @@
+import { registerShell, installResource } from "./shell-cache.js";
 import kernelUrl from "../../../../crates/kernels/pkg/folio_kernels_bg.wasm?url";
 import { receiveShare } from "./share-target";
 
@@ -9,12 +10,7 @@ if (!app || app.key === "knowledge" || !globalThis.registration.scope.endsWith(a
   throw new Error("Invalid PWA scope");
 const BUILD_ID = globalThis.__FOLIO_READER_BUILD_ID__;
 const SHELL = `pwa-${app.key}`;
-const CACHE_PREFIX = `folio-${SHELL}-shell-`;
-const LEGACY_PREFIX = `bcr-${SHELL}-shell-`;
-const CACHE_NAME = `${CACHE_PREFIX}${BUILD_ID}`;
 const BUILD_MANIFEST = "/build-manifest.json";
-const NETWORK_TIMEOUT_MS = 2_000;
-const INSTALL_TIMEOUT_MS = 60_000;
 const APP_SHELL = [
   app.startUrl,
   app.manifestUrl,
@@ -56,47 +52,6 @@ function addManifestEntry(manifest, key, urls, visited, includeDynamic = false) 
   for (const dependency of imports) {
     if (typeof dependency === "string")
       addManifestEntry(manifest, dependency, urls, visited, includeDynamic);
-  }
-}
-
-async function fetchWithTimeout(request, init = {}, timeoutMs = NETWORK_TIMEOUT_MS) {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    return await fetch(request, { ...init, signal: controller.signal });
-  } finally {
-    clearTimeout(timeout);
-  }
-}
-
-// Keep this installer in sync across the three worker entries. The root worker
-// is classic, so sharing an ES module here would break existing registrations.
-async function installResource(url, init, consume) {
-  for (let attempt = 0; ; attempt++) {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), INSTALL_TIMEOUT_MS);
-    let retryable = true;
-    try {
-      const response = await fetch(url, { ...init, signal: controller.signal });
-      const fallbackHtml =
-        url.startsWith("/assets/") &&
-        (response.headers.get("content-type") ?? "").includes("text/html");
-      if (!response.ok || fallbackHtml) {
-        retryable =
-          !fallbackHtml &&
-          (response.status === 408 || response.status === 429 || response.status >= 500);
-        throw new Error(`Shell resource unavailable: ${url} (${response.status})`);
-      }
-      // Keep the deadline active until the body is parsed or written to cache,
-      // not just until fetch resolves with response headers.
-      return await consume(response);
-    } catch (reason) {
-      if (!retryable || attempt >= 2)
-        throw new Error(`Shell resource download failed: ${url}`, { cause: reason });
-    } finally {
-      clearTimeout(timeout);
-    }
-    await new Promise((resolve) => setTimeout(resolve, 1_000 * (attempt + 1)));
   }
 }
 
@@ -145,100 +100,11 @@ async function shellUrls() {
   return [...urls];
 }
 
-async function stageShell() {
-  // Publish only a complete shell. Limit active downloads so browser queues do
-  // not consume every request's deadline before it even reaches the network.
-  await caches.delete(CACHE_NAME);
-  const cache = await caches.open(CACHE_NAME);
-  try {
-    const urls = await shellUrls();
-    let next = 0;
-    let failed = false;
-    const downloads = Array.from({ length: Math.min(6, urls.length) }, async () => {
-      while (!failed && next < urls.length) {
-        const url = urls[next++];
-        try {
-          await installResource(url, { cache: "reload" }, (response) =>
-            cache.put(new Request(url), response),
-          );
-        } catch (reason) {
-          failed = true;
-          throw reason;
-        }
-      }
-    });
-    // Let in-flight writes settle before deleting a failed staging cache.
-    const results = await Promise.allSettled(downloads);
-    const failure = results.find((result) => result.status === "rejected");
-    if (failure) throw failure.reason;
-  } catch (reason) {
-    await caches.delete(CACHE_NAME);
-    throw reason;
-  }
-}
-
-function refreshAllowed() {
-  return globalThis.navigator?.onLine !== false;
-}
-
-async function appCacheNames() {
-  const keys = await caches.keys();
-  return keys.filter((key) => key.startsWith(CACHE_PREFIX) || key.startsWith(LEGACY_PREFIX));
-}
-
 function appPath(url) {
   return url.pathname === app.scope.slice(0, -1) ? app.startUrl : url.pathname;
 }
 
-async function matchCached(request, pathname) {
-  const current = await caches.open(CACHE_NAME);
-  const pathRequest = new Request(pathname);
-  const currentMatch =
-    (await current.match(request, { ignoreVary: true })) ??
-    (await current.match(pathRequest, { ignoreSearch: true, ignoreVary: true }));
-  if (currentMatch !== undefined) return currentMatch;
-
-  // 保住激活后仍开着的旧标签页：它们的懒加载 chunk 可能仍指向上一个版本。
-  const fallbackNames = (await appCacheNames())
-    .filter((name) => name !== CACHE_NAME)
-    .sort()
-    .reverse();
-  for (const name of fallbackNames) {
-    const cache = await caches.open(name);
-    const cached =
-      (await cache.match(request, { ignoreVary: true })) ??
-      (await cache.match(pathRequest, { ignoreSearch: true, ignoreVary: true }));
-    if (cached !== undefined) return cached;
-  }
-  return undefined;
-}
-
-globalThis.addEventListener("install", (event) => {
-  // 不在这里 skipWaiting：与 Reader 一致，先经用户确认再替换运行中的版本。
-  event.waitUntil(stageShell());
-});
-
-globalThis.addEventListener("message", (event) => {
-  if (event.data?.type === "SKIP_WAITING") event.waitUntil(globalThis.skipWaiting());
-});
-
-globalThis.addEventListener("activate", (event) => {
-  event.waitUntil(
-    (async () => {
-      // Keep one previous generation across both names for already-open tabs.
-      const names = await appCacheNames();
-      const previous = names
-        .filter((key) => key !== CACHE_NAME && /-shell-\d+$/u.test(key))
-        .sort((a, b) => Number(b.split("-").at(-1)) - Number(a.split("-").at(-1)))[0];
-      await Promise.all(
-        names
-          .filter((key) => key !== CACHE_NAME && key !== previous)
-          .map((key) => caches.delete(key)),
-      );
-      await globalThis.clients.claim();
-    })(),
-  );
-});
+const { navigate, asset } = registerShell(SHELL, BUILD_ID, shellUrls);
 
 globalThis.addEventListener("fetch", (event) => {
   const request = event.request;
@@ -256,44 +122,8 @@ globalThis.addEventListener("fetch", (event) => {
 
   if (request.mode === "navigate") {
     if (!url.pathname.startsWith(app.scope)) return;
-    event.respondWith(
-      (async () => {
-        const pathname = appPath(url);
-        const cached = await matchCached(request, pathname);
-        if (cached !== undefined) return cached;
-        const shell = await matchCached(new Request(app.startUrl), app.startUrl);
-        if (shell !== undefined) return shell;
-        if (!refreshAllowed()) return Response.error();
-        // 导航文档是版本化外壳的一部分：绝不把新部署的 index 写进旧缓存。
-        return fetchWithTimeout(request).catch(() => Response.error());
-      })(),
-    );
+    event.respondWith(navigate(request, appPath(url), app.startUrl));
     return;
   }
-
-  event.respondWith(
-    (async () => {
-      const cached = await matchCached(request, appPath(url));
-      if (cached !== undefined && !refreshAllowed()) return cached;
-      const network = fetchWithTimeout(
-        request,
-        {},
-        cached === undefined ? INSTALL_TIMEOUT_MS : NETWORK_TIMEOUT_MS,
-      )
-        .then(async (response) => {
-          // SPA 兜底会以 200 + text/html 应答缺失的 /assets/ 请求；把它当失败，
-          // 绝不写进缓存——写进去就是永久的「Unable to preload CSS/JS」。
-          const type = response.headers.get("content-type") ?? "";
-          const fallbackHtml = url.pathname.startsWith("/assets/") && type.includes("text/html");
-          if (fallbackHtml) return cached ?? Response.error();
-          if (response.ok) {
-            const cache = await caches.open(CACHE_NAME);
-            await cache.put(request, response.clone());
-          }
-          return response;
-        })
-        .catch(() => cached ?? Response.error());
-      return cached ?? network;
-    })(),
-  );
+  event.respondWith(asset(request, appPath(url)));
 });

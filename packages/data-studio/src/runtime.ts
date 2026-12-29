@@ -510,13 +510,6 @@ export async function removeDataAsset(
   return catalog;
 }
 
-/** Restore the legacy single-table view by selecting the catalog's active asset. */
-export async function restoreDataTable(
-  services: RuntimeServices,
-): Promise<DataTableSnapshot | undefined> {
-  return (await restoreDataCatalog(services)).active;
-}
-
 export async function clearDataTable(services: RuntimeServices): Promise<void> {
   const restored = await restoreDataCatalog(services);
   const activeAssetId = restored.catalog.activeAssetId;

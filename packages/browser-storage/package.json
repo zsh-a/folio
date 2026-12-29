@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/storage.ts",
+    "./locks": "./src/locks.ts",
     "./database": "./src/database.ts"
   }
 }

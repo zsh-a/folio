@@ -58,15 +58,18 @@ function isLatest(layer: Exclude<WorkspaceLayer, "research">, params: URLSearchP
   return params.get("mode") !== "phase";
 }
 
-/** Import an old link once. Explicit research fields always take precedence. */
-export function migrateLegacyResearchParams(
-  search: string | URLSearchParams,
-  maxDate?: string,
-): URLSearchParams {
+/** Share one boundary for old bookmarks and current cross-layer navigation. */
+export function workspaceParams(layer: WorkspaceLayer, search: string, maxDate?: string) {
   const params = new URLSearchParams(search);
-  if (hasResearchState(params)) return params;
+  if (layer === "research") seedResearchFromLayer(params, maxDate);
+  else seedLayerFromResearch(params, layer);
+  return params;
+}
+
+function seedResearchFromLayer(params: URLSearchParams, maxDate?: string) {
+  if (hasResearchState(params)) return;
   const layer = sourceLayer(params);
-  if (layer === "research") return params;
+  if (layer === "research") return;
   const cycle = layer === "cycle",
     debt = layer === "debt";
   const date = periodEndDate(
@@ -95,7 +98,6 @@ export function migrateLegacyResearchParams(
     const event = params.get("event");
     if (event) params.set("rEvent", event);
   }
-  return params;
 }
 
 /** A domain picker edits only its visible economies; retain the rest of the global selection. */
@@ -223,9 +225,7 @@ function seedLayerFromResearch(
   }
 }
 export function workspaceUrl(layer: WorkspaceLayer, search: string): string {
-  const params =
-    layer === "research" ? migrateLegacyResearchParams(search) : new URLSearchParams(search);
-  if (layer !== "research") seedLayerFromResearch(params, layer);
+  const params = workspaceParams(layer, search);
   params.set("view", "macro");
   params.set("layer", layer);
   return `/markets?${params}`;

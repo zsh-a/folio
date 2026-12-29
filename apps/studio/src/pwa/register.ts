@@ -1,3 +1,4 @@
+import { retireQuantShell } from "./retire-quant";
 import { setAppOfflineState } from "@folio/react";
 import { startPwaUpdates } from "./updates";
 let shellReady = false;
@@ -9,25 +10,9 @@ const publishOfflineReady = () => {
 if (typeof window !== "undefined")
   window.addEventListener("folio-retry-offline", () => retryOffline?.());
 
-// A removed application's worker can no longer update itself. Never unregister
-// the root worker returned by getRegistration when the old scope is absent.
-async function retireQuantShell() {
-  const scope = new URL("/pwa/quant/", location.origin).href;
-  const registration = await navigator.serviceWorker.getRegistration(scope);
-  if (registration?.scope === scope) {
-    const worker = registration.active ?? registration.waiting ?? registration.installing;
-    if (worker?.scriptURL !== new URL("/pwa/sw.js?app=quant", location.origin).href) return;
-    if (!(await registration.unregister())) return;
-  }
-  for (const name of await caches.keys()) {
-    if (/^(?:bcr|folio)-pwa-quant-shell-/u.test(name)) await caches.delete(name);
-  }
-}
-
 export function registerPwaWorker(script: string, scope: string): void {
   const viteEnv = (import.meta as ImportMeta & { readonly env?: { readonly PROD?: boolean } }).env;
   if (viteEnv?.PROD !== true || !("serviceWorker" in navigator)) return;
-  void retireQuantShell().catch((error) => console.warn("旧版离线缓存清理未完成", error));
   const dedicated = scope !== "/";
   const fail = (reason: unknown) => {
     if (dedicated && !shellReady)
@@ -41,6 +26,7 @@ export function registerPwaWorker(script: string, scope: string): void {
     script,
     scope,
     (registration) => {
+      void retireQuantShell().catch((error) => console.warn("旧版离线缓存清理未完成", error));
       const watchOffline = () => {
         if (!dedicated) return;
         const worker = registration.installing ?? registration.active;

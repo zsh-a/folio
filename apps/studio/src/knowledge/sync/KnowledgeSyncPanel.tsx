@@ -25,6 +25,7 @@ export function KnowledgeSyncPanel({
   onError,
   flush,
   onViewConflicts,
+  legacyFormat,
   onConnected,
   onSyncFailure,
   onSyncProgress,
@@ -39,6 +40,7 @@ export function KnowledgeSyncPanel({
   onError: (value: string) => void;
   flush: () => Promise<void>;
   onViewConflicts: () => void;
+  legacyFormat: boolean;
   onConnected: (summary?: SyncSummary) => void;
   onSyncFailure: (reason: unknown) => void;
   onSyncProgress: (phase: SyncPhase) => void;
@@ -47,9 +49,7 @@ export function KnowledgeSyncPanel({
   const credential = useCredential(knowledgeCredentialId(state.sync.target));
   const [replacement, setReplacement] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<"clear" | "disconnect" | null>(null);
-  const [scope, setScope] = useState<"memory" | "device">(
-    credential.scope === "device" ? "device" : "memory",
-  );
+  const [scope, setScope] = useState(credential.scope);
   const addressOf = () =>
     state.sync.target ? `${state.sync.target.owner}/${state.sync.target.repo}` : "";
   const [address, setAddress] = useState(addressOf),
@@ -79,6 +79,14 @@ export function KnowledgeSyncPanel({
   }
   const sameTarget =
     !!identity && knowledgeCredentialId(identity) === knowledgeCredentialId(state.sync.target);
+  const upgradeTarget =
+    legacyFormat &&
+    sameTarget &&
+    branch.trim() === state.sync.target?.branch &&
+    replacement === null &&
+    token
+      ? state.sync.target
+      : null;
   const draftToken = replacement ?? (sameTarget ? token : "");
   const tokenUrl = new URL("https://github.com/settings/personal-access-tokens/new");
   tokenUrl.searchParams.set("name", "Folio Knowledge Sync");
@@ -101,6 +109,43 @@ export function KnowledgeSyncPanel({
       setPhase(null);
     }
   }
+  async function synchronize(remote: GitHubKnowledge, upgradeFormat = false) {
+    let outcome;
+    let summary: SyncSummary = { uploaded: 0, downloaded: 0 };
+    try {
+      outcome = await syncKnowledge(
+        store,
+        remote,
+        flush,
+        {
+          onProgress: (next) => {
+            setPhase(next);
+            onSyncProgress(next);
+          },
+          onComplete: (value) => {
+            summary = value;
+          },
+        },
+        { upgradeFormat },
+      );
+      onConnected(summary);
+    } catch (reason) {
+      onSyncFailure(reason);
+      throw reason;
+    }
+    if (outcome === "conflicts") {
+      setMessage(upgradeFormat ? "请先解决冲突，再重新确认升级。" : "连接成功，请处理内容冲突。");
+      onViewConflicts();
+    } else if (upgradeFormat) {
+      setMessage("同步仓库已使用 Folio 格式。");
+    } else {
+      setConnected({ target: JSON.stringify(remote.target), summary });
+      setMessage(
+        pendingCount(store.getSnapshot()) ? "本批已同步，新修改等待下一次同步" : "已与 GitHub 同步",
+      );
+    }
+  }
+
   return (
     <section
       className="knowledge-panel knowledge-sync"
@@ -156,34 +201,7 @@ export function KnowledgeSyncPanel({
             setAddress(`${target.owner}/${target.repo}`);
             setBranch(target.branch);
             setReplacement(null);
-            let outcome;
-            let summary: SyncSummary = { uploaded: 0, downloaded: 0 };
-            try {
-              outcome = await syncKnowledge(store, remote, flush, {
-                onProgress: (next) => {
-                  setPhase(next);
-                  onSyncProgress(next);
-                },
-                onComplete: (value) => {
-                  summary = value;
-                },
-              });
-              onConnected(summary);
-            } catch (reason) {
-              onSyncFailure(reason);
-              throw reason;
-            }
-            if (outcome === "conflicts") {
-              setMessage("连接成功，请处理内容冲突。");
-              onViewConflicts();
-            } else {
-              setConnected({ target: JSON.stringify(target), summary });
-              setMessage(
-                pendingCount(store.getSnapshot())
-                  ? "本批已同步，新修改等待下一次同步"
-                  : "已与 GitHub 同步",
-              );
-            }
+            await synchronize(remote);
           });
         }}
       >
@@ -309,6 +327,24 @@ export function KnowledgeSyncPanel({
       {state.sync.target && (
         <div className="knowledge-sync-manage">
           <span className="ui-section-label">管理</span>
+          {upgradeTarget && (
+            <details className="knowledge-sync-advanced" key={JSON.stringify(state.sync.target)}>
+              <summary>升级旧版同步格式</summary>
+              <p className="knowledge-sync-quiet">
+                升级会同步当前修改，并更新 {upgradeTarget.owner}/{upgradeTarget.repo} 的{" "}
+                {upgradeTarget.branch} 分支。旧客户端将无法同步，请先更新所有设备。
+              </p>
+              <Button
+                variant="ghost"
+                disabled={busy || syncing || !!state.conflicts.length}
+                onClick={() =>
+                  void action(() => synchronize(new GitHubKnowledge(upgradeTarget, token), true))
+                }
+              >
+                确认升级并同步
+              </Button>
+            </details>
+          )}
           <div className="knowledge-panel-actions">
             <Button variant="ghost" disabled={busy || syncing} onClick={() => setConfirm("clear")}>
               清除 Token

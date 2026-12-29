@@ -343,6 +343,7 @@ export function KnowledgeApp() {
                 onError={setError}
                 flush={flushEditor}
                 onViewConflicts={() => setPanel("conflicts")}
+                legacyFormat={!!controller.syncFeedback.lastResult?.legacyFormat}
                 onConnected={controller.onConnected}
                 onSyncFailure={controller.onSyncFailure}
                 onSyncProgress={controller.onSyncProgress}

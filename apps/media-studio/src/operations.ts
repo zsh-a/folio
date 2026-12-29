@@ -180,7 +180,7 @@ export function withTranslate(graph: Graph, settings: StudioSettings): Graph {
   g = updateNodeConfig(g, translateId, { direction: settings.direction });
   const segmentId = g.nodes.find((n) => n.operation === "subtitle.segment")?.id;
   if (segmentId !== undefined) {
-    g = addEdge(g, OPERATIONS, segmentId, translateId, "subtitle/cues") ?? g;
+    g = addEdge(g, OPERATIONS, segmentId, translateId, { fromPort: "cues", toPort: "cues" }) ?? g;
   }
   return g;
 }

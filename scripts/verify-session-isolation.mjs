@@ -15,8 +15,13 @@ const create = async (path, selector) => {
   await page.locator(selector).first().waitFor();
   return page;
 };
-const held = (page) =>
-  page.evaluate(async () => (await navigator.locks.query()).held.map((lock) => lock.name));
+const studioLocks = ["bcr:project:studio", "folio:project:studio"];
+const held = async (page) => {
+  const names = await page.evaluate(async () =>
+    (await navigator.locks.query()).held.map((lock) => lock.name),
+  );
+  return names.filter((name) => studioLocks.includes(name)).sort();
+};
 
 try {
   await verifyStorageMigration(browser, origin);
@@ -26,17 +31,11 @@ try {
   ]);
   await manga.getByRole("button", { name: "翻译当前页", exact: true }).waitFor();
   await manga.waitForFunction(() => !document.querySelector(".manga-runtime-alert"));
-  assert.ok(
-    !(await held(market)).includes("bcr:project:studio"),
-    "focused PWAs must not own Studio metadata",
-  );
+  assert.deepEqual(await held(market), [], "focused PWAs must not own Studio metadata");
   const workspace = await create("/pwa/workspace/", ".home-app-card");
-  assert.ok(
-    (await held(workspace)).includes("bcr:project:studio"),
-    "workspace retains its single writer",
-  );
+  assert.deepEqual(await held(workspace), studioLocks, "workspace protects both generations");
   const diagram = await create("/diagram", ".diagram-app");
-  assert.equal((await held(workspace)).filter((name) => name === "bcr:project:studio").length, 1);
+  assert.deepEqual(await held(workspace), studioLocks, "one writer per project");
   await diagram.keyboard.press("Control+k");
   assert.equal(await diagram.locator('[data-command-id="cleanup-artifacts"]').count(), 0);
   await diagram.close();

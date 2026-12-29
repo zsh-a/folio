@@ -25,7 +25,7 @@ import { defineConfig } from "vite-plus";
 const boundaries: { dir: string; allow: string[]; message: string }[] = [
   {
     dir: "packages/diagram-core",
-    allow: ["@folio/browser-storage/database", "@folio/core"],
+    allow: ["@folio/browser-storage/database", "@folio/browser-storage/locks", "@folio/core"],
     message: "Diagram data and graph layout stay independent of the studio and React.",
   },
   {
@@ -60,9 +60,14 @@ const boundaries: { dir: string; allow: string[]; message: string }[] = [
   },
   {
     dir: "packages/runtime-browser",
-    allow: ["@folio/core", "@folio/storage-opfs", "@folio/storage-sqlite"],
+    allow: [
+      "@folio/browser-storage/locks",
+      "@folio/core",
+      "@folio/storage-opfs",
+      "@folio/storage-sqlite",
+    ],
     message:
-      "@folio/runtime-browser may only depend on @folio/core, @folio/storage-opfs and @folio/storage-sqlite.",
+      "@folio/runtime-browser may only use browser locks, core and the OPFS and SQLite storage adapters.",
   },
 ];
 

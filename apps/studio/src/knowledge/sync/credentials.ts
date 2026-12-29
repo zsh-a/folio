@@ -1,5 +1,5 @@
-/** Deliberately separate from conversation/workspace storage and exports. */
-export type CredentialScope = "memory" | "session" | "device";
+/** Repository tokens stay outside workspace storage and exports. */
+export type CredentialScope = "memory" | "device";
 export interface SettingsStorage {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
@@ -11,7 +11,10 @@ export interface CredentialSnapshot {
   readonly error: string | null;
 }
 export function createCredentialStore(
-  storage: { session?: SettingsStorage; device?: SettingsStorage } = {},
+  storage: {
+    session?: Pick<SettingsStorage, "getItem" | "removeItem">;
+    device?: SettingsStorage;
+  } = {},
 ) {
   const cache = new Map<string, CredentialSnapshot>();
   const listeners = new Set<() => void>();
@@ -34,7 +37,8 @@ export function createCredentialStore(
           typeof data.value !== "string"
         )
           throw new Error("Invalid credential record");
-        result = { value: data.value, scope, error: null };
+        // Read old tab tokens until the next save or clear. Never persist them on rollback.
+        result = { value: data.value, scope: scope === "session" ? "memory" : scope, error: null };
         break;
       }
     } catch {
@@ -44,7 +48,7 @@ export function createCredentialStore(
     return result;
   }
   function save(id: string, value: string, scope: CredentialScope): CredentialSnapshot {
-    if (!["memory", "session", "device"].includes(scope)) throw new Error("无效的凭据保存范围");
+    if (scope !== "memory" && scope !== "device") throw new Error("无效的凭据保存范围");
     let failed = false;
     // Always attempt both removals. A downgrade must not leave the old device copy silently.
     for (const adapter of [storage.session, storage.device]) {
@@ -55,9 +59,9 @@ export function createCredentialStore(
       }
     }
     const trimmed = value.trim();
-    if (!failed && trimmed && scope !== "memory") {
+    if (!failed && trimmed && scope === "device") {
       try {
-        const adapter = storage[scope];
+        const adapter = storage.device;
         if (!adapter) throw new Error("Storage unavailable");
         adapter.setItem(key(id), JSON.stringify({ version: 1, value: trimmed }));
       } catch {

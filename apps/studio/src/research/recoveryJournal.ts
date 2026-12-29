@@ -65,18 +65,27 @@ export async function decodeResearchRecovery(
 export async function readResearchRecovery(store: ResearchStore) {
   return decodeResearchRecovery(await store.readPackageRecord("recovery"));
 }
-export async function loadRecoverySnapshot(
+/** Resume under the task queue. Publish a legacy snapshot before Reader writes. */
+export async function resumeRecoverySnapshot(
   store: ResearchStore,
   record: ResearchRecovery,
-): Promise<RecoverySnapshot> {
-  if (record.version === 1) return { backup: record.backup, manifest: record.manifest };
+): Promise<{ record: RecoveryProgress; snapshot: RecoverySnapshot }> {
+  if (record.version === 1) {
+    const snapshot = { backup: record.backup, manifest: record.manifest };
+    return { record: await saveRecoverySnapshot(store, record, snapshot), snapshot };
+  }
   const raw = await store.readPackageRecord("recovery-snapshot");
   if (!raw || textVersion(raw) !== record.snapshot)
     throw new Error("恢复快照缺失或损坏，请结束跟踪后重新导入");
   const value = envelope(raw, LIMIT);
   if (value.version !== 1 || value.id !== record.id || value.identity !== record.identity)
     throw new Error("恢复快照与任务不匹配");
-  return decodeSnapshot(value);
+  return { record, snapshot: await decodeSnapshot(value) };
+}
+export async function markRecoveryComplete(store: ResearchStore, record: ResearchRecovery) {
+  // A v1 completion still contains the full inline backup. Compact it once.
+  if (record.version === 1 || record.phase !== "complete")
+    await saveRecoveryProgress(store, record, "complete");
 }
 export async function saveRecoveryProgress(
   store: ResearchStore,

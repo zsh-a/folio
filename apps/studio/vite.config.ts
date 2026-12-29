@@ -3,7 +3,8 @@ import { diagramAssets } from "./diagram-assets";
 import { PWA_APPS } from "./src/pwa/apps";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
-import { defineConfig } from "vite-plus";
+import { defineConfig, type Plugin } from "vite-plus";
+import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
@@ -22,11 +23,20 @@ const release = { version, buildId, commit: process.env.GITHUB_SHA ?? null };
 const readerWorkerAssets = new Set<string>();
 const knowledgeWorkerAssets = new Set<string>();
 
+const initialTheme: Plugin = {
+  name: "folio-initial-theme",
+  transformIndexHtml() {
+    const children = readFileSync(new URL("./src/pwa/theme-bootstrap.js", import.meta.url), "utf8");
+    return [{ tag: "script", children, injectTo: "head-prepend" }];
+  },
+};
+
 export default defineConfig({
   resolve: { alias: { "decode-named-character-reference": entityDecoder } },
   plugins: [
     tailwindcss(),
     react(),
+    initialTheme,
     pwaBuildManifest(readerWorkerAssets, knowledgeWorkerAssets),
     {
       name: "folio-release",

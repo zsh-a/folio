@@ -27,6 +27,22 @@ try {
     const assert = (condition, message) => {
       if (!condition) throw new Error(message);
     };
+    const legacyRoot = await root.getDirectoryHandle("bcr-research-imports-v1", { create: true });
+    const legacyId = crypto.randomUUID();
+    await navigator.locks.request(`bcr:research-import:${legacyId}`, async () => {
+      await legacyRoot.getDirectoryHandle(legacyId, { create: true });
+      const preview = await createPackageStaging();
+      await legacyRoot.getDirectoryHandle(legacyId);
+      const [id] = await names();
+      const locks = (await navigator.locks.query()).held.map((lock) => lock.name);
+      for (const prefix of ["folio", "bcr"]) {
+        assert(
+          locks.includes(`${prefix}:research-import:${id}`),
+          "Missing import lease: " + prefix,
+        );
+      }
+      await preview.dispose();
+    });
     const size = 64 * 1024 * 1024;
     const chunk = new Uint8Array(65536).fill(73);
     const hasher = createContentHasher();
@@ -51,6 +67,8 @@ try {
     const heapBefore = performance.memory?.usedJSHeapSize;
     const staging = await createPackageStaging();
     assert(staging.mode === "disk", "OPFS staging unavailable");
+    for await (const [name] of root)
+      assert(name !== "bcr-research-imports-v1", "Orphaned legacy staging root");
     const diskStart = performance.now();
     const file = await staging.write(size, hash, (sink) => source().pipeTo(sink));
     const diskMs = performance.now() - diskStart;

@@ -10,20 +10,28 @@
 export const MANGA_MODEL_CACHE_NAME = "folio-manga-models-v1";
 const LEGACY_CACHE = "bcr-manga-models-v1";
 
+// Cache handles must be reopened after a clear. Only remember a completed migration.
+let migrated: CacheStorage | undefined;
 async function openCache(storage: CacheStorage): Promise<Cache> {
   const current = await storage.open(MANGA_MODEL_CACHE_NAME);
-  if (!(await storage.has(LEGACY_CACHE))) return current;
-  const previous = await storage.open(LEGACY_CACHE);
+  if (migrated === storage) return current;
   try {
+    if (!(await storage.has(LEGACY_CACHE))) {
+      migrated = storage;
+      return current;
+    }
+    const previous = await storage.open(LEGACY_CACHE);
     // Move one model file at a time, not a second copy of the entire cache.
     for (const request of await previous.keys()) {
-      if (await current.match(request)) continue;
-      const response = await previous.match(request);
-      if (!response) continue;
-      await current.put(request, response);
-      if (await current.match(request)) await previous.delete(request);
+      if (!(await current.match(request))) {
+        const response = await previous.match(request);
+        if (!response) continue;
+        await current.put(request, response);
+        if (!(await current.match(request))) continue;
+      }
+      await previous.delete(request);
     }
-    if (!(await previous.keys()).length) await storage.delete(LEGACY_CACHE);
+    if (!(await previous.keys()).length && (await storage.delete(LEGACY_CACHE))) migrated = storage;
   } catch (error) {
     console.warn("漫画模型缓存迁移未完成，保留原缓存", error);
   }

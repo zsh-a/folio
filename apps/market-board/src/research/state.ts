@@ -1,10 +1,5 @@
 import { MACRO_EVENTS } from "@folio/market-data/macro/events";
-import {
-  calendarDate,
-  migrateLegacyResearchParams,
-  RESEARCH_QUERY_KEYS,
-  windowStart,
-} from "./workspace-url";
+import { calendarDate, workspaceParams, RESEARCH_QUERY_KEYS, windowStart } from "./workspace-url";
 
 export type ResearchPreset =
   | "overview"
@@ -48,7 +43,7 @@ export function parseResearchState(search: string, context: ResearchContext): Re
   const min = minimum < maximum ? minimum : maximum,
     max = minimum < maximum ? maximum : minimum;
   const clamp = (value: string) => (value < min ? min : value > max ? max : value);
-  const params = migrateLegacyResearchParams(search, max);
+  const params = workspaceParams("research", search, max);
   const known = new Set(context.countryIds),
     metrics = new Set(context.metricIds);
   const fallback = DEFAULT_ECONOMIES.filter((id) => known.has(id));

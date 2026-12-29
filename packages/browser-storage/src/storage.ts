@@ -1,8 +1,4 @@
-// Only keys requested by a Folio adapter are eligible. Never sweep an origin:
-// other tools may share it, and session data must stay in its original tab.
-function previous(key: string): string | undefined {
-  return /^folio[./:-]/u.test(key) ? "bcr" + key.slice(5) : undefined;
-}
+import { currentName, isFolioName, previousName } from "./namespace";
 
 export function webStorage(resolve: () => Storage) {
   return {
@@ -11,13 +7,13 @@ export function webStorage(resolve: () => Storage) {
     },
     key(index: number) {
       const key = resolve().key(index);
-      return key?.replace(/^bcr(?=[./:-])/u, "folio") ?? null;
+      return key === null ? null : currentName(key);
     },
     getItem(key: string): string | null {
       const storage = resolve();
       const current = storage.getItem(key);
-      const old = previous(key);
-      if (current !== null || !old) return current;
+      if (current !== null || !isFolioName(key)) return current;
+      const old = previousName(key);
       const raw = storage.getItem(old);
       if (raw === null) return null;
       try {
@@ -33,9 +29,8 @@ export function webStorage(resolve: () => Storage) {
     },
     removeItem(key: string) {
       const storage = resolve();
-      const old = previous(key);
       // Never resurrect a cleared draft or credential on the next read.
-      if (old) storage.removeItem(old);
+      if (isFolioName(key)) storage.removeItem(previousName(key));
       storage.removeItem(key);
     },
   };
