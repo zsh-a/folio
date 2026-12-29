@@ -26,34 +26,52 @@ const openSyncSettings = async (target) => {
 try {
   await mkdir("scripts/shots", { recursive: true });
   await page.goto(`${origin}/knowledge`);
-  const picker = page.getByRole("combobox", { name: "外观主题" });
+  const picker = page.getByRole("group", { name: "外观主题" });
+  const choice = (value) =>
+    picker.getByRole("radio", {
+      name: { system: "跟随系统", light: "浅色", dark: "深色" }[value],
+      exact: true,
+    });
   await openWorkspaceOptions(page);
   await picker.waitFor();
   await theme("light");
-  assert.equal(await picker.inputValue(), "system");
+  assert(await choice("system").isChecked());
   await page.emulateMedia({ colorScheme: "dark" });
   await theme("dark");
   await openWorkspaceOptions(page);
-  await picker.selectOption("light");
+  await choice("light").check();
   await theme("light");
   await page.reload();
   await openWorkspaceOptions(page);
   await picker.waitFor();
   await theme("light");
-  assert.equal(await picker.inputValue(), "light");
+  assert(await choice("light").isChecked());
   const other = await context.newPage();
   // A same-origin document can change preferences without taking the workspace's OPFS lock.
   await other.goto(`${origin}/icons/reader-icon-192.svg`);
   await other.evaluate(() => localStorage.setItem("folio/theme", "dark"));
   await theme("dark");
   await other.close();
-  // On phones the sync status lives with the active note's metadata.
+  // Reading preferences and the note editor must share one state.
+  await page.getByRole("tab", { name: "阅读与编辑", exact: true }).click();
+  await page
+    .getByRole("group", { name: "正文字号" })
+    .getByRole("button", { name: "大", exact: true })
+    .click();
+  await page.keyboard.press("Escape");
   await closeTopBar(page);
   await page.getByRole("button", { name: "写第一篇笔记", exact: true }).click();
   await page.getByLabel("笔记标题", { exact: true }).fill("主题与同步");
+  await page.locator('.knowledge-editor[data-reading-size="large"]').waitFor();
+  await openWorkspaceOptions(page);
+  await page.getByRole("tab", { name: "阅读与编辑", exact: true }).click();
+  await page.getByRole("button", { name: "恢复默认排版" }).click();
+  await page.keyboard.press("Escape");
+  await page.locator('.knowledge-editor[data-reading-size="standard"]').waitFor();
+  // On phones the sync status lives with the active note's metadata.
   for (const mode of ["light", "dark"]) {
     await openWorkspaceOptions(page);
-    await picker.selectOption(mode);
+    await choice(mode).check();
     await theme(mode);
     await page.keyboard.press("Escape");
     await closeTopBar(page);
@@ -83,7 +101,7 @@ try {
     await page.setViewportSize({ width: 1440, height: 960 });
   }
   await openWorkspaceOptions(page);
-  await picker.selectOption("system");
+  await choice("system").check();
   await page.emulateMedia({ colorScheme: "light" });
   await theme("light");
   await page.evaluate(() => {
@@ -92,7 +110,7 @@ try {
     };
   });
   await openWorkspaceOptions(page);
-  await picker.selectOption("dark");
+  await choice("dark").check();
   await theme("dark");
   await page.getByRole("status").filter({ hasText: "无法保存" }).waitFor();
   assert.deepEqual(errors, []);

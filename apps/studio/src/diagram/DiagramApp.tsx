@@ -76,7 +76,36 @@ export function DiagramApp() {
     [query, setQuery] = useState("");
   const fileInput = useRef<HTMLInputElement>(null);
   const searchInput = useRef<HTMLInputElement>(null);
-  const id = new URLSearchParams(search).get("diagram");
+  const params = new URLSearchParams(search);
+  const id = params.get("diagram");
+  const newCanvas = active && params.get("action") === "new";
+  const creating = useRef(false);
+  useEffect(() => {
+    if (!newCanvas) {
+      creating.current = false;
+      return;
+    }
+    if (!ready || creating.current) return;
+    creating.current = true;
+    setBusy(true);
+    setError("");
+    void store
+      .create("未命名图表")
+      .then(
+        (next) => {
+          if (creating.current)
+            navigation.navigate(
+              `/diagram?diagram=${encodeURIComponent(next.getSnapshot().document.id)}`,
+              true,
+            );
+        },
+        (reason) => {
+          setError(message(reason));
+          if (creating.current) navigation.navigate("/diagram", true);
+        },
+      )
+      .finally(() => setBusy(false));
+  }, [ready, store, navigation, newCanvas]);
   const select = useCallback(
     (id: string) => {
       navigation.navigate(`/diagram?diagram=${encodeURIComponent(id)}`);

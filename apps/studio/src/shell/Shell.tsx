@@ -16,8 +16,8 @@ import {
 } from "@folio/react";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { Suspense, useEffect, useLayoutEffect, useState } from "react";
-import { CommandPalette } from "../components/CommandPalette";
-import { SearchPanel } from "../components/SearchPanel";
+import { CommandCenter, CommandProvider } from "../components/CommandCenter";
+import { SettingsPanel } from "../components/SettingsPanel";
 import { WorkspaceNavigation } from "../components/WorkspaceNavigation";
 import { createRuntimeServices, createShellRuntime } from "../runtime";
 import { SearchBridge } from "../search-bridge";
@@ -32,6 +32,7 @@ import { studio } from "../store";
 import {
   readRecentWorkspaces,
   rememberWorkspace,
+  workspaceTarget,
   RECENT_WORKSPACES_KEY,
 } from "./recent-workspaces";
 
@@ -85,9 +86,9 @@ function ShellContent() {
     }
   });
   useEffect(() => {
-    if (active === "home") return;
+    if (active === "home" || new URLSearchParams(location.searchStr).has("action")) return;
     setRecent((items) => rememberWorkspace(items, { appId: active, href, visitedAt: Date.now() }));
-  }, [active, href]);
+  }, [active, href, location.searchStr]);
   useEffect(() => {
     try {
       localStore.setItem(RECENT_WORKSPACES_KEY, JSON.stringify(recent));
@@ -101,8 +102,11 @@ function ShellContent() {
     blocked: () => (services === null ? "工作台尚未就绪，请稍后更新。" : null),
     save: async () => {},
   });
-  const [paletteOpen, setPaletteOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
+  const [surface, setSurface] = useState<"commands" | "search" | "settings" | null>(null);
+  const openPalette = () => setSurface("commands");
+  const openSearch = () => setSurface("search");
+  const openSettings = () => setSurface("settings");
+  const dismiss = () => setSurface(null);
   useLayoutEffect(() => {
     syncInstallMetadata(currentPwa ?? (active === "home" ? undefined : pwaForApp(active)));
   }, [active]);
@@ -117,19 +121,32 @@ function ShellContent() {
   // ⌘K 命令面板；Alt+0 主页 / Alt+数字 切 App（⌘+数字被浏览器标签页占用）
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.isComposing) return;
+      if (
+        event.defaultPrevented ||
+        event.isComposing ||
+        event.repeat ||
+        document.querySelector("dialog[open]:not(.studio-command-center)")
+      )
+        return;
+      const dismissLauncher = () =>
+        document
+          .querySelector<HTMLElement>(".studio-navigation-surface:popover-open")
+          ?.hidePopover();
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
-        setPaletteOpen((open) => !open);
+        dismissLauncher();
+        setSurface((current) => (current === "commands" ? null : "commands"));
         return;
       }
       if ((event.metaKey || event.ctrlKey) && event.shiftKey && event.key.toLowerCase() === "f") {
         event.preventDefault();
-        setSearchOpen((open) => !open);
+        dismissLauncher();
+        setSurface((current) => (current === "search" ? null : "search"));
         return;
       }
       if (event.altKey && event.code === "Digit0") {
         event.preventDefault();
+        dismiss();
         void navigate({ to: "/" });
         return;
       }
@@ -139,13 +156,14 @@ function ShellContent() {
         const app = LAUNCH_PAD_APPS[Number(event.code.slice(5)) - 1];
         if (app !== undefined) {
           event.preventDefault();
-          void navigate({ to: app.path });
+          dismiss();
+          if (app.id !== active) navigation.navigate(workspaceTarget(app, recent));
         }
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [navigate]);
+  }, [navigate, navigation, recent, active]);
 
   const openSearchDocument = (document: SearchDocument): void => {
     const route = document.route;
@@ -158,9 +176,7 @@ function ShellContent() {
   if (services === null) {
     return (
       <div className="flex h-full items-center justify-center">
-        <p className="font-mono text-xs text-faint">
-          runtime 初始化中…（scheduler · worker pool · opfs）
-        </p>
+        <p className="font-mono text-xs text-faint">正在打开 Folio…</p>
       </div>
     );
   }
@@ -172,61 +188,78 @@ function ShellContent() {
       <ResearchCaptureBridge enabled={!independent}>
         <SearchBridge services={services} />
         <PluginHost plugins={independent ? focusedPlugins : PLUGINS} />
-        <WorkspaceNavigation
-          active={active}
-          recent={recent}
-          onOpenPalette={() => setPaletteOpen(true)}
-          onOpenSearch={() => setSearchOpen(true)}
-        >
-          <div className={active === "home" ? "h-full min-h-0" : "hidden"}>
-            <Home active={active === "home"} recent={recent} />
-          </div>
-          {MANIFESTS.filter((app) => visited.includes(app.id)).map((app) => (
-            <div
-              key={app.id}
-              className={app.id === active ? "relative isolate h-full min-h-0" : "hidden"}
-            >
-              {independent && !canRunFocused(app) ? (
-                <div
-                  className="flex h-full flex-col items-center justify-center gap-4"
-                  role="alert"
-                >
-                  <p>此应用需要工作区写入权限。请关闭占用工作区的标签页后重新打开。</p>
-                  <button
-                    className="ui-btn ui-btn-primary"
-                    onClick={() => window.location.reload()}
-                  >
-                    重新打开
-                  </button>
-                  <button className="ui-btn" onClick={() => void navigate({ to: "/" })}>
-                    返回工作区
-                  </button>
-                </div>
-              ) : (
-                <WorkspaceErrorBoundary title={app.title}>
-                  <Suspense
-                    fallback={
-                      <div className="flex h-full items-center justify-center">
-                        <p className="font-mono text-xs text-faint">{app.title} 加载中…</p>
-                      </div>
-                    }
-                  >
-                    <RuntimeActivity active={app.id === active}>
-                      <app.component />
-                    </RuntimeActivity>
-                  </Suspense>
-                </WorkspaceErrorBoundary>
-              )}
+        <CommandProvider>
+          <WorkspaceNavigation
+            active={active}
+            recent={recent}
+            writable={!independent}
+            onOpenPalette={openPalette}
+            onOpenSearch={openSearch}
+            onSettings={openSettings}
+          >
+            <div className={active === "home" ? "h-full min-h-0" : "hidden"}>
+              <Home
+                active={active === "home"}
+                recent={recent}
+                onOpenPalette={openPalette}
+                writable={!independent}
+              />
             </div>
-          ))}
-        </WorkspaceNavigation>
-        <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
-        <SearchPanel
-          recent={recent}
-          open={searchOpen}
-          onOpenChange={setSearchOpen}
-          onNavigate={openSearchDocument}
-        />
+            {MANIFESTS.filter((app) => visited.includes(app.id)).map((app) => (
+              <div
+                key={app.id}
+                className={app.id === active ? "relative isolate h-full min-h-0" : "hidden"}
+              >
+                {independent && !canRunFocused(app) ? (
+                  <div
+                    className="flex h-full flex-col items-center justify-center gap-4"
+                    role="alert"
+                  >
+                    <p>此应用需要工作区写入权限。请关闭占用工作区的标签页后重新打开。</p>
+                    <button
+                      className="ui-btn ui-btn-primary"
+                      onClick={() => window.location.reload()}
+                    >
+                      重新打开
+                    </button>
+                    <button className="ui-btn" onClick={() => void navigate({ to: "/" })}>
+                      返回工作区
+                    </button>
+                  </div>
+                ) : (
+                  <WorkspaceErrorBoundary title={app.title}>
+                    <Suspense
+                      fallback={
+                        <div className="flex h-full items-center justify-center">
+                          <p className="font-mono text-xs text-faint">{app.title} 加载中…</p>
+                        </div>
+                      }
+                    >
+                      <RuntimeActivity active={app.id === active}>
+                        <app.component />
+                      </RuntimeActivity>
+                    </Suspense>
+                  </WorkspaceErrorBoundary>
+                )}
+              </div>
+            ))}
+          </WorkspaceNavigation>
+          <CommandCenter
+            mode={surface === "settings" ? null : surface}
+            active={active}
+            recent={recent}
+            onClose={dismiss}
+            onNavigate={openSearchDocument}
+            onSettings={openSettings}
+          />
+          <SettingsPanel
+            open={surface === "settings"}
+            active={active}
+            onClose={dismiss}
+            onOpenPalette={openPalette}
+            onOpenSearch={openSearch}
+          />
+        </CommandProvider>
       </ResearchCaptureBridge>
     </RuntimeProvider>
   );

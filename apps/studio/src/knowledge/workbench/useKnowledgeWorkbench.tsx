@@ -5,6 +5,7 @@ import {
   useUpdateParticipant,
   protectLocalData,
 } from "@folio/react";
+import { useCommandSource, useHasCommandCenter } from "../../components/commands/context";
 import { useCredential } from "../sync/useCredential";
 import { knowledgeCredentialId } from "../sync/credential";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
@@ -131,25 +132,43 @@ export function useKnowledgeWorkbench() {
   useEffect(() => {
     if (ready && notes.length > 0) void protectLocalData();
   }, [ready, notes.length]);
-  const shortcutHandled = useRef(false);
+  const request = useRouterState({
+    select: (s) => (s.location.search as { action?: string }).action,
+  });
+  const handled = useRef<string | undefined>(undefined);
   useEffect(() => {
-    if (
-      !ready ||
-      shortcutHandled.current ||
-      new URLSearchParams(location.search).get("action") !== "new"
-    )
+    if (!active || !request) {
+      handled.current = undefined;
       return;
-    shortcutHandled.current = true;
-    void (async () => {
-      await editor.current?.flush();
-      const id = await createKnowledgeActions(
-        store,
-        workspaceServices(services).research,
-        async () => {},
-      ).create(null);
-      await navigate({ to: KNOWLEDGE_PATH, search: { note: id }, replace: true });
-    })().catch((reason) => setError(String(reason)));
-  }, [ready, store, services, navigate]);
+    }
+    if (!ready || handled.current === request) return;
+    handled.current = request;
+    const finish = (note?: string) =>
+      navigate({ to: KNOWLEDGE_PATH, search: note ? { note } : {}, replace: true });
+    if (request === "sync" || request === "restore") {
+      setPanel(request);
+      void finish(selectedId);
+    } else if (request === "new") {
+      setAtHome(false);
+      setCreation({ title: "" });
+      void (async () => {
+        await editor.current?.flush();
+        const id = await createKnowledgeActions(
+          store,
+          workspaceServices(services).research,
+          async () => {},
+        ).create(null);
+        if (handled.current === request) {
+          await finish(id);
+          setCreation((current) => current && { ...current, id });
+        } else setCreation(null);
+      })().catch((reason) => {
+        setCreation(null);
+        setError(String(reason));
+        if (handled.current === request) void finish(selectedId);
+      });
+    }
+  }, [active, request, selectedId, ready, store, services, navigate]);
   const note =
     selectedId && Object.hasOwn(state.notes, selectedId)
       ? state.notes[selectedId]
@@ -202,6 +221,7 @@ export function useKnowledgeWorkbench() {
       live = false;
     };
   }, [store]);
+  const embedded = useHasCommandCenter();
   useEffect(() => {
     if (!active || !ready) return;
     const key = (event: KeyboardEvent) => {
@@ -268,8 +288,10 @@ export function useKnowledgeWorkbench() {
         setSwitcher(null);
         return;
       }
+      // In the full workspace Ctrl+K belongs to the shared center. Ctrl+O and
+      // the standalone Notes app retain the dedicated note picker and preview.
+      if (pressed === "k" && embedded) return;
       if (!document.querySelector("dialog[open]")) {
-        // 捕获阶段先于外壳的 ⌘K 全局面板：知识库内 ⌘/Ctrl+K 打开笔记命令面板。
         event.preventDefault();
         event.stopPropagation();
         setSwitcher({ query: "" });
@@ -277,7 +299,7 @@ export function useKnowledgeWorkbench() {
     };
     window.addEventListener("keydown", key, { capture: true });
     return () => window.removeEventListener("keydown", key, { capture: true });
-  }, [active, ready, focusMode, mobile, drawer, treeEdit, treeMenu]);
+  }, [active, ready, focusMode, mobile, drawer, treeEdit, treeMenu, embedded]);
   const relations = useRelations(state.notes);
   const library = useLibrary(notes, state.notes, workbench.state);
   const { query, collection, setQuery, setView, setTag } = library;
@@ -605,6 +627,7 @@ export function useKnowledgeWorkbench() {
     importMarkdown: () => input.current?.click(),
   });
 
+  useCommandSource("knowledge", active && ready, paletteActions, setError);
   return {
     draftStatus,
     setDraftStatus,

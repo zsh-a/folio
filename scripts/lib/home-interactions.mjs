@@ -43,9 +43,22 @@ export async function verifyHomeInteractions(page) {
   const lastCommand = (await palette.locator("[data-command-index]").count()) - 1;
   assert(lastCommand > 0);
   for (let index = 0; index < lastCommand; index++) await page.keyboard.press("ArrowDown");
-  await selectedIsVisible(palette.locator(".max-h-64"), `[data-command-index="${lastCommand}"]`);
+  await selectedIsVisible(
+    palette.locator(".command-center-list"),
+    `[data-command-index="${lastCommand}"]`,
+  );
   assert.equal(await palette.locator('[data-command-id="blake3"]').count(), 0);
-  await page.keyboard.insertText("no-such-command");
+  const commandQuery = palette.getByRole("textbox", { name: "搜索命令" });
+  await commandQuery.fill(">阅读");
+  await palette.locator('[data-command-id="go-reader"]').waitFor();
+  assert.equal(await palette.locator('[role="option"]').count(), 0);
+  await commandQuery.fill("@应用 阅读");
+  await palette
+    .getByRole("option", { name: /阅读器/u })
+    .first()
+    .waitFor();
+  assert.equal(await palette.locator("[data-command-id]").count(), 0);
+  await commandQuery.fill("no-such-command");
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
   assert(await palette.isVisible(), "Enter with no result keeps the query editable");

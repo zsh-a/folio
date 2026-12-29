@@ -1,4 +1,4 @@
-import { openTopBar } from "./lib/topbar.mjs";
+import { openTopBar, openWorkspaceOptions } from "./lib/topbar.mjs";
 /* Production-only checks: independent identities, real Chromium installation,
  * scope ownership, and cold offline starts for every registered PWA. */
 import assert from "node:assert/strict";
@@ -56,7 +56,7 @@ await new Promise((done) => server.listen(0, "127.0.0.1", done));
 const origin = `http://127.0.0.1:${server.address().port}`;
 const browser = await chromium.launch({ channel: "chromium" });
 const selectors = {
-  workspace: ".home-app-card",
+  workspace: ".studio-home",
   studio: ".studio-dock-shell",
   reader: ".reader-workspace",
   knowledge: ".knowledge-app",
@@ -223,9 +223,9 @@ try {
   await page.goto(`${origin}/pwa/media/`);
   await page.locator(".media-studio").waitFor();
   await openTopBar(page);
-  await page.getByRole("button", { name: "返回工作区主页", exact: true }).click();
+  await page.getByRole("link", { name: "工作区主页", exact: true }).click();
   await page.waitForURL(`${origin}/`);
-  await page.locator(".home-app-card").first().waitFor();
+  await page.locator(".studio-home").first().waitFor();
   assert.equal(await page.locator('link[rel="manifest"]').count(), 0);
   // A direct deep link can initially receive the deployment's generic SPA
   // fallback; bootstrap must still select the workspace's scoped registration.
@@ -240,8 +240,8 @@ try {
     await page.locator('link[rel="manifest"]').getAttribute("href"),
     "/pwa/workspace/manifest.webmanifest",
   );
-  await openTopBar(page);
-  await page.getByRole("button", { name: "工作区选项", exact: true }).click();
+  const settings = await openWorkspaceOptions(page);
+  await settings.getByRole("tab", { name: "关于 Folio", exact: true }).click();
   assert.equal(await page.getByRole("button", { name: "安装工作区", exact: true }).count(), 1);
   await context.close();
   console.log("PASS: workspace offline shell, shared data and scoped navigation");

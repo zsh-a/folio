@@ -1,50 +1,69 @@
-/* 主题选择器：原生 select + --h-control-lg 触控区。 */
-/* 断点桥接：@media 条件里的 theme(--bp-*) 需要本文件编译域内有 @theme。 */
-@import "@folio/react/tokens.css";
-
 .studio-theme-picker {
-  position: relative;
-  display: flex;
-  align-items: center;
-  flex-shrink: 0;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  color: var(--color-muted);
-}
-
-.studio-theme-picker > svg {
-  position: absolute;
-  left: var(--space-3);
-  pointer-events: none;
-}
-
-.studio-theme-picker select {
-  flex: 1;
   min-width: 0;
-  min-height: var(--h-control-lg);
-  padding: 0 var(--space-2) 0 var(--space-8);
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+.studio-theme-picker legend {
+  padding: 0;
+  font-weight: 550;
+}
+.studio-theme-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+.studio-theme-options label {
+  cursor: pointer;
+}
+.studio-theme-sample {
+  display: grid;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  color: inherit;
-  font: inherit;
-  font-size: var(--text-sm);
-  cursor: pointer;
-  transition: border-color var(--duration-fast) var(--ease-standard);
+  overflow: hidden;
 }
-
-.studio-theme-picker select:hover {
+.studio-theme-sample svg {
+  grid-area: 1 / 1;
+  width: 100%;
+  fill: currentColor;
+}
+.studio-theme-sample svg[data-sample="light"] {
+  --sample-paper: color-mix(in srgb, white 98%, var(--color-primary));
+  --sample-ink: color-mix(in srgb, var(--color-primary) 75%, black);
+  color: color-mix(in srgb, var(--color-primary) 30%, black);
+}
+.studio-theme-sample svg[data-sample="dark"] {
+  --sample-paper: color-mix(in srgb, var(--color-primary) 20%, black);
+  --sample-ink: color-mix(in srgb, var(--color-primary) 50%, white);
+  color: white;
+}
+.studio-theme-sample svg + svg {
+  clip-path: polygon(62% 0, 100% 0, 100% 100%, 38% 100%);
+}
+.studio-theme-options label:hover .studio-theme-sample {
   border-color: var(--color-border-strong);
 }
-
-.studio-theme-error {
-  flex-basis: 100%;
-  margin: 0;
-  padding: var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-floating);
-  color: var(--color-amber);
+.studio-theme-options label:has(:checked) .studio-theme-sample {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 1px var(--color-accent);
+}
+.studio-theme-label {
+  min-height: var(--h-hit-target);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-2);
   font-size: var(--text-sm);
+}
+.studio-theme-label input {
+  margin: 0;
+  accent-color: var(--color-primary);
+}
+.studio-theme-options label:has(:checked) .studio-theme-label {
+  color: var(--color-accent);
+  font-weight: 600;
+}
+.studio-theme-error {
+  color: var(--color-amber);
 }

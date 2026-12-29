@@ -52,24 +52,16 @@ async function noHScroll(label) {
 }
 
 async function topbarFits(label) {
-  const wasOpen = await page.locator(".studio-topbar").isVisible();
-  await openTopBar(page);
-  const bar = await page.evaluate(() => {
-    const el = document.querySelector(".studio-topbar");
-    const style = getComputedStyle(el);
-    return {
-      scrollWidth: el.scrollWidth,
-      clientWidth: el.clientWidth,
-      height: el.getBoundingClientRect().height,
-      maxHeight: parseFloat(style.getPropertyValue("--h-topbar")) + parseFloat(style.paddingTop),
-    };
-  });
-  assert(
-    bar.scrollWidth <= bar.clientWidth + 1,
-    `${label}: 顶栏横向溢出 scrollWidth=${bar.scrollWidth} > clientWidth=${bar.clientWidth}`,
-  );
-  assert(bar.height <= bar.maxHeight + 1, `${label}: 工具栏必须保持单行（${bar.height}px）`);
-  if (!wasOpen) await closeTopBar(page);
+  const bar = await openTopBar(page);
+  const bounds = await bar.evaluate((el) => ({
+    width: el.scrollWidth,
+    available: el.clientWidth,
+    height: el.getBoundingClientRect().height,
+    viewport: innerHeight,
+  }));
+  assert(bounds.width <= bounds.available + 1, label + ": navigation horizontal overflow");
+  assert(bounds.height <= bounds.viewport + 1, label + ": navigation vertical overflow");
+  await closeTopBar(page);
 }
 
 function parseDurationMs(value) {
@@ -149,7 +141,7 @@ await group("1. 320px reflow（WCAG 1.4.10，禁双向滚动）", async () => {
 
   // 单行工具栏的次要操作仍可达，面板在矮窗内独立滚动。
   const options = await openWorkspaceOptions(page);
-  assert(await options.getByRole("combobox", { name: "外观主题" }).isVisible());
+  assert(await options.getByRole("radio", { name: "浅色", exact: true }).isVisible());
   const optionsBox = await options.boundingBox();
   assert(
     optionsBox &&
@@ -163,7 +155,7 @@ await group("1. 320px reflow（WCAG 1.4.10，禁双向滚动）", async () => {
   await page.getByRole("dialog", { name: "命令面板", exact: true }).waitFor({ state: "hidden" });
   assert(
     await page
-      .getByRole("button", { name: "工作区选项", exact: true })
+      .getByRole("button", { name: "展开工作区导航", exact: true })
       .evaluate((el) => el === document.activeElement),
   );
 

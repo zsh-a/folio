@@ -357,7 +357,7 @@
 }
 .macro-toast {
   position: fixed;
-  bottom: max(var(--space-6), env(safe-area-inset-bottom));
+  bottom: calc(var(--workspace-bottom, 0px) + max(var(--space-6), env(safe-area-inset-bottom)));
   left: 50%;
   transform: translateX(-50%);
   z-index: var(--layer-toast);

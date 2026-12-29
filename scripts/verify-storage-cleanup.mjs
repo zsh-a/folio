@@ -11,12 +11,14 @@ page.on("pageerror", (error) => fail(`pageerror: ${error.message}`));
 
 await page.goto(base, { waitUntil: "networkidle" });
 await page.waitForTimeout(1_500);
-// 顶栏遥测收纳为状态点 + 浮层：展开后容量状态与刷新入口可见。
+// Storage shows real artifact usage with an explicit refresh action.
 await openWorkspaceOptions(page);
-await page.locator(".studio-status-trigger").click();
+await page.getByRole("tab", { name: "存储与运行", exact: true }).click();
 await page.getByRole("button", { name: "刷新本地 Artifact 容量" }).waitFor();
-const body = await page.locator("body").innerText();
-if (!/(objects|scanning storage)/u.test(body)) fail("顶栏遥测浮层未显示本地存储状态");
+await page
+  .getByRole("tabpanel", { name: "存储与运行", exact: true })
+  .getByText(/个对象/u)
+  .waitFor();
 await page.keyboard.press("Escape");
 await page.keyboard.press("Escape");
 await openStudioPanel(page, "存储");

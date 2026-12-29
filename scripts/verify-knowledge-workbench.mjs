@@ -51,7 +51,7 @@ async function source(on) {
     on ? "on" : null,
   );
 }
-// 命令面板：Ctrl/Cmd+K 与 Ctrl/Cmd+O 都能打开；操作入口在最后一个分组。
+// 专用笔记选择器：Ctrl/Cmd+O 打开；操作入口在最后一个分组。
 async function openPalette() {
   await page.keyboard.press("Control+o");
   await palette().waitFor({ state: "visible" });
@@ -203,9 +203,16 @@ try {
   await tab("Alpha");
   // 命令面板：两个快捷键都可用；IME 确认（Enter + isComposing）不得新建笔记。
   await page.keyboard.press("Control+k");
-  await palette().waitFor({ state: "visible" });
+  const center = page.locator("dialog.studio-command-center");
+  await center.waitFor({ state: "visible" });
+  assert.equal(await palette().isVisible(), false);
+  const commandQuery = center.getByRole("textbox", { name: "搜索命令" });
+  await commandQuery.fill(">新建笔记");
+  await center.locator('[data-command-id="knowledge:new"]').waitFor();
+  await commandQuery.fill("@笔记 Alpha");
+  await center.getByRole("option").filter({ hasText: "Alpha" }).first().waitFor();
   await page.keyboard.press("Escape");
-  await palette().waitFor({ state: "hidden" });
+  await center.waitFor({ state: "hidden" });
   await openPalette();
   await palette().getByLabel("搜索笔记或操作").fill("New from switcher");
   await palette().getByText("创建「New from switcher」", { exact: true }).waitFor();

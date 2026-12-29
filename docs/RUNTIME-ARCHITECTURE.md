@@ -22,7 +22,7 @@ Studio Shell
 
 `@folio/core` 定义框架无关的 `RuntimeServices`、`RuntimeSession` 和 `RuntimeHost`。`@folio/runtime-browser` 提供唯一的浏览器计算会话组装入口 `createBrowserRuntime`，负责构造服务、初始化失败回收和幂等关闭。
 
-领域会话的存储隔离与宿主的全局调度预算是两个独立维度。Media、Manga 嵌入 Studio 时继承宿主资源管理器；独立启动时创建自己的 Host。顶栏状态点浮层（运行时/存储明细）的容量汇总覆盖当前 Host 注册的计算会话，而不是只观察 Studio 的 ArtifactStore。Manga 的独立 Worker 与宿主使用同一组领域 handlers，模型回调和项目保存队列在元数据库关闭前退出。
+领域会话的存储隔离与宿主的全局调度预算是两个独立维度。Media、Manga 嵌入 Studio 时继承宿主资源管理器；独立启动时创建自己的 Host。设置中「存储与运行」的容量汇总覆盖当前 Host 注册的计算会话，而不是只观察 Studio 的 ArtifactStore。Manga 的独立 Worker 与宿主使用同一组领域 handlers，模型回调和项目保存队列在元数据库关闭前退出。
 
 Market、Media、Manga、DocGen、Diagram 的独立 PWA 使用轻量 Shell：不打开 Studio SQLite，也不申请 Studio 写锁；只为当前 App 注册插件，共享的交接文件通过 ArtifactStore 读取。Reader 保留专用启动入口。Workspace、Studio、Notes、Data、Documents 仍属于共同的 Studio 工作区，持有同一单写者租约；这是共享文件列表和血缘的明确边界。独立 PWA 导航到其他 App 时，Router 跳转到浏览器工作区入口，按对应入口启动所需服务。
 
@@ -89,7 +89,7 @@ SQLite 当前仍使用内存数据库与整库快照。并发 persist 在导出�
 
 Media 在自身数据初始化完成后发布搜索文档；宿主不导入它们的内部 store，也不解释字幕对象结构。领域应用通过共享的 SearchIndex 契约贡献内容。
 
-顶栏和启动台读取通用运行数量投影。Media、Manga 通过 `usePublishRunningCount` 主动上报，宿主不依赖其 store 或领域状态结构。
+应用导航和首页读取通用运行数量投影。Media、Manga 通过 `usePublishRunningCount` 主动上报，宿主不依赖其 store 或领域状态结构。
 
 `RuntimeActivity` 单独表达当前应用是否激活。隐藏应用仍可保留组件状态和后台计算，Market 自动轮询则在应用隐藏时暂停。活动状态不会隐式取消计算任务。
 

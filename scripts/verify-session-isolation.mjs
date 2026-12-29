@@ -32,7 +32,7 @@ try {
   await manga.getByRole("button", { name: "翻译当前页", exact: true }).waitFor();
   await manga.waitForFunction(() => !document.querySelector(".manga-runtime-alert"));
   assert.deepEqual(await held(market), [], "focused PWAs must not own Studio metadata");
-  const workspace = await create("/pwa/workspace/", ".home-app-card");
+  const workspace = await create("/pwa/workspace/", ".studio-home");
   assert.deepEqual(await held(workspace), studioLocks, "workspace protects both generations");
   const diagram = await create("/diagram", ".diagram-app");
   assert.deepEqual(await held(workspace), studioLocks, "one writer per project");

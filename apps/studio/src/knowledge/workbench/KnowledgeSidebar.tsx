@@ -159,7 +159,7 @@ export function KnowledgeSidebar({ controller }: { controller: KnowledgeWorkbenc
           }}
         >
           <Search size={16} />
-          全库搜索<kbd>{/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl K"}</kbd>
+          全库搜索<kbd>{/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ O" : "Ctrl O"}</kbd>
         </button>
       </div>
       <ResourceHeader

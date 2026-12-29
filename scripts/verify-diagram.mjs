@@ -88,7 +88,7 @@ try {
   await page.goto(`${origin}/diagram`, { waitUntil: "networkidle" });
   await page.getByRole("button", { name: "系统架构", exact: false }).waitFor();
   assert.equal((await page.locator(".ui-app-toolbar").boundingBox()).y, 0);
-  assert.equal(await page.locator(".studio-topbar").isVisible(), false);
+  assert.equal(await page.locator(".studio-navigation-surface").isVisible(), false);
   await page.screenshot({ path: `${shots}/diagram-welcome.png` });
   await page.getByRole("button", { name: "系统架构", exact: false }).click();
   await page.locator(".excalidraw").waitFor();
@@ -266,7 +266,7 @@ try {
   assert.equal(await page.getByLabel("图表名称").inputValue(), "其他窗口保存");
 
   await openWorkspaceOptions(page);
-  await page.getByRole("combobox", { name: "外观主题", exact: true }).selectOption("dark");
+  await page.getByRole("radio", { name: "深色", exact: true }).check();
   await page.keyboard.press("Escape");
   await closeTopBar(page);
   await page.locator(".excalidraw.theme--dark").waitFor();
@@ -339,7 +339,7 @@ try {
   await page.getByRole("dialog", { name: "我的图表", exact: true }).waitFor({ state: "hidden" });
 
   await page.keyboard.press("Alt+0");
-  await page.locator(".home-app-card").first().waitFor();
+  await page.locator(".studio-home").waitFor();
   await page.keyboard.press("Control+k");
   const palette = page.getByRole("dialog", { name: "命令面板", exact: true });
   await palette.getByRole("button", { name: /^打开 个人知识库/ }).click();

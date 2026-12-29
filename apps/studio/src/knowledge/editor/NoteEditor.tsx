@@ -29,11 +29,7 @@ import { useNoteDraft } from "./useNoteDraft";
 import { useViewPosition } from "./useOutlineFollow";
 import { NoteRename } from "./NoteRename";
 import type { LiveRename } from "./liveRename";
-import {
-  decodeReadingSettings,
-  READING_SETTINGS_KEY,
-  type ReadingSettings,
-} from "./readingSettings";
+import { useReadingSettings } from "./useReadingSettings";
 import {
   Button,
   IconButton,
@@ -144,9 +140,7 @@ export function NoteEditor({
       }
     }
   }
-  const [settings, setSettings] = useState<ReadingSettings>(() =>
-    decodeReadingSettings(localStore.getItem(READING_SETTINGS_KEY)),
-  );
+  const { settings, updateSettings, error: settingsError } = useReadingSettings();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuId = useId();
   const menuAnchor = `--writing-menu-${menuId.replaceAll(/[^a-zA-Z0-9]/g, "")}`;
@@ -239,18 +233,6 @@ export function NoteEditor({
       document.removeEventListener("keydown", escape);
     };
   }, [menuOpen]);
-
-  function updateSettings(patch: Partial<ReadingSettings>) {
-    setSettings((current) => {
-      const next = { ...current, ...patch };
-      try {
-        localStore.setItem(READING_SETTINGS_KEY, JSON.stringify({ version: 1, ...next }));
-      } catch {
-        /* 存储受限时设置只在本次会话生效。 */
-      }
-      return next;
-    });
-  }
 
   const templates = notes.filter(
     (item) => item.id !== note.id && item.tags.some((tag) => tag === "模板" || tag === "template"),
@@ -473,6 +455,11 @@ export function NoteEditor({
                     ))}
                   </div>
                 </div>
+                {settingsError && (
+                  <p role="status" className="knowledge-hint">
+                    {settingsError}
+                  </p>
+                )}
                 {appearance.error && (
                   <p role="status" className="knowledge-hint">
                     {appearance.error}

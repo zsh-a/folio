@@ -220,7 +220,7 @@ try {
   assert.equal(await studio.getByLabel("应用更新", { exact: true }).count(), 1);
   await studio.getByRole("button", { name: "稍后", exact: true }).click();
   await studio.getByRole("button", { name: "新版本可用 ↗", exact: true }).click();
-  await studio.locator(".home-app-card").filter({ hasText: "个人知识库" }).click();
+  await studio.locator('.workspace-rail [data-rail-app="knowledge"]').click();
   await studio.getByRole("button", { name: "立即更新", exact: true }).waitFor();
   await studio.getByRole("button", { name: "新建笔记", exact: true }).click();
   await studio.getByLabel("笔记标题", { exact: true }).fill("更新后保留的笔记");

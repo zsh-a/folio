@@ -150,7 +150,7 @@
 .research-toast {
   position: fixed;
   z-index: var(--layer-toast);
-  bottom: var(--space-5);
+  bottom: calc(var(--workspace-bottom, 0px) + var(--space-5));
   left: 50%;
   transform: translateX(-50%);
   width: max-content;

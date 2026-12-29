@@ -1,15 +1,22 @@
-/** Reveal the overlay navigation in apps; home already has an inline toolbar. */
+/** The desktop rail exposes global actions directly. Narrow and focused views use More. */
 export async function openTopBar(page) {
-  const bar = page.locator(".studio-topbar");
-  await bar.waitFor({ state: "attached" });
-  if (!(await bar.isVisible()))
-    await page.getByRole("button", { name: "展开工作区导航", exact: true }).click();
-  await bar.waitFor();
-  return bar;
+  const rail = page.locator(".workspace-rail");
+  const launcher = page.locator(".studio-navigation-surface");
+  await launcher.waitFor({ state: "attached" });
+  if (await launcher.isVisible()) return launcher;
+  if (await rail.getByRole("button", { name: "打开全局搜索", exact: true }).isVisible())
+    return rail;
+  // A focused writing surface makes room for the software keyboard.
+  await page.evaluate(() => document.activeElement?.blur());
+  await page.getByRole("button", { name: "展开工作区导航", exact: true }).click();
+  await launcher.waitFor();
+  return launcher;
 }
 
-/** Return to the app's unobstructed toolbar after using global navigation. */
 export async function closeTopBar(page) {
+  const settings = page.locator("dialog.studio-settings[open]");
+  if (await settings.isVisible())
+    await settings.getByRole("button", { name: "关闭设置", exact: true }).click();
   const collapse = page.getByRole("button", { name: "收起工作区导航", exact: true });
   if (await collapse.isVisible()) {
     await collapse.click();
@@ -17,27 +24,23 @@ export async function closeTopBar(page) {
   }
 }
 
-/** Open the shared options surface through its visible toolbar entry. */
 export async function openWorkspaceOptions(page) {
-  await openTopBar(page);
-  const panel = page.locator(".studio-options-popover");
-  if (!(await panel.evaluate((element) => element.matches(":popover-open"))))
-    await page.getByRole("button", { name: "工作区选项", exact: true }).click();
+  const panel = page.locator("dialog.studio-settings[open]");
+  if (!(await panel.isVisible())) {
+    const nav = await openTopBar(page);
+    await nav.getByRole("button", { name: "工作区选项", exact: true }).click();
+  }
   await panel.waitFor();
   return panel;
 }
 
-/** Run a named command without depending on the launch pad's numeric order. */
 export async function runWorkspaceCommand(page, title) {
   const palette = page.locator(".studio-command-palette");
   if (!(await palette.isVisible())) {
-    // Apps can own Ctrl+K (Knowledge opens its note switcher). Use the global
-    // options entry so navigation is independent of focus and app shortcuts.
-    const options = await openWorkspaceOptions(page);
-    await options.getByRole("button", { name: "打开命令面板", exact: true }).click();
+    await closeTopBar(page);
+    await page.keyboard.press("Control+k");
   }
-  await palette.getByRole("textbox", { name: "搜索命令", exact: true }).fill(title);
+  await palette.getByRole("textbox", { name: "搜索命令", exact: true }).fill("> " + title);
   await palette.locator("[data-command-id]").click();
   await palette.waitFor({ state: "hidden" });
-  await closeTopBar(page);
 }

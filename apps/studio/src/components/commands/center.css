@@ -1,0 +1,244 @@
+/* Keep the query anchored while the result set changes. The collections view
+   has its own document layout and uses the width of the reading column. */
+dialog.studio-command-center {
+  max-width: min(660px, calc(100vw - var(--space-6)));
+  border-color: var(--color-border);
+  overflow: hidden;
+}
+@media (width > 40em) and (height >= 500px) {
+  dialog.studio-command-center:not(.is-research) {
+    margin-top: max(var(--space-8), calc((100dvh - 620px) / 2));
+  }
+}
+dialog.studio-command-center.is-research {
+  max-width: min(var(--content-max), calc(100vw - var(--space-6)));
+}
+dialog.studio-command-center::backdrop {
+  backdrop-filter: none;
+  background: color-mix(in srgb, var(--color-scrim) 76%, transparent);
+}
+.studio-command-center > .ui-dialog-frame {
+  display: block;
+}
+.studio-command-center > .ui-dialog-frame > .ui-dialog-head {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  padding: 0;
+  border: 0;
+  z-index: var(--layer-tip);
+}
+.studio-command-center > .ui-dialog-frame > .ui-dialog-head .ui-dialog-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.studio-command-center > .ui-dialog-frame > .ui-dialog-body {
+  max-height: var(--h-overlay-max);
+  padding: 0;
+}
+.studio-command-center:not(.is-research) > .ui-dialog-frame > .ui-dialog-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.studio-command-center > .ui-dialog-frame > .ui-dialog-body > :not(.command-center-list) {
+  flex-shrink: 0;
+}
+.command-center-field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: calc(var(--h-hit-target) + var(--space-3));
+  color: var(--color-muted);
+  padding: var(--space-2) calc(var(--h-hit-target) + var(--space-4)) var(--space-2) var(--space-5);
+}
+.command-center-field:focus-within {
+  color: var(--color-accent);
+}
+.command-center-field input {
+  min-width: 0;
+  flex: 1;
+  font: inherit;
+  font-size: var(--text-lg);
+  color: var(--color-text);
+  caret-color: var(--color-accent);
+  background: none;
+  border: none;
+  outline: 0;
+  min-height: var(--h-control-lg);
+}
+.command-center-field input:focus-visible {
+  outline: none;
+}
+.command-center-field input::placeholder {
+  color: var(--color-faint);
+}
+.command-center-modes {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-3) var(--space-2);
+  overflow-x: auto;
+  scrollbar-width: thin;
+  border-bottom: 1px solid var(--color-border);
+}
+.is-research .command-center-modes {
+  padding: var(--space-3) calc(var(--h-hit-target) + var(--space-2)) var(--space-3) var(--space-3);
+}
+.command-center-modes button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding-inline: var(--space-2);
+  min-height: var(--h-menu-row);
+  flex-shrink: 0;
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.command-center-modes button:hover {
+  background: var(--color-overlay);
+}
+.command-center-modes button[aria-pressed="true"] {
+  background: var(--color-accent-dim);
+  color: var(--color-accent);
+}
+.command-center-list.studio-search-results {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-2);
+  scrollbar-width: thin;
+  max-height: min(50dvh, 400px);
+  min-height: var(--h-hit-target);
+  scroll-padding-block: var(--space-2);
+}
+.command-center-row {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--h-hit-target);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: left;
+  color: var(--color-text);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  transition: background-color var(--duration-fast) var(--ease-standard);
+  cursor: pointer;
+}
+.command-center-row[data-selected="true"] {
+  background: var(--color-accent-dim);
+}
+.command-center-row[data-selected="true"] :is(.command-center-icon, .command-center-enter) {
+  color: var(--color-accent);
+}
+.command-center-row:focus-visible {
+  outline-offset: -2px;
+}
+.command-center-icon,
+.command-center-enter {
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--color-muted);
+}
+.command-center-enter {
+  opacity: 0;
+}
+.command-center-row:is([data-selected="true"], :focus-visible) .command-center-enter {
+  opacity: 1;
+}
+.command-center-copy {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.command-center-title,
+.command-center-subtitle,
+.command-center-hint {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.command-center-title {
+  font-size: var(--text-base);
+  font-weight: 500;
+}
+.command-center-group,
+.command-center-hint,
+.command-center-subtitle,
+.command-center-status {
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+.command-center-hint {
+  max-width: 36%;
+}
+.command-center-group {
+  padding: var(--space-3) var(--space-3) var(--space-1);
+  font-weight: 500;
+}
+.command-center-list > div:first-child .command-center-group {
+  padding-top: var(--space-1);
+}
+.command-center-status {
+  border-top: 1px solid var(--color-border);
+  background: var(--color-sidebar);
+  display: flex;
+  gap: var(--space-2);
+  justify-content: space-between;
+  padding: var(--space-2) var(--space-5);
+}
+.command-center-empty {
+  padding: var(--space-8) var(--space-4);
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  color: var(--color-muted);
+  text-align: center;
+}
+.command-center-empty small {
+  font-size: var(--text-sm);
+}
+@media (pointer: coarse), (width <= 45em) {
+  .command-center-modes button,
+  .studio-command-center .studio-search-filter,
+  .studio-command-center .studio-command-row {
+    min-height: var(--h-hit-target);
+  }
+  .command-center-status,
+  .command-center-enter {
+    display: none;
+  }
+  .command-center-row {
+    gap: var(--space-2);
+    padding-inline: var(--space-2);
+  }
+}
+@media (width <= 40em) {
+  dialog.studio-command-center {
+    margin-top: max(var(--space-2), env(safe-area-inset-top));
+    max-width: calc(100vw - var(--space-4));
+  }
+  .command-center-field {
+    padding-inline-start: var(--space-4);
+  }
+  .command-center-modes {
+    gap: 0;
+    padding-inline-start: var(--space-2);
+  }
+}
+@media (height < 500px) {
+  .command-center-status {
+    display: none;
+  }
+  .studio-command-center .command-center-list {
+    height: auto;
+    min-height: calc(2 * var(--h-hit-target));
+  }
+}

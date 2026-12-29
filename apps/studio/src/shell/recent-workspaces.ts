@@ -39,7 +39,13 @@ export function readRecentWorkspaces(
         if (!value || typeof value !== "object") return false;
         const { appId, href, visitedAt } = value;
         const app = apps.find((item) => item.id === appId);
-        if (!app || typeof href !== "string" || !Number.isFinite(visitedAt) || visitedAt <= 0)
+        if (
+          !app ||
+          typeof href !== "string" ||
+          !Number.isFinite(visitedAt) ||
+          visitedAt <= 0 ||
+          !Number.isFinite(new Date(visitedAt).getTime())
+        )
           return false;
         let url: URL;
         try {
@@ -50,6 +56,7 @@ export function readRecentWorkspaces(
         if (
           !href.startsWith("/") ||
           url.origin !== "https://workspace.invalid" ||
+          url.searchParams.has("action") ||
           (url.pathname !== app.path && !url.pathname.startsWith(`${app.path}/`)) ||
           seen.has(identity(appId, href))
         )
@@ -62,6 +69,11 @@ export function readRecentWorkspaces(
   } catch {
     return [];
   }
+}
+
+/** Switching apps resumes a resource, never a transient creation or settings action. */
+export function workspaceTarget(app: AppDefinition, recent: readonly RecentWorkspace[]) {
+  return recent.find((entry) => entry.appId === app.id)?.href ?? app.path;
 }
 
 export function rememberWorkspace(

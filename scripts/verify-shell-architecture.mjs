@@ -21,7 +21,7 @@ try {
   const theme = () =>
     page.evaluate(() => {
       const body = getComputedStyle(document.body);
-      const topbar = getComputedStyle(document.querySelector(".studio-topbar"));
+      const topbar = getComputedStyle(document.querySelector(".workspace-rail"));
       return {
         background: body.backgroundColor,
         font: body.fontFamily,

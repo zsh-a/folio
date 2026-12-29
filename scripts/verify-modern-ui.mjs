@@ -19,6 +19,7 @@ async function modalGeometry(modal) {
       height: rect.height,
       viewportWidth: innerWidth,
       viewportHeight: innerHeight,
+      center: element.classList.contains("studio-command-center"),
       drawer: element.classList.contains("ui-dialog-drawer"),
       sheet:
         innerHeight < 500 || (element.classList.contains("ui-dialog-sheet") && innerWidth <= 640),
@@ -36,7 +37,15 @@ async function modalGeometry(modal) {
       Math.abs(x + width / 2 - viewportWidth / 2) < 2,
       `modal centers horizontally: ${detail}`,
     );
-    if (sheet) {
+    if (geometry.center && viewportHeight >= 500) {
+      // A fixed search origin keeps the input still as the result list expands.
+      const anchor = viewportWidth <= 640 ? 8 : Math.max(40, (viewportHeight - 620) / 2);
+      assert(Math.abs(y - anchor) < 2, `command input stays anchored: ${detail}`);
+      const input = modal.getByRole("textbox").first();
+      const top = (await input.boundingBox()).y;
+      await input.fill("no-such-app-1234");
+      assert(Math.abs((await input.boundingBox()).y - top) < 2, "query jumped after filtering");
+    } else if (sheet) {
       assert(Math.abs(y + height - viewportHeight) < 2, `sheet aligns bottom: ${detail}`);
     } else {
       assert(
@@ -83,7 +92,7 @@ async function modalContract(page, triggerLabel, dialogLabel) {
     ),
     `${dialogLabel}: backward focus loop`,
   );
-  await page.locator("[data-workspace-trigger]").evaluate((el) => el.focus());
+  await page.locator('[aria-label="展开工作区导航"]').evaluate((el) => el.focus());
   assert(
     await modal.evaluate((el) => el.contains(document.activeElement)),
     `${dialogLabel}: inert background`,
@@ -276,7 +285,9 @@ try {
   await visit(page, "documents", ".document-header");
   for (const theme of ["light", "dark"]) {
     await page.evaluate((value) => (document.documentElement.dataset.theme = value), theme);
-    const contrast = await page.locator(".document-header-button").evaluate((button) => {
+    const contrast = await page.locator(".document-header-button").evaluate(async (button) => {
+      // Compare the actual theme colors, not an intermediate cross-fade frame.
+      await Promise.all(button.getAnimations().map((animation) => animation.finished));
       const style = getComputedStyle(button);
       const luminance = (color) =>
         color

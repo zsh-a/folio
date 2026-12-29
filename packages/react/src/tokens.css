@@ -50,9 +50,9 @@
   --space-8: 40px;
 
   /* 圆角——控件 / 卡片 / 浮层三档 + 胶囊 */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
   --radius-full: 999px;
 
   /* 字体与字号 */

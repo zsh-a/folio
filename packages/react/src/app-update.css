@@ -6,7 +6,7 @@
 .folio-update-notice {
   position: fixed;
   z-index: 2000;
-  bottom: max(var(--space-5), env(safe-area-inset-bottom));
+  bottom: calc(var(--workspace-bottom, 0px) + max(var(--space-5), env(safe-area-inset-bottom)));
   left: max(var(--space-5), env(safe-area-inset-left));
   box-sizing: border-box;
   width: min(360px, calc(100vw - 2 * var(--space-8)));

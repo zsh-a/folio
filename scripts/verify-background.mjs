@@ -12,10 +12,9 @@ page.on("pageerror", (error) => errors.push(error.message));
 try {
   await mkdir("scripts/shots", { recursive: true });
   await page.goto(origin);
-  const trigger = page.getByRole("button", { name: "自定义背景", exact: true });
+  const trigger = page.getByRole("button", { name: "工作区选项", exact: true });
   await openWorkspaceOptions(page);
-  await trigger.click();
-  const panel = page.getByRole("dialog", { name: "背景设置", exact: true });
+  const panel = page.getByRole("dialog", { name: "设置", exact: true });
   const data = await page.evaluate(() => {
     const canvas = document.createElement("canvas");
     canvas.width = 2400;
@@ -53,15 +52,9 @@ try {
   await page.keyboard.press("Escape");
   await panel.waitFor({ state: "hidden" });
   assert.equal(await trigger.evaluate((el) => el === document.activeElement), true);
-  assert.equal(
-    await page
-      .getByRole("button", { name: "工作区选项", exact: true })
-      .getAttribute("aria-expanded"),
-    "true",
-  );
   await page.reload();
   await openWorkspaceOptions(page);
-  await trigger.waitFor();
+  await panel.waitFor();
   assert.equal(
     await page.evaluate(() => document.documentElement.hasAttribute("data-background")),
     true,
@@ -77,7 +70,6 @@ try {
   );
   await other.close();
   await openWorkspaceOptions(page);
-  await trigger.click();
   await panel
     .getByLabel("背景图片", { exact: true })
     .setInputFiles({ name: "broken.png", mimeType: "image/png", buffer: Buffer.from("broken") });
@@ -89,7 +81,9 @@ try {
   await page.keyboard.press("Escape");
   for (const theme of ["light", "dark"]) {
     await openWorkspaceOptions(page);
-    await page.getByRole("combobox", { name: "外观主题" }).selectOption(theme);
+    await page
+      .getByRole("radio", { name: theme === "light" ? "浅色" : "深色", exact: true })
+      .check();
     for (const [width, height] of [
       [1440, 900],
       [375, 900],
@@ -99,13 +93,14 @@ try {
       await page.setViewportSize({ width, height });
       await page.emulateMedia({ reducedMotion: "reduce" });
       await openWorkspaceOptions(page);
-      await trigger.click();
       const box = await panel.boundingBox();
       assert.ok(box.x >= 0 && box.x + box.width <= width + 1);
       assert.ok(box.y >= 0 && box.y + box.height <= height);
       assert.ok(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth + 1));
       assert.ok(
-        await page.locator(".studio-topbar").evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+        await panel
+          .locator(".settings-page")
+          .evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
       );
       await page.screenshot({ path: `scripts/shots/background-${theme}-${width}.png` });
       if (width === 375) {
@@ -123,13 +118,14 @@ try {
   await page.setViewportSize({ width: 1440, height: 960 });
   await page.goto(`${origin}/knowledge`);
   await openWorkspaceOptions(page);
-  await trigger.waitFor();
+  await panel.waitFor();
   assert.equal(
     await page
       .locator(".knowledge-app")
       .evaluate((el) => getComputedStyle(el).backgroundImage.includes("data:image/")),
     true,
   );
+  await page.keyboard.press("Escape");
   await page.screenshot({ path: "scripts/shots/background-knowledge.png" });
   await page.getByRole("button", { name: "写第一篇笔记", exact: true }).click();
   await page.getByLabel("笔记正文", { exact: true }).fill("背景不会影响正文阅读。");
@@ -143,7 +139,6 @@ try {
     );
   }
   await openWorkspaceOptions(page);
-  await trigger.click();
   await page.evaluate(() => {
     const remove = Object.getOwnPropertyDescriptor(Storage.prototype, "removeItem").value;
     Storage.prototype.removeItem = function (key) {
@@ -159,9 +154,7 @@ try {
   );
   await page.reload();
   await openWorkspaceOptions(page);
-  await trigger.waitFor();
-  await openWorkspaceOptions(page);
-  await trigger.click();
+  await panel.waitFor();
   await panel.getByRole("button", { name: "恢复默认背景" }).click();
   assert.equal(await page.evaluate(() => localStorage.getItem("folio/background")), null);
   assert.equal(

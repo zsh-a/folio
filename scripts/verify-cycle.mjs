@@ -107,8 +107,8 @@ async function changeTheme(page, theme) {
   const previous = await page
     .locator(".cycle-space")
     .evaluate((element) => getComputedStyle(element).backgroundColor);
-  const picker = page.getByRole("combobox", { name: "外观主题", exact: true });
-  if (await picker.count()) await picker.selectOption(theme);
+  const picker = page.getByRole("radio", { name: theme === "dark" ? "深色" : "浅色", exact: true });
+  if (await picker.count()) await picker.check();
   else
     await page.evaluate((theme) => {
       document.documentElement.dataset.theme = theme;

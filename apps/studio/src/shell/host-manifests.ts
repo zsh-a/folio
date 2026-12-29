@@ -28,6 +28,7 @@ export const DIAGRAM_MANIFEST = {
   icon: Shapes,
   plugins: [diagramPlugin],
   validateSearch: (search: Record<string, unknown>) => ({
+    action: search.action === "new" ? "new" : undefined,
     diagram: typeof search.diagram === "string" ? search.diagram : undefined,
   }),
   load: async () => ({ App: (await import("../diagram/DiagramApp")).DiagramApp }),

@@ -1,0 +1,230 @@
+@import "@folio/react/tokens.css";
+
+.ui-dialog.studio-settings {
+  max-width: min(47rem, calc(100vw - 2 * var(--space-4)));
+  border-color: var(--color-border);
+  font-size: var(--text-base);
+}
+.studio-settings .ui-dialog-frame {
+  height: min(39rem, var(--h-overlay-max));
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.studio-settings .ui-dialog-head {
+  padding-block: var(--space-1);
+}
+.studio-settings .ui-dialog-body {
+  display: grid;
+  grid-template-columns: 12rem minmax(0, 1fr);
+  padding: 0;
+  overflow: hidden;
+}
+.settings-rail {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: var(--space-3);
+  gap: var(--space-4);
+  overflow: auto;
+  background: var(--color-sidebar);
+  border-inline-end: 1px solid var(--color-border);
+}
+.settings-rail [role="tablist"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.settings-rail [role="tab"],
+.settings-rail .settings-command {
+  display: flex;
+  align-items: center;
+  justify-content: start;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  min-height: var(--h-control);
+  border-radius: var(--radius-sm);
+  color: var(--color-muted);
+  white-space: nowrap;
+  cursor: pointer;
+  font-size: var(--text-sm);
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+.settings-rail .settings-command {
+  margin-top: auto;
+  gap: var(--space-2);
+}
+.settings-command kbd {
+  margin-inline-start: auto;
+}
+.settings-rail [role="tab"]:hover {
+  color: var(--color-text);
+  background-color: var(--color-overlay);
+}
+.settings-rail [role="tab"][aria-selected="true"] {
+  color: var(--color-accent);
+  background-color: var(--color-accent-dim);
+  font-weight: 600;
+}
+.settings-page {
+  min-width: 0;
+  padding: var(--space-6) var(--space-7);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  font-variant-numeric: tabular-nums;
+}
+.settings-page > h3 {
+  font-size: var(--text-xl);
+  font-weight: 600;
+  margin: 0 0 var(--space-5);
+}
+.settings-page .settings-intro {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  margin-block: var(--space-3);
+  line-height: var(--text-base--line-height);
+}
+.settings-page .settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--h-toolbar);
+  padding-block: var(--space-3);
+  width: 100%;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text);
+  text-decoration: none;
+  text-align: left;
+  flex-wrap: wrap;
+}
+.settings-page .settings-row > :is(span:has(small), div:has(.settings-build)) {
+  flex: 1 1 8rem;
+  min-width: 0;
+}
+.settings-row small,
+.settings-help {
+  display: block;
+  margin-top: var(--space-1);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+}
+.settings-help,
+.settings-reset {
+  margin-top: var(--space-5);
+}
+.settings-row input {
+  accent-color: var(--color-accent);
+}
+.settings-row input[role="switch"] {
+  appearance: none;
+  width: var(--h-control);
+  height: var(--space-5);
+  padding: calc(var(--space-1)/2);
+  border-radius: var(--radius-full);
+  background: var(--color-border-strong);
+}
+.settings-row input[role="switch"]::after {
+  display: block;
+  content: "";
+  background: var(--color-surface);
+  width: var(--space-4);
+  height: var(--space-4);
+  border-radius: var(--radius-full);
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+.settings-row input[role="switch"]:checked {
+  background: var(--color-primary);
+}
+.settings-row input[role="switch"]:checked::after {
+  transform: translateX(calc(var(--h-control) - var(--space-5)));
+  background: var(--color-on-primary);
+}
+.settings-row:is(label, a, button),
+.settings-row input {
+  cursor: pointer;
+}
+.settings-row:is(a, button):hover {
+  color: var(--color-accent);
+}
+.settings-row .ui-resource-views {
+  flex-wrap: wrap;
+}
+.settings-row .ui-resource-views button[aria-pressed="true"] {
+  background: var(--color-accent-dim);
+  color: var(--color-accent);
+}
+.settings-row svg {
+  display: inline;
+}
+.settings-activity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.settings-page .folio-update-info + .settings-build {
+  display: none;
+}
+@media (pointer: coarse) {
+  .settings-rail [role="tab"],
+  .settings-rail .settings-command,
+  .settings-page .ui-btn {
+    min-height: var(--h-hit-target);
+  }
+}
+@media (width <= theme(--bp-sm)) {
+  .ui-dialog.studio-settings {
+    max-width: none;
+  }
+  .studio-settings .ui-dialog-frame {
+    height: min(40rem, var(--h-overlay-max));
+  }
+  .studio-settings .ui-dialog-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .settings-rail {
+    flex-direction: row;
+    align-items: center;
+    padding: 0;
+    gap: 0;
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--color-border);
+  }
+  .settings-rail [role="tablist"] {
+    flex-direction: row;
+    overflow: auto;
+    padding: var(--space-1);
+    scrollbar-width: none;
+  }
+  .settings-rail [role="tab"] {
+    min-height: var(--h-hit-target);
+  }
+  .settings-rail [role="tab"] svg,
+  .settings-command span,
+  .settings-command kbd,
+  .settings-page > h3 {
+    display: none;
+  }
+  .settings-rail .settings-command {
+    min-height: var(--h-hit-target);
+    min-width: var(--h-hit-target);
+    justify-content: center;
+    margin-block: 0;
+  }
+  .settings-page {
+    padding: var(--space-5) var(--space-4) max(var(--space-5), env(safe-area-inset-bottom));
+  }
+}
+@media (height < 500px) {
+  .ui-dialog.studio-settings {
+    max-width: none;
+  }
+  .studio-settings .ui-dialog-frame {
+    height: var(--h-overlay-max);
+  }
+  .settings-page {
+    padding-block: var(--space-4) max(var(--space-4), env(safe-area-inset-bottom));
+  }
+}

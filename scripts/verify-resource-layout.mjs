@@ -31,7 +31,7 @@ async function create(name, body) {
 }
 async function workspaceTheme(value) {
   await openWorkspaceOptions(page);
-  await page.getByRole("combobox", { name: "外观主题", exact: true }).selectOption(value);
+  await page.getByRole("radio", { name: value === "dark" ? "深色" : "浅色", exact: true }).check();
   await page.keyboard.press("Escape");
   await closeTopBar(page);
 }

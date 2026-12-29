@@ -1,0 +1,274 @@
+.studio-shell-frame {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  isolation: isolate;
+  --rail-size: calc(var(--h-hit-target) + var(--space-4));
+}
+@media (width > 45em) {
+  .studio-shell-frame {
+    --h-topbar: var(--h-toolbar);
+  }
+}
+.workspace-view {
+  flex: 1;
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  min-height: 0;
+}
+.workspace-side {
+  width: clamp(340px, 26vw, 400px);
+  flex: none;
+  min-height: 0;
+  background: var(--color-surface);
+}
+.workspace-rail {
+  position: relative;
+  z-index: var(--layer-tip);
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  width: calc(var(--rail-size) + env(safe-area-inset-left));
+  padding: max(var(--space-3), env(safe-area-inset-top)) 0
+    max(var(--space-3), env(safe-area-inset-bottom)) env(safe-area-inset-left);
+  border-inline-end: 1px solid var(--color-border);
+  background: var(--color-sidebar);
+}
+.rail-space {
+  flex: 1;
+}
+.rail-rule {
+  width: var(--space-6);
+  height: 1px;
+  background: var(--color-border);
+  margin-block: var(--space-2);
+}
+.rail-action,
+.launcher-head :is(a, button),
+.launcher-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-muted);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  text-decoration: none;
+  min-height: var(--h-hit-target);
+  min-width: var(--h-hit-target);
+  padding: 0;
+  cursor: pointer;
+  transition:
+    background var(--duration-fast),
+    color var(--duration-fast);
+}
+.rail-action {
+  position: relative;
+  flex: none;
+}
+.rail-action > span {
+  display: none;
+}
+.rail-action:not(.rail-brand) > svg,
+.launcher-head button svg,
+.launcher-link svg {
+  width: var(--space-5);
+  height: var(--space-5);
+  stroke-width: 1.65;
+}
+.rail-action:hover,
+.launcher-head :is(a, button):hover,
+.launcher-link:hover {
+  background: var(--color-overlay);
+  color: var(--color-text);
+}
+.rail-action:is([aria-current="page"], [data-selected], [aria-pressed="true"]),
+.launcher-link[aria-current="page"] {
+  color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 13%, transparent);
+}
+.rail-action.rail-brand {
+  color: var(--color-accent);
+  background: none;
+  margin-bottom: var(--space-3);
+}
+.rail-action.rail-brand:hover {
+  color: var(--color-text);
+}
+.rail-action:focus-visible,
+.launcher-head :is(a, button):focus-visible,
+.launcher-link:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+.rail-live {
+  position: absolute;
+  right: var(--space-2);
+  top: var(--space-2);
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  box-shadow: 0 0 0 2px var(--color-sidebar);
+}
+@media (width > 45em) and (hover: hover) {
+  .rail-action:is(:hover, :focus-visible)::after {
+    content: attr(data-tip);
+    pointer-events: none;
+    position: fixed;
+    left: calc(var(--rail-size) + var(--space-2) + env(safe-area-inset-left));
+    background: var(--color-text);
+    color: var(--color-bg);
+    border-radius: var(--radius-sm);
+    white-space: nowrap;
+    font-size: var(--text-xs);
+    padding: var(--space-1) var(--space-2);
+    animation: rail-hint var(--duration-fast) var(--ease-standard) 300ms backwards;
+  }
+  @keyframes rail-hint {
+    from {
+      opacity: 0;
+    }
+  }
+}
+.studio-navigation-surface {
+  position: fixed;
+  inset: var(--launcher-y, var(--space-2)) auto auto
+    calc(var(--rail-size) + var(--space-2) + env(safe-area-inset-left));
+  width: min(336px, calc(100vw - 2 * var(--space-3)));
+  max-height: calc(
+    100dvh - 2 * var(--space-3) - env(safe-area-inset-bottom) - env(safe-area-inset-top)
+  );
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-menu);
+}
+[data-compact] > .studio-navigation-surface {
+  inset: max(var(--space-2), env(safe-area-inset-top)) auto auto
+    max(var(--space-2), env(safe-area-inset-left));
+}
+.launcher-head {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+  padding-bottom: var(--space-2);
+  margin-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+}
+.launcher-head a {
+  justify-content: flex-start;
+  gap: var(--space-2);
+  padding-inline: var(--space-2);
+  margin-right: auto;
+  color: var(--color-text);
+  font-weight: 600;
+}
+.launcher-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+.launcher-link {
+  gap: var(--space-2);
+  justify-content: flex-start;
+  padding-inline: var(--space-2);
+  font-size: var(--text-base);
+  position: relative;
+}
+.launcher-link svg {
+  flex: none;
+}
+.launcher-link span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (width > 45em) and (height < 540px) {
+  .workspace-rail {
+    gap: 0;
+    padding-block: 0;
+  }
+  .rail-rule,
+  .rail-action.rail-brand {
+    margin: 0;
+  }
+  .workspace-rail {
+    overflow-y: auto;
+  }
+  .rail-action:is(:hover, :focus-visible)::after {
+    display: none;
+  }
+}
+@media (width <= 45em) {
+  :root:has(.workspace-rail) {
+    --workspace-bottom: calc(var(--h-hit-target) + 3 * var(--space-1) + 1px);
+  }
+  .studio-shell-frame {
+    flex-direction: column;
+  }
+  .workspace-rail {
+    order: 1;
+    flex-direction: row;
+    width: 100%;
+    border-inline: 0;
+    border-top: 1px solid var(--color-border);
+    padding: var(--space-1) max(var(--space-2), env(safe-area-inset-right))
+      max(var(--space-1), env(safe-area-inset-bottom))
+      max(var(--space-2), env(safe-area-inset-left));
+    background: var(--color-surface);
+  }
+  .rail-action {
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-height: calc(var(--h-hit-target) + var(--space-1));
+  }
+  .rail-action > span {
+    display: block;
+    font-size: var(--text-xs);
+    line-height: 1.15;
+  }
+  .rail-action:is([aria-current="page"], [data-selected]) {
+    background: transparent;
+    font-weight: 600;
+  }
+  .rail-action[aria-current="page"] svg {
+    stroke-width: 2.25;
+  }
+  .rail-desktop,
+  .rail-brand.rail-action,
+  .rail-rule,
+  .rail-space {
+    display: none;
+  }
+  .studio-navigation-surface {
+    inset: auto var(--space-2) calc(var(--h-topbar) + var(--space-2) + env(safe-area-inset-bottom));
+    width: auto;
+    max-height: calc(
+      100dvh - var(--h-topbar) - var(--space-5) - env(safe-area-inset-bottom) -
+        env(safe-area-inset-top)
+    );
+  }
+  .studio-shell-frame:has(.workspace-view :is(input, textarea, [contenteditable="true"]):focus)
+    > .workspace-rail {
+    display: none;
+  }
+}
+.studio-shell-frame[data-app="knowledge"]:has(.knowledge-app[data-focus-mode="on"])
+  > .workspace-rail {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rail-action:is(:hover, :focus-visible)::after {
+    animation: none;
+  }
+}

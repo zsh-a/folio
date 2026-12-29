@@ -58,7 +58,7 @@ try {
           const controls = [...header.querySelectorAll("button, input, select, summary")].filter(
             (el) => visible(el) && !el.disabled,
           );
-          const triggers = [...document.querySelectorAll("[data-workspace-trigger]")].filter(
+          const triggers = [...document.querySelectorAll('[aria-label="展开工作区导航"]')].filter(
             visible,
           );
           return {
@@ -100,9 +100,9 @@ try {
         `${route} at ${viewport.width}: intercepted controls`,
       );
       await page.getByRole("button", { name: "展开工作区导航", exact: true }).click();
-      await page.locator(".studio-topbar").waitFor();
+      await page.locator(".studio-navigation-surface").waitFor();
       await page.keyboard.press("Escape");
-      await page.locator(".studio-topbar").waitFor({ state: "hidden" });
+      await page.locator(".studio-navigation-surface").waitFor({ state: "hidden" });
       if (route === "markets") {
         const hero = await page.locator(".ma-desk").boundingBox();
         assert(hero.y <= 250, `Markets: core content starts at ${hero.y}`);

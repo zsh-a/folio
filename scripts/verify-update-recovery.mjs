@@ -4,6 +4,13 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { chromium } from "playwright";
 import { startPwaServer } from "./lib/pwa-server.mjs";
+import { openWorkspaceOptions } from "./lib/topbar.mjs";
+
+async function about(page) {
+  const options = await openWorkspaceOptions(page);
+  await options.getByRole("tab", { name: "关于 Folio", exact: true }).click();
+  return options;
+}
 
 const worker = await readFile("apps/studio/dist/sw.js", "utf8");
 const buildId = worker.match(/[`"'](\d{13})[`"']/u)?.[1];
@@ -59,22 +66,15 @@ try {
   await page.getByLabel("笔记标题", { exact: true }).fill("更新恢复后保留的笔记");
   await page.getByLabel("笔记正文", { exact: true }).fill("绘图分块失效不能卸载正在编辑的笔记。");
   await page.keyboard.press("Alt+0");
-  await page.getByRole("button", { name: "工作区选项", exact: true }).click();
-  await page
-    .getByRole("dialog", { name: "工作区选项", exact: true })
-    .getByRole("button", { name: "检查更新", exact: true })
-    .click();
+  await (await about(page)).getByRole("button", { name: "检查更新", exact: true }).click();
   await page.getByText("当前已是最新版本", { exact: true }).waitFor();
   assert.equal(await page.getByLabel("应用更新", { exact: true }).getByRole("button").count(), 0);
   await page.getByLabel("应用更新", { exact: true }).waitFor({ state: "hidden" });
-  await page.getByRole("button", { name: "工作区选项", exact: true }).click();
+  const settings = await about(page);
   const versionInfo = page.getByLabel("应用版本", { exact: true });
   assert.match(await versionInfo.innerText(), /当前版本 v\d+\.\d+\.\d+ · \d{8}\.\d{6}/u);
   assert.match(await versionInfo.innerText(), /上次检查/u);
-  await page
-    .getByRole("dialog", { name: "工作区选项", exact: true })
-    .getByRole("button", { name: /^安装/u })
-    .click();
+  await settings.getByRole("button", { name: /^安装/u }).click();
   await page.locator("dialog[open]").getByRole("button", { name: "检查更新", exact: true }).click();
   await page.locator("dialog[open]").waitFor({ state: "hidden" });
   await page.getByText("当前已是最新版本", { exact: true }).waitFor();
@@ -86,7 +86,7 @@ try {
   version++;
   unavailable.add("/build-manifest.json");
   htmlFallback.add(`/${diagram.file}`);
-  await page.locator(".home-app-card").filter({ hasText: "绘图" }).click();
+  await page.keyboard.press("Alt+4");
   const failure = page.getByRole("region", { name: "绘图加载失败", exact: true });
   await failure.waitFor();
   assert.equal(await failure.locator("pre").isVisible(), false);
@@ -158,11 +158,7 @@ try {
   const first = await fresh.newPage();
   unavailable.add("/sw.js");
   await first.goto(server.origin);
-  await first.getByRole("button", { name: "工作区选项", exact: true }).click();
-  await first
-    .getByRole("dialog", { name: "工作区选项", exact: true })
-    .getByRole("button", { name: "检查更新", exact: true })
-    .click();
+  await (await about(first)).getByRole("button", { name: "检查更新", exact: true }).click();
   await first.getByText("更新未完成", { exact: true }).waitFor();
   unavailable.clear();
   await first.keyboard.press("Escape");
@@ -171,16 +167,12 @@ try {
   await first.waitForFunction(() => navigator.serviceWorker.controller !== null);
   assert.equal(await first.getByRole("button", { name: "立即更新", exact: true }).count(), 0);
   await fresh.setOffline(true);
-  await first.getByRole("button", { name: "工作区选项", exact: true }).click();
-  await first
-    .getByRole("dialog", { name: "工作区选项", exact: true })
-    .getByRole("button", { name: "检查更新", exact: true })
-    .click();
+  await (await about(first)).getByRole("button", { name: "检查更新", exact: true }).click();
   await first.getByText("当前离线，请联网后重试检查更新。", { exact: true }).waitFor();
   await fresh.setOffline(false);
   await first.keyboard.press("Escape");
   htmlFallback.add(`/${diagram.file}`);
-  await first.locator(".home-app-card").filter({ hasText: "绘图" }).click();
+  await first.keyboard.press("Alt+4");
   // A transient module failure on the current release needs a safe reload,
   // never a false "new version" claim or an automatic reload loop.
   await first.getByRole("button", { name: "保存并重新加载", exact: true }).waitFor();

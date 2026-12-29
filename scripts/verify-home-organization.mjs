@@ -25,7 +25,7 @@ const auxiliary = [
 async function home(page) {
   await page.keyboard.press("Alt+Digit0");
   await page.waitForURL((url) => url.pathname === "/");
-  await page.locator(".home-app-card").first().waitFor();
+  await page.locator(".studio-home").waitFor();
 }
 
 async function fits(page, selector) {
@@ -65,28 +65,34 @@ try {
   await page.screenshot({ path: `${shots}/home-organized-desktop.png` });
   await verifyHomeInteractions(page);
 
+  const links = page.locator(".workspace-rail [data-rail-app]");
+  assert.equal(await links.count(), primary.length);
   // Every displayed shortcut must navigate to the app its card advertises.
   for (let index = 0; index < primary.length; index++) {
     const [id] = primary[index];
-    assert.equal(await cards.nth(index).getAttribute("aria-keyshortcuts"), `Alt+${index + 1}`);
-    assert.equal(new URL(await cards.nth(index).getAttribute("href"), origin).pathname, `/${id}`);
+    assert.equal(await links.nth(index).getAttribute("aria-keyshortcuts"), `Alt+${index + 1}`);
+    assert.equal(new URL(await links.nth(index).getAttribute("href"), origin).pathname, `/${id}`);
     await page.keyboard.press(`Alt+Digit${index + 1}`);
     await page.waitForURL((url) => url.pathname === `/${id}`);
     await home(page);
   }
 
   // Native links support keyboard activation and ordinary browser link actions.
-  await page.getByRole("link", { name: "打开 绘图", exact: true }).focus();
+  await page.locator('.workspace-rail [data-rail-app="diagram"]').focus();
   await page.keyboard.press("Enter");
   await page.locator(".diagram-app").waitFor();
   await home(page);
 
   // Collapsed tools remain discoverable, keyboard accessible and usable.
   const summary = page.locator(".home-more-tools > summary");
+  if (await page.locator(".home-more-tools").evaluate((el) => el.open)) await summary.click();
   await summary.focus();
   await page.keyboard.press("Enter");
   await page.locator(".home-tool-link").first().waitFor();
-  assert.equal(await page.locator(".home-tool-link:visible").count(), auxiliary.length);
+  assert.equal(
+    await page.locator(".home-tool-link:visible").count(),
+    auxiliary.length + primary.length,
+  );
   await page.screenshot({ path: `${shots}/home-organized-tools.png` });
   await page.keyboard.press("Space");
   assert.equal(await page.locator(".home-tool-link:visible").count(), 0);
@@ -118,15 +124,21 @@ try {
   for (const theme of ["light", "dark"]) {
     await page.setViewportSize({ width: 1366, height: 768 });
     await openWorkspaceOptions(page);
-    await page.getByRole("combobox", { name: "外观主题", exact: true }).selectOption(theme);
+    await page
+      .getByRole("radio", { name: theme === "light" ? "浅色" : "深色", exact: true })
+      .check();
     await page.keyboard.press("Escape");
     await page.emulateMedia({ reducedMotion: "reduce" });
     for (const width of [1366, 768, 390, 320]) {
       await page.setViewportSize({ width, height: 844 });
-      await fits(page, ".home-app-card");
+      await fits(page, ".home-recent-link");
+      await fits(page, ".workspace-rail [data-rail-app]");
       await summary.click();
       await fits(page, ".home-tool-link");
-      assert.equal(await page.locator(".home-tool-link:visible").count(), auxiliary.length);
+      assert.equal(
+        await page.locator(".home-tool-link:visible").count(),
+        auxiliary.length + primary.length,
+      );
       await summary.click();
       if (width === 390) {
         await page.locator(".studio-home").evaluate((el) => {

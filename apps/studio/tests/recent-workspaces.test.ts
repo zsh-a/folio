@@ -15,6 +15,8 @@ describe("recent workspace navigation", () => {
       { appId: "data", href: "/knowledge", visitedAt: 3 },
       { appId: "removed", href: "/removed", visitedAt: 2 },
       { appId: "studio", href: "/studio", visitedAt: "yesterday" },
+      { appId: "diagram", href: "/diagram?action=new", visitedAt: 3 },
+      { appId: "knowledge", href: "/knowledge?note=second", visitedAt: 1e99 },
       { appId: "studio", href: "//[", visitedAt: 1 },
     ];
     expect(readRecentWorkspaces(JSON.stringify(saved), APP_DEFINITIONS)).toEqual([saved[0]]);

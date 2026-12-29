@@ -14,10 +14,10 @@ Tailwind 界面引入 `@folio/react/theme.css`；手写 CSS 的界面引入 `@fo
 | 维度 | 取值                                                                                                                                                                                                                                                                 |
 | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 间距 | `--space-1..8`：4 / 8 / 12 / 16 / 20 / 24 / 32 / 40px                                                                                                                                                                                                                |
-| 圆角 | `--radius-sm` 8px（控件）/ `--radius-md` 12px（卡片）/ `--radius-lg` 16px（对话框、面板）/ `--radius-full`（胶囊）                                                                                                                                                   |
+| 圆角 | `--radius-sm` 6px（控件）/ `--radius-md` 10px（卡片）/ `--radius-lg` 12px（对话框、面板）/ `--radius-full`（胶囊）                                                                                                                                                   |
 | 字号 | `--text-xs` 12px / `--text-sm` 13px / `--text-base` 14px / `--text-lg` 16px / `--text-xl` 20px / `--text-2xl` 26px（含 `--text-*--line-height`）                                                                                                                     |
 | 字体 | `--font-sans`（IBM Plex Sans）/ `--font-mono` / `--font-display`（Newsreader Variable，仅标题与字标）                                                                                                                                                                |
-| 布局 | `--h-topbar` 56px / `--h-toolbar` 48px / `--h-control` 36px / `--h-control-lg` 44px / `--h-menu-row` 32px（桌面菜单行；触屏回 44）/ `--w-sidebar` 280px / `--content-max` 960px                                                                                      |
+| 布局 | `--h-topbar` 56px（桌面工作区内 48px） / `--h-toolbar` 48px / `--h-control` 36px / `--h-control-lg` 44px / `--h-menu-row` 32px（桌面菜单行；触屏回 44）/ `--w-sidebar` 280px / `--content-max` 960px                                                                 |
 | 动效 | `--duration-fast` 120ms（反馈、浮层出场）/ `--duration-base` 180ms（浮层入场、菜单）/ `--duration-slow` 260ms（面板、位移）/ `--ease-standard`；进出同源不同速，出场约为入场的 2/3                                                                                   |
 | 层级 | `--layer-tip` 20 / `--layer-menu` 30 / `--layer-scrim` 41 / `--layer-drawer` 42 / `--layer-toast` 60；阴影三档 `--shadow-menu`（菜单）/ `--shadow-floating`（浮标）/ `--shadow-dialog`（对话框），浮层材质 `--surface-menu`（半透明染色面 + 毛玻璃，对话框保持实色） |
 
@@ -45,7 +45,7 @@ Tailwind 界面引入 `@folio/react/theme.css`；手写 CSS 的界面引入 `@fo
 
 另有领域形态阈值 `--bp-reader-landscape` 53.75em（860px）：阅读器横屏形态专用，宿主让位顶栏与阅读器内部横屏布局共用同一取值，防止两侧断点失配（横屏下顶栏回来会挤掉阅读视口）。
 
-知识库的笔记列表在 ≤`--bp-md` 时改用模态抽屉，覆盖正文而不改变内容宽度。笔记信息按需展开：在 ≥`--bp-lg` 时显示右栏，更窄时用抽屉。/studio 侧列在 ≤`--bp-md` 收进「面板」抽屉。矮窗（height < 500px）对话框升为全屏 sheet，全局工具栏保持单行，次要操作收进「工作区选项」。
+知识库的笔记列表在 ≤`--bp-md` 时改用模态抽屉，覆盖正文而不改变内容宽度。笔记信息按需展开：在 ≥`--bp-lg` 时显示右栏，更窄时用抽屉。/studio 侧列在 ≤`--bp-md` 收进「面板」抽屉。矮窗（height < 500px）对话框升为全屏 sheet，移动端导航位于底部，固定反馈须避开导航和系统安全区。
 
 ### 流体令牌
 
@@ -78,15 +78,17 @@ Tailwind 界面引入 `@folio/react/theme.css`；手写 CSS 的界面引入 `@fo
 
 ## 主题与领域色
 
-Studio 顶栏的「工作区选项 → 外观」提供「跟随系统 / 浅色 / 深色」。默认跟随系统，选择保存在 `folio/theme`，同源标签页同步；存储不可用时仍可切换但提示不能保存。主题不进入知识库导出或 Git 同步。深色为石墨灰，浅色为柔和灰白；两套色值独立校验对比度，不简单反色。Studio 在开发和构建时将 [主题引导脚本](../apps/studio/src/pwa/theme-bootstrap.js) 内联到各 HTML 入口的头部，先读当前偏好，再回退到旧键或跟随系统，在样式与模块加载前恢复外观，避免首屏闪烁。
+在「工作区选项 → 外观」选择「跟随系统 / 浅色 / 深色」，预览图和单选框均可点击。默认跟随系统，选择保存在 `folio/theme`，同源标签页同步；存储不可用时仍可切换但提示不能保存。主题不进入知识库导出或 Git 同步。深色为石墨灰，浅色为柔和灰白；两套色值独立校验对比度，不简单反色。Studio 在开发和构建时将 [主题引导脚本](../apps/studio/src/pwa/theme-bootstrap.js) 内联到各 HTML 入口的头部，先读当前偏好，再回退到旧键或跟随系统，在样式与模块加载前恢复外观，避免首屏闪烁。
 
 领域界面（市场、漫画、文档、数据、DocGen、媒体）与 Studio、知识库使用同一套 chrome 令牌。领域个性不再来自独立色板；仅**数据语义色**保留（涨跌、图表系列），映射到 `--color-success` / `--color-danger` / `--color-info` / `--color-amber`。
 
 Reader 通过根元素的 `data-read-theme` 独立设置正文、顶部工具栏、书库、底部导航与阅读浮层的配色，切换时不改变工作区外观。四套配色在 `packages/reader-studio/src/reading/theme.css` 定义：纸张（`paper`，默认）、白昼（`day`）、松石（`sage`）、夜间（`night`）。漫画页底色只作用于画布。
 
+知识库的「阅读与编辑」设置与笔记工具栏共用 `folio.knowledge.reading`，字体、字号、行高与打字机模式实时同步，不改变 Reader 的排版。
+
 ## 自定义背景
 
-「工作区选项 → 外观」中主题选择旁的图片按钮打开「工作区背景」面板（原生 Popover，`.ui-popover` 样式）。支持本地 JPG、PNG、WebP（最大 10 MB、4000 万像素），缩放到最长边 1920px 重新编码，持久化 Data URL 不超过 150 万字符，存于 `localStorage` 的 `folio/background`，同源标签页同步。不请求远程 URL、不上传、不进入知识库同步或导出；原始文件不保留，临时 Blob URL 及时释放。
+在「工作区选项 → 外观」的「工作区背景」中选择本地图片，直接预览和调整遮罩。支持本地 JPG、PNG、WebP（最大 10 MB、4000 万像素），缩放到最长边 1920px 重新编码，持久化 Data URL 不超过 150 万字符，存于 `localStorage` 的 `folio/background`，同源标签页同步。不请求远程 URL、不上传、不进入知识库同步或导出；原始文件不保留，临时 Blob URL 及时释放。
 
 背景用于主页与知识库底层，遮罩 40%–90% 可调，松开滑块或键盘调节完成时保存。「恢复默认背景」只删除背景偏好。
 

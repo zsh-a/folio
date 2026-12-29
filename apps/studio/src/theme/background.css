@@ -1,67 +1,58 @@
-/* 工作区背景设置：原生 popover 浮层，基座与进出场来自 .ui-popover。 */
-/* 断点桥接：@media 条件里的 theme(--bp-*) 需要本文件编译域内有 @theme。 */
 @import "@folio/react/tokens.css";
 
-.studio-background-trigger {
-  margin-left: var(--space-1);
-}
-
 .studio-background-settings {
-  position: fixed;
-  /* 锚定公式与工作区选项浮层共用，单一声明点在 styles.css 的
-     --studio-topbar-popover-inset（同属 apps/studio 构建域，随 studio-main 一并加载）。 */
-  inset: var(--studio-topbar-popover-inset);
-  width: min(var(--w-sidebar), calc(100vw - 2 * var(--space-3)));
-  max-height: calc(
-    100dvh - var(--h-topbar) - var(--space-6) - env(safe-area-inset-top) -
-      env(safe-area-inset-bottom)
-  );
-  overflow: auto;
-  overscroll-behavior: contain;
+  margin-block-start: var(--space-3);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-border);
 }
 
-.studio-background-settings header {
-  display: flex;
-  align-items: start;
-  gap: var(--space-2);
+.studio-background-settings h3 {
+  font-size: var(--text-base);
+  font-weight: 550;
 }
-
-.studio-background-settings header > div {
-  flex: 1;
-}
-
-.studio-background-settings h2 {
-  margin: 0;
-  font-size: var(--text-lg);
-  font-weight: 600;
-}
-
 .studio-background-settings p,
 .studio-background-settings small {
+  color: var(--color-muted);
   font-size: var(--text-sm);
   line-height: var(--text-sm--line-height);
-  color: var(--color-muted);
+  overflow-wrap: anywhere;
 }
-
+.studio-background-settings p {
+  margin-block: var(--space-1);
+}
 .studio-background-settings fieldset {
   min-width: 0;
-  margin: var(--space-4) 0 0;
+  margin: var(--space-3) 0 0;
   padding: 0;
   border: 0;
 }
-
-.studio-background-upload {
+.studio-background-settings .studio-background-upload {
   position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: grid;
   place-items: center;
-  min-height: var(--h-control-lg);
+  min-height: calc(2 * var(--h-control-lg));
+  padding: var(--space-2);
+  border: 1px dashed var(--color-border-strong);
   border-radius: var(--radius-sm);
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-  font-size: var(--text-base);
+  background: var(--color-bg) center / cover;
   cursor: pointer;
 }
-
+.studio-background-upload::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: color-mix(in srgb, var(--color-bg) var(--workspace-shade), transparent);
+}
+.studio-background-upload:has(:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.studio-background-upload:hover {
+  border-color: var(--color-accent);
+}
 .studio-background-upload input {
   position: absolute;
   inset: 0;
@@ -69,65 +60,37 @@
   opacity: 0;
   cursor: pointer;
 }
-
 .studio-background-settings fieldset:disabled {
   opacity: 0.6;
 }
-
-.studio-background-shade {
-  display: block;
-  margin: var(--space-5) 0;
-  font-size: var(--text-sm);
+.studio-background-meta,
+.studio-background-settings .studio-background-shade {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  min-height: var(--h-hit-target);
 }
-
-.studio-background-shade output {
-  float: right;
-  color: var(--color-muted);
+.studio-background-meta small {
+  flex: 1 1 10em;
 }
-
 .studio-background-shade input {
-  display: block;
-  width: 100%;
-  min-height: var(--h-control-lg);
+  flex: 1;
+  min-width: 0;
+  min-height: var(--h-hit-target);
   accent-color: var(--color-primary);
 }
-
+.studio-background-shade output {
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
 .studio-background-settings [role="alert"] {
   color: var(--color-danger);
 }
-
-.studio-background-preview {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: var(--space-2);
-  min-height: calc(3 * var(--h-control-lg));
-  padding: var(--space-5);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg) center / cover;
-}
-
-.studio-background-preview::before {
-  /* 遮罩强度是功能层（--workspace-shade），不是装饰渐变。 */
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: color-mix(in srgb, var(--color-bg) var(--workspace-shade, 65%), transparent);
-}
-
-.studio-background-preview span,
-.studio-background-preview small {
-  width: fit-content;
-  max-width: 100%;
-  overflow-wrap: anywhere;
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
+.studio-background-settings [role="status"] {
+  color: var(--color-accent);
 }
 
 /* 自定义背景应用到启动台与知识库；阅读 / 创作画布不变。 */
@@ -163,14 +126,4 @@
   margin: var(--space-4) auto;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-}
-
-@media (width <= theme(--bp-sm)) {
-  .studio-theme-picker:has(.studio-background-trigger) {
-    width: auto;
-  }
-
-  .studio-topbar:has(.studio-background-trigger) {
-    gap: var(--space-2);
-  }
 }
