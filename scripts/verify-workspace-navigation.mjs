@@ -17,6 +17,16 @@ const focused = (name) =>
     (label) => document.activeElement?.getAttribute("aria-label") === label,
     name,
   );
+// Layout must not depend on the live quote feed or a late font swap.
+async function openMarket(target) {
+  await target.goto(`${origin}/markets?view=sectors&layer=rotation`, {
+    waitUntil: "domcontentloaded",
+  });
+  await target.locator(".ma-header").waitFor();
+  await target.evaluate(async () => {
+    await document.fonts.ready;
+  });
+}
 const geometry = () => page.locator(".ma-header").boundingBox();
 const close = async () => {
   await page.getByRole("button", { name: "收起工作区导航", exact: true }).click();
@@ -32,8 +42,7 @@ try {
   await page.goto(origin, { waitUntil: "networkidle" });
   assert(await page.locator(".studio-topbar").isVisible());
   assert.equal(await entrance().count(), 0);
-  await page.goto(`${origin}/markets`, { waitUntil: "networkidle" });
-  await page.locator(".ma-header").waitFor();
+  await openMarket(page);
   await entrance().waitFor();
   assert.equal(await page.locator(".studio-topbar").isVisible(), false);
   const before = await geometry();
@@ -145,8 +154,7 @@ try {
   assert.deepEqual(await page.locator(".reader-workspace").boundingBox(), reading);
   await close();
   assert.deepEqual(await page.locator(".reader-workspace").boundingBox(), reading);
-  await page.goto(`${origin}/markets`, { waitUntil: "networkidle" });
-  await page.locator(".ma-header").waitFor();
+  await openMarket(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const theme of ["light", "dark"]) {
     await openWorkspaceOptions(page);
@@ -179,7 +187,7 @@ try {
   });
   const mobile = await touch.newPage();
   mobile.on("pageerror", (error) => errors.push(error.message));
-  await mobile.goto(`${origin}/markets`, { waitUntil: "networkidle" });
+  await openMarket(mobile);
   const mobileEntrance = mobile.getByRole("button", { name: "展开工作区导航", exact: true });
   await mobileEntrance.waitFor();
   assert((await mobileEntrance.boundingBox()).height >= 44);
