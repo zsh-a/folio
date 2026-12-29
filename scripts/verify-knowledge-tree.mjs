@@ -107,7 +107,7 @@ try {
 
   // 拖放笔记进目录：路径即刻变化，撤销吐司一步还原。
   await rows().filter({ hasText: "Beta" }).dragTo(folderRow("项目"));
-  await page.waitForTimeout(300);
+  await page.locator(".knowledge-undo-toast-message").filter({ hasText: "已移动笔记" }).waitFor();
   assert.ok(
     (await notePaths()).some((path) => path?.startsWith("工作/项目/")),
     `dragged note lands in the folder: ${await notePaths().then(String)}`,
@@ -121,7 +121,7 @@ try {
   // 拖放目录到另一个目录：整棵前缀搬家（含显式子目录登记），撤销还原。
   await createFolder("外部");
   await folderRow("工作").dragTo(folderRow("外部"));
-  await page.waitForTimeout(300);
+  await page.locator(".knowledge-undo-toast-message").filter({ hasText: "已移动目录" }).waitFor();
   assert.ok((await folderPaths()).includes("外部/工作/项目"), await folderPaths().then(String));
   assert.equal((await folderPaths()).includes("工作/项目"), false);
   await undo();

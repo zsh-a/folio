@@ -14,32 +14,34 @@ const LIFETIME_MS = 6000;
 interface ActiveToast {
   element: HTMLElement;
   timer: number;
-  restart(): void;
 }
 let active: ActiveToast | null = null;
 
 function removeSoon(element: HTMLElement) {
+  element.inert = true;
   element.classList.remove("knowledge-undo-toast-show");
   const done = () => element.remove();
   element.addEventListener("transitionend", done, { once: true });
   window.setTimeout(done, 400);
 }
 
-function dismissActive() {
+function dismissActive(replacing = false) {
   const toast = active;
   active = null;
   if (!toast) return;
   window.clearTimeout(toast.timer);
-  removeSoon(toast.element);
+  // 新提示占用同一位置，不能让旧的撤销操作在下方继续响应。
+  if (replacing) toast.element.remove();
+  else removeSoon(toast.element);
 }
 
 /** 显示一次可撤销的操作反馈；同一时刻只保留一条提示。 */
 export function showUndoToast(message: string, onUndo: () => void): void {
   if (typeof document === "undefined") return;
-  dismissActive();
+  dismissActive(true);
 
   const element = document.createElement("div");
-  element.className = "knowledge-undo-toast";
+  element.className = "knowledge-undo-toast knowledge-undo-toast-show";
   element.setAttribute("role", "status");
 
   const text = document.createElement("span");
@@ -62,11 +64,12 @@ export function showUndoToast(message: string, onUndo: () => void): void {
   element.append(text, undo);
   document.body.append(element);
 
+  const toast: ActiveToast = { element, timer: 0 };
   const restart = () => {
+    if (active !== toast) return;
     window.clearTimeout(toast.timer);
     toast.timer = window.setTimeout(dismissActive, LIFETIME_MS);
   };
-  const toast: ActiveToast = { element, timer: 0, restart };
   active = toast;
   // 悬停或聚焦时暂停自动消失，移开后重新计时。
   element.addEventListener("mouseenter", () => window.clearTimeout(toast.timer));
@@ -74,6 +77,4 @@ export function showUndoToast(message: string, onUndo: () => void): void {
   element.addEventListener("focusin", () => window.clearTimeout(toast.timer));
   element.addEventListener("focusout", restart);
   restart();
-  // 下一帧再加显隐类，@starting-style 才能播放进场过渡。
-  requestAnimationFrame(() => element.classList.add("knowledge-undo-toast-show"));
 }
