@@ -18,14 +18,14 @@ Tailwind 界面引入 `@folio/react/theme.css`；手写 CSS 的界面引入 `@fo
 | 字号 | `--text-xs` 12px / `--text-sm` 13px / `--text-base` 14px / `--text-lg` 16px / `--text-xl` 20px / `--text-2xl` 26px（含 `--text-*--line-height`）                                                                                                                     |
 | 字体 | `--font-sans`（IBM Plex Sans）/ `--font-mono` / `--font-display`（Newsreader Variable，仅标题与字标）                                                                                                                                                                |
 | 布局 | `--h-topbar` 56px（桌面工作区内 48px） / `--h-toolbar` 48px / `--h-control` 36px / `--h-control-lg` 44px / `--h-menu-row` 32px（桌面菜单行；触屏回 44）/ `--w-sidebar` 280px / `--content-max` 960px                                                                 |
-| 动效 | `--duration-fast` 120ms（反馈、浮层出场）/ `--duration-base` 180ms（浮层入场、菜单）/ `--duration-slow` 260ms（面板、位移）/ `--ease-standard`；进出同源不同速，出场约为入场的 2/3                                                                                   |
+| 动效 | `--duration-press` 65ms（按下）/ `--duration-fast` 115ms（悬停、浮层出场）/ `--duration-base` 170ms（浮层入场、菜单）/ `--duration-slow` 230ms（面板、位移）/ `--ease-standard`；进出同源不同速，出场约为入场的 2/3                                                  |
 | 层级 | `--layer-tip` 20 / `--layer-menu` 30 / `--layer-scrim` 41 / `--layer-drawer` 42 / `--layer-toast` 60；阴影三档 `--shadow-menu`（菜单）/ `--shadow-floating`（浮标）/ `--shadow-dialog`（对话框），浮层材质 `--surface-menu`（半透明染色面 + 毛玻璃，对话框保持实色） |
 
 圆角、间距、字号、动效、层级一律使用令牌；允许的字面量只有 1px 发丝线、`100%`/`auto` 与内容几何（画布、PDF、分页排版内部）。`z-index` 只能写 `var(--layer-*)`，禁止裸数字：浮层之间的顺序由令牌的数值本身表达（提示 < 菜单 < 压暗层 < 抽屉 < 撤销提示）。
 
 ## 交互语言
 
-- hover 只改变颜色/边框/底色，不位移、不缩放、不发光。
+- 悬停只改变颜色、边框或底色。按下时用 `--color-pressed` 与内阴影 `--shadow-pressed` 表达压力，不移动点击目标。选中态使用 `--color-accent-dim`，导航栏另加位置标记。
 - 焦点只有全局一种：`2px solid var(--color-focus)`，`outline-offset: 2px`（`global.css`）；禁止局部覆盖与 `outline: none`。
 - 加载只有 `Spinner`、`Skeleton` 与短状态文案三种表达；`StatusDot` 是静态圆点。
 - 浮层（对话框、弹出层、菜单、面板）必须有进场与退场过渡，统一使用 `ui.css` 的 `@starting-style` + `allow-discrete` 模式。
@@ -78,7 +78,11 @@ Tailwind 界面引入 `@folio/react/theme.css`；手写 CSS 的界面引入 `@fo
 
 ## 主题与领域色
 
-在「工作区选项 → 外观」选择「跟随系统 / 浅色 / 深色」，预览图和单选框均可点击。默认跟随系统，选择保存在 `folio/theme`，同源标签页同步；存储不可用时仍可切换但提示不能保存。主题不进入知识库导出或 Git 同步。深色为石墨灰，浅色为柔和灰白；两套色值独立校验对比度，不简单反色。Studio 在开发和构建时将 [主题引导脚本](../apps/studio/src/pwa/theme-bootstrap.js) 内联到各 HTML 入口的头部，先读当前偏好，再回退到旧键或跟随系统，在样式与模块加载前恢复外观，避免首屏闪烁。
+在「工作区选项 → 外观」选择「跟随系统 / 浅色 / 深色」，预览图和单选框均可点击。默认跟随系统，选择保存在 `folio/theme`，同源标签页同步；存储不可用时仍可切换但提示不能保存。主题不进入知识库导出或 Git 同步。
+
+浅色以纸白配墨蓝，深色以夜蓝配浅蓝。暖橙只点缀首页字标与日夜风景，不表示操作或状态。行情涨跌和阅读器纸张沿用各自的配色。两套主题独立校验对比度。
+
+Studio 在开发和构建时将 [主题引导脚本](../apps/studio/src/pwa/theme-bootstrap.js) 内联到各 HTML 入口的头部，先读当前偏好，再回退到旧键或跟随系统，在样式与模块加载前恢复外观。浏览器的 `theme-color` 在首屏与页面底色一致，切换后跟随 `--color-bg`。
 
 领域界面（市场、漫画、文档、数据、DocGen、媒体）与 Studio、知识库使用同一套 chrome 令牌。领域个性不再来自独立色板；仅**数据语义色**保留（涨跌、图表系列），映射到 `--color-success` / `--color-danger` / `--color-info` / `--color-amber`。
 

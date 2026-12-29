@@ -1,6 +1,6 @@
 /*
  * 统一工作站令牌——视觉的唯一事实来源。
- * 色彩：石墨深色（默认）/ 柔和浅色，青绿单 accent。
+ * 色彩：夜蓝深色（默认）/ 纸白浅色，墨蓝强调色。
  * 其余尺度：间距、圆角、字号、动效、层级、布局高度。
  * 领域数据色（涨跌等）可在领域根另行声明，但 chrome 一律消费这里的名称。
  */
@@ -9,35 +9,43 @@
   color-scheme: dark;
 
   /* 色彩（深色默认） */
-  --color-bg: #151716;
-  --color-sidebar: #191c1a;
-  --color-surface: #1c1f1e;
-  --color-raised: #242826;
-  --color-overlay: #2a2f2c;
-  --color-border: #353b37;
-  --color-border-strong: #646e67;
-  --color-text: #e8ebe7;
-  --color-muted: #b6beb8;
-  --color-faint: #a1aba4;
-  --color-accent: #83cbb4;
-  --color-accent-dim: #243c33;
-  --color-amber: #efbc69;
-  --color-danger: #ff766d;
-  --color-info: #82aef7;
-  --color-success: #89cca2;
+  --color-bg: #12151c;
+  --color-sidebar: #161b25;
+  --color-surface: #1b202b;
+  --color-raised: #232b39;
+  --color-overlay: #2b3445;
+  --color-border: #323c4f;
+  --color-border-strong: #687993;
+  --color-text: #eff3fa;
+  --color-muted: #b9c5d9;
+  --color-faint: #a1b1c9;
+  --color-accent: #94b9ff;
+  --color-accent-dim: #263b5c;
+  --color-amber: #f2b36e;
+  --color-danger: #ff918e;
+  --color-info: #b2b0ff;
+  --color-success: #80d5b2;
   --color-primary: var(--color-accent);
-  --color-on-primary: #102521;
-  --color-selection: #243c33;
+  --color-on-primary: #101e38;
+  --color-selection: #294976;
   --color-focus: var(--color-accent);
-  --color-scrim: #08090cb3;
+  --color-scrim: #050912a3;
 
-  /* 浮层材质：菜单/浮层用半透明染色面 + 毛玻璃；对话框保持实色。 */
-  --surface-menu: color-mix(in srgb, var(--color-surface) 78%, transparent);
+  /* Light comes from above; use the same edge and press depth across controls. */
+  --edge-light: #ffffff12;
+  --shadow-control: 0 1px 2px #0609133d, inset 0 1px 0 var(--edge-light);
+  --shadow-field: 0 1px 3px #03071242, 0 6px 20px #0307121a;
+  --shadow-pressed: inset 0 1px 3px #05091240;
+  --color-sun: #ffc083;
+  --color-hover: color-mix(in srgb, var(--color-text) 7%, transparent);
+  --color-pressed: color-mix(in srgb, var(--color-accent) 16%, var(--color-surface));
+  --color-accent-edge: color-mix(in srgb, var(--color-accent) 34%, var(--color-border));
+  --surface-menu: color-mix(in srgb, var(--color-surface) 96%, transparent);
 
   /* 层级——三档：菜单（近身+中景）、浮标（柔和）、对话框（全景）。 */
-  --shadow-menu: 0 1px 2px #0004, 0 12px 32px #0006;
-  --shadow-floating: 0 20px 64px #0005, 0 4px 16px #0003;
-  --shadow-dialog: 0 24px 100px #0007;
+  --shadow-menu: 0 1px 3px #03071250, 0 8px 24px #03071260;
+  --shadow-floating: 0 3px 8px #03071250, 0 14px 40px #03071270;
+  --shadow-dialog: 0 4px 12px #03071250, 0 24px 80px #03071280;
 
   /* 间距——4px 基数 */
   --space-1: 4px;
@@ -102,9 +110,10 @@
   --bp-reader-landscape: 53.75em;
 
   /* 动效——快（反馈）/ 中（浮层）/ 慢（位移）三档 */
-  --duration-fast: 120ms;
-  --duration-base: 180ms;
-  --duration-slow: 260ms;
+  --duration-press: 65ms;
+  --duration-fast: 115ms;
+  --duration-base: 170ms;
+  --duration-slow: 230ms;
   --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   /* 层级——内容之上只有五层，顺序即语义：提示 < 菜单 < 压暗层 < 抽屉 < 撤销提示。
@@ -118,31 +127,36 @@
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --color-bg: #f6f6f3;
-  --color-sidebar: #f0f1ed;
+  --color-bg: #f6f7fa;
+  --color-sidebar: #eef1f6;
   --color-surface: #ffffff;
-  --color-raised: #edf0eb;
-  --color-overlay: #e7ebe5;
-  --color-border: #dfe3dd;
-  --color-border-strong: #7a847c;
-  --color-text: #242824;
-  --color-muted: #535e56;
-  --color-faint: #616a63;
-  --color-accent: #246d58;
-  --color-accent-dim: #e2efe9;
+  --color-raised: #edf1f7;
+  --color-overlay: #e5eaf3;
+  --color-border: #dce2ec;
+  --color-border-strong: #8292ac;
+  --color-text: #19253a;
+  --color-muted: #475870;
+  --color-faint: #58677c;
+  --color-accent: #2456aa;
+  --color-accent-dim: #e1ebfc;
   --color-primary: var(--color-accent);
   --color-on-primary: #ffffff;
-  --color-selection: #e2efe9;
+  --color-selection: #cddfff;
   --color-focus: var(--color-accent);
-  --color-success: #286842;
-  --color-amber: #855008;
-  --color-danger: #b52f35;
-  --color-info: #305db4;
-  --color-scrim: #20242e66;
-  --surface-menu: color-mix(in srgb, var(--color-surface) 82%, transparent);
-  --shadow-menu: 0 1px 2px #24282414, 0 12px 32px #2428241f;
-  --shadow-floating: 0 20px 64px #2428241a, 0 4px 16px #24282412;
-  --shadow-dialog: 0 24px 100px #24282426;
+  --color-success: #17674e;
+  --color-amber: #8d4b0c;
+  --color-danger: #b12b40;
+  --color-info: #514fa5;
+  --color-scrim: #14243b52;
+  --edge-light: #ffffffcf;
+  --shadow-control: 0 1px 2px #132d5312, inset 0 1px 0 var(--edge-light);
+  --shadow-field: 0 1px 3px #1227450a, 0 6px 18px #12274508;
+  --shadow-pressed: inset 0 1px 3px #0f234c1c;
+  --color-sun: #ee9854;
+  --surface-menu: color-mix(in srgb, var(--color-surface) 96%, transparent);
+  --shadow-menu: 0 1px 3px #1227450c, 0 8px 26px #12274518;
+  --shadow-floating: 0 2px 8px #1227450c, 0 16px 44px #1227451c;
+  --shadow-dialog: 0 4px 12px #1227450e, 0 24px 72px #12274526;
 }
 
 :root[data-theme="dark"] {

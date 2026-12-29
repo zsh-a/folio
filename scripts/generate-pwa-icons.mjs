@@ -4,7 +4,6 @@ import { chromium } from "playwright";
 import { createElement } from "../apps/studio/node_modules/react/index.js";
 import { renderToStaticMarkup } from "../apps/studio/node_modules/react-dom/server.node.js";
 import {
-  LayoutGrid,
   Blocks,
   Globe2,
   Film,
@@ -15,7 +14,6 @@ import {
   Shapes,
 } from "../apps/studio/node_modules/lucide-react/dist/cjs/lucide-react.js";
 const icons = {
-  workspace: LayoutGrid,
   studio: Blocks,
   markets: Globe2,
   media: Film,
@@ -26,19 +24,31 @@ const icons = {
   diagram: Shapes,
 };
 const directory = "apps/studio/public/icons";
-for (const [key, icon] of Object.entries(icons)) {
-  const drawing = renderToStaticMarkup(
-    createElement(icon, { width: 96, height: 96, color: "#ede9e0", strokeWidth: 1.6 }),
+const drawings = new Map([
+  // The same two folds as WorkspaceNavigation's rail mark, inset for maskable icons.
+  [
+    "workspace",
+    '<svg width="96" height="96" viewBox="0 0 32 32" fill="#fff"><path d="M4 8 27 3v6L10 13v14l-6 2Z"/><path d="m13 15 13-3v6l-13 3z" opacity=".72"/></svg>',
+  ],
+]);
+for (const [name, icon] of Object.entries(icons)) {
+  drawings.set(
+    name,
+    renderToStaticMarkup(
+      createElement(icon, { width: 96, height: 96, color: "#fff", strokeWidth: 1.6 }),
+    ),
   );
+}
+for (const [key, drawing] of drawings) {
   await writeFile(
     `${directory}/${key}-icon.svg`,
-    `<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192"><rect width="192" height="192" rx="42" fill="#147a73"/><g transform="translate(48 48)">${drawing}</g></svg>\n`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192"><rect width="192" height="192" rx="42" fill="#2456aa"/><g transform="translate(48 48)">${drawing}</g></svg>\n`,
   );
 }
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage();
-  for (const key of [...Object.keys(icons), "reader", "knowledge"]) {
+  for (const key of [...drawings.keys(), "reader", "knowledge"]) {
     const svg = await readFile(
       `${directory}/${key}-icon${["reader", "knowledge"].includes(key) ? "-192" : ""}.svg`,
       "utf8",

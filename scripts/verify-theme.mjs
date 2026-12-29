@@ -9,8 +9,17 @@ const context = await browser.newContext({ colorScheme: "light" });
 const page = await context.newPage();
 const errors = [];
 page.on("pageerror", (error) => errors.push(String(error)));
-const theme = async (value) =>
-  page.waitForFunction((expected) => document.documentElement.dataset.theme === expected, value);
+const theme = async (value) => {
+  await page.waitForFunction(
+    (expected) => document.documentElement.dataset.theme === expected,
+    value,
+  );
+  const paper = await page.evaluate(() =>
+    getComputedStyle(document.documentElement).getPropertyValue("--color-bg").trim(),
+  );
+  assert.ok(paper);
+  assert.equal(await page.locator('meta[name="theme-color"]').getAttribute("content"), paper);
+};
 // New knowledge sync UX: the dialog opens from the sync status popover.
 const openSyncSettings = async (target) => {
   await closeTopBar(target);

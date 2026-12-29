@@ -108,13 +108,6 @@
 /* 知识域面板的不透明面已随背景联动整体迁往 knowledge.css（同选择器同行为），
    主题层不再反向伸手进知识域类；.knowledge-toolbar / .knowledge-note-actions
    全仓库无源码引用，是死选择器，随迁移删除。 */
-:root[data-background] .home-heading,
-:root[data-background] .home-more-tools {
-  padding: var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--color-bg);
-}
-
 :root[data-background] .knowledge-empty {
   margin: var(--space-6);
   border-radius: var(--radius-md);

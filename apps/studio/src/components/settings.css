@@ -46,7 +46,10 @@
   white-space: nowrap;
   cursor: pointer;
   font-size: var(--text-sm);
-  transition: background-color var(--duration-fast) var(--ease-standard);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast),
+    box-shadow var(--duration-fast);
 }
 .settings-rail .settings-command {
   margin-top: auto;
@@ -57,11 +60,12 @@
 }
 .settings-rail [role="tab"]:hover {
   color: var(--color-text);
-  background-color: var(--color-overlay);
+  background-color: var(--color-hover);
 }
 .settings-rail [role="tab"][aria-selected="true"] {
   color: var(--color-accent);
-  background-color: var(--color-accent-dim);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-control);
   font-weight: 600;
 }
 .settings-page {
@@ -124,6 +128,7 @@
   padding: calc(var(--space-1)/2);
   border-radius: var(--radius-full);
   background: var(--color-border-strong);
+  transition: background-color var(--duration-fast);
 }
 .settings-row input[role="switch"]::after {
   display: block;
@@ -132,7 +137,8 @@
   width: var(--space-4);
   height: var(--space-4);
   border-radius: var(--radius-full);
-  transition: transform var(--duration-fast) var(--ease-standard);
+  box-shadow: 0 1px 2px #08153330;
+  transition: transform var(--duration-base) var(--ease-standard);
 }
 .settings-row input[role="switch"]:checked {
   background: var(--color-primary);
@@ -145,8 +151,19 @@
 .settings-row input {
   cursor: pointer;
 }
+.settings-row:is(a, button) {
+  transition:
+    color var(--duration-fast),
+    border-color var(--duration-fast);
+}
 .settings-row:is(a, button):hover {
   color: var(--color-accent);
+  border-color: var(--color-accent-edge);
+}
+.settings-rail [role="tab"]:active,
+.settings-row:is(a, button):active {
+  background: var(--color-pressed);
+  transition-duration: var(--duration-press);
 }
 .settings-row .ui-resource-views {
   flex-wrap: wrap;

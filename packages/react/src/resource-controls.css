@@ -102,14 +102,26 @@
   white-space: nowrap;
   cursor: pointer;
 }
+.ui-resource-views > button,
+.ui-resource-search > button {
+  transition:
+    background-color var(--duration-fast),
+    color var(--duration-fast);
+}
 .ui-resource-views > button:hover {
   background: var(--color-raised);
   color: var(--color-text);
 }
 .ui-resource-views > button[aria-pressed="true"] {
-  background: var(--color-raised);
-  color: var(--color-text);
+  background: var(--color-accent-dim);
+  color: var(--color-accent);
   font-weight: 600;
+}
+.ui-resource-views > button:not(:disabled):active,
+.ui-resource-search > button:active {
+  background: var(--color-overlay);
+  box-shadow: var(--shadow-pressed);
+  transition-duration: var(--duration-press);
 }
 .ui-resource-views > button > span {
   font-size: var(--text-xs);

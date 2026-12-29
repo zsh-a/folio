@@ -8,7 +8,15 @@
   const dark =
     preference === "dark" ||
     (preference !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
-  document.documentElement.dataset.theme = dark ? "dark" : "light";
-  document.documentElement.classList.toggle("dark", dark);
-  document.documentElement.style.colorScheme = dark ? "dark" : "light";
+  const root = document.documentElement;
+  root.dataset.theme = dark ? "dark" : "light";
+  root.classList.toggle("dark", dark);
+  root.style.colorScheme = root.dataset.theme;
+
+  // This runs before any stylesheet. Let the shared paper token take over on load.
+  const tint = document.createElement("meta");
+  tint.name = "theme-color";
+  tint.content = dark ? "#12151c" : "#f6f7fa";
+  document.head.append(tint);
+  root.style.backgroundColor = `var(--color-bg, ${tint.content})`;
 }

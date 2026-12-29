@@ -54,7 +54,7 @@
   justify-content: center;
   color: var(--color-muted);
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: transparent;
   text-decoration: none;
   min-height: var(--h-hit-target);
@@ -62,8 +62,9 @@
   padding: 0;
   cursor: pointer;
   transition:
-    background var(--duration-fast),
-    color var(--duration-fast);
+    background-color var(--duration-fast),
+    color var(--duration-fast),
+    box-shadow var(--duration-fast);
 }
 .rail-action {
   position: relative;
@@ -79,16 +80,44 @@
   height: var(--space-5);
   stroke-width: 1.65;
 }
-.rail-action:hover,
-.launcher-head :is(a, button):hover,
-.launcher-link:hover {
-  background: var(--color-overlay);
-  color: var(--color-text);
+@media (hover: hover) {
+  .rail-action:hover,
+  .launcher-head :is(a, button):hover,
+  .launcher-link:hover {
+    background: var(--color-hover);
+    color: var(--color-text);
+  }
 }
 .rail-action:is([aria-current="page"], [data-selected], [aria-pressed="true"]),
 .launcher-link[aria-current="page"] {
   color: var(--color-accent);
-  background: color-mix(in srgb, var(--color-accent) 13%, transparent);
+  background: var(--color-accent-dim);
+}
+.rail-action:not(.rail-brand)::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset-inline-start: calc(-1 * var(--space-2));
+  width: 3px;
+  height: var(--space-5);
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  transform: scaleY(0);
+  transition: transform var(--duration-base) var(--ease-standard);
+}
+.rail-action:is([aria-current="page"], [data-selected]):not(.rail-brand)::before {
+  transform: scaleY(1);
+}
+.rail-action[aria-expanded="true"] {
+  color: var(--color-accent);
+  background: var(--color-pressed);
+}
+.rail-action:not(.rail-brand):active,
+.launcher-link:active,
+.launcher-head :is(button, a):active {
+  background: var(--color-pressed);
+  box-shadow: var(--shadow-pressed);
+  transition-duration: var(--duration-press);
 }
 .rail-action.rail-brand {
   color: var(--color-accent);
@@ -135,6 +164,7 @@
   }
 }
 .studio-navigation-surface {
+  transform-origin: left top;
   position: fixed;
   inset: var(--launcher-y, var(--space-2)) auto auto
     calc(var(--rail-size) + var(--space-2) + env(safe-area-inset-left));
@@ -241,6 +271,15 @@
     background: transparent;
     font-weight: 600;
   }
+  .rail-action:not(.rail-brand)::before {
+    inset: calc(-1 * var(--space-1)) auto auto;
+    width: var(--space-6);
+    height: 3px;
+    transform: scaleX(0);
+  }
+  .rail-action:is([aria-current="page"], [data-selected]):not(.rail-brand)::before {
+    transform: scaleX(1);
+  }
   .rail-action[aria-current="page"] svg {
     stroke-width: 2.25;
   }
@@ -251,6 +290,7 @@
     display: none;
   }
   .studio-navigation-surface {
+    transform-origin: bottom right;
     inset: auto var(--space-2) calc(var(--h-topbar) + var(--space-2) + env(safe-area-inset-bottom));
     width: auto;
     max-height: calc(

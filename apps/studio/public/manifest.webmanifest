@@ -7,8 +7,8 @@
   "scope": "/pwa/reader/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#151716",
-  "theme_color": "#147a73",
+  "background_color": "#f6f7fa",
+  "theme_color": "#2456aa",
   "description": "离线阅读 EPUB、PDF 与 TXT，保存阅读进度和书签",
   "share_target": {
     "action": "/pwa/reader/share",

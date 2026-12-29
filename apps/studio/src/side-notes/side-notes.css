@@ -6,10 +6,17 @@
   height: 100%;
   background: var(--color-surface);
   color: var(--color-text);
+  transition: border-color var(--duration-fast);
   border-inline-start: 1px solid var(--color-border);
   font-size: var(--text-base);
 }
 
+.side-notes:focus-within {
+  border-inline-start-color: var(--color-accent-edge);
+}
+.side-notes-head > svg {
+  color: var(--color-accent);
+}
 .side-notes-head,
 .side-notes-footer,
 .side-notes-source,
@@ -59,6 +66,7 @@
 
 .side-notes-title,
 .side-notes-text {
+  border-radius: var(--radius-sm);
   background: transparent;
   border: 0;
   width: 100%;
@@ -89,7 +97,7 @@
 
 .side-notes-preview {
   flex: none;
-  border-inline-start: 2px solid var(--color-border);
+  border-inline-start: 2px solid var(--color-accent-edge);
   padding-inline-start: var(--space-3);
 }
 

@@ -22,6 +22,9 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   overflow: hidden;
+  transition:
+    box-shadow var(--duration-fast),
+    border-color var(--duration-fast);
 }
 .studio-theme-sample svg {
   grid-area: 1 / 1;
@@ -29,14 +32,14 @@
   fill: currentColor;
 }
 .studio-theme-sample svg[data-sample="light"] {
-  --sample-paper: color-mix(in srgb, white 98%, var(--color-primary));
-  --sample-ink: color-mix(in srgb, var(--color-primary) 75%, black);
-  color: color-mix(in srgb, var(--color-primary) 30%, black);
+  --sample-paper: #f6f7fa;
+  --sample-ink: #2456aa;
+  color: #19253a;
 }
 .studio-theme-sample svg[data-sample="dark"] {
-  --sample-paper: color-mix(in srgb, var(--color-primary) 20%, black);
-  --sample-ink: color-mix(in srgb, var(--color-primary) 50%, white);
-  color: white;
+  --sample-paper: #12151c;
+  --sample-ink: #94b9ff;
+  color: #eff3fa;
 }
 .studio-theme-sample svg + svg {
   clip-path: polygon(62% 0, 100% 0, 100% 100%, 38% 100%);
@@ -46,7 +49,9 @@
 }
 .studio-theme-options label:has(:checked) .studio-theme-sample {
   border-color: var(--color-accent);
-  box-shadow: 0 0 0 1px var(--color-accent);
+  box-shadow:
+    0 0 0 1px var(--color-accent),
+    0 0 0 4px var(--color-accent-dim);
 }
 .studio-theme-label {
   min-height: var(--h-hit-target);

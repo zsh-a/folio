@@ -239,7 +239,7 @@ export function WorkspaceNavigation({
           </nav>
         )}
         <div
-          className="studio-navigation-surface"
+          className="ui-popover studio-navigation-surface"
           popover="auto"
           id={id}
           ref={surface}

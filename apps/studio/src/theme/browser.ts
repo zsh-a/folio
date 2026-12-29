@@ -11,6 +11,11 @@ export const themeStore = createThemeStore({
     root.dataset.theme = resolved;
     root.classList.toggle("dark", resolved === "dark");
     root.style.colorScheme = resolved;
+    const tint = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (tint) {
+      const paper = getComputedStyle(root).getPropertyValue("--color-bg").trim();
+      if (paper) tint.content = paper;
+    }
   },
 });
 const systemChanged = () => themeStore.systemChanged();

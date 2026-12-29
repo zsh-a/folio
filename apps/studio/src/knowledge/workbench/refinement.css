@@ -11,6 +11,9 @@
   min-width: 72px;
   max-width: 200px;
   position: relative;
+  transition:
+    color var(--duration-fast),
+    background-color var(--duration-fast);
 }
 .knowledge-app .knowledge-tab > button:first-child {
   display: block;
@@ -22,6 +25,13 @@
   background: var(--color-accent-dim);
   color: var(--color-accent);
   font-weight: 600;
+}
+.knowledge-app .knowledge-toolbar .knowledge-tab:not(.active):hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+.knowledge-app .knowledge-toolbar .knowledge-tab:active {
+  background: var(--color-pressed);
 }
 .knowledge-tab[data-preview] > button:first-child {
   font-style: italic;

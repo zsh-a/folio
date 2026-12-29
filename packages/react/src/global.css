@@ -36,6 +36,15 @@ textarea::placeholder {
   opacity: 1;
 }
 
+/* Native controls follow their nearest palette, including reader themes. */
+:where(button, a, summary, [role="button"]) {
+  -webkit-tap-highlight-color: color-mix(in srgb, var(--color-accent) 13%, transparent);
+}
+:where(input, textarea, [contenteditable="true"]) {
+  caret-color: var(--color-accent);
+  accent-color: var(--color-accent);
+}
+
 /* 全站唯一的焦点语言。 */
 :focus-visible {
   outline: 2px solid var(--color-focus);
@@ -45,7 +54,7 @@ textarea::placeholder {
 /* 细滚动条——工作站质感 */
 * {
   scrollbar-width: thin;
-  scrollbar-color: var(--color-border-strong) transparent;
+  scrollbar-color: color-mix(in srgb, var(--color-muted) 48%, transparent) transparent;
 }
 
 *::-webkit-scrollbar {
@@ -54,7 +63,7 @@ textarea::placeholder {
 }
 
 *::-webkit-scrollbar-thumb {
-  background: var(--color-border-strong);
+  background: color-mix(in srgb, var(--color-muted) 48%, transparent);
   border-radius: var(--radius-full);
 }
 
@@ -65,8 +74,11 @@ textarea::placeholder {
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
-  *::after {
+  *::after,
+  *::backdrop {
     /* 动效令牌的全局兜底；各界面仍应主动尊重该偏好。 */
+    animation-delay: 0s !important;
+    transition-delay: 0s !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
