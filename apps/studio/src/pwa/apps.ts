@@ -36,7 +36,7 @@ export function webManifest(app: PwaApp) {
     scope: app.scope,
     display: "standalone",
     orientation: "any",
-    background_color: "#f3f5f4",
+    background_color: "#f6f6f7",
     theme_color: "#08745d",
     ...(app.key === "reader" || app.key === "knowledge"
       ? {

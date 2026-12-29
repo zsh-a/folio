@@ -1,7 +1,6 @@
 .reader-title-link,
 .reader-shelf-open,
 .reader-mark-filters,
-.reader-quick-type label,
 .reader-resume,
 .reader-receipt {
   display: flex;
@@ -45,105 +44,9 @@
   transition: opacity var(--duration-base) var(--ease-standard);
 }
 @media (min-width: 861px) {
-  .reader-full-mobile {
+  .reader-studio .reader-full-mobile {
     display: none;
   }
-  .reader-studio.mobile-chrome-hidden:not(
-      :has(dialog[open], .reader-search-panel, .reader-selection-actions)
-    )
-    :is(.reader-toolbar, .reader-mobile-nav):not(:hover, :focus-within) {
-    opacity: 0;
-    pointer-events: none;
-  }
-  .reader-main:has(.reader-reading-scroll) {
-    background: var(--read-bg);
-  }
-  .reader-studio .reader-modal-layer[open]:has(.reader-settings-sheet) {
-    justify-content: flex-end;
-    align-items: flex-start;
-    padding: 62px 18px 16px;
-    background: transparent;
-  }
-  .reader-modal-layer:has(.reader-settings-sheet)::backdrop {
-    background: transparent;
-  }
-  .reader-studio .reader-settings-sheet {
-    width: 390px;
-    max-height: calc(100dvh - 86px);
-    height: auto;
-    border-radius: 16px;
-    border: 1px solid var(--read-border);
-    box-shadow: var(--shadow-dialog);
-  }
-  .reader-settings-tabs {
-    display: flex;
-    gap: 6px;
-    margin: 4px 16px;
-  }
-  .reader-settings-tabs button {
-    flex: 1;
-    min-height: 36px;
-    border-radius: 8px;
-  }
-  .reader-settings-tabs button[aria-pressed="true"] {
-    color: var(--read-accent);
-    background: var(--read-accent-soft);
-  }
-}
-.reader-settings-sheet .reader-mobile-setting-options[aria-label="阅读主题"] {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-.reader-settings-sheet .reader-mobile-setting-options[aria-label="阅读主题"] button {
-  flex-direction: column;
-  gap: 6px;
-  padding: 4px 4px 6px;
-  font-size: 13px;
-}
-.reader-settings-sheet i[data-paper] {
-  width: 100%;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  font-family: var(--font-display);
-  font-style: normal;
-  font-size: 22px;
-  border-radius: var(--radius-sm);
-  border: 1px solid #8884;
-  color: #44514d;
-  background: #f7f3eb;
-}
-.reader-settings-sheet i[data-paper="day"] {
-  background: white;
-}
-.reader-settings-sheet i[data-paper="sage"] {
-  background: #dfe8e0;
-}
-.reader-settings-sheet i[data-paper="night"] {
-  background: #1c1d1b;
-  color: #fff;
-}
-.reader-quick-type label {
-  justify-content: space-between;
-  min-height: 40px;
-}
-.reader-typeface {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  white-space: nowrap;
-  gap: var(--space-4);
-}
-.reader-typeface .ui-choice {
-  width: min(68%, 14rem);
-}
-.reader-quick-type input {
-  flex: 1;
-  min-width: 0;
-  margin-inline-start: var(--space-4);
-  accent-color: var(--read-accent);
-}
-.reader-quick-type output {
-  font-variant-numeric: tabular-nums;
 }
 .reader-shelf-open {
   justify-content: center;

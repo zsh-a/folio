@@ -47,6 +47,7 @@ export function NoteContext({
 }) {
   const host = useRef<HTMLElement>(null);
   const { headings } = analysis;
+  const linkCount = (relations.incoming.get(note.id)?.length ?? 0) + analysis.links.length;
   const current = useOutlineFollow(host, headings, body, mode);
 
   return (
@@ -55,14 +56,22 @@ export function NoteContext({
         <ResourceViews
           label="笔记信息视图"
           views={[
-            { id: "outline", label: "大纲", count: headings.length },
+            {
+              id: "outline",
+              label: "大纲",
+              ...(headings.length ? { count: headings.length } : {}),
+            },
             {
               id: "links",
               label: "链接",
-              count: (relations.incoming.get(note.id)?.length ?? 0) + analysis.links.length,
+              ...(linkCount ? { count: linkCount } : {}),
             },
             { id: "properties", label: "属性" },
-            { id: "attachments", label: "附件", count: attachmentCount },
+            {
+              id: "attachments",
+              label: "附件",
+              ...(attachmentCount ? { count: attachmentCount } : {}),
+            },
           ]}
           value={view}
           onValueChange={onViewChange}

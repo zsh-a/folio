@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Button, StatusDot } from "@folio/react";
+import { CheckCheck, CloudCheck, PenLine } from "lucide-react";
 import { relativeTime } from "../editor/format";
 import "./syncPopover.css";
 import { syncPhaseText, syncResultText, type SyncFeedback } from "./syncFeedback";
@@ -121,6 +122,7 @@ export function SyncStatus({
     return () => clearInterval(timer);
   }, []);
   const line = composeStatusLine(facts, now);
+  const saving = compact && facts.local?.dirty && line.dot === "sync-running";
   const needsToken = facts.hasToken === false || facts.feedback?.failure?.kind === "credentials";
   const online = facts.feedback?.online !== false;
   const failure = facts.feedback?.failure;
@@ -181,8 +183,22 @@ export function SyncStatus({
         title={`保存与同步状态：${line.text}`}
         aria-label={`保存与同步状态：${line.text}`}
       >
-        <StatusDot status={line.dot} />
-        <span className={`knowledge-status-line is-${line.tone}`} role="status">
+        {saving ? (
+          <PenLine size={15} aria-hidden="true" />
+        ) : compact && (line.tone === "muted" || line.tone === "synced") ? (
+          line.tone === "synced" ? (
+            <CloudCheck size={16} aria-hidden="true" />
+          ) : (
+            <CheckCheck size={16} aria-hidden="true" />
+          )
+        ) : (
+          <StatusDot status={line.dot} />
+        )}
+        <span
+          className={`knowledge-status-line is-${line.tone}`}
+          data-saving={saving || undefined}
+          role="status"
+        >
           {compact && line.tone === "synced" ? "已同步" : line.text}
         </span>
       </button>

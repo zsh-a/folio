@@ -6,10 +6,8 @@
   place-items: center;
   width: var(--h-control);
   height: var(--h-control);
-  border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   color: var(--color-muted);
-  margin-inline: var(--space-2);
 }
 .knowledge-tab-picker select {
   position: absolute;
@@ -167,14 +165,14 @@
   }
   .knowledge-sidebar .knowledge-file-note,
   .knowledge-sidebar .knowledge-file-entry > .knowledge-file-actions {
-    min-height: var(--h-control-lg);
-    height: var(--h-control-lg);
+    min-height: var(--h-row);
+    height: var(--h-row);
   }
   .knowledge-sidebar .knowledge-file-entry > .knowledge-file-actions {
     position: absolute;
     right: 0;
     pointer-events: none;
-    width: var(--h-control-lg);
+    width: var(--h-row);
   }
 }
 @media (width < theme(--bp-lg)) {

@@ -3,7 +3,7 @@ import { defaultRangeExtractor, useVirtualizer } from "@tanstack/react-virtual";
 import { IconButton } from "@folio/react";
 import type { MouseEvent } from "react";
 import type { TreeTarget } from "./NoteFileTree";
-import { Ellipsis, Folder, Star } from "lucide-react";
+import { Ellipsis, Star } from "lucide-react";
 import type { KnowledgeNote } from "@folio/knowledge-core/model";
 import { matchOffset } from "../discovery/search";
 import { Highlight, excerpt } from "../discovery/preview";
@@ -38,7 +38,7 @@ export function NoteResults({
   const virtualizer = useVirtualizer({
     count: notes.length,
     getScrollElement: () => scroll.current,
-    estimateSize: () => 88,
+    estimateSize: () => 76,
     getItemKey: (index) => notes[index]!.id,
     overscan: 5,
     rangeExtractor: (range) =>
@@ -129,7 +129,6 @@ export function NoteResults({
                     </span>
                   )}
                   <span className="knowledge-result-meta">
-                    <Folder size={13} aria-hidden="true" />
                     <span>{parentFolder(note)}</span>
                     <time dateTime={new Date(note.updatedAt).toISOString()}>
                       {noteWhen(note.updatedAt)}

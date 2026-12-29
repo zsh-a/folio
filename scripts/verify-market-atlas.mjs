@@ -42,6 +42,30 @@ try {
   );
   assert.equal(await page.locator("[data-dividend-ledger]").count(), 0);
   assert((await page.locator(".ma-data-stamp.demo").count()) > 0, "Demo source must be explicit");
+  await page.getByRole("button", { name: "添加对比", exact: true }).click();
+  await page.getByLabel("查找对比标的", { exact: true }).fill("300");
+  await page.keyboard.press("Enter");
+  await page.locator(".ma-focus .ma-legend").getByText("沪深300").waitFor();
+  assert.equal(await page.locator(".ma-focus .ma-legend > span").count(), 2);
+  await page.getByRole("button", { name: "移除对比", exact: true }).click();
+  const sort = page.locator(".ma-quote-columns button");
+  const changes = () =>
+    page
+      .locator(".ma-quote-main em")
+      .evaluateAll((nodes) => nodes.map((node) => Number.parseFloat(node.textContent)));
+  const original = await changes();
+  await sort.click();
+  assert.deepEqual(
+    await changes(),
+    original.toSorted((a, b) => b - a),
+  );
+  await sort.click();
+  assert.deepEqual(
+    await changes(),
+    original.toSorted((a, b) => a - b),
+  );
+  await sort.click();
+  assert.deepEqual(await changes(), original);
   // An Escape inside the group picker must not also dismiss the detail sheet.
   await page.getByRole("button", { name: "查看详情", exact: true }).click();
   const targetGroup = page.getByRole("combobox", { name: "目标自选分组" });

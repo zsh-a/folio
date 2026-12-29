@@ -1,6 +1,6 @@
 import { Button, IconButton, ChoiceSelect, ResourceViews } from "@folio/react";
 import { useEffect, useState } from "react";
-import { Check, Columns2, List, Minus, Plus, X } from "lucide-react";
+import { Check, Minus, Plus, X } from "lucide-react";
 import type { ReaderSettings, ReaderTheme } from "../state/model";
 import {
   READER_CJK_FONT_OPTIONS,
@@ -33,7 +33,6 @@ export function ReaderSettingsSheet(props: {
     if (props.open) setTab("reading");
   }, [props.open]);
   const themes: ReadonlyArray<ReaderTheme> = ["day", "paper", "sage", "night"];
-  const layouts: ReadonlyArray<ReaderSettings["layout"]> = ["scroll", "paged"];
   return (
     <ReaderSheet open={props.open} onClose={props.onClose} labelId="reader-mobile-settings-title">
       <section
@@ -42,28 +41,28 @@ export function ReaderSettingsSheet(props: {
         aria-labelledby="reader-mobile-settings-title"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="reader-mobile-sheet-heading">
-          <div>
-            <strong id="reader-mobile-settings-title">阅读设置</strong>
-          </div>
+        <div className="reader-mobile-sheet-heading ui-panel-heading">
+          <strong id="reader-mobile-settings-title" hidden={!fixed}>
+            阅读设置
+          </strong>
+          {!fixed && (
+            <ResourceViews
+              className="reader-settings-tabs"
+              label="阅读设置分类"
+              views={[
+                { id: "reading", label: "阅读" },
+                { id: "typography", label: "排版" },
+              ]}
+              value={tab}
+              onValueChange={setTab}
+            />
+          )}
           <IconButton label="关闭阅读设置" onClick={props.onClose}>
             <X className="reader-icon" />
           </IconButton>
         </div>
-        {!fixed && (
-          <ResourceViews
-            className="reader-settings-tabs"
-            label="阅读设置分类"
-            views={[
-              { id: "reading", label: "阅读" },
-              ...(!fixed ? [{ id: "typography" as const, label: "排版" }] : []),
-            ]}
-            value={tab}
-            onValueChange={setTab}
-          />
-        )}
         <div key={tab} className="reader-mobile-settings-scroll">
-          <div hidden={tab !== "reading"}>
+          <div className="reader-preferences" hidden={tab !== "reading"}>
             <section className="reader-mobile-setting-group" aria-labelledby="reader-theme-label">
               <span id="reader-theme-label" className="reader-mobile-setting-label">
                 阅读主题
@@ -73,14 +72,15 @@ export function ReaderSettingsSheet(props: {
                   <Button
                     variant="ghost"
                     key={theme}
-                    className={`reader-mobile-setting-option ${props.settings.theme === theme ? "is-active" : ""}`}
+                    className="reader-paper-option"
+                    title={themeLabel(theme)}
+                    aria-label={themeLabel(theme)}
                     onClick={() => reader.setSettings({ theme })}
                     aria-pressed={props.settings.theme === theme}
                   >
                     <i aria-hidden="true" data-paper={theme}>
-                      Aa
+                      {props.settings.theme === theme && <Check size={14} />}
                     </i>
-                    <span>{themeLabel(theme)}</span>
                   </Button>
                 ))}
               </div>
@@ -113,7 +113,7 @@ export function ReaderSettingsSheet(props: {
                         fontSize: props.settings.fontSize,
                       }}
                     >
-                      字 Aa · {props.settings.fontSize}px
+                      字 Aa <small>{props.settings.fontSize} px</small>
                     </span>
                     <IconButton
                       onClick={() =>
@@ -162,35 +162,15 @@ export function ReaderSettingsSheet(props: {
                   <span id="reader-layout-label" className="reader-mobile-setting-label">
                     阅读方式
                   </span>
-                  <div
-                    className="reader-mobile-setting-options reader-mobile-setting-options-two"
-                    role="group"
-                    aria-label="阅读方式"
-                  >
-                    {layouts.map((layout) => (
-                      <Button
-                        variant="ghost"
-                        key={layout}
-                        disabled={props.fixedLayout && layout === "paged"}
-                        title={
-                          props.fixedLayout && layout === "paged"
-                            ? "PDF 使用连续页面阅读"
-                            : undefined
-                        }
-                        className={`reader-mobile-setting-option ${props.settings.layout === layout ? "is-active" : ""}`}
-                        onClick={() => reader.setSettings({ layout })}
-                        aria-pressed={props.settings.layout === layout}
-                      >
-                        {layout === "scroll" ? (
-                          <List className="reader-icon" />
-                        ) : (
-                          <Columns2 className="reader-icon" />
-                        )}
-                        <span>{layout === "scroll" ? "连续滚动" : "分页阅读"}</span>
-                        {props.settings.layout === layout && <Check className="reader-icon" />}
-                      </Button>
-                    ))}
-                  </div>
+                  <ResourceViews<ReaderSettings["layout"]>
+                    label="阅读方式"
+                    views={[
+                      { id: "scroll", label: "连续滚动" },
+                      { id: "paged", label: "分页阅读" },
+                    ]}
+                    value={props.settings.layout}
+                    onValueChange={(layout) => reader.setSettings({ layout })}
+                  />
                 </section>
                 <section
                   className="reader-mobile-setting-group"

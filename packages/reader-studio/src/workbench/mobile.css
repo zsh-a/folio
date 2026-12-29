@@ -59,7 +59,8 @@
   .reader-modal-layer:is(.reader-mobile-sheet-layer, .reader-navigation-layer)[open] {
     top: var(--modal-viewport-top, 0px);
     bottom: auto;
-    height: var(--modal-viewport-height, 100dvh);
+    /* VisualViewport can still report portrait height during rotation. */
+    height: min(var(--modal-viewport-height, 100dvh), 100dvh - var(--modal-viewport-top, 0px));
   }
 
   .reader-mobile-sheet,
@@ -81,33 +82,6 @@
     min-height: 64px;
     flex: none;
     padding: 8px 16px 8px 20px;
-  }
-
-  .reader-settings-sheet {
-    height: min(80dvh, 680px);
-  }
-
-  .reader-settings-sheet .reader-mobile-sheet-heading .ui-section-label {
-    display: none;
-  }
-
-  .reader-settings-tabs {
-    flex: none;
-    margin: 0 16px 8px;
-    padding: 4px;
-    border-radius: var(--radius-md);
-    background: var(--color-raised);
-  }
-
-  .reader-settings-tabs > button {
-    flex: 1;
-    min-height: 44px;
-    font-size: 14px;
-  }
-
-  .reader-settings-tabs > button[aria-pressed="true"] {
-    color: var(--color-accent);
-    background: var(--color-accent-dim);
   }
 
   .reader-mobile-settings-scroll {
@@ -167,54 +141,6 @@
     padding-bottom: env(safe-area-inset-bottom);
     background: var(--color-surface);
     box-shadow: var(--shadow-dialog);
-  }
-
-  .reader-search-panel-heading {
-    min-height: 64px;
-    padding-left: 20px;
-  }
-
-  .reader-search-layer .reader-search {
-    flex: none;
-    width: calc(100% - 32px);
-    margin: 0 16px 12px;
-    border-radius: 12px;
-    background: var(--color-bg);
-  }
-
-  .reader-search-layer .reader-search-panel-top {
-    align-items: center;
-    flex: none;
-    min-height: 44px;
-    padding: 12px 20px;
-    border: 0;
-  }
-
-  .reader-search-layer .reader-search-scope {
-    padding: 4px;
-  }
-
-  .reader-search-scope > button {
-    flex: 1;
-    border-radius: 10px;
-  }
-
-  .reader-search-layer .reader-search-results {
-    padding: 0 12px 12px;
-  }
-
-  .reader-search-layer .reader-search-result {
-    flex: none;
-    grid-template-columns: 24px minmax(0, 1fr) 16px;
-    min-height: 80px;
-  }
-
-  .reader-search-layer .reader-search-result-copy em {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    white-space: normal;
-    line-height: 1.65;
   }
 
   .reader-note-sheet {

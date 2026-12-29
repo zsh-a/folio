@@ -69,166 +69,174 @@ export function WatchRows({
   );
   if (!rows.length) return null;
   return (
-    <>
-      <div className="ma-between ma-watch-controls">
-        <ResourceSearch
-          className="ma-group-filter"
-          placeholder="查找名称或代码"
-          aria-label="查找组内证券"
-          value={filter}
-          onValueChange={setFilter}
-        />
-        <div className="ma-tabs">
-          <ChoiceSelect
-            label="自选排序"
-            value={sort}
-            onValueChange={setSort}
-            options={[
-              { value: "manual", label: "自定义顺序" },
-              { value: "day", label: "当日涨跌" },
-              { value: "period", label: "区间涨跌" },
-            ]}
+    <div className="ma-watch-layout">
+      <section className="ma-watch-table">
+        <div className="ma-between ma-watch-controls">
+          <ResourceSearch
+            className="ma-group-filter"
+            placeholder="查找名称或代码"
+            aria-label="查找组内证券"
+            value={filter}
+            onValueChange={setFilter}
           />
-          <small>对比 {selected.length}/6</small>
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() => {
-              setIds(selected.length ? [] : visible.slice(0, 6).map((row) => row.id));
-              setSaved("");
-            }}
-          >
-            {selected.length
-              ? "清空勾选"
-              : visible.length > 6
-                ? "勾选前六项"
-                : needle
-                  ? "勾选结果"
-                  : "全部勾选"}
-          </Button>
-        </div>
-        <Button
-          size="sm"
-          onClick={() => {
-            try {
-              localStore.setItem(storageKey, selected.join("|"));
-              setSaved("已保存");
-            } catch {
-              setSaved("存储不可用");
-            }
-          }}
-        >
-          {saved || "保存对比组合"}
-        </Button>
-      </div>
-      <div className="ma-watch-heading" aria-hidden="true">
-        <span>证券</span>
-        <span>近期走势</span>
-        <span>现价 / 当日</span>
-        <span>区间涨跌</span>
-        <span>{sort === "manual" && !needle ? "排序 · " : ""}自选</span>
-      </div>
-      <div className="ma-watch-rows">
-        {!visible.length && (
-          <p className="ma-no-matches" role="status">
-            没有匹配的证券{" "}
-            <Button variant="ghost" onClick={() => setFilter("")}>
-              清空筛选
-            </Button>
-          </p>
-        )}
-        {visible.map(({ q, id, points, name, change, cached }, i) => (
-          <div
-            key={id}
-            draggable={sort === "manual" && !needle}
-            onDragStart={(e) => e.dataTransfer.setData("text/plain", id)}
-            onDragOver={(e) => e.preventDefault()}
-            onDrop={(e) => {
-              if (sort === "manual" && !needle) onMove(e.dataTransfer.getData("text/plain"), id);
-            }}
-          >
-            <input
-              type="checkbox"
-              aria-label={"对比 " + name}
-              checked={selected.includes(id)}
-              disabled={!selected.includes(id) && selected.length >= 6}
-              onChange={(e) => {
-                setIds(e.target.checked ? [...selected, id] : selected.filter((v) => v !== id));
+          <div className="ma-tabs">
+            <ChoiceSelect
+              label="自选排序"
+              value={sort}
+              onValueChange={setSort}
+              options={[
+                { value: "manual", label: "自定义顺序" },
+                { value: "day", label: "当日涨跌" },
+                { value: "period", label: "区间涨跌" },
+              ]}
+            />
+            <small>对比 {selected.length}/6</small>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                setIds(selected.length ? [] : visible.slice(0, 6).map((row) => row.id));
                 setSaved("");
               }}
-            />
-            <button type="button" className="ma-watch-open" onClick={() => onOpen(q)}>
-              <span>
-                <b>{name}</b>
-                <small>
-                  {q.instrument.symbol} · {qualityLabel(q.quality)}
-                </small>
-              </span>
-              {points.length >= 2 ? (
-                <Sparkline values={points.map((p) => p.close)} positive={change! > 0} />
-              ) : (
-                <small className="ma-no-trend">暂无走势</small>
+            >
+              {selected.length
+                ? "清空勾选"
+                : visible.length > 6
+                  ? "勾选前六项"
+                  : needle
+                    ? "勾选结果"
+                    : "全部勾选"}
+            </Button>
+          </div>
+          <Button
+            size="sm"
+            onClick={() => {
+              try {
+                localStore.setItem(storageKey, selected.join("|"));
+                setSaved("已保存");
+              } catch {
+                setSaved("存储不可用");
+              }
+            }}
+          >
+            {saved || "保存对比组合"}
+          </Button>
+        </div>
+        <div className="ma-watch-heading" aria-hidden="true">
+          <span>证券</span>
+          <span>近20日</span>
+          <span>现价 / 当日</span>
+          <span>区间涨跌</span>
+          <span>{sort === "manual" && !needle ? "排序 · " : ""}自选</span>
+        </div>
+        <div className="ma-watch-rows">
+          {!visible.length && (
+            <p className="ma-no-matches" role="status">
+              没有匹配的证券{" "}
+              <Button variant="ghost" onClick={() => setFilter("")}>
+                清空筛选
+              </Button>
+            </p>
+          )}
+          {visible.map(({ q, id, points, name, change, cached }, i) => (
+            <div
+              key={id}
+              draggable={sort === "manual" && !needle}
+              onDragStart={(e) => e.dataTransfer.setData("text/plain", id)}
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={(e) => {
+                if (sort === "manual" && !needle) onMove(e.dataTransfer.getData("text/plain"), id);
+              }}
+            >
+              <input
+                type="checkbox"
+                aria-label={"对比 " + name}
+                checked={selected.includes(id)}
+                disabled={!selected.includes(id) && selected.length >= 6}
+                onChange={(e) => {
+                  setIds(e.target.checked ? [...selected, id] : selected.filter((v) => v !== id));
+                  setSaved("");
+                }}
+              />
+              <button type="button" className="ma-watch-open" onClick={() => onOpen(q)}>
+                <span>
+                  <b>{name}</b>
+                  <small>
+                    {q.instrument.symbol}
+                    {q.quality !== "demo" ? " · " + qualityLabel(q.quality) : ""}
+                  </small>
+                </span>
+                {points.length >= 2 ? (
+                  <Sparkline values={points.map((p) => p.close)} positive={change! > 0} />
+                ) : (
+                  <small className="ma-no-trend">暂无走势</small>
+                )}
+                <strong>
+                  {price(q.price)}
+                  <small className={tone(q.changePercent)}>{signed(q.changePercent)}</small>
+                </strong>
+                <em className={tone(change)}>
+                  {change === null ? "—" : signed(change)}
+                  <small
+                    className={points.length === 20 && !cached ? "ma-standard-period" : undefined}
+                  >
+                    {points.length ? points.length + " 日" + (cached ? " · 缓存" : "") : "暂无走势"}
+                  </small>
+                </em>
+              </button>
+              {sort === "manual" && !needle && (
+                <Button
+                  variant="ghost"
+                  className="ui-icon-btn"
+                  aria-label={"上移 " + name}
+                  disabled={!i}
+                  onClick={() => onMove(id, ordered[i - 1]!.id)}
+                >
+                  <ArrowUp size={14} />
+                </Button>
               )}
-              <strong>
-                {price(q.price)}
-                <small className={tone(q.changePercent)}>{signed(q.changePercent)}</small>
-              </strong>
-              <em className={tone(change)}>
-                {change === null ? "—" : signed(change)}
-                <small>
-                  {points.length ? points.length + " 日" + (cached ? " · 缓存" : "") : "暂无走势"}
-                </small>
-              </em>
-            </button>
-            {sort === "manual" && !needle && (
               <Button
                 variant="ghost"
                 className="ui-icon-btn"
-                aria-label={"上移 " + name}
-                disabled={!i}
-                onClick={() => onMove(id, ordered[i - 1]!.id)}
+                aria-label={"移除自选 " + name}
+                aria-pressed
+                onClick={() => setRemove({ id, name })}
               >
-                <ArrowUp size={14} />
+                <Star size={16} />
               </Button>
-            )}
-            <Button
-              variant="ghost"
-              className="ui-icon-btn"
-              aria-label={"移除自选 " + name}
-              aria-pressed
-              onClick={() => setRemove({ id, name })}
-            >
-              <Star size={16} />
-            </Button>
-          </div>
-        ))}
-      </div>
-      {remove && (
-        <Dialog open title="移除自选" onClose={() => setRemove(null)} className="ma-group-dialog">
-          <p>从当前分组移除「{remove.name}」？其他分组不受影响。</p>
-          <div className="ma-group-actions">
-            <Button onClick={() => setRemove(null)}>取消</Button>
-            <Button
-              variant="danger"
-              onClick={() => {
-                onWatch(remove.id);
-                setRemove(null);
-                setSaved("");
-              }}
-            >
-              确认移除
-            </Button>
-          </div>
-        </Dialog>
-      )}
+            </div>
+          ))}
+        </div>
+        {remove && (
+          <Dialog open title="移除自选" onClose={() => setRemove(null)} className="ma-group-dialog">
+            <p>从当前分组移除「{remove.name}」？其他分组不受影响。</p>
+            <div className="ma-group-actions">
+              <Button onClick={() => setRemove(null)}>取消</Button>
+              <Button
+                variant="danger"
+                onClick={() => {
+                  onWatch(remove.id);
+                  setRemove(null);
+                  setSaved("");
+                }}
+              >
+                确认移除
+              </Button>
+            </div>
+          </Dialog>
+        )}
+      </section>
       {comparison.length >= 2 && (
         <div className="ma-watch-compare">
           <section>
-            <h2>区间涨跌 · 共同交易日</h2>
+            <div className="ma-between">
+              <h2>区间涨跌</h2>
+              <small>共同交易日 · 本币</small>
+            </div>
             {chart.dates.length >= 2 ? (
               <>
-                <SeriesChart {...chart} label="自选本币涨跌对比" unit="%" />
                 <SeriesLegend lines={chart.lines} unit="%" />
+                <SeriesChart {...chart} label="自选本币涨跌对比" unit="%" />
               </>
             ) : (
               <p className="ma-caption">共同交易日不足，请检查勾选标的的历史走势。</p>
@@ -281,6 +289,6 @@ export function WatchRows({
           </section>
         </div>
       )}
-    </>
+    </div>
   );
 }

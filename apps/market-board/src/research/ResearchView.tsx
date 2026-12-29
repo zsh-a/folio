@@ -255,188 +255,193 @@ export default function ResearchView() {
         onShare={() => void share()}
         copied={copied}
       />
-      {state.countries.length ? (
-        <>
-          <div className="research-section-head">
-            <ResourceViews
-              label="图表布局"
-              views={[
-                { id: "focus", label: "聚焦" },
-                { id: "grid", label: "矩阵" },
-              ]}
-              value={mode}
-              onValueChange={setMode}
-            />
-            <div className="research-layout-actions">
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() =>
-                  setNotice(
-                    layout.save(researchStateUrl(state, search))
-                      ? "研究布局已保存到本机。"
-                      : "本机存储不可用，可复制链接保存研究条件。",
-                  )
-                }
-              >
-                <Bookmark size={13} />
-                保存布局
-              </Button>
-              {layout.saved && (
+      <div className="research-analysis">
+        {state.countries.length ? (
+          <>
+            <div className="research-section-head">
+              <ResourceViews
+                label="图表布局"
+                views={[
+                  { id: "focus", label: "聚焦" },
+                  { id: "grid", label: "矩阵" },
+                ]}
+                value={mode}
+                onValueChange={setMode}
+              />
+              <div className="research-layout-actions">
                 <Button
                   size="sm"
                   variant="ghost"
-                  onClick={() => {
-                    const restored = parseResearchState(
-                      new URL(layout.saved!, location.origin).search,
-                      context,
-                    );
-                    navigation.navigate(researchStateUrl(restored));
-                  }}
+                  onClick={() =>
+                    setNotice(
+                      layout.save(researchStateUrl(state, search))
+                        ? "研究布局已保存到本机。"
+                        : "本机存储不可用，可复制链接保存研究条件。",
+                    )
+                  }
                 >
-                  <History size={13} />
-                  恢复布局
+                  <Bookmark size={13} />
+                  保存布局
                 </Button>
-              )}
+                {layout.saved && (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => {
+                      const restored = parseResearchState(
+                        new URL(layout.saved!, location.origin).search,
+                        context,
+                      );
+                      navigation.navigate(researchStateUrl(restored));
+                    }}
+                  >
+                    <History size={13} />
+                    恢复布局
+                  </Button>
+                )}
+              </div>
             </div>
-          </div>
-          <div className="research-readings">
-            <div className="research-country-legend" aria-label="研究国家图例">
-              {state.countries.map((id) => (
-                <button
-                  type="button"
-                  key={id}
-                  aria-pressed={state.focus === id}
-                  onClick={() => focus(id)}
-                >
-                  <i style={{ background: colors[id] }} />
-                  {repository.countries.find((country) => country.id === id)?.name ?? id}
-                </button>
-              ))}
-            </div>
-            <div className="research-cursor-bar">
-              <span aria-live="off">
-                {cursor ? `联动读数 ${cursor}` : `窗口内最新 · 截止 ${cutoff}`}
-              </span>
-              <label>
-                固定参考日
-                <input
-                  type="date"
-                  aria-label="固定联动参考日期"
-                  min={range[0]}
-                  max={range[1]}
-                  value={locked ?? ""}
-                  onChange={(event) => {
-                    setPlaying(false);
-                    setLocked(event.target.value || null);
-                  }}
-                />
-              </label>
-              {cursor && (
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => {
-                    setPlaying(false);
-                    setLocked(null);
-                    setHover(null);
-                  }}
-                >
-                  <X size={12} />
-                  读取最新
-                </Button>
-              )}
-              <Button
-                variant="ghost"
-                size="sm"
-                disabled={timeline.length < 2}
-                onClick={() => {
-                  if (!playing && (!locked || locked >= timeline.at(-1)!)) setLocked(timeline[0]!);
-                  setPlaying(!playing);
-                }}
-              >
-                {playing ? "暂停" : "回放"}
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                aria-pressed={!!baseline}
-                onClick={() => setBaseline(baseline ? null : (timeline[0] ?? range[0]))}
-              >
-                双日对比
-              </Button>
-              {baseline && (
+            <div className="research-readings">
+              <div className="research-country-legend" aria-label="研究国家图例">
+                {state.countries.map((id) => (
+                  <button
+                    type="button"
+                    key={id}
+                    aria-pressed={state.focus === id}
+                    onClick={() => focus(id)}
+                  >
+                    <i style={{ background: colors[id] }} />
+                    {repository.countries.find((country) => country.id === id)?.name ?? id}
+                  </button>
+                ))}
+              </div>
+              <div className="research-cursor-bar">
+                <span aria-live="off">
+                  {cursor ? `联动读数 ${cursor}` : `窗口内最新 · 截止 ${cutoff}`}
+                </span>
                 <label>
-                  对照日
+                  固定参考日
                   <input
-                    aria-label="对照日"
                     type="date"
+                    aria-label="固定联动参考日期"
                     min={range[0]}
                     max={range[1]}
-                    value={baseline}
-                    onChange={(e) => setBaseline(e.target.value || null)}
+                    value={locked ?? ""}
+                    onChange={(event) => {
+                      setPlaying(false);
+                      setLocked(event.target.value || null);
+                    }}
                   />
                 </label>
-              )}
+                {cursor && (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => {
+                      setPlaying(false);
+                      setLocked(null);
+                      setHover(null);
+                    }}
+                  >
+                    <X size={12} />
+                    读取最新
+                  </Button>
+                )}
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  disabled={timeline.length < 2}
+                  onClick={() => {
+                    if (!playing && (!locked || locked >= timeline.at(-1)!))
+                      setLocked(timeline[0]!);
+                    setPlaying(!playing);
+                  }}
+                >
+                  {playing ? "暂停" : "回放"}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  aria-pressed={!!baseline}
+                  onClick={() => setBaseline(baseline ? null : (timeline[0] ?? range[0]))}
+                >
+                  双日对比
+                </Button>
+                {baseline && (
+                  <label>
+                    对照日
+                    <input
+                      aria-label="对照日"
+                      type="date"
+                      min={range[0]}
+                      max={range[1]}
+                      value={baseline}
+                      onChange={(e) => setBaseline(e.target.value || null)}
+                    />
+                  </label>
+                )}
+              </div>
             </div>
-          </div>
-          <div className="research-panel-grid" data-mode={mode}>
-            {panels.map((metric) => (
-              <MetricPanel
-                key={metric.id}
-                primary={mode === "focus" && primary === metric}
-                baselineDate={baseline}
-                onPrimary={() => {
-                  setMode("focus");
-                  setMain(metric.id);
-                }}
-                onRange={([from, to]) => update({ from, to }, true)}
-                repository={repository}
-                metric={metric}
-                tracks={tracks.get(metric.id) ?? []}
-                focus={state.focus}
-                range={range}
-                colors={colors}
-                cursor={cursor}
-                onCursor={onCursor}
-                pinned={state.pins.includes(metric.id)}
-                onPin={() => pin(metric.id)}
-                onInspect={() => inspect(metric.id)}
-                event={selectedEvent}
-                events={events}
-                totalCountries={state.countries.length}
-                lockedDate={locked}
-                onLock={setLocked}
-              />
-            ))}
-          </div>
-          <ResearchMatrix
-            repository={repository}
-            state={state}
-            range={range}
-            cutoff={cutoff}
-            cursor={cursor}
-            colors={colors}
-            onFocus={focus}
-            onInspect={inspect}
-          />
-          <EventRail
-            events={events}
-            selected={selectedEvent}
-            range={range}
-            onSelect={chooseEvent}
-            onClear={() => update({ event: null })}
-          />
-        </>
-      ) : (
-        <p className="research-empty">请选择至少一个经济体，开始比较增长、物价、就业和金融条件。</p>
-      )}
-      <footer className="research-footer">
-        <span>WORLD BANK · OECD · BIS · NBS · US OFFICIAL STATISTICS</span>
-        <span>
-          历史值可能修订；观察截止按参考期，不代表当时已公布信息。BIS 中文说明为非官方译释。
-        </span>
-      </footer>
+            <div className="research-panel-grid" data-mode={mode}>
+              {panels.map((metric) => (
+                <MetricPanel
+                  key={metric.id}
+                  primary={mode === "focus" && primary === metric}
+                  baselineDate={baseline}
+                  onPrimary={() => {
+                    setMode("focus");
+                    setMain(metric.id);
+                  }}
+                  onRange={([from, to]) => update({ from, to }, true)}
+                  repository={repository}
+                  metric={metric}
+                  tracks={tracks.get(metric.id) ?? []}
+                  focus={state.focus}
+                  range={range}
+                  colors={colors}
+                  cursor={cursor}
+                  onCursor={onCursor}
+                  pinned={state.pins.includes(metric.id)}
+                  onPin={() => pin(metric.id)}
+                  onInspect={() => inspect(metric.id)}
+                  event={selectedEvent}
+                  events={events}
+                  totalCountries={state.countries.length}
+                  lockedDate={locked}
+                  onLock={setLocked}
+                />
+              ))}
+            </div>
+            <ResearchMatrix
+              repository={repository}
+              state={state}
+              range={range}
+              cutoff={cutoff}
+              cursor={cursor}
+              colors={colors}
+              onFocus={focus}
+              onInspect={inspect}
+            />
+            <EventRail
+              events={events}
+              selected={selectedEvent}
+              range={range}
+              onSelect={chooseEvent}
+              onClear={() => update({ event: null })}
+            />
+          </>
+        ) : (
+          <p className="research-empty">
+            请选择至少一个经济体，开始比较增长、物价、就业和金融条件。
+          </p>
+        )}
+        <footer className="research-footer">
+          <span>WORLD BANK · OECD · BIS · NBS · US OFFICIAL STATISTICS</span>
+          <span>
+            历史值可能修订；观察截止按参考期，不代表当时已公布信息。BIS 中文说明为非官方译释。
+          </span>
+        </footer>
+      </div>
       <MetricLibrary
         open={library && active}
         onClose={() => setLibrary(false)}

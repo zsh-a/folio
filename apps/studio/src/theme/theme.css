@@ -32,14 +32,16 @@
   fill: currentColor;
 }
 .studio-theme-sample svg[data-sample="light"] {
-  --sample-paper: #f3f5f4;
+  --sample-paper: #f1f1f3;
+  --sample-surface: #fff;
   --sample-ink: #08745d;
-  color: #191f1e;
+  color: #191a1d;
 }
 .studio-theme-sample svg[data-sample="dark"] {
-  --sample-paper: #161819;
-  --sample-ink: #75dfbe;
-  color: #f3f5f4;
+  --sample-paper: #101113;
+  --sample-surface: #1c1d20;
+  --sample-ink: #72cbb0;
+  color: #f6f6f7;
 }
 .studio-theme-sample svg + svg {
   clip-path: polygon(62% 0, 100% 0, 100% 100%, 38% 100%);
@@ -48,8 +50,8 @@
   border-color: var(--color-border-strong);
 }
 .studio-theme-options label:has(:checked) .studio-theme-sample {
-  border-color: var(--color-accent);
-  box-shadow: 0 0 0 1px var(--color-accent);
+  border-color: var(--color-text);
+  box-shadow: 0 0 0 1px var(--color-text);
 }
 .studio-theme-label {
   min-height: var(--h-hit-target);
@@ -91,8 +93,8 @@
   }
 }
 .studio-theme-options label:has(:checked) .studio-theme-label {
-  color: var(--color-accent);
-  font-weight: 600;
+  color: var(--color-text);
+  font-weight: 550;
 }
 @container ui-body (width < 24em) {
   .studio-theme-options {

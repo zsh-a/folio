@@ -1,6 +1,6 @@
 import { currentTxtChapter } from "../content/txtChapters";
 import { Button, IconButton, ResourceViews, WorkspaceTrigger } from "@folio/react";
-import { ChevronRight, Menu, Search, X } from "lucide-react";
+import { Menu, Search, X } from "lucide-react";
 import {
   useEffect,
   useRef,
@@ -53,6 +53,7 @@ export function ReaderWorkspace(props: {
   const settings = useReader((state) => state.settings);
   const active = useReader((state) => activeBook(state));
   const searchHits = useReader((state) => state.searchHits);
+  const [notePoint, setNotePoint] = useState<DOMRect | null>(null);
   const [annotationOpen, setAnnotationOpen] = useState(false);
   const [annotationDraft, setAnnotationDraft] = useState("");
   const [annotationLocator, setAnnotationLocator] = useState<ReaderLocator | null>(null);
@@ -68,6 +69,12 @@ export function ReaderWorkspace(props: {
       return;
     }
     setAnnotationDraft("");
+    const selection = window.getSelection();
+    setNotePoint(
+      selected && selection?.rangeCount && !selection.isCollapsed
+        ? selection.getRangeAt(0).getBoundingClientRect()
+        : null,
+    );
     setAnnotationLocator(result.value ?? null);
     setAnnotationOpen(true);
   };
@@ -133,9 +140,10 @@ export function ReaderWorkspace(props: {
                 className="reader-mobile-chrome-reveal"
                 onClick={props.onToggleMobileChrome}
                 aria-label="显示阅读工具栏"
-                title="显示阅读工具栏"
+                title="显示阅读工具栏 (F)"
               >
                 <Menu className="reader-icon" />
+                {!mobile && <span>显示工具栏</span>}
               </button>
             </>
           )}
@@ -156,7 +164,6 @@ export function ReaderWorkspace(props: {
             libraryControlsRef={props.onLibraryControlsMount}
             book={active}
             settings={active.source.format === "pdf" ? { ...settings, layout: "scroll" } : settings}
-            fullscreen={fullscreen}
             onFocusReading={props.onToggleMobileChrome}
           />
           <ReaderSaveNotice runtime={props.runtime} />
@@ -172,6 +179,7 @@ export function ReaderWorkspace(props: {
             open={annotationOpen}
             value={annotationDraft}
             onChange={setAnnotationDraft}
+            point={notePoint}
             anchor={annotationLocator}
             onCancel={() => {
               setAnnotationLocator(null);
@@ -239,32 +247,34 @@ function SearchPanel(props: {
   return (
     <section className="reader-search-panel" aria-label="搜索结果">
       <div className="reader-search-panel-heading">
-        <strong id="reader-search-title">搜索原文</strong>
+        <span hidden id="reader-search-title">
+          搜索原文
+        </span>
+        <ReaderSearchInput searchRef={props.searchRef} />
         <IconButton label="关闭搜索结果" onClick={() => reader.setSearchOpen(false)}>
           <X className="reader-icon" />
         </IconButton>
       </div>
-      <ReaderSearchInput searchRef={props.searchRef} />
-      <ResourceViews
-        className="reader-search-scope"
-        label="搜索范围"
-        views={[
-          { id: "book", label: "当前读物" },
-          { id: "library", label: "整个书库", count: library.length },
-        ]}
-        value={scope}
-        onValueChange={(next: typeof scope) => {
-          reader.setSearchScope(next);
-        }}
-      />
-      <div className="reader-search-panel-top" role="status" aria-live="polite">
-        <strong>
+      <div className="reader-search-panel-top">
+        <ResourceViews
+          className="reader-search-scope"
+          label="搜索范围"
+          views={[
+            { id: "book", label: "当前读物" },
+            { id: "library", label: "整个书库", count: library.length },
+          ]}
+          value={scope}
+          onValueChange={(next: typeof scope) => {
+            reader.setSearchScope(next);
+          }}
+        />
+        <strong role="status" aria-live="polite">
           {searchBusy
             ? "正在搜索…"
             : searchError
               ? "搜索遇到问题"
               : query
-                ? `${props.hits.length} 个命中${searchTruncated ? " · 还有更多" : ""}`
+                ? `${props.hits.length}${searchTruncated ? "+" : ""} 处`
                 : ""}
         </strong>
       </div>
@@ -306,9 +316,6 @@ function SearchPanel(props: {
                 }}
                 onClick={() => openSearchHit(hit, index)}
               >
-                <span className="reader-search-result-index">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
                 <span className="reader-search-result-copy">
                   <strong>{scope === "book" ? label : (book?.title ?? "未知读物")}</strong>
                   {scope === "library" && label !== book?.title && <span>{label}</span>}
@@ -329,7 +336,6 @@ function SearchPanel(props: {
                     )}
                   </em>
                 </span>
-                <ChevronRight className="reader-icon" />
               </button>
             );
           })}

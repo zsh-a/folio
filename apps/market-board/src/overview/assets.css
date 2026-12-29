@@ -1,0 +1,208 @@
+.ma-assets {
+  container: assets / inline-size;
+  --star: var(--h-row);
+  --cols: minmax(0, 1fr) 21% 23% 18%;
+  display: flex;
+  flex-direction: column;
+  grid-area: 1/2/4/3;
+  align-self: start;
+  position: sticky;
+  top: calc(-1 * var(--space-5));
+  margin-block-start: calc(-1 * var(--space-5));
+  margin-right: calc(-1 * var(--ma-gutter));
+  padding: var(--space-5) var(--space-4) var(--space-2);
+  border-left: 1px solid var(--color-border);
+  height: calc(100cqh - var(--h-topbar));
+  background: color-mix(in srgb, var(--color-sidebar) 52%, var(--color-surface));
+}
+.ma-assets header {
+  padding-inline: var(--space-2);
+  min-height: var(--h-control);
+}
+.ma-assets header .ui-btn {
+  max-width: 58%;
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+  gap: var(--space-1);
+  padding-inline: var(--space-1);
+}
+.ma-assets header .ui-btn span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ma-assets h2 {
+  font-size: var(--text-base);
+}
+.ma-assets h2 small {
+  margin-inline-start: var(--space-1);
+}
+.ma-assets .ma-regions {
+  margin-block: var(--space-3);
+}
+.ma-quote-columns,
+.market-atlas .ma-quote-main {
+  display: grid;
+  grid-template-columns: var(--cols);
+  align-items: center;
+  column-gap: var(--space-1);
+  min-width: 0;
+  padding-inline: var(--space-2);
+  text-align: right;
+}
+.ma-quote-columns {
+  margin-right: var(--star);
+  font-size: var(--text-xs);
+  color: var(--color-faint);
+  min-height: var(--h-row);
+}
+.ma-quote-columns span:first-child {
+  text-align: left;
+}
+.ma-period {
+  text-align: center;
+  line-height: 1.25;
+}
+.ma-quote-columns .ui-btn {
+  font-size: var(--text-xs);
+  padding: 0;
+  color: inherit;
+  gap: var(--space-1);
+  justify-self: end;
+}
+.ma-quote-grid {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: none;
+}
+.ma-quote-card {
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius-sm);
+  transition: background-color var(--duration-fast);
+}
+.ma-quote-card:hover {
+  background: var(--color-hover);
+}
+.ma-quote-card.selected {
+  background: var(--color-selected);
+}
+.market-atlas .ma-quote-main {
+  flex: 1;
+  min-height: calc(var(--h-row) + var(--space-3));
+  color: var(--color-text);
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+  font-size: var(--text-sm);
+}
+.ma-quote-main:focus-visible {
+  outline-offset: -2px;
+}
+.ma-quote-market,
+.ma-quote-main b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+.ma-quote-market {
+  grid-area: 2/1;
+  color: var(--color-faint);
+  font-size: var(--text-xs);
+  align-self: start;
+}
+.ma-quote-main b {
+  align-self: end;
+  font-weight: 500;
+}
+.ma-quote-main strong,
+.ma-quote-main em {
+  grid-area: 1/3/3/4;
+  font-style: normal;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.ma-quote-main em {
+  grid-column: 4;
+}
+.ma-quote-trend,
+.ma-trend-status {
+  grid-area: 1/2/3/3;
+  display: grid;
+  text-align: center;
+  font-size: var(--text-xs);
+  color: var(--color-faint);
+  align-self: center;
+}
+.ma-quote-trend svg {
+  height: var(--space-5);
+  width: 100%;
+}
+.ma-quote-trend > span {
+  white-space: nowrap;
+}
+.ma-assets .ma-card-star {
+  flex: none;
+  width: var(--star);
+  height: var(--star);
+  color: var(--color-faint);
+}
+.ma-assets .ma-card-star.watched {
+  color: var(--color-text);
+}
+.ma-assets .ma-card-star.watched svg {
+  fill: currentColor;
+}
+@container market (width<=62em) {
+  .ma-assets {
+    position: static;
+    grid-area: auto;
+    margin: 0;
+    padding: 0;
+    height: auto;
+    background: none;
+    border: none;
+  }
+  .ma-quote-grid {
+    flex: auto;
+    max-height: 340px;
+  }
+  .ma-assets .ma-regions {
+    margin-block: var(--space-1);
+    width: 100%;
+  }
+  .ma-assets .ma-regions button {
+    flex: 1;
+  }
+}
+@container assets (width<355px) {
+  .ma-quote-columns,
+  .market-atlas .ma-quote-main {
+    grid-template-columns: minmax(0, 1fr) 24% 32%;
+    padding-inline: var(--space-1);
+  }
+  .ma-quote-main strong {
+    grid-area: 1/3;
+    align-self: end;
+  }
+  .ma-quote-main em {
+    grid-area: 2/3;
+    align-self: start;
+  }
+  .ma-quote-columns span:nth-child(3) {
+    display: none;
+  }
+}
+@media (pointer: coarse) {
+  .ma-assets {
+    --star: var(--h-hit-target);
+  }
+  .ma-quote-columns .ui-btn {
+    padding: 0;
+    gap: 0;
+  }
+}

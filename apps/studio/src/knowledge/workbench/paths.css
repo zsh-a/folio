@@ -94,7 +94,8 @@
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--color-text);
-  font-size: var(--text-base);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
 }
 
 .knowledge-file-entry > .knowledge-file-actions {
@@ -129,12 +130,12 @@
 }
 
 .knowledge-file-note[aria-current="page"] {
-  background: var(--color-accent-dim);
-  font-weight: 600;
+  background: var(--color-selected);
+  font-weight: 500;
 }
 .knowledge-file-note[aria-current="page"],
 .knowledge-file-note[aria-current="page"] > svg {
-  color: var(--color-accent);
+  color: var(--color-text);
 }
 
 /* 触屏没有 hover：目录移动按钮常驻。 */

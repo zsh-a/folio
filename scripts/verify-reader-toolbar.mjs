@@ -171,6 +171,24 @@ try {
       await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
       "toolbar does not cause page overflow",
     );
+    if (!touch) {
+      const text = page.getByLabel("滚动正文", { exact: true });
+      const bounds = await text.boundingBox();
+      await toolbar.getByRole("button", { name: "专注阅读", exact: true }).click();
+      await toolbar.waitFor({ state: "hidden" });
+      assert.deepEqual(
+        await text.boundingBox(),
+        bounds,
+        "focus leaves the reading column in place",
+      );
+      await page.keyboard.press("f");
+      await toolbar.waitFor();
+      await page.keyboard.press("f");
+      await toolbar.waitFor({ state: "hidden" });
+      await page.keyboard.press("Escape");
+      await toolbar.waitFor();
+      assert.deepEqual(await text.boundingBox(), bounds, "restoring controls leaves text in place");
+    }
     const iconButtons = await toolbar
       .locator(".reader-toolbar-actions-desktop > .ui-icon-btn:visible")
       .evaluateAll((buttons) =>

@@ -1,17 +1,16 @@
 import { Button, Kbd, StatusDot, useRunningApps, useRuntime, useNavigation } from "@folio/react";
+import { StartIllustration } from "./StartIllustration";
 import { Link } from "@tanstack/react-router";
 import {
   ArrowUpRight,
+  ArrowRight,
   ChevronDown,
   FilePlus2,
   Import,
   PenTool,
-  History,
   LayoutGrid,
 } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { AppGlyph } from "./AppGlyph";
-import { Horizon } from "./Horizon";
 import { useFileImport } from "../workbench/useFileImport";
 import { useStudio } from "../useStudio";
 import {
@@ -74,10 +73,27 @@ export function Home({
   }, [active]);
   const recentItems = recent.flatMap((entry) => {
     const app = MANIFESTS.find((item) => item.id === entry.appId);
-    // A plain launcher route is already available in the row above.
+    // Each primary application is already listed in the launcher.
     if (!app || (entry.href === app.path && LAUNCH_PAD_APPS.includes(app))) return [];
     return [{ entry, app, document: recentWorkspaceDocument(entry, app, documents) }];
   });
+  const actions = [
+    {
+      id: "note",
+      label: "新建笔记",
+      icon: FilePlus2,
+      run: () => navigation.navigate("/knowledge?action=new"),
+    },
+    {
+      id: "diagram",
+      label: "新建画布",
+      icon: PenTool,
+      run: () => navigation.navigate("/diagram?action=new"),
+    },
+    { id: "import", label: "导入文件", icon: Import, run: pick },
+  ] as const;
+  const available = actions.filter((action) => writable || action.id === "diagram");
+  const resume = recentItems.length > 0;
   const studioRunning = useStudio((state) => state.runningCount);
   const activity = useRunningApps();
   const runningCount = (id: string) => (id === "studio" ? studioRunning : (activity[id] ?? 0));
@@ -99,7 +115,7 @@ export function Home({
         data-app-id={app.id}
       >
         <span className="home-app-icon" aria-hidden="true">
-          {auxiliary ? <app.icon /> : <AppGlyph app={app} />}
+          <app.icon />
         </span>
         <span className="home-app-copy">
           <span className="home-app-title">{title}</span>
@@ -114,7 +130,7 @@ export function Home({
           )}
         </span>
         <span className="home-app-access" aria-hidden="true">
-          {auxiliary && <ArrowUpRight size={15} />}
+          <ArrowRight size={15} />
           {shortcut !== undefined && <Kbd>{shortcut}</Kbd>}
         </span>
       </Link>
@@ -143,17 +159,90 @@ export function Home({
     >
       <div className="studio-home-inner">
         <header className="home-heading">
-          <div className="home-signature">
+          <div className="home-heading-title">
             <h1 id="home-title">Folio</h1>
             <time dateTime={today.toLocaleDateString("sv-SE")}>
-              {today.toLocaleDateString("zh-CN", { month: "long", day: "numeric" })}{" "}
+              {today.toLocaleDateString("zh-CN", { month: "long", day: "numeric" })} ·{" "}
               {today.toLocaleDateString("zh-CN", { weekday: "long" })}
             </time>
           </div>
-          <Horizon />
+          {resume && (
+            <div className="home-actions">
+              {available.map(({ id, run, icon: Icon, label }) => (
+                <Button key={id} variant="ghost" size="sm" onClick={run}>
+                  <Icon />
+                  {label}
+                </Button>
+              ))}
+            </div>
+          )}
         </header>
         <div className="home-search" ref={searchSlot} />
-        <div className="home-desk">
+        <div
+          className="home-desk"
+          onKeyDown={(event) => {
+            if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+            const { key } = event;
+            if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(key)) return;
+            const items = Array.from(
+              event.currentTarget.querySelectorAll<HTMLElement>("a,button,summary"),
+            ).filter((item) => item.checkVisibility());
+            const index = items.findIndex((item) => item === event.target);
+            if (index < 0) return;
+            event.preventDefault();
+            const target =
+              key === "Home"
+                ? 0
+                : key === "End"
+                  ? items.length - 1
+                  : index + (key === "ArrowDown" ? 1 : -1);
+            if (target < 0)
+              root.current?.querySelector<HTMLInputElement>(".home-search input")?.focus();
+            else items[target]?.focus();
+          }}
+        >
+          {!resume && (
+            <div className="home-start" role="group" aria-label="快速操作">
+              {available.map(({ id, run, label }) => (
+                <button type="button" key={id} onClick={run}>
+                  <StartIllustration action={id} />
+                  <span>{label}</span>
+                </button>
+              ))}
+            </div>
+          )}
+          {resume && (
+            <section className="home-recent" aria-labelledby="home-recent-title">
+              <h2 id="home-recent-title">继续工作</h2>
+              {recentItems.map(({ entry, app, document }) => {
+                const title = app.displayTitle ?? app.title;
+                const time = new Date(entry.visitedAt);
+                return (
+                  <button
+                    key={entry.href}
+                    type="button"
+                    className="home-recent-link"
+                    onClick={() => navigation.navigate(entry.href)}
+                    aria-label={`继续 ${document.title}`}
+                    title={`${document.title} · ${time.toLocaleString()}`}
+                    data-recent-app={entry.appId}
+                  >
+                    <span className="home-app-icon" aria-hidden="true">
+                      <app.icon />
+                    </span>
+                    <span className="home-app-title">{document.title}</span>
+                    {document.title !== title && <span className="home-recent-kind">{title}</span>}
+                    <time dateTime={time.toISOString()}>
+                      {time.toDateString() === today.toDateString()
+                        ? time.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" })
+                        : time.toLocaleDateString("zh-CN", { month: "short", day: "numeric" })}
+                    </time>
+                    <ArrowUpRight size={15} aria-hidden="true" />
+                  </button>
+                );
+              })}
+            </section>
+          )}
           <div className="home-launcher">
             <nav className="home-workspaces" aria-label="常用应用">
               <h2>常用应用</h2>
@@ -189,70 +278,6 @@ export function Home({
                 ))}
               </div>
             </details>
-          </div>
-          <div className="home-activity">
-            <section className="home-actions">
-              <h2>快速操作</h2>
-              {writable && (
-                <Button
-                  variant="ghost"
-                  onClick={() => navigation.navigate("/knowledge?action=new")}
-                >
-                  <FilePlus2 />
-                  新建笔记
-                  <ArrowUpRight aria-hidden size={16} />
-                </Button>
-              )}
-              <Button variant="ghost" onClick={() => navigation.navigate("/diagram?action=new")}>
-                <PenTool />
-                新建画布
-                <ArrowUpRight aria-hidden size={16} />
-              </Button>
-              {writable && (
-                <Button variant="ghost" onClick={pick}>
-                  <Import />
-                  导入文件
-                  <ArrowUpRight aria-hidden size={16} />
-                </Button>
-              )}
-            </section>
-            {recentItems.length > 0 && (
-              <section className="home-recent" aria-labelledby="home-recent-title">
-                <h2 id="home-recent-title">
-                  <History size={15} />
-                  继续工作
-                </h2>
-                {recentItems.map(({ entry, app, document }) => {
-                  const title = app.displayTitle ?? app.title;
-                  const time = new Date(entry.visitedAt);
-                  return (
-                    <button
-                      key={entry.href}
-                      type="button"
-                      className="home-recent-link"
-                      onClick={() => navigation.navigate(entry.href)}
-                      aria-label={`继续 ${document.title}`}
-                      title={`${document.title} · ${time.toLocaleString()}`}
-                      data-recent-app={entry.appId}
-                    >
-                      <span className="home-app-icon" aria-hidden="true">
-                        <app.icon />
-                      </span>
-                      <span className="home-app-title">{document.title}</span>
-                      {document.title !== title && (
-                        <span className="home-recent-kind">{title}</span>
-                      )}
-                      <time dateTime={time.toISOString()}>
-                        {time.toDateString() === today.toDateString()
-                          ? time.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" })
-                          : time.toLocaleDateString("zh-CN", { month: "short", day: "numeric" })}
-                      </time>
-                      <ArrowUpRight size={15} aria-hidden="true" />
-                    </button>
-                  );
-                })}
-              </section>
-            )}
           </div>
         </div>
       </div>

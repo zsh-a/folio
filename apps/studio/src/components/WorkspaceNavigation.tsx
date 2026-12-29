@@ -167,8 +167,8 @@ export function WorkspaceNavigation({
             >
               <svg
                 viewBox="0 0 32 32"
-                width="30"
-                height="30"
+                width="24"
+                height="24"
                 aria-hidden="true"
                 fill="currentColor"
               >
@@ -259,6 +259,30 @@ export function WorkspaceNavigation({
           role="dialog"
           aria-label="更多工具"
           onToggle={(e) => setOpen(e.newState === "open")}
+          onKeyDown={(event) => {
+            if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+            const { key } = event;
+            if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(key)) return;
+            const links = Array.from(
+              event.currentTarget.querySelectorAll<HTMLElement>(
+                "a.launcher-link, button.launcher-link",
+              ),
+            );
+            if (!links.length) return;
+            event.preventDefault();
+            const current = links.findIndex((link) => link === event.target);
+            const next =
+              key === "Home"
+                ? 0
+                : key === "End"
+                  ? links.length - 1
+                  : key === "ArrowDown"
+                    ? (current + 1) % links.length
+                    : current <= 0
+                      ? links.length - 1
+                      : current - 1;
+            links[next]?.focus();
+          }}
         >
           <div className="launcher-head">
             <Link to="/" onClick={() => close()} aria-label="工作区主页">

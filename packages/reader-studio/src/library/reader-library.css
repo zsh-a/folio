@@ -52,8 +52,8 @@
   gap: var(--space-3);
   width: 100%;
   min-width: 0;
-  min-height: calc(var(--space-7) * 2);
-  padding: var(--space-2);
+  min-height: var(--h-hit-target);
+  padding: var(--space-1) var(--space-2);
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
@@ -90,7 +90,7 @@
   color: var(--color-muted);
 }
 .reader-book-thumbnail .shelf-cover {
-  width: var(--space-7);
+  width: calc(var(--space-6) + var(--space-1));
   border-radius: 2px 4px 4px 2px;
   box-shadow: var(--shadow-control);
 }
@@ -107,7 +107,7 @@
   -webkit-line-clamp: 2;
   white-space: normal;
   overflow-wrap: anywhere;
-  font-size: var(--text-base);
+  font-size: var(--text-sm);
   font-weight: 500;
   line-height: 1.45;
 }
@@ -303,9 +303,10 @@
 }
 .reader-studio .reader-library-quick {
   gap: var(--space-2);
+  padding-block-start: var(--space-1);
 }
 .reader-library-quick .reader-sidebar-heading strong {
-  font-size: var(--text-lg);
+  font-size: var(--text-base);
   font-weight: 600;
 }
 .reader-library-panel .reader-library-resource-search {

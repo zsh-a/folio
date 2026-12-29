@@ -321,7 +321,10 @@
   color: var(--color-text);
   margin: var(--space-6) 0 var(--space-3);
   font-weight: 600;
-  line-height: 1.4;
+  line-height: 1.5;
+}
+.knowledge-prose > :first-child {
+  margin-top: 0;
 }
 
 /* 文内标题随正文字号缩放；三级标题靠字重区分，不再小于正文。 */
@@ -384,7 +387,8 @@
 .knowledge-prose blockquote {
   margin: var(--space-4) 0;
   border-left: 2px solid var(--color-accent);
-  padding-left: var(--space-5);
+  padding-left: var(--space-4);
+  color: var(--color-muted);
 }
 
 /* Wide media may use the outer gutter while ordinary paragraphs stay aligned. */
@@ -399,7 +403,7 @@
 @import "./tableEditing.css";
 
 .knowledge-editor:not([data-source]) .cm-line:not(.knowledge-live-code):has(> br:only-child) {
-  line-height: 1;
+  line-height: 0.9;
 }
 .knowledge-editor .knowledge-inline-link {
   border: 0;
@@ -504,10 +508,7 @@
   border-radius: 0.3em;
 }
 .knowledge-prose blockquote {
-  background: color-mix(in srgb, var(--color-accent) 5%, transparent);
-  padding-block: 1px;
-  padding-right: 1em;
-  border-radius: 0 8px 8px 0;
+  margin-block: var(--space-5);
 }
 .knowledge-prose a {
   text-underline-offset: 0.2em;

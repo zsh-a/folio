@@ -13,12 +13,14 @@ export function SeriesChart({
   dates,
   label,
   unit = "",
+  slider = true,
   change,
 }: {
   lines: Line[];
   dates: string[];
   label: string;
   unit?: string;
+  slider?: boolean;
   change?: number | null;
 }) {
   const host = useRef<HTMLDivElement>(null),
@@ -55,7 +57,7 @@ export function SeriesChart({
         animation: !matchMedia("(prefers-reduced-motion: reduce)").matches,
         animationDuration: 260,
         animationEasing: "cubicOut",
-        grid: { left: 8, right: 8, top: 15, bottom: 38, containLabel: true },
+        grid: { left: 8, right: 8, top: 15, bottom: slider ? 38 : 8, containLabel: true },
         color: multi ? colors : [stroke],
         textStyle: { fontFamily: '"IBM Plex Sans", sans-serif' },
         tooltip: {
@@ -78,6 +80,7 @@ export function SeriesChart({
           },
           {
             type: "slider",
+            show: slider,
             height: 20,
             dataBackground: { lineStyle: { color: muted }, areaStyle: { color: border } },
             selectedDataBackground: {
@@ -112,7 +115,7 @@ export function SeriesChart({
           position: "right",
           splitNumber: 4,
           axisLabel: { color: muted, formatter: (v: number) => price(v) + unit },
-          splitLine: { lineStyle: { color: border, type: "dashed" } },
+          splitLine: { lineStyle: { color: border, type: "solid" } },
         },
         series: lines.map((l, i) => ({
           name: l.name,
@@ -124,7 +127,7 @@ export function SeriesChart({
           symbolSize: (_: unknown, p: { dataIndex: number }) =>
             p.dataIndex === dates.length - 1 ? 8 : 0,
           itemStyle: { borderColor: surface, borderWidth: 1.5 },
-          lineStyle: { width: i ? 1.75 : 2.5, join: "round" },
+          lineStyle: { width: i ? 1.75 : 2.15, join: "round" },
           emphasis: { focus: "series" },
           areaStyle: multi
             ? undefined
@@ -136,7 +139,7 @@ export function SeriesChart({
                   x2: 0,
                   y2: 1,
                   colorStops: [
-                    { offset: 0, color: stroke + "4a" },
+                    { offset: 0, color: stroke + "38" },
                     { offset: 1, color: stroke + "00" },
                   ],
                 },
@@ -145,7 +148,7 @@ export function SeriesChart({
       },
       true,
     );
-  }, [palette, lines, dates, unit, change]);
+  }, [palette, lines, dates, unit, change, slider]);
   return (
     <div
       className="ma-timeseries"

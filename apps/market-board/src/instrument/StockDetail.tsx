@@ -182,10 +182,24 @@ export function StockDetail({
               <nav aria-label="证券详情视图">
                 <Button
                   variant="ghost"
-                  aria-pressed={tab === "history"}
-                  onClick={() => setTab("history")}
+                  aria-pressed={tab === "history" && !table}
+                  onClick={() => {
+                    setTab("history");
+                    setTable(false);
+                  }}
                 >
-                  历史行情
+                  <ChartCandlestick size={16} />K 线
+                </Button>
+                <Button
+                  variant="ghost"
+                  aria-pressed={tab === "history" && table}
+                  onClick={() => {
+                    setTab("history");
+                    setTable(true);
+                  }}
+                >
+                  <Table2 size={16} />
+                  明细
                 </Button>
                 <Button
                   variant="ghost"
@@ -197,46 +211,28 @@ export function StockDetail({
                 </Button>
               </nav>
               {tab === "history" && (
-                <nav aria-label="历史展示">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    aria-pressed={!table}
-                    onClick={() => setTable(false)}
-                  >
-                    <ChartCandlestick size={16} />K 线
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    aria-pressed={table}
-                    onClick={() => setTable(true)}
-                  >
-                    <Table2 size={16} />
-                    明细
-                  </Button>
-                </nav>
+                <div className="ma-between ma-history-toolbar">
+                  <ResourceViews
+                    label="历史区间"
+                    className="ma-range ma-stock-range"
+                    views={(["1M", "3M", "6M", "1Y", "3Y"] as const).map((id) => ({
+                      id,
+                      label: id,
+                    }))}
+                    value={range}
+                    onValueChange={setRange}
+                  />
+                  {series && series.bars.length > 1 && series.bars[0]!.close !== 0 && (
+                    <span>
+                      区间涨跌{" "}
+                      <b className={tone(series.bars.at(-1)!.close - series.bars[0]!.close)}>
+                        {signed((series.bars.at(-1)!.close / series.bars[0]!.close - 1) * 100)}
+                      </b>
+                    </span>
+                  )}
+                </div>
               )}
             </div>
-            {tab === "history" && (
-              <div className="ma-between ma-history-toolbar">
-                <ResourceViews
-                  label="历史区间"
-                  className="ma-range ma-stock-range"
-                  views={(["1M", "3M", "6M", "1Y", "3Y"] as const).map((id) => ({ id, label: id }))}
-                  value={range}
-                  onValueChange={setRange}
-                />
-                {series && series.bars.length > 1 && series.bars[0]!.close !== 0 && (
-                  <span>
-                    区间涨跌{" "}
-                    <b className={tone(series.bars.at(-1)!.close - series.bars[0]!.close)}>
-                      {signed((series.bars.at(-1)!.close / series.bars[0]!.close - 1) * 100)}
-                    </b>
-                  </span>
-                )}
-              </div>
-            )}
             {tab === "history" ? (
               <>
                 {table && series?.bars.length ? (

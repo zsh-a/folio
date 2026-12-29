@@ -1,18 +1,10 @@
 import { useMemo, type MouseEvent } from "react";
+import { Button, ResourceHeader, ResourceSearch, IconButton, Select } from "@folio/react";
 import {
-  Button,
-  ResourceHeader,
-  ResourceSearch,
-  ResourceViews,
-  IconButton,
-  Select,
-} from "@folio/react";
-import {
-  CalendarDays,
   House,
-  PenLine,
-  Command,
+  ScanSearch,
   Tags,
+  LocateFixed,
   X,
   List,
   ListTree,
@@ -35,16 +27,12 @@ import {
   SIDEBAR_MAX_WIDTH,
   SIDEBAR_MIN_WIDTH,
 } from "./workbench";
+import { useLocateNote } from "./useLocateNote";
+import { LibraryScope } from "./LibraryScope";
 import { PanelResizer } from "./PanelResizer";
 import { NoteResults } from "./NoteResults";
 import { NoteFileTree, type TreeTarget } from "./NoteFileTree";
 import type { KnowledgeWorkbench } from "./useKnowledgeWorkbench";
-const VIEW_DEFS = [
-  ["all", "全部"],
-  ["favorites", "收藏"],
-  ["recent", "最近"],
-] as const;
-
 export function KnowledgeSidebar({ controller }: { controller: KnowledgeWorkbench }) {
   const {
     mobile,
@@ -85,6 +73,7 @@ export function KnowledgeSidebar({ controller }: { controller: KnowledgeWorkbenc
     openResult,
     clearFilters,
   } = controller;
+  const locate = useLocateNote(controller);
   const tags = useMemo(
     () =>
       Array.from(new Set(listed.flatMap((item) => item.tags))).sort((a, b) => a.localeCompare(b)),
@@ -166,32 +155,28 @@ export function KnowledgeSidebar({ controller }: { controller: KnowledgeWorkbenc
           <PanelLeftClose size={18} />
         </IconButton>
       </nav>
-      <div className="kn-library-shortcuts">
-        {mobile && (
-          <IconButton label="知识首页" aria-pressed={!note} onClick={controller.openHome}>
-            <House size={17} />
-          </IconButton>
-        )}
+      <div className="ui-panel-heading kn-library-heading">
         <Button
+          className="kn-library-home"
+          aria-label="知识首页"
+          title="返回知识首页"
+          variant="ghost"
+          onClick={controller.openHome}
+        >
+          {mobile && <House size={16} />}
+          {mobile ? "知识首页" : "知识库"}
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
           className="knowledge-create"
           aria-label="新建笔记"
-          variant="primary"
+          title="新建笔记"
           disabled={busy}
           onClick={() => void run(create)}
         >
-          <PenLine size={16} />
-          新建笔记
-        </Button>
-        <Button
-          className="kn-daily"
-          variant="default"
-          title="今日日记"
-          aria-label="今日日记"
-          disabled={busy}
-          onClick={() => void run(controller.openDaily)}
-        >
-          <CalendarDays size={16} />
-          <span>今日日记</span>
+          <Plus size={16} />
+          新建
         </Button>
       </div>
       <div className="kn-search-row">
@@ -227,26 +212,28 @@ export function KnowledgeSidebar({ controller }: { controller: KnowledgeWorkbenc
             controller.setSwitcher({ query });
           }}
         >
-          <Command size={16} />
+          <ScanSearch size={16} />
         </IconButton>
       </div>
-      <ResourceViews
-        className="knowledge-filter-row"
-        label="笔记范围"
-        views={VIEW_DEFS.map(([id, label]) => ({ id, label }))}
-        value={view}
-        onValueChange={setView}
-      />
+      <LibraryScope controller={controller} />
       <ResourceHeader
         className="knowledge-sidebar-heading"
         title={
           <Select
             aria-label="筛选笔记集合"
             className="knowledge-select knowledge-scope-select"
+            data-single={!Object.keys(state.collections).length || undefined}
+            disabled={!Object.keys(state.collections).length}
             value={collection}
             onChange={(event) => setCollection(event.target.value)}
           >
-            <option value="">全部集合</option>
+            <option value="">
+              {Object.keys(state.collections).length
+                ? "全部集合"
+                : view === "all" && !summary && !query
+                  ? "笔记目录"
+                  : "笔记列表"}
+            </option>
             {Object.values(state.collections).map((item) => (
               <option key={item.id} value={item.id}>
                 {item.name}
@@ -256,6 +243,16 @@ export function KnowledgeSidebar({ controller }: { controller: KnowledgeWorkbenc
         }
         actions={
           <>
+            {note && !mobile && (
+              <IconButton
+                label="定位当前笔记"
+                title="在目录中定位当前笔记"
+                onClick={locate}
+                size="sm"
+              >
+                <LocateFixed size={15} />
+              </IconButton>
+            )}
             <IconButton
               label="新建目录"
               title="新建目录"

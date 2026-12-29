@@ -12,11 +12,11 @@
 .knowledge-app {
   --font-sans: "MiSans", "PingFang SC", "Microsoft YaHei", sans-serif;
   --font-reading: "Noto Serif SC Variable", "Songti SC", "Noto Serif CJK SC", Georgia, serif;
-  --prose-title: clamp(30px, 2.45vw, 36px);
+  --prose-title: clamp(29px, 2.25vw, 34px);
   --prose-row: var(--text-base);
   /* 标题、属性与正文共用文档列，宽媒体可使用两侧留白。 */
   --prose-font-size: 18px;
-  --prose-width: 780px;
+  --prose-width: 760px;
   --prose-measure: calc(var(--prose-width) - 2 * var(--space-8));
   --reading-compact: 1.6;
   --reading-standard: 1.8;
@@ -45,8 +45,7 @@
   flex: 0 0 min(var(--w-sidebar-override, var(--w-sidebar)), 50%);
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-5) var(--space-5) var(--space-4);
+  padding: 0 var(--space-2) var(--space-2);
   border-right: 1px solid var(--color-border);
   background: var(--color-surface);
   min-height: 0;
@@ -192,29 +191,6 @@
   font-size: var(--text-sm);
 }
 
-.knowledge-sidebar-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  min-height: var(--h-control);
-}
-
-.knowledge-sidebar-heading > span {
-  min-width: 0;
-  margin-right: auto;
-  font-size: var(--text-base);
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.knowledge-create {
-  flex-shrink: 0;
-  font-size: var(--text-sm);
-}
-
 .knowledge-dialog-actions {
   display: flex;
   justify-content: flex-end;
@@ -239,7 +215,7 @@
   flex: 1;
   min-height: 50px;
   overflow-y: auto;
-  margin: 0 calc(-1 * var(--space-2));
+  margin: 0;
 }
 
 /* 笔记列表行（目录树）的样式在 paths.css，与移动表单的文件夹选择器共用。 */
@@ -275,7 +251,6 @@
 }
 .knowledge-main {
   position: relative;
-  container: kb-main / size;
   flex: 1;
   min-width: 0;
   min-height: 0;
@@ -312,6 +287,7 @@
 }
 
 .knowledge-content {
+  container: kb-main / size;
   flex: 1;
   overflow: auto;
   min-height: 0;

@@ -23,8 +23,6 @@ import { notePath, pathKey } from "@folio/knowledge-core/paths";
 import { NoteMove } from "./NoteMove";
 import "./paths.css";
 import "./resource-layout.css";
-import "./mobile.css";
-import "./library.css";
 import { useKnowledgeWorkbench } from "./useKnowledgeWorkbench";
 import { KnowledgeToolbar, KnowledgeSaveStatus } from "./KnowledgeToolbar";
 import { KnowledgeSidebar } from "./KnowledgeSidebar";
@@ -119,7 +117,6 @@ export function KnowledgeApp() {
           setMessage("分享内容已保存为笔记");
         }}
       />
-      <KnowledgeToolbar controller={controller} />
       <div className="knowledge-layout">
         <NoteSwitcher
           open={switcher !== null}
@@ -193,6 +190,7 @@ export function KnowledgeApp() {
           <KnowledgeSidebar controller={controller} />
         )}
         <main className="knowledge-main">
+          <KnowledgeToolbar controller={controller} />
           <NoteMove
             open={moveTarget !== null}
             target={moveTarget}
@@ -474,6 +472,7 @@ export function KnowledgeApp() {
                   contextOpen={controller.contextOpen}
                   contextDrawer={controller.contextDrawer}
                   onContextOpenChange={controller.setContextOpen}
+                  onMove={() => controller.setMoveTarget({ noteId: note.id })}
                   contextWidth={workbench.state.contextWidth}
                   onContextWidthChange={(width) =>
                     workbench.setState((current) => setContextWidth(current, width))

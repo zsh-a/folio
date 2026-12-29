@@ -2,6 +2,7 @@
 @import "./sectors/styles.css";
 @import "./search/styles.css";
 @import "./overview/styles.css";
+@import "./overview/assets.css";
 @import "./watchlists/styles.css";
 @import "./instrument/styles.css";
 @import "./responsive.css";

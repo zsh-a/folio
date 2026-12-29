@@ -15,10 +15,11 @@ Tailwind 界面引入 `@folio/react/theme.css`；手写 CSS 的界面引入 `@fo
 | 维度 | 取值                                                                                                                                                                                                                                                                 |
 | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 间距 | `--space-1..8`：4 / 8 / 12 / 16 / 20 / 24 / 32 / 40px                                                                                                                                                                                                                |
-| 圆角 | `--radius-sm` 8px（控件）/ `--radius-md` 10px（卡片）/ `--radius-lg` 14px（对话框、面板）/ `--radius-full`（胶囊）                                                                                                                                                   |
-| 字号 | `--text-xs` 12px / `--text-sm` 13.5px / `--text-base` 14px / `--text-lg` 16px / `--text-xl` 18–22px / `--text-2xl` 22–32px（含 `--text-*--line-height`）                                                                                                             |
+| 圆角 | `--radius-sm` 6px（控件）/ `--radius-md` 8px（卡片）/ `--radius-lg` 12px（对话框、面板）/ `--radius-full`（胶囊）                                                                                                                                                    |
+| 字号 | `--text-xs` 12px / `--text-sm` 13px / `--text-base` 14px / `--text-lg` 16px / `--text-xl` 18–22px / `--text-2xl` 22–32px（含 `--text-*--line-height`）                                                                                                               |
 | 字体 | `--font-sans`（IBM Plex Sans）/ `--font-mono` / `--font-display`（Newsreader Variable，仅标题与字标）                                                                                                                                                                |
-| 布局 | `--h-topbar` 56px（桌面工作区内 52px） / `--h-toolbar` 52px / `--h-control` 36px / `--h-control-lg` 44px / `--h-menu-row` 34px（桌面菜单行；触屏回 44）/ `--w-sidebar` 240–300px / `--content-max` 960px                                                             |
+| 桌面 | `--workspace-rail` 52px / `--h-topbar` 与 `--h-toolbar` 46px / `--h-control` 32px / `--h-compact` 28px / `--h-row` 34px / `--h-menu-row` 32px                                                                                                                        |
+| 布局 | `--w-sidebar` 224–268px / `--content-max` 960px。触屏及窄屏工具栏为 52px；控件与列表行的触控目标为 44px。                                                                                                                                                            |
 | 动效 | `--duration-press` 65ms（按下）/ `--duration-fast` 115ms（悬停、浮层出场）/ `--duration-base` 170ms（浮层入场、菜单）/ `--duration-slow` 230ms（面板、位移）/ `--ease-standard`；进出同源不同速，出场约为入场的 2/3                                                  |
 | 层级 | `--layer-tip` 20 / `--layer-menu` 30 / `--layer-scrim` 41 / `--layer-drawer` 42 / `--layer-toast` 60；阴影三档 `--shadow-menu`（菜单）/ `--shadow-floating`（浮标）/ `--shadow-dialog`（对话框），浮层材质 `--surface-menu`（半透明染色面 + 毛玻璃，对话框保持实色） |
 
@@ -26,7 +27,7 @@ Tailwind 界面引入 `@folio/react/theme.css`；手写 CSS 的界面引入 `@fo
 
 ## 交互语言
 
-- 悬停只改变颜色、边框或底色。按下时用 `--color-pressed` 与内阴影 `--shadow-pressed` 表达压力，不移动点击目标。选中态使用 `--color-accent-dim`，桌面当前应用使用高对比的实色图标底。
+- 悬停只改变颜色、边框或底色。按下时用 `--color-pressed` 与内阴影 `--shadow-pressed` 表达压力，不移动点击目标。当前应用、列表行和筛选使用中性 `--color-selected`，文档标签以下划线区分。涨跌、错误、链接和焦点使用各自的语义色。
 - 键盘焦点使用 `--color-focus` 的 2px 轮廓。组合输入框由外框显示焦点，不重复描边。原生弹窗共用 `cycleDialogFocus`，Tab 只经过分段控件中当前可聚焦的选项。
 - 加载只有 `Spinner`、`Skeleton` 与短状态文案三种表达；`StatusDot` 是静态圆点。
 - 浮层（对话框、弹出层、菜单、面板）必须有进场与退场过渡，统一使用 `ui.css` 的 `@starting-style` + `allow-discrete` 模式。
@@ -51,7 +52,7 @@ Tailwind 界面引入 `@folio/react/theme.css`；手写 CSS 的界面引入 `@fo
 ### 流体令牌
 
 - 展示级字号连续过渡，不设台阶：`--text-xl` / `--text-2xl` 为 `clamp()`。
-- 布局宽度流体化：`--w-sidebar` clamp(240px, 22vw, 300px) / `--w-context` clamp(200px, 18vw, 260px) / `--content-max` min(960px, 100%)。
+- 布局宽度流体化：`--w-sidebar` clamp(224px, 18vw, 268px) / `--w-context` clamp(200px, 18vw, 260px) / `--content-max` min(960px, 100%)。
 - 浮层高度预算：`--h-overlay-max`（dvh 计量并扣安全区），弹层/对话框最大高度一律取它；矮窗内重定义为全屏高度。
 - 安全区一律 `max(var(--space-*), env(safe-area-inset-*))` 兜底，移动端 chrome（标题栏、底部导航、抽屉）同此。
 
@@ -81,7 +82,7 @@ Tailwind 界面引入 `@folio/react/theme.css`；手写 CSS 的界面引入 `@fo
 
 在「工作区选项 → 外观」选择「跟随系统 / 浅色 / 深色」，预览图和单选框均可点击。可以将图片拖到背景选择区，也可以点「选择本地图片」。默认跟随系统，选择保存在 `folio/theme`，同源标签页同步；存储不可用时仍可切换但提示不能保存。主题不进入知识库导出或 Git 同步。
 
-浅色采用雾白背景，深色采用石墨背景。主要按钮使用高对比的前景色，翡翠色标示选择与焦点。首页插画的暖橙不代表状态。行情涨跌和阅读器纸张沿用各自的配色。两套主题独立校验对比度。
+浅色采用雾灰和白色，深色采用中性石墨。高对比实心底留给当前任务的主操作，翡翠色仅用于强调。行情涨跌和阅读器纸张沿用各自的配色。两套主题独立校验对比度。
 
 Studio 在开发和构建时将 [主题引导脚本](../apps/studio/src/pwa/theme-bootstrap.js) 内联到各 HTML 入口的头部，先读当前偏好，再回退到旧键或跟随系统，在样式与模块加载前恢复外观。浏览器的 `theme-color` 在首屏与页面底色一致，切换后跟随 `--color-bg`。
 

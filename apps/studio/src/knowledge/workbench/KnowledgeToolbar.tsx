@@ -4,7 +4,7 @@ import { pwaForApp } from "../../pwa/apps";
 import { AppToolbar, Button, IconButton } from "@folio/react";
 import {
   BookOpenText,
-  NotebookText,
+  House,
   ChevronDown,
   Download,
   Folder,
@@ -30,7 +30,6 @@ import { pendingSyncItems } from "../sync/syncFeedback";
 import { closeNote, openNote, setSidebar, toggleFavorite, togglePinned } from "./workbench";
 import { adjacentNoteTab, visibleNoteTabs } from "./noteTabsModel";
 import { useLocateNote } from "./useLocateNote";
-import { notePath } from "@folio/knowledge-core/paths";
 import { NoteTabs } from "./NoteTabs";
 import { NoteActionsMenu } from "./NoteActionsMenu";
 import type { KnowledgeWorkbench } from "./useKnowledgeWorkbench";
@@ -118,17 +117,20 @@ export function KnowledgeToolbar({ controller }: { controller: KnowledgeWorkbenc
             <ChevronDown size={14} aria-hidden="true" />
           </button>
         ) : (
-          <Button
-            className="knowledge-app-identity"
-            aria-label="知识首页"
-            variant="ghost"
-            title="返回知识首页"
-            onClick={controller.openHome}
-          >
-            <NotebookText size={17} />
-            知识库
-          </Button>
+          (sidebar !== "expanded" || focusMode) && (
+            <Button
+              className="knowledge-app-identity"
+              aria-label="知识首页"
+              variant="ghost"
+              title="返回知识首页"
+              onClick={controller.openHome}
+            >
+              <House size={15} />
+              知识库
+            </Button>
+          )
         )}
+        {!note && !mobile && <span className="ui-location kn-home-location">首页</span>}
         <NoteTabs
           notes={state.notes}
           ids={workbench.state.tabs}
@@ -159,15 +161,6 @@ export function KnowledgeToolbar({ controller }: { controller: KnowledgeWorkbenc
         {!mobile && <KnowledgeSaveStatus controller={controller} />}
         {note && (
           <div className="knowledge-document-bar">
-            {!mobile && (
-              <IconButton
-                label="定位当前笔记"
-                title={"在目录中定位 · " + notePath(note)}
-                onClick={locate}
-              >
-                <LocateFixed size={16} />
-              </IconButton>
-            )}
             <div ref={controller.setToolbarSlot} className="knowledge-document-toolbar" />
           </div>
         )}
@@ -293,7 +286,7 @@ export function KnowledgeToolbar({ controller }: { controller: KnowledgeWorkbenc
             {
               label: "定位当前笔记",
               icon: <LocateFixed size={15} />,
-              hidden: !mobile || !note,
+              hidden: !note || (!mobile && sidebar === "expanded" && !focusMode),
               run: locate,
             },
             {

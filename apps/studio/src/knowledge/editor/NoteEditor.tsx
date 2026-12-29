@@ -70,6 +70,7 @@ export function NoteEditor({
   contextOpen,
   contextDrawer: narrow,
   onContextOpenChange,
+  onMove,
   contextWidth,
   onContextWidthChange,
   toolbarSlot,
@@ -93,6 +94,7 @@ export function NoteEditor({
   contextOpen: boolean;
   contextDrawer: boolean;
   onContextOpenChange: (open: boolean) => void;
+  onMove: () => void;
   contextWidth: number | null;
   onContextWidthChange: (width: number | null) => void;
   /** 编辑/阅读切换与写作设置挂到应用工具栏，正文区不再重复一条工具栏。 */
@@ -225,6 +227,10 @@ export function NoteEditor({
       key={draft.id}
       notes={notes}
       controller={controller}
+      onMove={() => {
+        if (narrow) onContextOpenChange(false);
+        onMove();
+      }}
       collections={collections}
       disabled={locked || !!initialError || view === "read"}
       characters={characters}
@@ -254,7 +260,7 @@ export function NoteEditor({
       view={contextView}
       onViewChange={setContextView}
       properties={properties}
-      attachmentCount={new Set(refs.map((ref) => ref.id)).size}
+      attachmentCount={attachmentCount}
       attachments={
         <NoteAttachmentList
           refs={refs}

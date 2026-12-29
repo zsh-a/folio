@@ -1,6 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button, IconButton, Input, ChoiceSelect } from "@folio/react";
-import { Clock3, Tags, Paperclip, X, Check, Plus, Undo2, Folder, Library } from "lucide-react";
+import {
+  Clock3,
+  Tags,
+  Paperclip,
+  X,
+  Check,
+  Plus,
+  Undo2,
+  Folder,
+  Library,
+  ChevronRight,
+  TextCursorInput,
+  CodeXml,
+} from "lucide-react";
 import type { KnowledgeCollection, KnowledgeNote } from "@folio/knowledge-core/model";
 import { notePath, parentPath } from "@folio/knowledge-core/paths";
 import type { NoteDraft } from "./draft";
@@ -10,12 +23,14 @@ export function NoteProperties({
   notes,
   collections,
   disabled,
+  onMove,
   characters,
 }: {
   controller: NoteDraft;
   notes: readonly KnowledgeNote[];
   collections: KnowledgeCollection[];
   disabled: boolean;
+  onMove: () => void;
   characters: number;
 }) {
   const draft = controller.getSnapshot().note;
@@ -76,10 +91,28 @@ export function NoteProperties({
   }
   return (
     <div className="knowledge-property-controls">
-      <div className="kn-property-collection">
+      <div className="kn-property-row">
+        <h3>
+          <Folder size={14} />
+          目录
+        </h3>
+        <Button
+          className="kn-move"
+          title="移动笔记"
+          aria-label="更改所在目录"
+          disabled={disabled}
+          variant="ghost"
+          size="sm"
+          onClick={onMove}
+        >
+          <span>{parentPath(notePath(draft)) || "根目录"}</span>
+          <ChevronRight size={13} />
+        </Button>
+      </div>
+      <div className="kn-property-row">
         <h3>
           <Library size={15} />
-          所属集合
+          集合
         </h3>
         <ChoiceSelect
           label="笔记所属集合"
@@ -96,7 +129,7 @@ export function NoteProperties({
           ]}
         />
       </div>
-      <section className="kn-property-tags">
+      <section className="kn-property-row kn-property-tags">
         <h3>
           <Tags size={15} />
           标签
@@ -117,7 +150,8 @@ export function NoteProperties({
               <X size={13} aria-hidden="true" />
             </Button>
           ))}
-          {!tagEditing && (
+          {disabled && !draft.tags.length && <span className="kn-no-tags">无</span>}
+          {!tagEditing && !disabled && (
             <Button
               variant="ghost"
               size="sm"
@@ -128,7 +162,7 @@ export function NoteProperties({
               onClick={() => setTagEditing(true)}
             >
               <Plus size={14} />
-              添加标签
+              {!draft.tags.length && "添加"}
             </Button>
           )}
         </div>
@@ -207,7 +241,7 @@ export function NoteProperties({
             撤销移除「{removed.tag}」
           </Button>
         )}
-        {!disabled && choices.length > 0 && (
+        {!disabled && tagEditing && choices.length > 0 && (
           <div className="kn-tag-choices" role="group" aria-label="已有标签">
             {choices.map((tag) => (
               <Button
@@ -230,19 +264,28 @@ export function NoteProperties({
       </section>
       <dl className="kn-property-details">
         <dt>
-          <Folder size={15} />
-          所在目录
+          <Clock3 size={14} />
+          修改
         </dt>
-        <dd>{parentPath(notePath(draft)) || "根目录"}</dd>
-        <dt>
-          <Clock3 size={15} />
-          最后修改
-        </dt>
-        <dd>{new Date(draft.updatedAt).toLocaleString("zh-CN")}</dd>
-        <dt>正文</dt>
-        <dd className="knowledge-editor-count">
-          {characters.toLocaleString()} 字 · 源码 {draft.body.length.toLocaleString()} 字符
+        <dd title={new Date(draft.updatedAt).toLocaleString("zh-CN")}>
+          {new Date(draft.updatedAt).toLocaleString("zh-CN", {
+            year: "numeric",
+            month: "numeric",
+            day: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+          })}
         </dd>
+        <dt>
+          <TextCursorInput size={14} />
+          正文
+        </dt>
+        <dd>{characters.toLocaleString()} 字</dd>
+        <dt>
+          <CodeXml size={14} />
+          源码
+        </dt>
+        <dd>{draft.body.length.toLocaleString()} 字符</dd>
       </dl>
     </div>
   );
@@ -269,16 +312,24 @@ export function NoteMetadata({
         title="最后修改日期"
         dateTime={new Date(note.updatedAt).toISOString()}
       >
-        <Clock3 size={13} />{" "}
         {new Date(note.updatedAt).toLocaleDateString("zh-CN", { month: "short", day: "numeric" })}
       </time>
+      <span className="knowledge-document-stats">
+        {characters > 0 && <span>{characters.toLocaleString()} 字</span>}
+        {attachments > 0 && (
+          <button type="button" aria-label="查看笔记附件" onClick={() => onOpen("attachments")}>
+            <Paperclip size={13} />
+            {attachments} 个附件
+          </button>
+        )}
+      </span>
       <button
         type="button"
         className="knowledge-metadata-summary"
         aria-label="编辑笔记属性"
         onClick={() => onOpen("properties")}
       >
-        <Tags size={14} aria-hidden="true" />
+        {!collection && !note.tags.length && <Plus size={13} aria-hidden="true" />}
         {collection && <span>{collection}</span>}
         {note.tags.length > 0 && (
           <span>
@@ -290,15 +341,6 @@ export function NoteMetadata({
         )}
         {!collection && !note.tags.length && <span>添加属性</span>}
       </button>
-      <span className="knowledge-document-stats">
-        {characters > 0 && <span>{characters.toLocaleString()} 字</span>}
-        {attachments > 0 && (
-          <button type="button" aria-label="查看笔记附件" onClick={() => onOpen("attachments")}>
-            <Paperclip size={13} />
-            {attachments} 个附件
-          </button>
-        )}
-      </span>
     </>
   );
 }

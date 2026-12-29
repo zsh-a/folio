@@ -16,7 +16,7 @@
   // This runs before any stylesheet. Let the shared paper token take over on load.
   const tint = document.createElement("meta");
   tint.name = "theme-color";
-  tint.content = dark ? "#161819" : "#f3f5f4";
+  tint.content = dark ? "#101113" : "#f6f6f7";
   document.head.append(tint);
   root.style.backgroundColor = `var(--color-bg, ${tint.content})`;
 }

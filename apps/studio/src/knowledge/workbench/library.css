@@ -1,65 +1,4 @@
-/* One creation row, one search field and a single line for the tree controls. */
-.kn-library-shortcuts,
-.kn-search-row {
-  display: flex;
-  gap: var(--space-1);
-  align-items: center;
-  flex: none;
-  min-width: 0;
-}
-.kn-search-row .knowledge-search {
-  flex: 1;
-  width: auto;
-  border-radius: var(--radius-md);
-}
-@container (width < 242px) {
-  .kn-search-row .knowledge-search > svg {
-    display: none;
-  }
-  .kn-search-row .knowledge-search {
-    gap: var(--space-1);
-    padding-inline: var(--space-2) var(--space-1);
-  }
-}
-
-.kn-library-shortcuts {
-  gap: var(--space-2);
-  margin-bottom: var(--space-1);
-}
-.kn-library-shortcuts .ui-btn {
-  padding-inline: var(--space-2);
-}
-.kn-library-shortcuts .knowledge-create {
-  flex: 1;
-}
-.kn-daily {
-  flex: 1;
-}
-@container kb-library (width < 200px) {
-  .kn-library-shortcuts .kn-daily {
-    flex: none;
-  }
-  .kn-daily span {
-    display: none;
-  }
-}
-.knowledge-sidebar .knowledge-filter-row {
-  width: 100%;
-  background: var(--color-raised);
-  border-radius: var(--radius-md);
-  padding: var(--space-1);
-  flex: none;
-  margin-top: var(--space-1);
-}
-.knowledge-filter-row > button {
-  min-height: var(--space-7);
-  padding-inline: var(--space-1);
-}
-.knowledge-filter-row > button[aria-pressed="true"] {
-  color: var(--color-accent);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-control);
-}
+@import "./LibraryScope.css";
 .kn-empty-library {
   color: var(--color-faint);
   font-size: var(--text-sm);
@@ -82,7 +21,7 @@
   background: var(--color-raised);
 }
 .kn-result-row:has([aria-current="page"]) {
-  background: var(--color-accent-dim);
+  background: var(--color-selected);
 }
 .kn-result-row .knowledge-result {
   min-width: 0;
@@ -115,7 +54,7 @@
   }
 }
 .knowledge-sidebar .knowledge-scope label {
-  min-width: var(--h-control);
+  min-width: var(--h-compact);
   justify-content: center;
   padding: 0;
   border-radius: var(--radius-sm);
@@ -130,7 +69,7 @@
   border: 0;
   cursor: pointer;
   color: var(--color-accent);
-  background: var(--color-accent-dim);
+  background: var(--color-selected);
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-sm);
 }
@@ -143,14 +82,7 @@
   flex: none;
 }
 .knowledge-scope label:is(:hover, [data-active]) {
-  background: var(--color-accent-dim);
-}
-.knowledge-scope-select {
-  color: var(--color-muted);
-  padding-inline-start: var(--space-1);
-}
-.knowledge-sidebar .knowledge-note-list {
-  margin-inline: calc(-1 * var(--space-1));
+  background: var(--color-selected);
 }
 .knowledge-sidebar .knowledge-file-note {
   padding-inline: var(--space-2);
@@ -162,9 +94,7 @@
   outline-offset: -2px;
 }
 .knowledge-document .knowledge-editor-meta {
-  border-bottom: 1px solid color-mix(in srgb, var(--color-border) 70%, transparent);
-  padding-block: 0 var(--space-3);
-  margin-bottom: var(--space-4);
+  margin-block: var(--space-2) var(--space-6);
 }
 .knowledge-editor .knowledge-title::placeholder {
   font-weight: 500;
@@ -179,10 +109,7 @@
   }
 }
 @media (width <= 45em) {
-  .knowledge-library-sheet .knowledge-sidebar {
-    gap: var(--space-2);
-  }
-  .knowledge-library-sheet :is(.kn-library-shortcuts, .kn-search-row) .ui-btn,
+  .knowledge-library-sheet :is(.kn-library-heading, .kn-search-row) .ui-btn,
   .knowledge-library-sheet :is(.knowledge-filter-row, .knowledge-scope) > button,
   .knowledge-library-sheet .knowledge-scope label {
     min-width: var(--h-hit-target);

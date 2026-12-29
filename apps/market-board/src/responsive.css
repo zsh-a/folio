@@ -41,7 +41,7 @@
   }
   .ma-view-nav {
     width: 100%;
-    padding-block: var(--space-1);
+    padding-block: 0;
     grid-column: 1 / -1;
     grid-row: 2;
     justify-content: space-between;
@@ -94,8 +94,18 @@
 @container market (width <= 40em) {
   .ma-view-nav.ui-resource-views > button,
   .ma-subnav .ui-btn {
-    padding-inline: 5px;
-    font-size: 13px;
+    padding-inline: var(--space-1);
+    font-size: var(--text-sm);
+  }
+  .ma-view-nav.ui-resource-views {
+    gap: var(--space-1);
+  }
+  .ma-header-actions .ma-demo-action {
+    padding-inline: var(--space-2);
+    gap: var(--space-1);
+  }
+  .ma-header-actions .ma-demo-action svg:first-child {
+    display: none;
   }
   .ma-subnav {
     justify-content: space-between;

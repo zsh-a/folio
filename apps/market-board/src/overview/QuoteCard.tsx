@@ -40,7 +40,7 @@ export function QuoteCard(props: {
         {trend ? (
           <span className="ma-quote-trend" role="img" aria-label={description} title={description}>
             <Sparkline values={values} positive={values.at(-1)! >= values[0]!} />
-            <span>{period}</span>
+            {(trend.quality === "cached" || values.length !== 20) && <span>{period}</span>}
           </span>
         ) : (
           <span className="ma-trend-status">

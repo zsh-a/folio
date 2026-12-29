@@ -9,7 +9,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { Search, ChevronRight, AtSign, BookMarked, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import {
   citationRoute,
   excerptFromResult,
@@ -27,7 +27,7 @@ import { FILTERS, parseQuery, type SearchFilterId } from "./commands/filters";
 import { centerRows, type CenterRow } from "./commands/rows";
 import { useSearchResults } from "./commands/useSearchResults";
 import { SearchFilters } from "./commands/SearchFilters";
-import { CommandSurface } from "./commands/CommandSurface";
+import { CommandSurface, CommandModes } from "./commands/CommandSurface";
 import { CenterList } from "./commands/CenterList";
 import "./commands/center.css";
 export { CommandProvider } from "./commands/context";
@@ -251,6 +251,10 @@ export function CommandCenter(props: {
     if (event.key === "Escape") {
       event.preventDefault();
       props.onClose();
+    } else if ((event.ctrlKey || event.metaKey) && (event.key === "Home" || event.key === "End")) {
+      event.preventDefault();
+      keyboardSelection.current = true;
+      setActive(event.key === "Home" ? 0 : Math.max(0, rows.length - 1));
     } else if (event.key === "ArrowDown") {
       event.preventDefault();
       keyboardSelection.current = true;
@@ -319,63 +323,23 @@ export function CommandCenter(props: {
           )
         }
       >
-        <div className="command-center-modes">
-          {(view === "research" || props.mode === "search") && (
-            <Button
-              variant="ghost"
-              size="sm"
-              type="button"
-              aria-pressed={view === "search" && contentMode}
-              onClick={() => {
-                setView("search");
-                if (!contentMode) changeText(query);
-                input.current?.focus();
-              }}
-            >
-              <Search size={14} />
-              工作区搜索
-            </Button>
-          )}
-          {view === "search" && (
-            <>
-              <Button
-                variant="ghost"
-                size="sm"
-                type="button"
-                onClick={() => insertPrefix(">")}
-                aria-pressed={parsed.mode === "commands"}
-              >
-                <ChevronRight size={15} />
-                命令
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                type="button"
-                onClick={() => insertPrefix("@")}
-                aria-pressed={parsed.mode === "scopes" || parsed.mode === "scoped"}
-              >
-                <AtSign size={14} />
-                范围
-              </Button>
-            </>
-          )}
-          {research && (
-            <Button
-              variant="ghost"
-              size="sm"
-              type="button"
-              aria-pressed={view === "research"}
-              onClick={() => {
-                setFocus(undefined);
-                setView("research");
-              }}
-            >
-              <BookMarked size={14} />
-              资料集合{library.collections.length > 0 && <span>{library.collections.length}</span>}
-            </Button>
-          )}
-        </div>
+        <CommandModes
+          workspaceSearch={props.mode === "search"}
+          inLibrary={view === "research"}
+          hasContent={contentMode}
+          queryMode={parsed.mode}
+          collections={research ? library.collections.length : null}
+          onPrefix={insertPrefix}
+          onSearch={() => {
+            setView("search");
+            if (!contentMode) changeText(query);
+            input.current?.focus();
+          }}
+          onLibrary={() => {
+            setFocus(undefined);
+            setView("research");
+          }}
+        />
         {message && (
           <p role="status" className="px-4 py-2 text-xs text-muted">
             {message}

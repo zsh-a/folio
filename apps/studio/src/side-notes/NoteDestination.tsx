@@ -20,7 +20,13 @@ export function NoteDestination({ notes, target, disabled, onChoose }: Props) {
       <SearchPopover
         label="选择写入位置"
         trigger={
-          <Button aria-label="写入笔记" disabled={disabled} title={title} data-note-id={target}>
+          <Button
+            variant="ghost"
+            aria-label="写入笔记"
+            disabled={disabled}
+            title={title}
+            data-note-id={target}
+          >
             {target ? <NotebookPen size={16} /> : <FilePlus2 size={16} />}
             <span>{title}</span>
             <ChevronDown size={15} />

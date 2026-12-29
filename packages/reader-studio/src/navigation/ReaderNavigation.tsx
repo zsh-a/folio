@@ -1,7 +1,15 @@
-import { Button } from "@folio/react";
+import { Button, IconButton } from "@folio/react";
 import { NavigationContent } from "./NavigationContent";
 import { currentTxtChapter } from "../content/txtChapters";
-import { ChevronLeft, ChevronRight, List } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  List,
+  Maximize2,
+  Minimize2,
+  Columns2,
+  ScrollText,
+} from "lucide-react";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import type { ReaderAnnotation, ReaderBook } from "@folio/reader-core";
 
@@ -145,14 +153,35 @@ export function ReaderNavigationProvider(
   );
 }
 
-export function ReaderNavigationButton({ book: _book }: { book: ReaderBook }) {
+export function FullscreenButton() {
+  const { fullscreen } = useReadingNavigation();
+  const name = fullscreen.isFullscreen ? "退出全屏" : "进入全屏";
+  return (
+    <IconButton
+      className="reader-fullscreen-toggle"
+      label={name}
+      title={fullscreen.supported ? name : "当前浏览器不支持全屏"}
+      aria-pressed={fullscreen.isFullscreen}
+      disabled={!fullscreen.supported}
+      onClick={() => void fullscreen.toggle()}
+    >
+      {fullscreen.isFullscreen ? (
+        <Minimize2 className="reader-icon" />
+      ) : (
+        <Maximize2 className="reader-icon" />
+      )}
+    </IconButton>
+  );
+}
+
+export function ReaderNavigationButton() {
   const navigation = useReadingNavigation();
   return (
     <Button
       variant="ghost"
-      className="reader-index-button"
+      className="reader-index-button reader-mobile-nav-toc"
       aria-label="打开阅读目录"
-      title="目录与笔记"
+      title="目录 (T)"
       aria-expanded={(navigation.open || navigation.docked) && navigation.panel !== "notes"}
       aria-controls={
         navigation.docked ? "reader-pinned-navigation" : "reader-mobile-navigation-sheet"
@@ -224,18 +253,36 @@ export function MobileReadingBar(props: {
           <ReaderSearchBar />
         ) : (
           <>
-            <button
-              type="button"
-              className="reader-mobile-nav-toc"
-              onClick={() => navigation.openPanel("toc")}
-              aria-expanded={navigation.open || navigation.docked}
-              aria-controls={
-                navigation.docked ? "reader-pinned-navigation" : "reader-mobile-navigation-sheet"
-              }
-            >
-              <List className="reader-icon" />
-              <span>目录</span>
-            </button>
+            {!mobile ? (
+              <div className="reader-navigation-start">
+                <ReaderNavigationButton />
+                <Button
+                  variant="ghost"
+                  className="reader-notes-button"
+                  aria-expanded={
+                    (navigation.open || navigation.docked) && navigation.panel === "notes"
+                  }
+                  aria-label="打开本书笔记"
+                  title="本书笔记"
+                  onClick={() => navigation.openPanel("notes")}
+                >
+                  笔记
+                </Button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="reader-mobile-nav-toc"
+                onClick={() => navigation.openPanel("toc")}
+                aria-expanded={navigation.open || navigation.docked}
+                aria-controls={
+                  navigation.docked ? "reader-pinned-navigation" : "reader-mobile-navigation-sheet"
+                }
+              >
+                <List className="reader-icon" />
+                <span>目录</span>
+              </button>
+            )}
             <button
               type="button"
               className="reader-mobile-nav-step"
@@ -266,7 +313,31 @@ export function MobileReadingBar(props: {
               <ChevronRight className="reader-icon" />
               {mobile && <span>下{stepUnit}</span>}
             </button>
-            {!mobile && <ReaderHistoryBar />}
+            {!mobile && (
+              <div className="reader-navigation-end">
+                <ReaderHistoryBar />
+                {props.book.source.format !== "pdf" && (
+                  <Button
+                    variant="ghost"
+                    className="reader-layout-switch"
+                    aria-label={props.pagination ? "切换到连续滚动" : "切换到分页阅读"}
+                    title={props.pagination ? "切换到连续滚动" : "切换到分页阅读"}
+                    onClick={() => {
+                      window.dispatchEvent(new Event("folio-reader-capture-progress"));
+                      reader.setSettings({ layout: props.pagination ? "scroll" : "paged" });
+                    }}
+                  >
+                    {props.pagination ? (
+                      <ScrollText className="reader-icon" />
+                    ) : (
+                      <Columns2 className="reader-icon" />
+                    )}
+                    <span>{props.pagination ? "滚动" : "分页"}</span>
+                  </Button>
+                )}
+                <FullscreenButton />
+              </div>
+            )}
           </>
         )}
         {mobile && <ReaderJumpBack />}

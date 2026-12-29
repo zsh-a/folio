@@ -98,7 +98,7 @@ function Composer({ active, current, onClose }: Props & { current: Source | null
         }
       }}
     >
-      <header className="side-notes-head">
+      <header className="side-notes-head ui-panel-heading">
         <NotebookPen size={16} aria-hidden="true" />
         <h2>侧边笔记</h2>
         <IconButton label="关闭侧边笔记" onClick={onClose}>

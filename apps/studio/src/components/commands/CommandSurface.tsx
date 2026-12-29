@@ -1,5 +1,5 @@
-import { Dialog, Kbd, useModalViewport } from "@folio/react";
-import { X } from "lucide-react";
+import { Button, Dialog, Kbd, useModalViewport } from "@folio/react";
+import { Search, AtSign, BookMarked, ChevronRight, X } from "lucide-react";
 import { useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 
@@ -89,5 +89,69 @@ export function CommandSurface({
       )}
     </div>,
     host,
+  );
+}
+
+export function CommandModes({
+  workspaceSearch,
+  inLibrary,
+  hasContent,
+  queryMode,
+  collections,
+  onPrefix,
+  onSearch,
+  onLibrary,
+}: {
+  workspaceSearch: boolean;
+  inLibrary: boolean;
+  hasContent: boolean;
+  queryMode: ReturnType<typeof import("./filters").parseQuery>["mode"];
+  collections: number | null;
+  onPrefix: (prefix: string) => void;
+  onSearch: () => void;
+  onLibrary: () => void;
+}) {
+  return (
+    <div className="command-center-modes" role="group" aria-label="搜索方式">
+      {(inLibrary || workspaceSearch) && (
+        <Button
+          variant="ghost"
+          size="sm"
+          aria-pressed={!inLibrary && hasContent}
+          onClick={onSearch}
+        >
+          <Search size={14} />
+          工作区搜索
+        </Button>
+      )}
+      {!inLibrary && (
+        <>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => onPrefix(">")}
+            aria-pressed={queryMode === "commands"}
+          >
+            <ChevronRight size={15} />
+            命令
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => onPrefix("@")}
+            aria-pressed={queryMode === "scopes" || queryMode === "scoped"}
+          >
+            <AtSign size={14} />
+            范围
+          </Button>
+        </>
+      )}
+      {collections !== null && (
+        <Button variant="ghost" size="sm" aria-pressed={inLibrary} onClick={onLibrary}>
+          <BookMarked size={14} />
+          资料集合{collections > 0 && <span>{collections}</span>}
+        </Button>
+      )}
+    </div>
   );
 }

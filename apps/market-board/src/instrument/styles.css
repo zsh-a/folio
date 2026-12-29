@@ -46,7 +46,7 @@
 
 .ma-candle-chart {
   width: 100%;
-  height: clamp(200px, 30vh, 320px);
+  height: clamp(236px, 38vh, 440px);
   overflow: visible;
   touch-action: pan-y;
 }
@@ -179,16 +179,16 @@
   flex: none;
 }
 .ma-stock-actions .ui-btn[aria-pressed="true"] {
-  color: var(--color-accent);
-  background: var(--color-accent-dim);
+  color: var(--color-text);
+  background: var(--color-selected);
 }
 .ma-stock-detail .ma-detail-metrics {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: var(--space-4);
-  border-block: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
   padding: var(--space-4) 0;
-  margin: var(--space-4) 0;
+  margin: var(--space-2) 0;
 }
 .ma-stock-detail .ma-detail-metrics dd {
   font: 500 var(--text-lg) var(--font-sans);
@@ -213,20 +213,11 @@
   flex-wrap: wrap;
 }
 .ma-stock-tabs nav:first-child button[aria-pressed="true"] {
-  color: var(--color-accent);
+  color: var(--color-text);
   font-weight: 600;
 }
-.ma-stock-tabs nav:last-child:not(:first-child) {
-  background: var(--color-raised);
-  border-radius: var(--radius-md);
-  padding: 2px;
-}
-.ma-stock-tabs nav:last-child:not(:first-child) button[aria-pressed="true"] {
-  background: var(--color-surface);
-  box-shadow: var(--shadow-control);
-}
 .ma-history-toolbar {
-  padding-block: var(--space-2) var(--space-3);
+  padding-block: var(--space-2);
   font-size: var(--text-sm);
   color: var(--color-muted);
 }
@@ -235,7 +226,7 @@
   margin-left: var(--space-2);
 }
 .ma-stock-tabs nav:first-child .ui-btn[aria-pressed="true"] {
-  background: var(--color-accent-dim);
+  background: var(--color-selected);
 }
 .ma-stock-detail .ma-chart-grid {
   margin-top: var(--space-2);
@@ -286,6 +277,7 @@
   width: 100%;
   min-width: 0;
   cursor: pointer;
+  accent-color: var(--color-text);
 }
 .ma-chart-slider span {
   font-variant-numeric: tabular-nums;
@@ -356,8 +348,14 @@
   .ma-stock-range.ui-resource-views button {
     padding-inline: var(--space-1);
   }
-  .ma-stock-range.ui-resource-views {
+  .ma-history-toolbar {
     width: 100%;
+  }
+  .ma-stock-range.ui-resource-views {
+    flex: 1;
+  }
+  .ma-stock-range.ui-resource-views button {
+    flex: 1;
   }
   .ma-candle-readout b {
     width: 100%;

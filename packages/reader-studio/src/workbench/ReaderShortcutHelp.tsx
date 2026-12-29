@@ -22,6 +22,7 @@ export function ReaderShortcutHelp(props: { open: boolean; onClose: () => void }
         <dl className="reader-shortcut-list">
           {[
             ["Ctrl / ⌘ + F", "搜索全文"],
+            ["F", "隐藏或显示阅读工具栏"],
             ["T", "打开目录"],
             ["S", "阅读设置"],
             ["B", "切换当前位置书签"],

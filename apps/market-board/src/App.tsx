@@ -13,7 +13,7 @@ import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-sans/400.css";
 import "@fontsource/ibm-plex-sans/500.css";
 import type { MarketInstrument, MarketRankingItem, MarketSectorPulse } from "@folio/market-data";
-import { ChevronRight, CloudOff, FlaskConical, Settings2, RefreshCw } from "lucide-react";
+import { ChevronRight, CloudOff, FlaskConical, X, Settings2, RefreshCw } from "lucide-react";
 import { Focus } from "./overview/Focus";
 import { createDemoSnapshot, createDemoMarketLandscape } from "@folio/market-data";
 import { useFeed } from "./data/useFeed";
@@ -150,10 +150,32 @@ function Workspace({ demo, onDemo }: { demo: boolean; onDemo: () => void }) {
     if (stockOpen) closeStock();
     onDemo();
   };
+  const marketActivity = view === "overview" && landscape && (
+    <div className="ma-overview-grid">
+      <section>
+        <div className="ma-section-heading">
+          <h2>行业动向</h2>
+          <Button variant="ghost" size="sm" onClick={() => moveView("sectors")}>
+            全部行业 <ChevronRight size={14} />
+          </Button>
+        </div>
+        <SectorMap compactView sectors={landscape.sectors.slice(0, 12)} onSelect={setSector} />
+        <DataStamp
+          source={landscape.provider}
+          quality={landscape.quality}
+          at={landscape.receivedAt}
+        />
+      </section>
+      <RankingList
+        snapshot={landscape}
+        onOpen={(instrument, ranking) => void openInstrument(instrument, ranking)}
+      />
+    </div>
+  );
   return (
     <div className="market-atlas" data-view={view}>
-      <header className="ma-header">
-        <div className="ma-wordmark">
+      <header className="ma-header ui-app-toolbar">
+        <div className="ma-wordmark ui-location">
           <WorkspaceTrigger />
           <b>行情</b>
         </div>
@@ -172,7 +194,21 @@ function Workspace({ demo, onDemo }: { demo: boolean; onDemo: () => void }) {
           onSector={setSector}
           demo={demo}
         />
-        <div className="ma-header-actions" hidden={view === "macro"}>
+        <div className="ma-header-actions ui-header-actions" hidden={view === "macro"}>
+          {demo && (
+            <Button
+              className="ma-demo-action"
+              variant="ghost"
+              size="sm"
+              aria-label="退出演示"
+              title="示例行情，仅供体验。点击退出演示"
+              onClick={switchMode}
+            >
+              <FlaskConical size={14} aria-hidden="true" />
+              示例行情
+              <X size={13} />
+            </Button>
+          )}
           <Button
             variant="ghost"
             className="ui-icon-btn"
@@ -220,34 +256,24 @@ function Workspace({ demo, onDemo }: { demo: boolean; onDemo: () => void }) {
             <MacroView />
           </Suspense>
         )}
-        {demo && (needLand || needAtlas || view === "sectors") ? (
-          <div className="ma-notice demo">
-            <FlaskConical size={15} aria-hidden="true" />
-            示例行情 · 仅供体验
-            <Button size="sm" variant="ghost" onClick={switchMode}>
-              退出演示
+        {!demo && missing && (
+          <div className="ma-notice" role="status">
+            {refreshing ? (
+              <>
+                <Spinner size="sm" />
+                正在获取{missing}…
+              </>
+            ) : (
+              <>
+                <CloudOff size={16} aria-hidden="true" />
+                <span>{missing}暂不可用</span>
+              </>
+            )}
+            <Button size="sm" variant="primary" onClick={switchMode}>
+              查看演示
+              <ChevronRight size={14} />
             </Button>
           </div>
-        ) : (
-          missing && (
-            <div className="ma-notice" role="status">
-              {refreshing ? (
-                <>
-                  <Spinner size="sm" />
-                  正在获取{missing}…
-                </>
-              ) : (
-                <>
-                  <CloudOff size={16} aria-hidden="true" />
-                  <span>{missing}暂不可用</span>
-                </>
-              )}
-              <Button size="sm" variant="primary" onClick={switchMode}>
-                查看演示
-                <ChevronRight size={14} />
-              </Button>
-            </div>
-          )
         )}
         {view === "sectors" && (
           <nav className="ma-tabs ma-subnav" aria-label="行业分析">
@@ -274,12 +300,15 @@ function Workspace({ demo, onDemo }: { demo: boolean; onDemo: () => void }) {
             quotes={visibleQuotes}
             landscape={landscape}
             groupName={activeGroup.name}
+            openGroup={() => moveView("watchlist")}
             region={region}
             setRegion={setRegion}
             watched={activeGroup.instrumentIds}
             toggle={toggleWatch}
             open={openInstrument}
-          />
+          >
+            {marketActivity}
+          </Focus>
         )}
         {view === "sectors" && needLand && !landscape && !refreshing && (
           <EmptyState title="尚未取得行业快照" description="请刷新行情后重试。" />
@@ -294,33 +323,10 @@ function Workspace({ demo, onDemo }: { demo: boolean; onDemo: () => void }) {
             <Pulse onOpen={() => moveView("macro")} />
           </Suspense>
         )}
-        {view === "overview" && landscape && (
+        {view === "overview" && !snapshot && landscape && (
           <>
-            {!snapshot && <BreadthSummary snapshot={landscape} />}
-            <div className="ma-overview-grid">
-              <section>
-                <div className="ma-section-heading">
-                  <h2>行业动向</h2>
-                  <Button variant="ghost" size="sm" onClick={() => moveView("sectors")}>
-                    全部行业 <ChevronRight size={14} />
-                  </Button>
-                </div>
-                <SectorMap
-                  compactView
-                  sectors={landscape.sectors.slice(0, 12)}
-                  onSelect={setSector}
-                />
-                <DataStamp
-                  source={landscape.provider}
-                  quality={landscape.quality}
-                  at={landscape.receivedAt}
-                />
-              </section>
-              <RankingList
-                snapshot={landscape}
-                onOpen={(instrument, ranking) => void openInstrument(instrument, ranking)}
-              />
-            </div>
+            <BreadthSummary snapshot={landscape} />
+            {marketActivity}
           </>
         )}
         {view === "sectors" && layer === "rotation" && (

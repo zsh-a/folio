@@ -1,10 +1,10 @@
 .reader-library-panel.reader-library-full {
-  gap: 16px;
-  padding: clamp(20px, 3.4vw, 48px) clamp(24px, 4vw, 60px) 16px;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--view-gutter) var(--space-4);
 }
 .reader-library-full .reader-sidebar-heading strong {
   white-space: nowrap;
-  font-size: 30px;
+  font-size: var(--text-xl);
   letter-spacing: -0.045em;
   font-weight: 600;
 }
@@ -78,11 +78,11 @@
 .rd-desk .reader-resume-strip {
   display: block;
   position: relative;
-  border-radius: 16px;
+  border-radius: var(--radius-md);
   padding: 0;
   overflow: hidden;
-  background: var(--read-raised);
-  border: 1px solid var(--read-border);
+  background: color-mix(in srgb, var(--read-text) 3%, var(--read-bg));
+  border: 0;
 }
 .rd-desk .reader-resume:hover {
   background: color-mix(in srgb, var(--read-accent) 6%, transparent);
@@ -90,15 +90,15 @@
 .rd-desk .reader-resume {
   display: flex;
   align-items: center;
-  padding: 24px 50px 24px 30px;
+  padding: var(--space-4) var(--space-8) var(--space-4) var(--space-5);
   width: 100%;
-  gap: 28px;
+  gap: var(--space-5);
   background: transparent;
-  min-height: 198px;
+  min-height: 0;
   text-align: left;
 }
 .rd-desk .reader-resume .shelf-cover {
-  width: 112px;
+  width: 76px;
 
   box-shadow:
     0 7px 14px #1f201e24,
@@ -114,7 +114,7 @@
 .rd-desk .reader-resume strong {
   white-space: normal;
   overflow-wrap: anywhere;
-  font-size: clamp(21px, 2vw, 27px);
+  font-size: var(--text-xl);
   letter-spacing: -0.02em;
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -213,8 +213,8 @@
   margin-top: 8px;
 }
 .reader-library-full[data-grid] .reader-library-list {
-  gap: 12px 20px;
-  grid-template-columns: repeat(auto-fill, minmax(146px, 1fr));
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
 }
 .reader-library-full .reader-library-list .reader-book-card {
   padding: 8px;
@@ -407,6 +407,9 @@
 
 .reader-library-full .reader-shelf-options .ui-choice {
   width: auto;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
   min-width: 7.25em;
   flex: none;
 }

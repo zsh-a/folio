@@ -81,7 +81,7 @@ export function ShelfOptions({
           />
           <Star size={16} fill={favoritesOnly ? "currentColor" : "none"} />
         </label>
-        <Button variant="default" aria-pressed={managing} onClick={toggleManage}>
+        <Button variant="ghost" aria-pressed={managing} onClick={toggleManage}>
           {managing ? "完成选择" : "批量管理"}
         </Button>
       </div>

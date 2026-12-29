@@ -1,7 +1,7 @@
 @import "@folio/react/tokens.css";
 
 .ui-dialog.studio-settings {
-  --settings-sidebar: min(13rem, 33vw);
+  --settings-sidebar: min(12rem, 33vw);
   --settings-gutter: var(--space-7);
   --settings-rail-bg: color-mix(in srgb, var(--color-sidebar) 65%, var(--color-surface));
   max-width: min(50rem, calc(100vw - 2 * var(--space-4)));
@@ -71,13 +71,13 @@
   align-items: center;
   justify-content: start;
   gap: var(--space-3);
-  padding: var(--space-2) var(--space-3);
-  min-height: var(--space-8);
+  padding: var(--space-1) var(--space-3);
+  min-height: var(--h-row);
   border-radius: var(--radius-sm);
   color: var(--color-muted);
   white-space: nowrap;
   cursor: pointer;
-  font-size: var(--text-base);
+  font-size: var(--text-sm);
   transition:
     background-color var(--duration-fast) var(--ease-standard),
     color var(--duration-fast);
@@ -95,7 +95,7 @@
   background-color: var(--color-hover);
 }
 .settings-rail [role="tab"][aria-selected="true"] {
-  color: var(--color-accent);
+  color: var(--color-text);
   background-color: transparent;
   font-weight: 600;
 }
@@ -106,10 +106,8 @@
   inset: 0 auto auto 0;
   width: var(--active-tab-width);
   height: var(--active-tab-height);
-  background: var(--color-surface);
-  box-shadow:
-    var(--shadow-field),
-    0 0 0 1px var(--color-border);
+  background: var(--color-selected);
+  box-shadow: none;
   border-radius: var(--radius-sm);
   transform: translate(var(--active-tab-left), var(--active-tab-top));
   transition: transform var(--duration-base) var(--ease-standard);
@@ -219,8 +217,7 @@
 .settings-row .ui-resource-views {
   flex-wrap: wrap;
   padding: calc(var(--space-1) / 2);
-  background: var(--color-bg);
-  border-radius: var(--radius-sm);
+  gap: var(--space-1);
   min-width: min(100%, 11rem);
 }
 .settings-row .ui-resource-views button {
@@ -229,9 +226,8 @@
   padding-inline: var(--space-2);
 }
 .settings-row .ui-resource-views button[aria-pressed="true"] {
-  background: var(--color-surface);
+  background: var(--color-selected);
   color: var(--color-text);
-  box-shadow: var(--shadow-control);
 }
 .settings-row > svg {
   color: var(--color-faint);

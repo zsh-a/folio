@@ -7,8 +7,8 @@
 .ma-section-heading .ui-btn[aria-pressed="true"],
 .ma-watchlist-groups .ui-btn[aria-pressed="true"],
 .ma-sector-toolbar .ui-btn[aria-pressed="true"] {
-  color: var(--color-accent);
-  background: var(--color-accent-dim);
+  color: var(--color-text);
+  background: var(--color-selected);
 }
 
 .ma-sector-map {
@@ -222,7 +222,7 @@
 }
 .ma-import code {
   overflow-wrap: anywhere;
-  color: var(--color-accent);
+  color: var(--color-text);
 }
 
 .ma-flow {

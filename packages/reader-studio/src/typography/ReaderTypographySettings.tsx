@@ -31,7 +31,6 @@ export function ReaderTypographySettings({
     );
   return (
     <section className="reader-mobile-setting-group" aria-label="正文排版方案">
-      <span className="reader-mobile-setting-label">选择适合自己的阅读方式</span>
       <div className="reader-typography-presets">
         {READER_TYPOGRAPHY_PRESETS.map((preset) => (
           <button
@@ -67,7 +66,7 @@ export function ReaderTypographySettings({
       >
         <div className="reader-typography-sample">
           <p>春山可望，文字有自己的呼吸。读到这里，不必着急翻向下一页。</p>
-          <p>一段文字，一页时光。合上书，再打开，仍能从熟悉的地方继续。</p>
+
           <p lang="en">Reading is a quiet conversation. Il1 · O0 · 2026.</p>
         </div>
       </div>
@@ -76,7 +75,7 @@ export function ReaderTypographySettings({
           ? "正在加载所选字体，正文暂用系统字体显示…"
           : fonts.status === "error"
             ? "字体暂时无法加载，已回退到系统字体。"
-            : "字体已就绪 · 本站按需加载。离线时，未缓存的字形使用系统字体。"}
+            : "字体已就绪"}
         {fonts.status === "error" && (
           <button type="button" onClick={fonts.retry}>
             重试加载字体

@@ -75,88 +75,92 @@ export function ResearchToolbar({
           <span>抓取 {repository.fetchedAt.slice(0, 10)}</span>
         </div>
       </header>
-      <div data-expanded={filters} className="research-controls" aria-label="统一研究条件">
-        <Button onClick={() => setChoosing(true)} aria-label="选择研究经济体">
-          经济体 {state.countries.length}
-          <span className="research-selection-summary">
-            {state.countries
-              .map((id) => repository.countries.find((country) => country.id === id)?.name ?? id)
-              .join(" · ")}
-          </span>
-        </Button>
-        <label>
-          聚焦
-          <Select
-            aria-label="聚焦经济体"
-            value={state.focus ?? ""}
-            onChange={(event) => onUpdate({ focus: event.target.value || null })}
-          >
-            <option value="">全部比较</option>
-            {state.countries.map((id) => (
-              <option key={id} value={id}>
-                {repository.countries.find((item) => item.id === id)?.name ?? id}
-              </option>
-            ))}
-          </Select>
-        </label>
-        <label>
-          从
-          <Input
-            aria-label="研究起始日期"
-            type="date"
-            value={state.from}
-            min={repository.minDate}
-            max={state.to}
-            onChange={(event) => {
-              if (event.target.value) onUpdate({ from: event.target.value });
-            }}
+      <aside className="research-tools">
+        <div data-expanded={filters} className="research-controls" aria-label="统一研究条件">
+          <h2>研究条件</h2>
+          <Button onClick={() => setChoosing(true)} aria-label="选择研究经济体">
+            经济体 {state.countries.length}
+            <span className="research-selection-summary">
+              {state.countries
+                .map((id) => repository.countries.find((country) => country.id === id)?.name ?? id)
+                .join(" · ")}
+            </span>
+          </Button>
+          <label>
+            聚焦
+            <Select
+              aria-label="聚焦经济体"
+              value={state.focus ?? ""}
+              onChange={(event) => onUpdate({ focus: event.target.value || null })}
+            >
+              <option value="">全部比较</option>
+              {state.countries.map((id) => (
+                <option key={id} value={id}>
+                  {repository.countries.find((item) => item.id === id)?.name ?? id}
+                </option>
+              ))}
+            </Select>
+          </label>
+          <label>
+            起始
+            <Input
+              aria-label="研究起始日期"
+              type="date"
+              value={state.from}
+              min={repository.minDate}
+              max={state.to}
+              onChange={(event) => {
+                if (event.target.value) onUpdate({ from: event.target.value });
+              }}
+            />
+          </label>
+          <label>
+            截止
+            <Input
+              aria-label="研究结束日期"
+              type="date"
+              value={state.to}
+              min={state.from}
+              max={repository.maxDate}
+              onChange={(event) => {
+                if (event.target.value) onUpdate({ to: event.target.value });
+              }}
+            />
+          </label>
+          <label>
+            观察
+            <Select
+              aria-label="统一观察方式"
+              value={state.asOf}
+              onChange={(event) => onUpdate({ asOf: event.target.value as ResearchState["asOf"] })}
+            >
+              <option value="latest">窗口内最新</option>
+              <option value="date">指定历史日期</option>
+            </Select>
+          </label>
+          {state.asOf === "date" && (
+            <Input
+              aria-label="统一观察日期"
+              type="date"
+              min={repository.minDate}
+              max={state.to}
+              value={state.date}
+              onChange={(event) => {
+                if (event.target.value) onUpdate({ date: event.target.value });
+              }}
+            />
+          )}
+        </div>
+        <nav className="research-presets" aria-label="宏观研究主题">
+          <h2>研究主题</h2>
+          <ResourceViews
+            label="选择研究主题"
+            value={state.preset}
+            views={RESEARCH_PRESETS.map(({ id, name }) => ({ id, label: name }))}
+            onValueChange={(preset) => onUpdate({ preset })}
           />
-        </label>
-        <label>
-          至
-          <Input
-            aria-label="研究结束日期"
-            type="date"
-            value={state.to}
-            min={state.from}
-            max={repository.maxDate}
-            onChange={(event) => {
-              if (event.target.value) onUpdate({ to: event.target.value });
-            }}
-          />
-        </label>
-        <label>
-          观察
-          <Select
-            aria-label="统一观察方式"
-            value={state.asOf}
-            onChange={(event) => onUpdate({ asOf: event.target.value as ResearchState["asOf"] })}
-          >
-            <option value="latest">窗口内最新</option>
-            <option value="date">指定历史日期</option>
-          </Select>
-        </label>
-        {state.asOf === "date" && (
-          <Input
-            aria-label="统一观察日期"
-            type="date"
-            min={repository.minDate}
-            max={state.to}
-            value={state.date}
-            onChange={(event) => {
-              if (event.target.value) onUpdate({ date: event.target.value });
-            }}
-          />
-        )}
-      </div>
-      <nav className="research-presets" aria-label="宏观研究主题">
-        <ResourceViews
-          label="选择研究主题"
-          value={state.preset}
-          views={RESEARCH_PRESETS.map(({ id, name }) => ({ id, label: name }))}
-          onValueChange={(preset) => onUpdate({ preset })}
-        />
-      </nav>
+        </nav>
+      </aside>
       <Dialog
         title="选择研究经济体"
         open={choosing}

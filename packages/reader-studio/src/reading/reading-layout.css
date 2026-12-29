@@ -615,27 +615,6 @@ p.reader-prose.reader-txt-measure {
   );
 }
 
-.reader-search-panel .reader-search {
-  display: flex;
-  position: static;
-  width: calc(100% - 32px);
-  min-width: 0;
-  margin: 0 16px var(--space-3);
-}
-.reader-search-panel .reader-search input {
-  min-width: 0;
-  flex: 1;
-}
-.reader-search-panel .reader-search :is(kbd, .reader-mobile-search-close) {
-  display: none;
-}
-
-@media (min-width: 861px) {
-  .reader-search-panel {
-    top: var(--h-topbar);
-  }
-}
-
 .reader-import-button {
   min-width: var(--h-control-lg);
   min-height: var(--h-control-lg);

@@ -1,5 +1,10 @@
 import { currentTxtChapter } from "./content/txtChapters";
-import { useNavigation, SharedContentInbox, protectLocalData } from "@folio/react";
+import {
+  useRuntimeActivity,
+  useNavigation,
+  SharedContentInbox,
+  protectLocalData,
+} from "@folio/react";
 import { readerUsesPagedText } from "./state/model";
 import {
   hasDeferredContent,
@@ -88,6 +93,7 @@ export function App(props: { workspaceCollections?: boolean } = {}) {
   const navigation = useNavigation();
   const { runtime, error: runtimeError, recovery } = useReaderBoot();
   const hostServices = useOptionalRuntime();
+  const inForeground = useRuntimeActivity();
   const pwaInstall = useReaderPwaInstall();
   const routeSearch = parseReaderRouteSearch(useLocationSearch());
   const status = useReader((state) => state.status);
@@ -112,6 +118,14 @@ export function App(props: { workspaceCollections?: boolean } = {}) {
   const [shortcutHelpOpen, setShortcutHelpOpen] = useState(false);
   const touchY = useRef<number | null>(null);
   const [mobileChromeVisible, setMobileChromeVisible] = useState(true);
+  const revealArmed = useRef(true);
+  const toggleReadingTools = useCallback(() => {
+    revealArmed.current = false;
+    setMobileChromeVisible((visible) => !visible);
+    requestAnimationFrame(() =>
+      document.querySelector<HTMLElement>(".reader-reading-scroll")?.focus({ preventScroll: true }),
+    );
+  }, []);
   useEffect(() => setMobileChromeVisible(true), [active?.id, searchOpen, sidebarOpen]);
   const appliedRouteRef = useRef("");
   const citationNavigation = useLocationSnapshot().revision;
@@ -270,6 +284,7 @@ export function App(props: { workspaceCollections?: boolean } = {}) {
   }, [hostServices?.search, runtime, status, library]);
 
   useEffect(() => {
+    if (!inForeground) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (
         event.defaultPrevented ||
@@ -300,7 +315,15 @@ export function App(props: { workspaceCollections?: boolean } = {}) {
       )
         return;
       const key = event.key.toLocaleLowerCase();
-      if (key === "?") {
+      if (
+        key === "f" &&
+        document.querySelector(".reader-reading-scroll") &&
+        !window.getSelection()?.toString()
+      ) {
+        event.preventDefault();
+        if (searchOpen) reader.setSearchOpen(false);
+        else toggleReadingTools();
+      } else if (key === "?") {
         event.preventDefault();
         setShortcutHelpOpen(true);
       } else if (key === "b") {
@@ -313,13 +336,14 @@ export function App(props: { workspaceCollections?: boolean } = {}) {
         );
         if (button) {
           event.preventDefault();
+          setMobileChromeVisible(true);
           button.click();
         }
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [searchOpen, sidebarOpen]);
+  }, [inForeground, searchOpen, sidebarOpen, toggleReadingTools]);
 
   const cancelImport = useCallback(() => {
     importAbortRef.current?.abort();
@@ -570,7 +594,9 @@ export function App(props: { workspaceCollections?: boolean } = {}) {
   return (
     <div
       onPointerMove={(e) => {
+        if (e.clientY >= 42 && e.clientY <= innerHeight - 42) revealArmed.current = true;
         if (
+          revealArmed.current &&
           e.pointerType === "mouse" &&
           !mobileChromeVisible &&
           !(
@@ -671,14 +697,7 @@ export function App(props: { workspaceCollections?: boolean } = {}) {
         runtime={runtime}
         onImport={(files) => void importFiles(files)}
         onNotice={setNotice}
-        onToggleMobileChrome={() => {
-          setMobileChromeVisible((visible) => !visible);
-          requestAnimationFrame(() =>
-            document
-              .querySelector<HTMLElement>(".reader-reading-scroll")
-              ?.focus({ preventScroll: true }),
-          );
-        }}
+        onToggleMobileChrome={toggleReadingTools}
       />
     </div>
   );

@@ -140,7 +140,16 @@ try {
     await card("上证指数").locator(".ma-quote-trend path").getAttribute("stroke"),
     "var(--ma-negative)",
   );
-  assert((await card("上证指数").innerText()).includes("近20日"));
+  assert.equal(await page.locator(".ma-quote-columns .ma-period").innerText(), "近20日");
+  assert(
+    (await card("上证指数").locator(".ma-quote-trend").getAttribute("aria-label")).includes(
+      "近20日",
+    ),
+  );
+  assert(
+    !(await card("上证指数").innerText()).includes("近20日"),
+    "Use a single shared period heading",
+  );
   assert(
     (await card("上证指数").locator(".ma-quote-trend").getAttribute("aria-label")).includes(
       "2026-09-11 至 2026-09-30",
@@ -181,11 +190,15 @@ try {
     );
     const graph = await card("上证指数").locator(".ma-quote-trend").boundingBox();
     const change = await card("上证指数").locator(".ma-quote-main em").boundingBox();
-    const label = await card("上证指数").locator(".ma-quote-trend > span").boundingBox();
+    const label = await page.locator(".ma-quote-columns .ma-period").boundingBox();
     const bounds = await card("上证指数").boundingBox();
     assert(
       graph.x + graph.width <= change.x || graph.y >= change.y + change.height,
       "Mobile graph must not overlap price/change",
+    );
+    assert(
+      Math.abs(label.x + label.width / 2 - graph.x - graph.width / 2) < 2,
+      "Shared label must align with sparkline",
     );
     assert(label.height <= 16, "Period label must remain on one line");
     assert(label.x + label.width <= bounds.x + bounds.width, "Period label must fit the card");

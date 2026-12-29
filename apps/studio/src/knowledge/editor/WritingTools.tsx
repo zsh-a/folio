@@ -1,11 +1,9 @@
 import { Button, IconButton, ResourceViews, Kbd } from "@folio/react";
 import {
-  BookOpen,
   CodeXml,
   Info,
   Keyboard,
   Paperclip,
-  PenLine,
   SlidersHorizontal,
   TextCursorInput,
 } from "lucide-react";
@@ -67,7 +65,7 @@ export function WritingTools({
           title={view === "source" ? "退出源码，返回实时预览" : undefined}
           onClick={() => onView("edit")}
         >
-          {!mobile && <PenLine size={14} />}编辑
+          编辑
         </Button>
         <Button
           variant="ghost"
@@ -75,7 +73,7 @@ export function WritingTools({
           aria-pressed={view === "read"}
           onClick={() => onView("read")}
         >
-          {!mobile && <BookOpen size={14} />}阅读
+          阅读
         </Button>
       </div>
       <div className="knowledge-tools">

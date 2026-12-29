@@ -164,8 +164,8 @@ try {
     expected: getComputedStyle(el).getPropertyValue("--read-raised").trim(),
     actual: getComputedStyle(el).backgroundColor,
   }));
-  assert.equal(themed.expected, "#1b2421");
-  assert.equal(themed.actual, "rgb(27, 36, 33)");
+  assert.equal(themed.expected, "#191a1d");
+  assert.equal(themed.actual, "rgb(25, 26, 29)");
   await page.keyboard.press("Escape");
   await progress().waitFor({ state: "hidden" });
   assert.deepEqual(await geometry(), before, "progress sheet changed pagination");

@@ -113,8 +113,8 @@
   color: var(--color-text);
 }
 .ui-resource-views > button[aria-pressed="true"] {
-  background: var(--color-accent-dim);
-  color: var(--color-accent);
+  background: var(--color-selected);
+  color: var(--color-text);
   font-weight: 600;
 }
 .ui-resource-views > button:not(:disabled):active,

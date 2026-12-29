@@ -65,7 +65,7 @@ export function SearchFilters({
               }}
               className={`studio-search-filter inline-flex shrink-0 items-center gap-1.5 rounded-sm px-2.5 text-sm transition-colors ${
                 filter === item.id
-                  ? "bg-accent-dim/55 text-accent"
+                  ? "bg-overlay text-text"
                   : "text-faint hover:bg-overlay hover:text-text"
               }`}
             >

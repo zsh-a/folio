@@ -79,9 +79,9 @@ export function ReaderWelcome({ onImport }: { onImport: (files: readonly File[])
         />
       </svg>
       <div>
-        <h2>{dropping ? "松开以添加读物" : "从一本书开始"}</h2>
+        <h2>{dropping ? "松开以添加读物" : "打开本地读物"}</h2>
         <p>
-          <span>拖入或</span>打开 EPUB、PDF、TXT 等文件，进度自动保存到本机。
+          <span>可拖入 </span>EPUB、PDF、TXT 等文件，自动保存进度。
         </p>
         <div className="reader-welcome-actions">
           <Button variant="primary" onClick={() => input.current?.click()}>

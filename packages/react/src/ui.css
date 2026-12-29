@@ -10,17 +10,36 @@
 @import "./context-menu.css";
 
 /* ---------- 按钮 ---------- */
-.ui-app-toolbar {
+/* Shared header, context and list geometry. Local layouts supply only content and wrapping. */
+:where(.ui-app-toolbar, .ui-view-bar, .ui-header-actions, .ui-location, .ui-panel-heading) {
   display: flex;
-  flex: none;
   align-items: center;
-  gap: var(--space-2);
-  height: var(--h-topbar);
-  min-height: var(--h-topbar);
   min-width: 0;
+  gap: var(--space-2);
+}
+:where(.ui-app-toolbar, .ui-view-bar, .ui-panel-heading) {
+  flex: none;
+  min-height: var(--h-topbar);
   padding-inline: var(--space-4);
+  color: var(--color-text);
+  font: 500 var(--text-sm)/1.4 var(--font-sans);
+}
+:where(.ui-app-toolbar, .ui-view-bar) {
   border-bottom: 1px solid var(--color-border);
   background: var(--color-surface);
+}
+:where(.ui-header-actions) {
+  margin-inline-start: auto;
+  gap: var(--space-1);
+}
+:where(.ui-location) {
+  font-weight: 600;
+}
+:where(.ui-panel-heading) {
+  justify-content: space-between;
+}
+:where(.ui-app-toolbar, .ui-view-bar) .ui-btn-ghost:not(:focus-visible) {
+  box-shadow: none;
 }
 .ui-app-toolbar > .ui-workspace-trigger {
   flex: none;
@@ -33,11 +52,11 @@
   min-height: var(--h-hit-target);
 }
 .ui-action-menu > .ui-icon-btn {
-  flex: 0 0 calc(var(--space-8) + var(--space-1));
-  width: calc(var(--space-8) + var(--space-1));
-  min-width: calc(var(--space-8) + var(--space-1));
-  height: calc(var(--space-8) + var(--space-1));
-  min-height: calc(var(--space-8) + var(--space-1));
+  flex: 0 0 var(--h-control);
+  width: var(--h-control);
+  min-width: var(--h-control);
+  height: var(--h-control);
+  min-height: var(--h-control);
 }
 .ui-action-menu {
   display: inline-flex;
@@ -71,7 +90,7 @@
   transition-timing-function: var(--ease-standard);
 }
 .ui-btn-sm {
-  --button-height: 30px;
+  --button-height: var(--h-compact);
 }
 .ui-btn-lg {
   --button-height: var(--h-hit-target);

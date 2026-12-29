@@ -461,7 +461,7 @@ function ContinuousReadingView(props: ReadingViewProps) {
               return;
             }
           }
-          if (!window.matchMedia("(max-width: 860px)").matches) return;
+          if (!mobile && !event.currentTarget.closest(".mobile-chrome-hidden")) return;
           if (
             event.target instanceof Element &&
             event.target.closest("a, button, input, textarea, select")
