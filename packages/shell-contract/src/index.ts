@@ -1,17 +1,12 @@
 import type { ComponentType, LazyExoticComponent } from "react";
 import type { RuntimeServices } from "@folio/core";
-import type { AgentHost } from "@folio/agent";
-import type { ResultRenderer } from "@folio/agent-ui";
 
 export interface PluginContext {
   readonly runtime: RuntimeServices;
-  readonly agent: AgentHost;
   readonly reportError: (error: unknown, pluginId?: string) => void;
 }
 export interface WorkspacePlugin {
   readonly id: string;
-  /** Optional presentation only; execution and approval remain owned by the host. */
-  readonly agentRenderers?: readonly ResultRenderer[];
   /** Registers services independently of the workspace view. Cleanup must be idempotent. */
   readonly activate: (context: PluginContext) => () => void;
 }
@@ -85,15 +80,4 @@ export interface AppManifest<Operation extends string = string> extends AppDefin
   readonly validateSearch?: (search: Record<string, unknown>) => Record<string, unknown>;
   readonly compute?: AppCompute<Operation>;
   readonly plugins?: readonly WorkspacePlugin[];
-}
-
-/** Global tools are commands/panels, not empty workspace routes. */
-export interface PanelManifest {
-  readonly kind: "panel";
-  readonly id: string;
-  readonly title: string;
-  readonly icon: AppIcon;
-  readonly description: string;
-  readonly section: AppSection;
-  readonly paletteTitle?: string;
 }

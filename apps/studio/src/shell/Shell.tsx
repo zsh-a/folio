@@ -6,9 +6,7 @@ import { syncInstallMetadata } from "../pwa/install";
 import type { SearchDocument } from "@folio/core";
 import { NavigationBridge } from "./NavigationBridge";
 import {
-  AgentProvider,
   Toast,
-  useAgentHost,
   useNavigation,
   RuntimeActivity,
   RuntimeProvider,
@@ -17,7 +15,7 @@ import {
   useRunningApps,
 } from "@folio/react";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useState } from "react";
+import { Suspense, useEffect, useLayoutEffect, useState } from "react";
 import { CommandPalette } from "../components/CommandPalette";
 import { SearchPanel } from "../components/SearchPanel";
 import { WorkspaceNavigation } from "../components/WorkspaceNavigation";
@@ -28,11 +26,7 @@ import { Home } from "./Home";
 import { WorkspaceErrorBoundary } from "./WorkspaceErrorBoundary";
 import { ResearchCaptureBridge } from "../research/CaptureBridge";
 import { PLUGINS } from "./registry";
-import { workspaceSearchPlugin } from "../assistant/workspace-search-plugin";
 import { PluginHost } from "./PluginHost";
-import { AssistantWindow, type AssistantVisibility } from "../assistant/AssistantWindow";
-import { createAgentHost } from "@folio/agent";
-import { createAgentStorage, createBrowserCredentials, browserSettingsStorage } from "@folio/react";
 import { useStudio } from "../useStudio";
 import { studio } from "../store";
 import {
@@ -40,8 +34,6 @@ import {
   rememberWorkspace,
   RECENT_WORKSPACES_KEY,
 } from "./recent-workspaces";
-
-const ExternalAgentBridge = lazy(() => import("../assistant/ExternalAgentBridge"));
 
 /**
  * OS 式 Shell 根布局（§12：URL 即状态）：
@@ -53,28 +45,9 @@ const ExternalAgentBridge = lazy(() => import("../assistant/ExternalAgentBridge"
  *   领域计算会话继承 Host 预算；应用激活状态与计算生命周期独立。
  */
 export function Shell() {
-  const [agent] = useState(() =>
-    createAgentHost({
-      storage: createAgentStorage(),
-      credentials: createBrowserCredentials(),
-      settingsStorage: browserSettingsStorage("localStorage"),
-    }),
-  );
-  useEffect(() => {
-    const flush = () => {
-      void agent.conversations.flush();
-    };
-    window.addEventListener("pagehide", flush);
-    return () => {
-      window.removeEventListener("pagehide", flush);
-      agent.conversations.dispose();
-    };
-  }, [agent]);
   return (
     <NavigationBridge>
-      <AgentProvider host={agent}>
-        <ShellContent />
-      </AgentProvider>
+      <ShellContent />
     </NavigationBridge>
   );
 }
@@ -83,12 +56,9 @@ const focusedPwa = currentPwa?.boot === "independent";
 function canRunFocused(app: (typeof MANIFESTS)[number]) {
   return app.installation.boot === "independent" || app.installation.boot === "reader";
 }
-const focusedPlugins = [
-  workspaceSearchPlugin,
-  ...MANIFESTS.filter((app) =>
-    focusedPwa ? app.id === currentPwa?.key : canRunFocused(app),
-  ).flatMap((app) => app.plugins ?? []),
-];
+const focusedPlugins = MANIFESTS.filter((app) =>
+  focusedPwa ? app.id === currentPwa?.key : canRunFocused(app),
+).flatMap((app) => app.plugins ?? []);
 
 // A competing writer owns the shared project, not every app in this origin.
 async function openShell() {
@@ -101,7 +71,6 @@ async function openShell() {
   }
 }
 function ShellContent() {
-  const { conversations } = useAgentHost();
   const navigation = useNavigation();
   const navigate = useNavigate();
   const location = useRouterState({ select: (s) => s.location });
@@ -129,37 +98,14 @@ function ShellContent() {
   const { services, error } = useRuntimeSession(openShell);
   const independent = !services?.metadata;
   useUpdateParticipant({
-    blocked: () =>
-      services === null
-        ? "工作台尚未就绪，请稍后更新。"
-        : conversations.getSnapshot().running
-          ? "Agent 正在执行任务，请完成或停止后再更新。"
-          : null,
-    save: async () => {
-      await conversations.flush();
-      const snapshot = conversations.getSnapshot();
-      if (snapshot.loading || snapshot.storageError)
-        throw new Error(snapshot.storageError ?? "会话正在加载，请稍后更新。");
-    },
+    blocked: () => (services === null ? "工作台尚未就绪，请稍后更新。" : null),
+    save: async () => {},
   });
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  // Closing the panel must not disconnect a paired agent.
-  const [externalPanel, setExternalPanel] = useState<"idle" | "open" | "hidden">("idle");
-  const [externalConnected, setExternalConnected] = useState(false);
-  const [assistantVisibility, setAssistantVisibility] = useState<AssistantVisibility>("closed");
   useLayoutEffect(() => {
     syncInstallMetadata(currentPwa ?? (active === "home" ? undefined : pwaForApp(active)));
   }, [active]);
-  useLayoutEffect(() => {
-    conversations.setOptions({
-      workspaceId: active,
-      workspaceLabel: MANIFESTS.find((app) => app.id === active)?.title ?? "工作台",
-    });
-  }, [active, conversations]);
-  const openPanel = useCallback((id: string) => {
-    if (id === "assistant") setAssistantVisibility("open");
-  }, []);
   const [visited, setVisited] = useState<ReadonlyArray<string>>(active === "home" ? [] : [active]);
 
   useEffect(() => {
@@ -172,11 +118,6 @@ function ShellContent() {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.isComposing) return;
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "j") {
-        event.preventDefault();
-        setAssistantVisibility((value) => (value === "open" ? "minimized" : "open"));
-        return;
-      }
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
         setPaletteOpen((open) => !open);
@@ -204,7 +145,7 @@ function ShellContent() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [navigate, openPanel]);
+  }, [navigate]);
 
   const openSearchDocument = (document: SearchDocument): void => {
     const route = document.route;
@@ -236,9 +177,6 @@ function ShellContent() {
           recent={recent}
           onOpenPalette={() => setPaletteOpen(true)}
           onOpenSearch={() => setSearchOpen(true)}
-          onOpenAgent={() => openPanel("assistant")}
-          onOpenExternalAgent={independent ? undefined : () => setExternalPanel("open")}
-          externalAgentConnected={externalConnected}
         >
           <div className={active === "home" ? "h-full min-h-0" : "hidden"}>
             <Home active={active === "home"} recent={recent} />
@@ -282,20 +220,7 @@ function ShellContent() {
             </div>
           ))}
         </WorkspaceNavigation>
-        {!independent && externalPanel !== "idle" && (
-          <Suspense fallback={null}>
-            <ExternalAgentBridge
-              open={externalPanel === "open"}
-              onClose={() => setExternalPanel("hidden")}
-              onConnected={setExternalConnected}
-            />
-          </Suspense>
-        )}
-        <AssistantWindow
-          visibility={assistantVisibility}
-          onVisibilityChange={setAssistantVisibility}
-        />
-        <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} onOpenPanel={openPanel} />
+        <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
         <SearchPanel
           recent={recent}
           open={searchOpen}

@@ -1,7 +1,6 @@
 import { APP_DEFINITIONS } from "./app-definitions";
 import { lazy, type ComponentType } from "react";
-import { workspaceSearchPlugin } from "../assistant/workspace-search-plugin";
-import type { AppManifest, AppSection, PanelManifest } from "@folio/shell-contract";
+import type { AppManifest, AppSection } from "@folio/shell-contract";
 import { manifest as data } from "@folio/data-studio/app-manifest";
 import { manifest as documents } from "@folio/document-studio/app-manifest";
 import { manifest as reader } from "@folio/reader-studio/app-manifest";
@@ -9,12 +8,7 @@ import { manifest as docgen } from "@folio/docgen-studio/app-manifest";
 import { manifest as manga } from "@folio/manga-studio/app-manifest";
 import { manifest as markets } from "@folio/market-board/app-manifest";
 import { manifest as media } from "@folio/media-studio/app-manifest";
-import {
-  ASSISTANT_PANEL,
-  KNOWLEDGE_MANIFEST,
-  STUDIO_MANIFEST,
-  DIAGRAM_MANIFEST,
-} from "./host-manifests";
+import { KNOWLEDGE_MANIFEST, STUDIO_MANIFEST, DIAGRAM_MANIFEST } from "./host-manifests";
 
 /**
  * The one list of applications the shell knows about.
@@ -45,8 +39,7 @@ const declared: ReadonlyArray<AppManifest> = APP_DEFINITIONS.map((definition) =>
   return implementations[definition.id];
 });
 
-export const PLUGINS = [workspaceSearchPlugin, ...declared.flatMap((app) => app.plugins ?? [])];
-export const AGENT_RENDERERS = PLUGINS.flatMap((plugin) => plugin.agentRenderers ?? []);
+export const PLUGINS = declared.flatMap((app) => app.plugins ?? []);
 
 export interface RegisteredApp extends AppManifest {
   readonly kind: "workspace";
@@ -61,8 +54,6 @@ export const MANIFESTS: ReadonlyArray<RegisteredApp> = declared.map((app) => ({
 }));
 
 export type ActiveView = string;
-
-export const PANELS: readonly PanelManifest[] = [ASSISTANT_PANEL];
 
 interface WorkspaceSection {
   readonly id: Exclude<AppSection, null>;
@@ -82,7 +73,7 @@ export const MORE_TOOL_SECTIONS = [
   section("developer", "开发工具"),
 ];
 
-/** Only primary workspaces receive Alt+N; panels retain their own shortcuts. */
+/** Only primary workspaces receive Alt+N. */
 export const LAUNCH_PAD_APPS = HOME_SECTIONS.flatMap((group) => group.apps);
 
 export function launchShortcut(id: string): string | undefined {

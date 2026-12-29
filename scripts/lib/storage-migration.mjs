@@ -39,18 +39,16 @@ export async function verifyStorageMigration(browser, origin) {
           db.close();
         }
       };
-      const agent = { name: "agent", store: "sessions" };
-      const old = await seed("agent", "sessions", { draft: "保留" }, "archive");
+      const diagram = { name: "diagrams", store: "records" };
+      const old = await seed("diagrams", "records", "画布", "drawing");
       let blocked = false;
       try {
-        await rows(agent);
+        await rows(diagram);
       } catch {
         blocked = true;
       }
       old.close();
-      const sessions = await Promise.all([rows(agent), rows(agent)]);
-      (await seed("diagrams", "records", "画布", "drawing")).close();
-      const drawings = await rows({ name: "diagrams", store: "records" });
+      const drawings = await Promise.all([rows(diagram), rows(diagram)]);
       (
         await seed("share-inbox", "shares", {
           id: "sample",
@@ -68,7 +66,6 @@ export async function verifyStorageMigration(browser, origin) {
       const data = await (await (await openMangaModelCache()).match(model)).text();
       return {
         blocked,
-        sessions,
         drawings,
         shared: await shares[0].files[0].text(),
         theme,
@@ -84,8 +81,7 @@ export async function verifyStorageMigration(browser, origin) {
     }, root);
     assert.deepEqual(result, {
       blocked: true,
-      sessions: [[{ draft: "保留" }], [{ draft: "保留" }]],
-      drawings: ["画布"],
+      drawings: [["画布"], ["画布"]],
       shared: "摘录",
       theme: "dark",
       capture: "tab",

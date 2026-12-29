@@ -8,13 +8,8 @@ import {
   loadFromBlob,
 } from "@excalidraw/excalidraw";
 import type { ExcalidrawElementSkeleton } from "@excalidraw/excalidraw/data/transform";
-import type {
-  ExcalidrawElement,
-  ExcalidrawTextElement,
-} from "@excalidraw/excalidraw/element/types";
+import type { ExcalidrawElement } from "@excalidraw/excalidraw/element/types";
 import {
-  color,
-  finite,
   layoutGraph,
   nodeSize,
   parseGraph,
@@ -27,7 +22,6 @@ import {
   describeScene,
   emptyScene,
   record,
-  MAX_ELEMENTS,
   MAX_FILE_BYTES,
   type DiagramScene,
 } from "@folio/diagram-core/model";
@@ -168,193 +162,13 @@ export async function importMermaid(
   );
   return decodeScene({ ...emptyScene(), elements, files: result.files ?? {} });
 }
-export interface DiagramPatch {
-  addNodes?: GraphNode[];
-  addEdges?: GraphEdge[];
-  update?: Record<string, unknown>[];
-  remove?: string[];
-}
-export function parsePatch(value: unknown): DiagramPatch {
-  const patch = record(value);
-  if (Object.keys(patch).some((key) => !["addNodes", "addEdges", "update", "remove"].includes(key)))
-    throw new Error("包含不支持的修改字段");
-  if (!Object.values(patch).some((value) => Array.isArray(value) && value.length))
-    throw new Error("请提供要修改的元素");
-  for (const value of Object.values(patch))
-    if (!Array.isArray(value) || value.length > 500) throw new Error("单次最多修改 500 个元素");
-  const nodes = parseGraph({ nodes: patch.addNodes ?? [], edges: [] }).nodes;
-  const edges = ((patch.addEdges ?? []) as unknown[]).map((value) => {
-    const edge = record(value);
-    if (
-      Object.keys(edge).some((key) => !["id", "source", "target", "label"].includes(key)) ||
-      ![edge.id, edge.source, edge.target].every(
-        (id) => typeof id === "string" && id.length > 0 && id.length <= 200,
-      ) ||
-      (edge.label !== undefined && (typeof edge.label !== "string" || edge.label.length > 4000))
-    )
-      throw new Error("新增连接无效");
-    return edge as unknown as GraphEdge;
-  });
-  const update = ((patch.update ?? []) as unknown[]).map((value) => {
-    const change = record(value);
-    if (
-      typeof change.id !== "string" ||
-      Object.keys(change).some(
-        (key) =>
-          ![
-            "id",
-            "label",
-            "x",
-            "y",
-            "width",
-            "height",
-            "strokeColor",
-            "backgroundColor",
-            "source",
-            "target",
-          ].includes(key),
-      )
-    )
-      throw new Error("修改字段无效");
-    for (const key of ["label", "source", "target"])
-      if (
-        change[key] !== undefined &&
-        (typeof change[key] !== "string" || (change[key] as string).length > 4000)
-      )
-        throw new Error("文字或连接端点无效");
-    for (const key of ["x", "y", "width", "height"])
-      if (
-        change[key] !== undefined &&
-        (!finite(change[key]) ||
-          (["width", "height"].includes(key) && (change[key] as number) < 20))
-      )
-        throw new Error("位置或尺寸无效");
-    for (const key of ["strokeColor", "backgroundColor"])
-      if (change[key] !== undefined && !color(change[key]))
-        throw new Error("颜色必须是六位十六进制色值");
-    return change;
-  });
-  const remove = (patch.remove ?? []) as unknown[];
-  if (!remove.every((id) => typeof id === "string" && id)) throw new Error("删除元素 ID 无效");
-  const operationIds = [
-    ...nodes.map((n) => n.id),
-    ...edges.map((e) => e.id),
-    ...update.map((u) => u.id),
-    ...remove,
-  ];
-  if (new Set(operationIds).size !== operationIds.length)
-    throw new Error("同一批修改不能重复操作相同的元素");
-  return { addNodes: nodes, addEdges: edges, update, remove: remove as string[] };
-}
-function changeLabel(
-  elements: ExcalidrawElement[],
-  id: string,
-  label: string,
-): ExcalidrawElement[] {
-  const element = elements.find((element) => element.id === id)!;
-  const previous = elements.find((item) => item.type === "text" && item.containerId === id) as
-    | ExcalidrawTextElement
-    | undefined;
-  if (previous?.locked) throw new Error("文字标签已锁定，请先解锁");
-  if (element.type === "text") {
-    const { width: _width, height: _height, ...textElement } = element;
-    const [text] = convertToExcalidrawElements(
-      [{ ...textElement, text: label, originalText: label }],
-      { regenerateIds: false },
-    );
-    return elements.map((item) => (item.id === id ? newElementWith(item, text!) : item));
-  }
-  if (!["rectangle", "ellipse", "diamond", "arrow"].includes(element.type))
-    throw new Error("此元素不支持文字标签");
-  if (!label)
-    return elements
-      .filter((item) => item.id !== previous?.id)
-      .map((item) =>
-        item.id === id
-          ? newElementWith(item, {
-              boundElements: (item.boundElements ?? []).filter(
-                (bound) => bound.id !== previous?.id,
-              ),
-            })
-          : item,
-      );
-  const converted = convertToExcalidrawElements(
-    [
-      {
-        ...element,
-        boundElements: (element.boundElements ?? []).filter((bound) => bound.type !== "text"),
-        label: {
-          ...previous,
-          id: previous?.id ?? `label-${id}`,
-          text: label,
-          originalText: label,
-          fontSize: previous?.fontSize ?? 18,
-          fontFamily: previous?.fontFamily ?? FONT,
-          strokeColor: previous?.strokeColor ?? STROKE,
-        },
-      } as unknown as ExcalidrawElementSkeleton,
-    ],
-    { regenerateIds: false },
-  );
-  const text = converted.find((item) => item.type === "text")!;
-  const container = converted.find((item) => item.id === id)!;
-  const result = elements
-    .filter((item) => item.id !== previous?.id)
-    .map((item) =>
-      item.id === id
-        ? newElementWith(item, {
-            width: container.width,
-            height: container.height,
-            boundElements: container.boundElements,
-          })
-        : item,
-    );
-  result.push(previous ? newElementWith(previous, text) : text);
-  return result;
-}
-function removeElements(elements: ExcalidrawElement[], ids: readonly string[]) {
-  const removed = new Set(ids);
-  for (const id of ids)
-    if (!elements.some((element) => element.id === id && !element.isDeleted))
-      throw new Error(`元素不存在：${id}`);
-  // Delete attached labels and connectors, then their labels; no orphan bindings survive.
-  let expanded = true;
-  while (expanded) {
-    expanded = false;
-    for (const element of elements) {
-      if (
-        (element.type === "text" && element.containerId && removed.has(element.containerId)) ||
-        ((element.type === "arrow" || element.type === "line") &&
-          ((element.startBinding && removed.has(element.startBinding.elementId)) ||
-            (element.endBinding && removed.has(element.endBinding.elementId))))
-      ) {
-        if (!removed.has(element.id)) {
-          removed.add(element.id);
-          expanded = true;
-        }
-      }
-    }
-  }
-  if (elements.some((element) => removed.has(element.id) && element.locked))
-    throw new Error("删除范围包含锁定的元素，请先解锁");
-  return elements
-    .filter((element) => !removed.has(element.id))
-    .map((element) => {
-      const bounds = element.boundElements?.filter((bound) => !removed.has(bound.id));
-      return bounds && bounds.length !== element.boundElements?.length
-        ? newElementWith(element, { boundElements: bounds })
-        : element;
-    });
-}
-function reroute(elements: ExcalidrawElement[], moved: Set<string>, rerouted = new Set<string>()) {
+function reroute(elements: ExcalidrawElement[], moved: Set<string>) {
   const edges = elements.filter(
     (element) =>
       element.type === "arrow" &&
       element.startBinding &&
       element.endBinding &&
-      (rerouted.has(element.id) ||
-        moved.has(element.startBinding.elementId) ||
-        moved.has(element.endBinding.elementId)),
+      (moved.has(element.startBinding.elementId) || moved.has(element.endBinding.elementId)),
   );
   for (const edge of edges) {
     if (edge.type !== "arrow") continue;
@@ -418,99 +232,6 @@ function reroute(elements: ExcalidrawElement[], moved: Set<string>, rerouted = n
     });
   }
   return elements;
-}
-export async function patchScene(scene: DiagramScene, value: unknown): Promise<DiagramScene> {
-  const patch = parsePatch(value);
-  let elements = [...scene.elements];
-  if (patch.remove?.length) elements = removeElements(elements, patch.remove);
-  if (patch.addNodes?.length) {
-    const existing = new Set(elements.map((element) => element.id));
-    if (patch.addNodes.some((node) => existing.has(node.id) || existing.has(`label-${node.id}`)))
-      throw new Error("新增节点 ID 已存在");
-    const right = Math.max(
-      0,
-      ...elements
-        .filter((element) => !element.isDeleted)
-        .map((element) => element.x + element.width),
-    );
-    const created = await createGraph(
-      { nodes: patch.addNodes, edges: [] },
-      { x: right + 80, y: 80 },
-    );
-    elements.push(...created.elements);
-  }
-  const moved = new Set<string>();
-  const rerouted = new Set<string>();
-  for (const change of patch.update ?? []) {
-    const element = elements.find((element) => element.id === change.id && !element.isDeleted);
-    if (!element) throw new Error(`元素不存在：${change.id as string}`);
-    if (element.locked) throw new Error(`元素已锁定：${element.id}`);
-    if (change.source !== undefined || change.target !== undefined) {
-      if (element.type !== "arrow" || !element.startBinding || !element.endBinding)
-        throw new Error("仅支持修改已绑定箭头的端点");
-      elements = elements.map((item) =>
-        item.id === element.id
-          ? newElementWith(element, {
-              startBinding: {
-                ...element.startBinding!,
-                elementId:
-                  typeof change.source === "string"
-                    ? change.source
-                    : element.startBinding!.elementId,
-              },
-              endBinding: {
-                ...element.endBinding!,
-                elementId:
-                  typeof change.target === "string" ? change.target : element.endBinding!.elementId,
-              },
-            })
-          : item,
-      );
-      rerouted.add(element.id);
-    }
-    const geometry = Object.fromEntries(
-      ["x", "y", "width", "height", "strokeColor", "backgroundColor"]
-        .filter((key) => change[key] !== undefined)
-        .map((key) => [key, change[key]]),
-    );
-    if (Object.keys(geometry).length) {
-      if (
-        ["arrow", "line", "freedraw"].includes(element.type) &&
-        ["width", "height"].some((key) => change[key] !== undefined)
-      )
-        throw new Error("连接和自由线条请通过端点或布局修改尺寸");
-      const dx = typeof change.x === "number" ? change.x - element.x : 0,
-        dy = typeof change.y === "number" ? change.y - element.y : 0;
-      elements = elements.map((item) =>
-        item.id === element.id
-          ? newElementWith(item, geometry)
-          : item.type === "text" && item.containerId === element.id
-            ? newElementWith(item, { x: item.x + dx, y: item.y + dy })
-            : item,
-      );
-      moved.add(element.id);
-    }
-    const resized = change.width !== undefined || change.height !== undefined;
-    const boundLabel = elements.find(
-      (item) => item.type === "text" && item.containerId === element.id,
-    );
-    if (typeof change.label === "string" || (resized && boundLabel?.type === "text")) {
-      elements = changeLabel(
-        elements,
-        element.id,
-        typeof change.label === "string"
-          ? change.label
-          : boundLabel!.type === "text"
-            ? boundLabel!.originalText
-            : "",
-      );
-      moved.add(element.id);
-    }
-  }
-  elements = reroute(elements, moved, rerouted);
-  elements = addEdges(elements, patch.addEdges ?? []);
-  if (elements.length > MAX_ELEMENTS) throw new Error("画布元素过多，请拆分图表");
-  return decodeScene({ ...scene, elements });
 }
 export async function layoutScene(
   scene: DiagramScene,

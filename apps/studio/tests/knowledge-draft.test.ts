@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { NoteDraft, type DraftStorage } from "../src/knowledge/editor/draft";
 import { KnowledgeStore } from "@folio/knowledge-core/store";
 import { newNote } from "@folio/knowledge-core/model";
-import { createNoteAgent } from "../src/knowledge/agent/editorAgent";
 
 async function setup() {
   const data = new Map<string, string>(),
@@ -86,23 +85,6 @@ describe("note draft controller", () => {
     s.controller.setLocked(true);
     await expect(s.controller.flush()).rejects.toThrow("冲突");
     expect(() => s.controller.change({ body: "blocked" })).toThrow("冲突");
-  });
-
-  it("keeps tool identities stable while reading live draft, selection and activity", async () => {
-    const s = await setup();
-    let current = { active: true, selection: { from: 0, to: 4 } };
-    const adapter = createNoteAgent(s.controller, () => current);
-    const tool = adapter.capability.tools[1]!;
-    expect(JSON.parse(await tool.call("{}")).selection).toBe("orig");
-    current = { active: true, selection: { from: 4, to: 8 } };
-    expect(JSON.parse(await tool.call("{}")).selection).toBe("inal");
-    s.controller.change({ title: "New title" });
-    expect(adapter.surface.label).toBe("New title");
-    await adapter.surface.write("saved by agent");
-    expect(s.store.getSnapshot().notes[s.note.id]?.body).toBe("saved by agent");
-    current = { ...current, active: false };
-    expect(adapter.surface.read()).toBeNull();
-    expect(adapter.capability.available?.()).toBe(false);
   });
 
   it("blocks editing rather than overwriting an unreadable recovery copy", async () => {

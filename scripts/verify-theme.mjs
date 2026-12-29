@@ -81,11 +81,6 @@ try {
       await page.keyboard.press("Escape");
     }
     await page.setViewportSize({ width: 1440, height: 960 });
-    await openTopBar(page);
-    await page.getByRole("button", { name: "打开 AI 助手", exact: true }).click();
-    await page.getByRole("dialog", { name: "AI 助手", exact: true }).waitFor();
-    await page.screenshot({ path: `scripts/shots/theme-agent-${mode}.png` });
-    await page.keyboard.press("Control+j");
   }
   await openWorkspaceOptions(page);
   await picker.selectOption("system");
@@ -102,7 +97,7 @@ try {
   await page.getByRole("status").filter({ hasText: "无法保存" }).waitFor();
   assert.deepEqual(errors, []);
   console.log(
-    "theme verification PASSED: system changes, persistence, cross-tab, storage failure, light/dark dialogs and assistant, mobile and landscape",
+    "theme verification PASSED: system changes, persistence, cross-tab, storage failure, light/dark dialogs, mobile and landscape",
   );
 } finally {
   await browser.close();

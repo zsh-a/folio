@@ -2,7 +2,7 @@ import { Dialog, Kbd, useRuntime } from "@folio/react";
 import { useNavigate } from "@tanstack/react-router";
 import { Eraser, FilePlus2, House, LayoutGrid, Search, Trash2 } from "lucide-react";
 import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { LAUNCH_PAD_APPS, MANIFESTS, PANELS, launchShortcut } from "../shell/registry";
+import { LAUNCH_PAD_APPS, MANIFESTS, launchShortcut } from "../shell/registry";
 import { resetLayout } from "../workbench/layout";
 import { StorageMaintenanceDialogs } from "../workbench/StorageMaintenanceDialogs";
 import { useStorageMaintenance } from "../workbench/useStorageMaintenance";
@@ -20,11 +20,7 @@ interface Command {
 }
 
 /** 命令面板（⌘K）：统一 ui-dialog 浮层 + 键盘导航，进出场由 ui.css 统一。 */
-export function CommandPalette(props: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  onOpenPanel: (id: string) => void;
-}) {
+export function CommandPalette(props: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const services = useRuntime();
   const { pick } = useFileImport();
   const navigate = useNavigate();
@@ -45,24 +41,21 @@ export function CommandPalette(props: {
         icon: <House className="size-3.5" />,
         run: () => void navigate({ to: "/" }),
       },
-      // Primary workspaces first, then auxiliary apps and global panels. All
+      // Primary workspaces first, then auxiliary apps. All
       // registered capabilities remain searchable when their home cards are hidden.
-      ...[
-        ...LAUNCH_PAD_APPS,
-        ...MANIFESTS.filter((app) => !LAUNCH_PAD_APPS.includes(app)),
-        ...PANELS,
-      ].map((app) => {
-        const shortcut = launchShortcut(app.id);
-        return {
-          id: `go-${app.id}`,
-          title: `打开 ${app.kind === "workspace" ? (app.displayTitle ?? app.paletteTitle ?? app.title) : app.title}`,
-          alias: `打开 ${app.paletteTitle ?? app.title}`,
-          ...(shortcut === undefined ? {} : { hint: shortcut }),
-          icon: <app.icon className="size-3.5" />,
-          run: () =>
-            app.kind === "panel" ? props.onOpenPanel(app.id) : void navigate({ to: app.path }),
-        };
-      }),
+      ...[...LAUNCH_PAD_APPS, ...MANIFESTS.filter((app) => !LAUNCH_PAD_APPS.includes(app))].map(
+        (app) => {
+          const shortcut = launchShortcut(app.id);
+          return {
+            id: `go-${app.id}`,
+            title: `打开 ${app.displayTitle ?? app.paletteTitle ?? app.title}`,
+            alias: `打开 ${app.paletteTitle ?? app.title}`,
+            ...(shortcut === undefined ? {} : { hint: shortcut }),
+            icon: <app.icon className="size-3.5" />,
+            run: () => void navigate({ to: app.path }),
+          };
+        },
+      ),
       ...(services.metadata
         ? [
             {
@@ -108,7 +101,6 @@ export function CommandPalette(props: {
       pick,
 
       navigate,
-      props.onOpenPanel,
       storageMaintenance.startCleanup,
       storageMaintenance.startMaintenance,
     ],

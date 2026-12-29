@@ -6,7 +6,6 @@ import { mergeContent } from "../sync/merge";
 import { resolveConflictState } from "./conflictResolution";
 import { withKnowledgeHistory, integrateSyncState } from "./stateTransitions";
 import { firstMention, markdownFacts, noteWikiLink } from "../notes/markdownAnalysis";
-import { noteRevision } from "../notes/noteRevision";
 import { preserveRenamedLinks } from "../notes/renameLinks";
 import {
   folderMoves,
@@ -213,42 +212,6 @@ export class KnowledgeStore {
     });
   }
 
-  /** Strict compare-and-set inside the save queue; unlike editor saves, never auto-merge. */
-  async saveAgentNote(
-    note: KnowledgeNote,
-    revision: string | null,
-    check: () => void,
-  ): Promise<KnowledgeNote> {
-    const valid = decodeNote(note);
-    let saved = valid;
-    await this.update((state) => {
-      check();
-      this.assertNoteWritable(valid.id);
-      if (valid.collectionId !== null && !Object.hasOwn(state.collections, valid.collectionId))
-        throw new Error("目标集合不存在或已删除");
-      const current = state.notes[valid.id];
-      if (revision === null && current) {
-        if (
-          !same({ ...valid, createdAt: current.createdAt, updatedAt: current.updatedAt }, current)
-        )
-          throw new Error("创建请求已使用且内容不同，请核实原笔记，不要重复创建");
-        saved = current;
-        return state;
-      }
-      if (revision !== null && (!current || noteRevision(current) !== revision))
-        throw new Error("笔记版本已变化或已删除，请重新读取并确认修改");
-      return withKnowledgeHistory(
-        state,
-        {
-          notes: { ...state.notes, [valid.id]: valid },
-          collections: state.collections,
-          folders: state.folders,
-        },
-        "Agent 编辑前版本",
-      );
-    });
-    return saved;
-  }
   private value = emptyKnowledge();
   private tail: Promise<unknown> = Promise.resolve();
   private reloadRequired = false;
@@ -316,7 +279,7 @@ export class KnowledgeStore {
     this.loaded = true;
     this.emit();
   }
-  /** Retry the owned service in place so search, Agent and views retain their subscriptions. */
+  /** Retry the owned service in place so search and views retain their subscriptions. */
   retryInitialization(): Promise<void> {
     if (this.stopping || this.closed) return Promise.reject(new Error("知识库已关闭"));
     if (this.loaded) return Promise.resolve();

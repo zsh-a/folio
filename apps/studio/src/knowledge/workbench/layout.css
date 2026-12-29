@@ -315,9 +315,9 @@
   flex: 1;
   overflow: auto;
   min-height: 0;
-  /* 粘性条/浮标不遮挡落点（WCAG Focus Not Obscured）：大纲跳转、Tab 聚焦、
+  /* 粘性条不遮挡落点（WCAG Focus Not Obscured）：大纲跳转、Tab 聚焦、
      搜索高亮落点统一带上下间隙。 */
-  scroll-padding-block: var(--space-6) 64px;
+  scroll-padding-block: var(--space-6);
 }
 
 .knowledge-notice {

@@ -59,13 +59,6 @@ try {
     await page.getByRole("navigation", { name: "常用应用" }).getByRole("link").count(),
     primary.length,
   );
-  assert.equal(
-    await page
-      .locator(".studio-home")
-      .getByRole("link", { name: /AI 助手/ })
-      .count(),
-    0,
-  );
   assert.equal(await page.locator(".home-tool-link:visible").count(), 0);
   assert((await cards.last().boundingBox()).y + (await cards.last().boundingBox()).height <= 768);
   await fits(page, ".home-app-card");
@@ -119,10 +112,6 @@ try {
     await page.locator(selector).waitFor();
     await home(page);
   }
-  await page.keyboard.press("Control+j");
-  await page.getByRole("dialog", { name: "AI 助手", exact: true }).waitFor();
-  assert.equal(new URL(page.url()).pathname, "/");
-  await page.getByRole("button", { name: "关闭 AI 助手", exact: true }).click();
 
   if (await page.locator(".home-more-tools").evaluate((el) => el.open)) await summary.click();
 

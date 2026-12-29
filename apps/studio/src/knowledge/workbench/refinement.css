@@ -80,10 +80,6 @@
   margin: 0;
   padding: 0;
 }
-/* 让文档末尾滚到「继续对话」浮标上方，右栏仍能占满高度。 */
-.knowledge-app .knowledge-editor {
-  padding-bottom: calc(var(--space-5) + var(--h-control-lg) + var(--space-2));
-}
 .knowledge-app .knowledge-document > .knowledge-context {
   display: flex;
   flex-direction: column;

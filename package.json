@@ -9,11 +9,9 @@
   ],
   "type": "module",
   "scripts": {
-    "bridge": "bun apps/agent-bridge/src/cli.ts",
-    "build:wasm": "wasm-pack build crates/kernels --target web && bun run build:wasm:agent",
-    "build:wasm:agent": "wasm-pack build crates/agent-runtime/crates/agent-wasm --target web --out-dir ../../../agent-wasm/pkg",
+    "build:wasm": "wasm-pack build crates/kernels --target web",
     "check": "vp check && bun run typecheck",
-    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p apps/agent-bridge/tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vp test run",
     "test:ci": "node --test scripts/tests/browser-suites.test.mjs",
     "test:browser": "node scripts/verify-ci.mjs",

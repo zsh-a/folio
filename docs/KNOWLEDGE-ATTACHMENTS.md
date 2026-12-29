@@ -30,13 +30,11 @@ Worker 计算内容摘要、读取图片尺寸并为大图生成 WebP 缩略图�
 
 备份预览取消或同步中断可能留下已校验但未被正文引用的文件；它们不会使笔记部分提交。网站数据删除仍会删除本地原文件，应定期导出备份。
 
-## AI 与验证
-
-`knowledge_list_attachments` 分页返回元数据、版本摘要、当前引用笔记及读取能力。`knowledge_read_attachment` 必须指定 ID 与版本摘要，每次最多返回 12000 字符，包含来源身份、页码、提取引擎及后续读取位置。图片 OCR 需显式请求，二进制和 Base64 不进入工具响应。模型任务可取消，文本提取缓存可复用。
+## 验证
 
 ```sh
 bun run test apps/studio/tests/knowledge-attachments.test.ts
 BASE_URL=http://localhost:5199 bun run test:browser:knowledge:attachments
 ```
 
-单元测试覆盖身份验证、失败写入与重试、引用历史、完整 ZIP 和相对路径导出、两设备二进制 Git 同步、Unicode 分页、OCR 任务接入与 AI 来源约束。浏览器回归使用临时设备和 GitHub 仓库替身，覆盖图片上传与 Worker 预览、粘贴/拖放、右键/撤销、PDF 文本提取、跨设备恢复及窄屏。OCR 模型执行另由 Document 测试负责，本回归不下载模型权重。
+单元测试覆盖身份验证、失败写入与重试、引用历史、完整 ZIP 和相对路径导出、两设备二进制 Git 同步、Unicode 分页、OCR 任务接入。浏览器回归使用临时设备和 GitHub 仓库替身，覆盖图片上传与 Worker 预览、粘贴/拖放、右键/撤销、PDF 文本提取、跨设备恢复及窄屏。OCR 模型执行另由 Document 测试负责，本回归不下载模型权重。

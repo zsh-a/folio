@@ -169,6 +169,8 @@ try {
     ]) {
       await page.setViewportSize({ width, height });
       await page.mouse.move(20, height - 20);
+      // Measure the responsive header after the grid and its controls have reflowed.
+      await (await page.locator(".ma-header").elementHandle()).waitForElementState("stable");
       const appBounds = await geometry();
       await openTopBar(page);
       assert.deepEqual(await geometry(), appBounds);

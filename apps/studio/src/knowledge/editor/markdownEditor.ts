@@ -244,13 +244,10 @@ function clickToFocus() {
  * History is included so Cmd/Ctrl+Z works inside the note, but the authoritative
  * undo boundary is the note itself: the component remounts per note id.
  */
-// Controlled value updates (sync, restore, agent edits) must not become new local edits.
+// Controlled value updates (sync, restore) must not become new local edits.
 export const externalDocumentChange = Annotation.define<boolean>();
 
-export function knowledgeEditorExtensions(
-  onChange: (value: string) => void,
-  onSelectionChange?: (ranges: ReadonlyArray<{ from: number; to: number }>) => void,
-): Extension[] {
+export function knowledgeEditorExtensions(onChange: (value: string) => void): Extension[] {
   return [
     knowledgeMarkdownLanguage,
     syntaxHighlighting(knowledgeMarkdownHighlight),
@@ -278,12 +275,6 @@ export function knowledgeEditorExtensions(
         !update.transactions.some((transaction) => transaction.annotation(externalDocumentChange))
       )
         onChange(update.state.doc.toString());
-      // Selection is reported so an editor action can address the caret or the
-      // selected passage; re-solving it here keeps the range authoritative.
-      if (update.selectionSet || update.docChanged)
-        onSelectionChange?.(
-          update.state.selection.ranges.map((range) => ({ from: range.from, to: range.to })),
-        );
     }),
   ];
 }

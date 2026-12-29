@@ -56,7 +56,6 @@ export function MarkdownEditor({
   placeholder,
   readOnly = false,
   maxLength,
-  onSelectionChange,
   sessionId = "note",
   sessions,
   notes = [],
@@ -69,7 +68,6 @@ export function MarkdownEditor({
   onOpenAttachment,
   onAttachmentMenu,
   onAttachmentStatus,
-  onAskAi,
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -79,7 +77,6 @@ export function MarkdownEditor({
   /** Mirrors the textarea cap: `decodeNote` rejects longer bodies on save. */
   maxLength?: number;
   /** Reports the current ranges, so callers can address an edit at the caret or selection. */
-  onSelectionChange?: (ranges: ReadonlyArray<{ from: number; to: number }>) => void;
   sessionId?: string;
   sessions?: EditorSessions;
   notes?: readonly KnowledgeNote[];
@@ -94,7 +91,6 @@ export function MarkdownEditor({
   onOpenAttachment?: (id: string) => void;
   onAttachmentMenu?: (ref: AttachmentReference, x: number, y: number) => void;
   onAttachmentStatus?: (message: string, busy: boolean, error?: boolean) => void;
-  onAskAi?: (() => void) | undefined;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
@@ -105,11 +101,8 @@ export function MarkdownEditor({
   // Read the latest callback without rebuilding the view on every render.
   const change = useRef(onChange);
   change.current = onChange;
-  const selection = useRef(onSelectionChange);
-  selection.current = onSelectionChange;
   const latest = useRef({
     notes,
-    onAskAi,
     onOpenLink,
     slashContext,
     typewriter,
@@ -120,7 +113,6 @@ export function MarkdownEditor({
   });
   latest.current = {
     notes,
-    onAskAi,
     onOpenLink,
     slashContext,
     typewriter,
@@ -216,11 +208,8 @@ export function MarkdownEditor({
       doc: value,
       extensions: [
         ...liveAnalysis(),
-        ...knowledgeEditorExtensions(
-          (next) => change.current(next),
-          (ranges) => selection.current?.(ranges),
-        ),
-        selectionTools(setSelectionLink, onAskAi ? () => latest.current.onAskAi?.() : undefined),
+        ...knowledgeEditorExtensions((next) => change.current(next)),
+        selectionTools(setSelectionLink),
         editorContextMenu(setContextTarget, () => setContextTarget(null)),
         inlineLinkTools(
           () => latest.current.live,
@@ -274,7 +263,6 @@ export function MarkdownEditor({
         created.scrollDOM.scrollTop = scroll;
       },
     });
-    selection.current?.(created.state.selection.ranges.map(({ from, to }) => ({ from, to })));
     return () => {
       setContextTarget(null);
       setInlineTarget(null);
@@ -350,7 +338,6 @@ export function MarkdownEditor({
         readOnly={readOnly}
         onClose={() => setContextTarget(null)}
         onOpenLink={onOpenLink}
-        onAskAi={onAskAi}
         onPick={
           attachmentStore
             ? (current, image) => attachments.current?.pick(current, image)

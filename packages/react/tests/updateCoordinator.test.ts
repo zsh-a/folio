@@ -5,7 +5,7 @@ describe("application update boundary", () => {
   it("saves all domains before activating", async () => {
     const update = createUpdateCoordinator();
     const steps: string[] = [];
-    for (const name of ["reader", "notes", "agent"])
+    for (const name of ["reader", "notes", "diagrams"])
       update.register({
         blocked: () => null,
         save: async () => {
@@ -15,7 +15,7 @@ describe("application update boundary", () => {
     await update.apply(() => {
       steps.push("activate");
     });
-    expect(steps).toEqual(["reader", "notes", "agent", "activate"]);
+    expect(steps).toEqual(["reader", "notes", "diagrams", "activate"]);
   });
   it("blocks before saving and rechecks activity after saving", async () => {
     const update = createUpdateCoordinator();

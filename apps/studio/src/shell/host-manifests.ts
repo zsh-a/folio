@@ -1,7 +1,7 @@
 import { hostDefinitions, KNOWLEDGE_PATH } from "./host-definitions";
 export { KNOWLEDGE_PATH };
-import { LayoutGrid, NotebookPen, Sparkles, Shapes } from "lucide-react";
-import type { AppManifest, PanelManifest } from "@folio/shell-contract";
+import { LayoutGrid, NotebookPen, Shapes } from "lucide-react";
+import type { AppManifest } from "@folio/shell-contract";
 import { knowledgePlugin } from "../knowledge/plugin";
 import { diagramPlugin } from "../diagram/plugin";
 
@@ -22,15 +22,6 @@ export const KNOWLEDGE_MANIFEST = {
   icon: NotebookPen,
   load: async () => ({ App: (await import("../knowledge/workbench/KnowledgeApp")).KnowledgeApp }),
 } as const satisfies AppManifest;
-
-export const ASSISTANT_PANEL = {
-  kind: "panel",
-  id: "assistant",
-  title: "AI 助手",
-  icon: Sparkles,
-  description: "全局浮动助手 · 共享领域能力 · 工具执行与审批",
-  section: null,
-} as const satisfies PanelManifest;
 
 export const DIAGRAM_MANIFEST = {
   ...hostDefinitions.diagram,

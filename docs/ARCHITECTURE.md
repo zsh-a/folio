@@ -8,15 +8,15 @@ Folio 由 Studio 宿主、领域应用、浏览器计算运行时 Folio Runtime 
 
 ## 分层
 
-| 层         | 职责                                          | 主要实现                                                                                                                                          |
-| ---------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 宿主       | 路由、应用注册、导航、全局搜索、主题、AI 面板 | `apps/studio`、`@folio/shell-contract`                                                                                                            |
-| 领域规则   | 知识库、资料引用与图表的模型、存储和校验      | [knowledge-core](../packages/knowledge-core/src/)、[research-core](../packages/research-core/src/)、[diagram-core](../packages/diagram-core/src/) |
-| 领域应用   | 阅读、写作、绘图、媒体、市场与研究工作流      | `apps/*`、`packages/*-studio`                                                                                                                     |
-| 共享交互   | 控件、模态、运行时订阅与更新协调              | `@folio/react`、`@folio/agent-ui`                                                                                                                 |
-| 计算与会话 | 任务、资源预算、产物、缓存、生命周期          | `@folio/core`、`@folio/runtime-browser`                                                                                                           |
-| 执行与存储 | Worker 协议、文件 IO、元数据持久化            | `@folio/runtime-worker`、`@folio/storage-opfs`、`@folio/storage-sqlite`                                                                           |
-| 内核       | 哈希、音频与 Agent 执行                       | `crates/kernels`、`crates/agent-runtime`                                                                                                          |
+| 层         | 职责                                     | 主要实现                                                                                                                                          |
+| ---------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 宿主       | 路由、应用注册、导航、全局搜索和主题     | `apps/studio`、`@folio/shell-contract`                                                                                                            |
+| 领域规则   | 知识库、资料引用与图表的模型、存储和校验 | [knowledge-core](../packages/knowledge-core/src/)、[research-core](../packages/research-core/src/)、[diagram-core](../packages/diagram-core/src/) |
+| 领域应用   | 阅读、写作、绘图、媒体、市场与研究工作流 | `apps/*`、`packages/*-studio`                                                                                                                     |
+| 共享交互   | 控件、模态、运行时订阅与更新协调         | `@folio/react`                                                                                                                                    |
+| 计算与会话 | 任务、资源预算、产物、缓存、生命周期     | `@folio/core`、`@folio/runtime-browser`                                                                                                           |
+| 执行与存储 | Worker 协议、文件 IO、元数据持久化       | `@folio/runtime-worker`、`@folio/storage-opfs`、`@folio/storage-sqlite`                                                                           |
+| 内核       | 哈希与音频分析                           | `crates/kernels`                                                                                                                                  |
 
 TypeScript 定义契约与界面，Effect 管理任务生命周期，Rust/WASM 提供计算内核。GPU 模型由领域执行器接入，并声明资源需求。`runtime` 表示计算后端，不等同于主线程或 Worker。
 
@@ -39,15 +39,11 @@ TypeScript 定义契约与界面，Effect 管理任务生命周期，Rust/WASM �
 
 计算项目和 Reader 使用命名空间级 Web Locks。不同 PWA 可以拥有独立入口，但同源数据与项目写入锁仍共享；这不构成多窗口协同编辑。各独立入口是否创建 Studio 会话，见 [Runtime 所有权](RUNTIME-ARCHITECTURE.md#所有权)。
 
-## 应用与 Agent 接入
+## 应用接入
 
 `app-definition.ts` 定义应用身份、路由、分组与安装配置；`AppManifest` 添加视图、插件和计算声明。宿主注册与 PWA 生成均使用同一[应用目录](../apps/studio/src/shell/app-definitions.ts)。
 
-领域通过公开包入口暴露计算模块与数据契约，通过插件发布搜索和 Agent 能力。宿主不读取领域 Store 的内部结构。跨应用交接使用稳定 ID、内容引用和经过校验的领域包，而不是依赖临时 Blob URL。
-
-AgentHost 负责会话、能力、凭据和审批；UI 订阅状态，不拥有执行生命周期。写入工具先生成可审阅变更，再验证版本并等待真实保存回执。恢复会话不自动重放任务或待审批操作。详见 [Agent 接入](AGENT-UI.md)。
-
-浏览器中的资料和笔记通过可选的本机 `apps/agent-bridge` MCP 服务连接已打开的浏览器工作区。浏览器按用户授权暴露 shared capabilities，Bridge 不持有业务数据库。权限、断线和客户端配置见[外部 Agent](EXTERNAL-AGENTS.md)。
+领域通过公开包入口暴露计算模块与数据契约，通过插件发布搜索索引。宿主不读取领域 Store 的内部结构。跨应用交接使用稳定 ID、内容引用和经过校验的领域包，而不是依赖临时 Blob URL。
 
 ## 界面与更新
 

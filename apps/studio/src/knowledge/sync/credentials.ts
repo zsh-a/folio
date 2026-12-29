@@ -86,20 +86,3 @@ export function createCredentialStore(
     },
   };
 }
-export type CredentialStore = ReturnType<typeof createCredentialStore>;
-
-/** Credential binding uses the complete normalized endpoint, not just the host. */
-export function normalizeEndpointUrl(value: string): string {
-  const input = value.trim();
-  const relative = input.startsWith("/") && !input.startsWith("//");
-  const url = new URL(input, relative ? "https://folio.invalid" : undefined);
-  if (
-    !["https:", "http:"].includes(url.protocol) ||
-    url.username ||
-    url.password ||
-    url.search ||
-    url.hash
-  )
-    throw new Error("接口地址必须为 HTTP(S) 或同源路径，不能包含账号、密码、查询参数或片段。");
-  return (relative ? url.pathname : `${url.origin}${url.pathname}`).replace(/\/+$/u, "") || "/";
-}

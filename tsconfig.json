@@ -1,6 +1,5 @@
 {
   "extends": "./tsconfig.base.json",
-  "exclude": ["apps/agent-bridge"],
   "include": [
     "packages/*/src",
     "packages/*/tests",

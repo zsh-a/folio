@@ -16,7 +16,7 @@ Folio 是一个本地优先的浏览器工作区，底层由 Folio Runtime 提�
 | ---------- | -------------------------------------------------------- | ------------ |
 | Reader     | 阅读 EPUB、PDF、TXT 等格式，搜索原文、管理书签与笔记     | `/reader`    |
 | 个人知识库 | Markdown 写作、双向链接、附件、版本历史与 GitHub 同步    | `/knowledge` |
-| 绘图       | 自由画布、Mermaid、AI 局部编辑与 SVG/PNG 导出            | `/diagram`   |
+| 绘图       | 自由画布、Mermaid 与 SVG/PNG 导出                        | `/diagram`   |
 | Media      | 音视频转字幕、校对、翻译与导出                           | `/media`     |
 | Documents  | 文档提取、图片 OCR 与跨应用交接                          | `/documents` |
 | Manga      | 漫画 OCR、翻译、清理与排版审校                           | `/manga`     |
@@ -25,7 +25,7 @@ Folio 是一个本地优先的浏览器工作区，底层由 Folio Runtime 提�
 | DocGen     | 生成用于识别与阅读验证的虚构账单                         | `/docgen`    |
 | 计算工作台 | 查看文件、任务、缓存与本地存储                           | `/studio`    |
 
-应用共享导航、搜索、主题与 AI 助手，也可[分别安装为 PWA](docs/INDEPENDENT-PWAS.md)。在完整工作区里，市场研究指标和图表都可直接「保存到知识库」。在 Reader 中选中文字，点击「摘录」可新建读书笔记、连续追加到同一篇笔记，或加入资料集合。点击笔记标题下方的来源可查看摘录，点击「回到原文」可返回对应位置；文档与漫画处理结果可交给 Reader 继续阅读。
+应用共享导航、搜索和主题，也可[分别安装为 PWA](docs/INDEPENDENT-PWAS.md)。在完整工作区里，市场研究指标和图表都可直接「保存到知识库」。在 Reader 中选中文字，点击「摘录」可新建读书笔记、连续追加到同一篇笔记，或加入资料集合。点击笔记标题下方的来源可查看摘录，点击「回到原文」可返回对应位置；文档与漫画处理结果可交给 Reader 继续阅读。
 
 字幕工作台自动暂存编辑，切走后不会占用撤销快捷键。真实识别失败会显示错误；只有手动选择演示引擎才会生成示例字幕。文档工具支持导入已有译文进行审校。
 
@@ -34,7 +34,7 @@ Folio 是一个本地优先的浏览器工作区，底层由 Folio Runtime 提�
 准备 Bun、Rust 和 `wasm-pack`；版本与完整环境配置见[开发指南](docs/DEVELOPMENT.md)。
 
 ```sh
-git clone --recurse-submodules https://github.com/zsh-a/folio.git
+git clone https://github.com/zsh-a/folio.git
 cd folio
 bun install
 bun run build:wasm
@@ -54,7 +54,7 @@ bun run test:browser   # 核心浏览器回归，自动管理开发服务器
 ## 数据与离线
 
 - **本机优先**：浏览器资料保存在站点存储中，计算产物通过内容寻址缓存复用。
-- **显式联网**：AI 接口、GitHub 同步、行情和首次模型下载需要网络，使用对应功能时才建立连接。
+- **显式联网**：GitHub 同步、行情和首次模型下载需要网络，使用对应功能时才建立连接。
 - **离线可用范围**：PWA 缓存应用外壳；本地文件和已下载资源可继续使用，未下载模型与实时数据不在离线范围内。
 - **备份由应用提供**：Reader 书库、知识库和图表各有导出入口。更换域名、端口或浏览器不会自动迁移数据，清除站点数据会删除本地内容。
 
@@ -62,21 +62,20 @@ bun run test:browser   # 核心浏览器回归，自动管理开发服务器
 
 ## 仓库结构
 
-| 目录             | 职责                                                                  |
-| ---------------- | --------------------------------------------------------------------- |
-| `apps/`          | Studio 宿主、独立领域应用、浏览器 Bridge                              |
-| `packages/`      | Runtime、存储、Agent、共享 UI、领域契约与 Reader/Document/Data 工作台 |
-| `crates/`        | Rust 计算内核与 Agent Runtime 子模块                                  |
-| `docs/`          | 使用、开发、架构与维护文档                                            |
-| `scripts/`       | 浏览器回归、构建辅助与研究工具                                        |
-| `research/`      | 研究索引、冻结证据与复核材料                                          |
-| `examples/demo/` | 最小计算与持久化示例                                                  |
+| 目录             | 职责                                                           |
+| ---------------- | -------------------------------------------------------------- |
+| `apps/`          | Studio 宿主、独立领域应用                                      |
+| `packages/`      | Runtime、存储、共享 UI、领域契约与 Reader/Document/Data 工作台 |
+| `crates/`        | Rust 计算内核                                                  |
+| `docs/`          | 使用、开发、架构与维护文档                                     |
+| `scripts/`       | 浏览器回归、构建辅助与研究工具                                 |
+| `research/`      | 研究索引、冻结证据与复核材料                                   |
+| `examples/demo/` | 最小计算与持久化示例                                           |
 
 核心路径是：**输入文件 → 本地存储 → 调度与 Worker → 可追踪产物 → 缓存与恢复**。会话所有权、任务提交语义和扩展入口见 [Runtime 契约](docs/RUNTIME-ARCHITECTURE.md)。
 
 ## 深入了解
 
 - 使用：[Reader](docs/READER-ARCHITECTURE.md) · [知识库](docs/KNOWLEDGE-WORKBENCH.md) · [绘图](docs/DRAWING.md)
-- 扩展：[Runtime](docs/RUNTIME-ARCHITECTURE.md) · [Agent](docs/AGENT-UI.md) · [交互约定](docs/WORKSPACE-UI.md)
-- 外部助手：[Codex / Claude Code MCP 接入](docs/EXTERNAL-AGENTS.md)
+- 扩展：[Runtime](docs/RUNTIME-ARCHITECTURE.md) · [交互约定](docs/WORKSPACE-UI.md)
 - 维护：[构建与部署](docs/DEPLOYMENT.md) · [应用更新](docs/APP-UPDATES.md) · [第三方声明](THIRD_PARTY_NOTICES.md)

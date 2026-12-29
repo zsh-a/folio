@@ -38,16 +38,6 @@ try {
     await page.locator(selector).waitFor();
     assert.deepEqual(await theme(), initial, `${name} must not override the host theme`);
   }
-  const before = page.url();
-  await open("AI 助手");
-  await page.getByRole("dialog", { name: "AI 助手", exact: true }).waitFor();
-  assert.equal(page.url(), before, "global panel commands must preserve the active workspace");
-  assert.equal(await page.locator(".folio-chat").count(), 1);
-  await page.keyboard.press("Control+j");
-  await page.getByRole("dialog", { name: "AI 助手", exact: true }).waitFor({ state: "hidden" });
-  await page.keyboard.press("Control+j");
-  await page.getByRole("dialog", { name: "AI 助手", exact: true }).waitFor();
-  assert.equal(page.url(), before, "assistant shortcuts preserve the active workspace");
   assert.deepEqual(errors, []);
   console.log("Shell architecture verification PASSED");
 } finally {

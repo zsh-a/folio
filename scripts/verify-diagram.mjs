@@ -21,104 +21,6 @@ page.on("requestfailed", (request) =>
   failedRequests.push({ url: request.url(), reason: request.failure()?.errorText }),
 );
 const shots = ensureShots();
-let lastRead,
-  lastReceipt,
-  lastExport,
-  lastList,
-  completed = 0,
-  sequence = 0;
-
-await page.route("**/api/diagram-test/v1/chat/completions", async (route) => {
-  const request = route.request().postDataJSON();
-  for (const name of [
-    "diagram_list",
-    "diagram_read",
-    "diagram_create",
-    "diagram_patch",
-    "diagram_layout",
-    "diagram_export",
-  ])
-    assert.ok(
-      request.tools.some((tool) => tool.function.name === name),
-      `registered ${name}`,
-    );
-  const prompt = [...request.messages].reverse().find((message) => message.role === "user").content;
-  const last = request.messages.at(-1),
-    resumed = last?.role === "tool";
-  let result;
-  if (resumed) {
-    result = JSON.parse(last.content);
-    if (result.elements && Array.isArray(result.elements)) lastRead = result;
-    if (result.status === "saved") lastReceipt = result;
-    if (result.format === "svg") lastExport = result;
-    if (Array.isArray(result.diagrams)) lastList = result;
-  }
-  const call = (name, args) => ({
-    role: "assistant",
-    tool_calls: [
-      {
-        index: 0,
-        id: `diagram_${++sequence}`,
-        type: "function",
-        function: { name, arguments: JSON.stringify(args) },
-      },
-    ],
-  });
-  let delta;
-  if (!resumed)
-    delta = call(
-      prompt.includes("创建")
-        ? "diagram_create"
-        : prompt.includes("导出")
-          ? "diagram_export"
-          : prompt.includes("查找")
-            ? "diagram_list"
-            : "diagram_read",
-      prompt.includes("创建")
-        ? {
-            requestId: "browser-create-once",
-            title: "AI 流程图",
-            graph: {
-              nodes: [
-                { id: "first", label: "输入" },
-                { id: "second", label: "处理" },
-              ],
-              edges: [{ id: "first-second", source: "first", target: "second" }],
-            },
-          }
-        : prompt.includes("导出")
-          ? { format: "svg" }
-          : {},
-    );
-  else if (lastRead === result && prompt.includes("修改"))
-    delta = call("diagram_patch", {
-      id: result.id,
-      revision: result.revision,
-      patch: prompt.includes("过期")
-        ? { update: [{ id: "browser", label: "不应覆盖手动编辑" }] }
-        : prompt.includes("连接")
-          ? { update: [{ id: "worker-cache", source: "storage", label: "缓存同步" }] }
-          : {
-              update: [{ id: "browser", label: "浏览器客户端", width: 280 }],
-              addNodes: [{ id: "cache", label: "缓存", type: "rectangle" }],
-              addEdges: [{ id: "worker-cache", source: "worker", target: "cache", label: "命中" }],
-            },
-    });
-  else if (lastRead === result && prompt.includes("布局"))
-    delta = call("diagram_layout", {
-      id: result.id,
-      revision: result.revision,
-      ids: ["browser", "worker", "storage"],
-      direction: "DOWN",
-    });
-  else delta = { role: "assistant", content: `绘图操作完成 ${++completed}` };
-  const done = !delta.tool_calls;
-  await route.fulfill({
-    contentType: "text/event-stream",
-    body: `data: ${JSON.stringify({ id: "drawing-test", model: "fake", choices: [{ delta, finish_reason: done ? "stop" : "tool_calls" }] })}\n\ndata: [DONE]\n\n`,
-  });
-});
-
 async function menu(name) {
   await page.getByRole("button", { name: "图表操作", exact: true }).click();
   const popup = page.getByRole("menu", { name: "图表操作", exact: true });
@@ -182,21 +84,6 @@ async function drawRectangle(x = 300, y = 650) {
   await page.getByTestId("toolbar-selection").locator("..").click();
   await saved();
 }
-let panel, input;
-const approval = () => panel.getByRole("group", { name: "待确认的操作" });
-async function send(prompt, needsApproval = false) {
-  const count = completed;
-  await input.fill(prompt);
-  await input.press("Enter");
-  if (needsApproval) await approval().waitFor();
-  else await panel.getByText(`绘图操作完成 ${count + 1}`, { exact: true }).waitFor();
-}
-async function accept(name = "应用修改") {
-  const count = completed;
-  await approval().getByRole("button", { name, exact: true }).click();
-  await panel.getByText(`绘图操作完成 ${count + 1}`, { exact: true }).waitFor();
-}
-
 try {
   await page.goto(`${origin}/diagram`, { waitUntil: "networkidle" });
   await page.getByRole("button", { name: "系统架构", exact: false }).waitFor();
@@ -256,102 +143,18 @@ try {
   assert.ok(manualShape, "native manual drawing is saved");
   assert.ok(manualShape.x > toMove.x, "editing an existing native element is saved");
   await page.screenshot({ path: `${shots}/diagram-editor-light.png` });
-
-  await page.getByRole("button", { name: "AI 绘图", exact: true }).click();
-  panel = page.getByRole("dialog", { name: "AI 助手", exact: true });
-  await panel.getByRole("button", { name: "接口", exact: true }).click();
-  await panel.getByLabel("AI 接口地址").fill(`${origin}/api/diagram-test/v1`);
-  await panel.getByLabel("AI 模型名称").fill("fake-model");
-  await panel.getByRole("button", { name: "保存连接", exact: true }).click();
-  await panel.getByRole("button", { name: "← 返回对话", exact: true }).click();
-  input = panel.getByPlaceholder("提问、整理思路，或请我处理当前内容…");
-  await send("读取当前画布");
-  assert.ok(lastRead.elements.some((element) => element.id === manualShape.id));
-  assert.equal(lastRead.title, "浏览器架构研究");
-  await send("修改标签并增加缓存", true);
-  assert.ok((await approval().textContent()).includes("浏览器客户端"));
-  assert.ok((await approval().textContent()).includes("缓存"));
-  assert.equal(lastReceipt, undefined, "approval preview does not write");
-  await accept();
-  assert.equal(lastReceipt.status, "saved");
-  await panel.getByRole("button", { name: "关闭 AI 助手", exact: true }).click();
-  let changed = await drawing();
-  assert.ok(
-    changed.elements.some(
-      (element) => element.id === "label-browser" && element.originalText === "浏览器客户端",
-    ),
-  );
-  assert.ok(changed.elements.some((element) => element.id === "cache"));
-  const browserNode = changed.elements.find((element) => element.id === "browser"),
-    browserLabel = changed.elements.find((element) => element.id === "label-browser");
-  assert.equal(browserNode.width, 280);
-  assert.ok(
-    Math.abs(browserNode.x + browserNode.width / 2 - browserLabel.x - browserLabel.width / 2) < 1,
-    "bound text follows resized native geometry",
-  );
-  assert.ok(
-    changed.elements.some(
-      (element) => element.id === "worker-cache" && element.endBinding.elementId === "cache",
-    ),
-  );
-  assert.deepEqual(
-    changed.elements.find((element) => element.id === manualShape.id),
-    manualShape,
-    "untargeted hand-drawn element is retained exactly",
-  );
-
+  await drawRectangle(540, 650);
+  const visibleCount = async () => (await drawing()).elements.filter((el) => !el.isDeleted).length;
+  const withRectangle = await visibleCount();
+  assert.equal(withRectangle, manual.elements.filter((el) => !el.isDeleted).length + 1);
   await page.mouse.click(350, 740);
   await page.keyboard.press("Control+z");
   await saved();
-  const undone = await drawing();
-  assert.equal(
-    undone.elements.some((element) => element.id === "cache" && !element.isDeleted),
-    false,
-    "one undo removes the AI batch",
-  );
-  assert.equal(
-    undone.elements.find((element) => element.id === "label-browser" && !element.isDeleted)
-      ?.originalText,
-    "浏览器\n交互与展示",
-  );
-  assert.ok(undone.elements.some((element) => element.id === manualShape.id && !element.isDeleted));
+  assert.equal(await visibleCount(), withRectangle - 1);
   await page.mouse.click(350, 740);
   await page.keyboard.press("Control+Shift+z");
   await saved();
-  assert.ok(
-    (await drawing()).elements.some((element) => element.id === "cache" && !element.isDeleted),
-  );
-
-  await page.getByRole("button", { name: "AI 绘图", exact: true }).click();
-  await send("整理局部布局", true);
-  await accept();
-  await send("导出当前 SVG");
-  assert.ok(lastExport.content.includes("<svg"));
-  assert.ok(lastExport.content.includes("浏览器客户端"));
-  await panel.getByRole("button", { name: "关闭 AI 助手", exact: true }).click();
-  const laidOut = await drawing();
-  const positioned = (id) => laidOut.elements.find((element) => element.id === id);
-  assert.ok(positioned("worker").y > positioned("browser").y);
-  assert.ok(positioned("storage").y > positioned("worker").y);
-  assert.deepEqual(
-    positioned(manualShape.id),
-    manualShape,
-    "local layout retains unrelated native drawing",
-  );
-
-  await page.getByRole("button", { name: "AI 绘图", exact: true }).click();
-  await send("修改过期的画布", true);
-  // While approval is pending, a manual edit makes the prepared patch stale.
-  await drawRectangle(300, 735);
-  const beforeStale = await drawing();
-  await accept();
-  assert.ok((await panel.innerText()).includes("画布已变化"));
-  await panel.getByRole("button", { name: "关闭 AI 助手", exact: true }).click();
-  assert.deepEqual(
-    (await drawing()).elements,
-    beforeStale.elements,
-    "stale AI writes do not replace manual edits",
-  );
+  assert.equal(await visibleCount(), withRectangle);
 
   await page.getByRole("button", { name: "从 Mermaid 插入", exact: true }).click();
   const code = page.getByRole("dialog", { name: "从 Mermaid 插入", exact: true });
@@ -369,7 +172,7 @@ try {
 
   const svg = (await exported("导出 SVG")).bytes.toString();
   assert.ok(svg.includes("<svg"));
-  assert.ok(svg.includes("浏览器客户端"));
+  assert.ok(svg.includes("浏览器"));
   const png = (await exported("导出 PNG")).bytes;
   assert.equal(png.subarray(1, 4).toString(), "PNG");
   await menu("复制笔记引用");
@@ -382,7 +185,7 @@ try {
   assert.equal(await page.getByLabel("图表名称").inputValue(), "浏览器架构研究");
   assert.equal(page.url(), originalUrl);
   const restored = await drawing();
-  assert.ok(restored.elements.some((element) => element.id === "cache"));
+  assert.ok(restored.elements.some((element) => element.id === "persist"));
   assert.ok(restored.elements.some((element) => element.id === manualShape.id));
   assert.equal(restored.elements.find((element) => element.id === manualShape.id).x, manualShape.x);
 
@@ -469,7 +272,7 @@ try {
     );
     await checkActionMenu(width <= 720);
     if (width <= 720) {
-      for (const name of ["我的图表", "AI 绘图", "图表操作"]) {
+      for (const name of ["我的图表", "图表操作"]) {
         const target = await page.getByRole("button", { name, exact: true }).boundingBox();
         assert.ok(target.width >= 44 && target.height >= 44, `${name} has a touch target`);
       }
@@ -492,8 +295,8 @@ try {
 
   // Import makes a separate drawing, keeping the original file and its embedded attachments.
   const importedScene = structuredClone(withMermaid);
-  const importedArrow = importedScene.elements.find((element) => element.id === "worker-cache"),
-    importedLabel = importedScene.elements.find((element) => element.id === "label-worker-cache");
+  const importedArrow = importedScene.elements.find((element) => element.id === "persist"),
+    importedLabel = importedScene.elements.find((element) => element.id === "label-persist");
   importedArrow.strokeColor = "#a04c32";
   importedArrow.strokeWidth = 3;
   importedLabel.id = "custom-bound-label";
@@ -510,7 +313,7 @@ try {
     () => document.querySelector('[aria-label="图表名称"]')?.value === "导入图表",
   );
   assert.notEqual(page.url(), originalUrl);
-  assert.ok((await drawing()).elements.some((element) => element.id === "cache"));
+  assert.ok((await drawing()).elements.some((element) => element.id === "persist"));
   await page.getByRole("button", { name: "我的图表", exact: true }).click();
   assert.ok(
     await page
@@ -521,55 +324,8 @@ try {
   await page.keyboard.press("Escape");
   await page.getByRole("dialog", { name: "我的图表", exact: true }).waitFor({ state: "hidden" });
 
-  await page.getByRole("button", { name: "AI 绘图", exact: true }).click();
-  panel = page.getByRole("dialog", { name: "AI 助手", exact: true });
-  input = panel.getByPlaceholder("提问、整理思路，或请我处理当前内容…");
-  await send("修改连接的起点", true);
-  await accept();
-  await panel.getByRole("button", { name: "关闭 AI 助手", exact: true }).click();
-  const rewired = await drawing(),
-    edge = rewired.elements.find((element) => element.id === "worker-cache");
-  assert.equal(edge.startBinding.elementId, "storage");
-  assert.equal(edge.endBinding.elementId, "cache");
-  assert.equal(edge.strokeColor, "#a04c32");
-  assert.equal(edge.strokeWidth, 3);
-  assert.equal(
-    rewired.elements
-      .find((element) => element.id === "worker")
-      .boundElements?.some((bound) => bound.id === edge.id),
-    false,
-  );
-  assert.ok(
-    rewired.elements
-      .find((element) => element.id === "storage")
-      .boundElements.some((bound) => bound.id === edge.id),
-  );
-  assert.ok(edge.boundElements.some((bound) => bound.id === "custom-bound-label"));
-  assert.equal(
-    rewired.elements.find((element) => element.id === "custom-bound-label").originalText,
-    "缓存同步",
-  );
-
-  // Shared tools can create a file while the editor is not active.
   await page.keyboard.press("Alt+0");
   await page.locator(".home-app-card").first().waitFor();
-  await page.keyboard.press("Control+j");
-  await panel.waitFor();
-  await send("创建一张新图表", true);
-  await accept("创建图表");
-  const created = lastReceipt;
-  assert.equal(new URL(page.url()).pathname, "/", "creation requires no active editor");
-  await send("再次创建相同的图表", true);
-  await accept("创建图表");
-  assert.equal(lastReceipt.id, created.id);
-  assert.equal(lastReceipt.revision, created.revision);
-  await send("查找我的图表");
-  assert.ok(lastList.diagrams.some((document) => document.id === created.id));
-  await panel.getByRole("link", { name: "AI 流程图 ↗", exact: true }).last().click();
-  await panel.getByRole("button", { name: "关闭 AI 助手", exact: true }).click();
-  await page.locator(".excalidraw").waitFor();
-  assert.ok((await drawing()).elements.some((element) => element.id === "first"));
-
   await page.keyboard.press("Control+k");
   const palette = page.getByRole("dialog", { name: "命令面板", exact: true });
   await palette.getByRole("button", { name: /^打开 个人知识库/ }).click();
@@ -589,7 +345,7 @@ try {
   assert.equal(context.pages().length, 1);
   assert.deepEqual(errors, []);
   console.log(
-    "diagram PASSED: native drawing, all six AI tools, approval/patch, undo/redo, stale revisions, Mermaid, exports, local fonts, refresh, conflict guards, note references and responsive dialogs",
+    "diagram PASSED: native drawing, undo/redo, Mermaid, exports, local fonts, refresh, conflict guards, note references and responsive dialogs",
   );
 } catch (error) {
   console.error("Failed requests:", failedRequests.slice(-12));

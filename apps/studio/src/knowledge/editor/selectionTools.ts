@@ -13,7 +13,7 @@ function canFormat(state: EditorState) {
   );
 }
 
-export function selectionTools(openLink: (target: EditorTarget) => void, askAi?: () => void) {
+export function selectionTools(openLink: (target: EditorTarget) => void) {
   function create(view: EditorView) {
     const dom = document.createElement("div");
     dom.className = "knowledge-selection-tools";
@@ -43,7 +43,6 @@ export function selectionTools(openLink: (target: EditorTarget) => void, askAi?:
       const { x, y } = dom.getBoundingClientRect();
       openLink({ view, doc: view.state.doc, from, to, pos: from, x, y });
     });
-    if (askAi) add("询问 AI", "AI", askAi);
     return { dom };
   }
   const selection = showTooltip.compute(["selection", "doc", EditorState.readOnly], (state) => {

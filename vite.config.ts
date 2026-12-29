@@ -24,12 +24,6 @@ import { defineConfig } from "vite-plus";
  */
 const boundaries: { dir: string; allow: string[]; message: string }[] = [
   {
-    dir: "apps/agent-bridge",
-    allow: ["@folio/agent/bridge"],
-    message:
-      "The external bridge transports shared capabilities; domain stores stay in the browser.",
-  },
-  {
     dir: "packages/diagram-core",
     allow: ["@folio/browser-storage/database", "@folio/core"],
     message: "Diagram data and graph layout stay independent of the studio and React.",
@@ -58,16 +52,6 @@ const boundaries: { dir: string; allow: string[]; message: string }[] = [
     dir: "packages/core",
     allow: ["@folio/storage-opfs"],
     message: "@folio/core may only depend on @folio/storage-opfs.",
-  },
-  {
-    dir: "packages/agent",
-    allow: ["@folio/core"],
-    message: "@folio/agent is shared by every workspace and may only depend on @folio/core.",
-  },
-  {
-    dir: "packages/agent-ui",
-    allow: ["@folio/agent", "@folio/react"],
-    message: "Agent UI depends on host contracts and React bindings, never on domain apps.",
   },
   {
     dir: "packages/runtime-worker",
@@ -186,15 +170,9 @@ export default defineConfig({
       "**/dist/**",
       "**/node_modules/**",
       "crates/kernels/pkg/**",
-      // agent-runtime is a separate repository; its own toolchain owns it, and
-      // its generated wasm bindings are not ours to format.
-      "crates/agent-runtime/**",
-      "crates/agent-wasm/pkg/**",
     ],
   },
   lint: {
-    // agent-runtime is a separate repository with its own linter.
-    ignorePatterns: ["crates/agent-runtime/**", "crates/agent-wasm/pkg/**"],
     options: {
       // Type-aware rules only. `typeCheck` is deliberately NOT enabled: the
       // tsgolint type checker reports false positives on `vite.config.ts`

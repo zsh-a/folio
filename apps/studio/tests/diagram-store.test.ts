@@ -11,7 +11,6 @@ import {
   type DiagramScene,
 } from "@folio/diagram-core/model";
 import { parseGraph } from "@folio/diagram-core/graph";
-import { diagramCapability } from "../src/diagram/agent";
 
 function setup() {
   const data = new Map<string, string>();
@@ -129,7 +128,7 @@ describe("drawing persistence and live revisions", () => {
     );
     await s.store.close();
   });
-  it("rejects stale AI revisions and conflicting writes from another window", async () => {
+  it("rejects stale revisions and conflicting writes from another window", async () => {
     const s = setup(),
       first = await s.store.create("Original"),
       id = first.getSnapshot().document.id;
@@ -146,7 +145,7 @@ describe("drawing persistence and live revisions", () => {
     await expect(second.close()).rejects.toThrow("其他窗口");
     await s.store.close();
   });
-  it("deduplicates AI creation, rejects a reused identity with different content, and removes atomically", async () => {
+  it("deduplicates creation, rejects a reused identity with different content, and removes atomically", async () => {
     const s = setup(),
       identity = { id: "ai-once", creationKey: "request-hash" };
     const first = await s.store.create("AI", emptyScene(), identity);
@@ -172,33 +171,6 @@ describe("drawing persistence and live revisions", () => {
     const readonly = new DiagramStore({ get: async () => undefined, set: async () => {} });
     await expect(readonly.create()).rejects.toThrow("原子保存");
     await Promise.all([s.store.close(), broken.close(), readonly.close()]);
-  });
-  it("offers bounded live reads and approval-gated writes without mounting the drawing editor", async () => {
-    const s = setup(),
-      draft = await s.store.create("Saved");
-    const capability = diagramCapability(s.store);
-    expect(capability.scope).toBe("shared");
-    for (const tool of capability.tools.filter((tool) =>
-      /diagram_(create|patch|layout)$/.test(tool.spec.name),
-    )) {
-      expect(tool.spec.risk).toBe("high");
-      expect(tool.preview).toBeTypeOf("function");
-    }
-    draft.change({ title: "Live draft" });
-    const read = capability.tools.find((tool) => tool.spec.name === "diagram_read")!;
-    const args = { id: draft.getSnapshot().document.id };
-    const output = JSON.parse(await read.call(JSON.stringify(args)));
-    expect(output).toMatchObject({
-      title: "Live draft",
-      state: "draft",
-      selection: [],
-      elements: [],
-    });
-    await expect(read.call(JSON.stringify({ ...args, offset: 100 }))).rejects.toThrow("画布已变化");
-    await expect(read.call(JSON.stringify({ ...args, revision: "old" }))).rejects.toThrow(
-      "画布已变化",
-    );
-    await s.store.close();
   });
 });
 

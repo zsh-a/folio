@@ -3,8 +3,7 @@ import { diagramAssets } from "./diagram-assets";
 import { PWA_APPS } from "./src/pwa/apps";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
-import { defineConfig, type ProxyOptions } from "vite-plus";
-import type { IncomingMessage, ServerResponse } from "node:http";
+import { defineConfig } from "vite-plus";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
@@ -23,36 +22,6 @@ const release = { version, buildId, commit: process.env.GITHUB_SHA ?? null };
 const readerWorkerAssets = new Set<string>();
 const knowledgeWorkerAssets = new Set<string>();
 
-// Explicit opt-in: never turn a static/public deployment into an open LLM proxy.
-const localGateway = process.env.FOLIO_LOCAL_LLM === "1";
-function guardLocalGateway(req: IncomingMessage, res: ServerResponse | undefined) {
-  if (!res) return false;
-  const host = req.headers.host ?? "";
-  const origin = req.headers.origin;
-  if (
-    !/^(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/.test(host) ||
-    (origin !== undefined && origin !== `http://${host}` && origin !== `https://${host}`) ||
-    req.headers["sec-fetch-site"] === "cross-site" ||
-    !(
-      (req.method === "POST" && req.url === "/api/llm/v1/chat/completions") ||
-      (req.method === "GET" && req.url === "/api/llm/v1/models")
-    )
-  ) {
-    res.writeHead(403).end("Local gateway request denied");
-    return req.url ?? "/api/llm";
-  }
-}
-const gatewayProxy: Record<string, ProxyOptions> = localGateway
-  ? {
-      "/api/llm": {
-        target: "http://127.0.0.1:3000",
-        changeOrigin: true,
-        bypass: guardLocalGateway,
-        rewrite: (path: string) => path.replace(/^\/api\/llm/, ""),
-      },
-    }
-  : {};
-
 export default defineConfig({
   resolve: { alias: { "decode-named-character-reference": entityDecoder } },
   plugins: [
@@ -67,7 +36,6 @@ export default defineConfig({
     },
     diagramAssets(),
   ],
-  preview: { proxy: gatewayProxy },
   define: {
     __FOLIO_APP_VERSION__: JSON.stringify(
       `v${version} · ${new Date(Number(buildId)).toISOString().replace(/[-:]/gu, "").replace("T", ".").slice(0, 15)}`,
@@ -140,7 +108,6 @@ export default defineConfig({
     format: "es",
   },
   server: {
-    proxy: gatewayProxy,
     // 持久化走查与 OPFS origin 固定，避免端口漂移导致缓存/项目不可见。
     port: 5199,
     strictPort: true,

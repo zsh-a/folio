@@ -26,8 +26,6 @@ import { CONTEXT_MAX_WIDTH, CONTEXT_MIN_WIDTH } from "../workbench/workbench";
 import { fillTemplate } from "./format";
 import type { KnowledgeStore } from "@folio/knowledge-core/store";
 import { useNoteDraft } from "./useNoteDraft";
-import { useNoteAgent } from "../agent/useNoteAgent";
-import type { NoteSelection } from "../agent/editorAgent";
 import { useViewPosition } from "./useOutlineFollow";
 import { NoteRename } from "./NoteRename";
 import type { LiveRename } from "./liveRename";
@@ -42,8 +40,6 @@ import {
   Dialog,
   useMediaQuery,
   useNavigation,
-  useAgentHost,
-  useOpenAssistant,
   useUpdateParticipant,
 } from "@folio/react";
 import { useNoteAttachments } from "../attachments/useNoteAttachments";
@@ -112,8 +108,6 @@ export function NoteEditor({
   saveStatus?: ReactNode;
 }) {
   const navigation = useNavigation();
-  const agentHost = useAgentHost();
-  const openAssistant = useOpenAssistant();
   const mobile = useMediaQuery("(width <= 45em)");
   const appearance = useSyncExternalStore(themeStore.subscribe, themeStore.getSnapshot);
   const [contextView, setContextView] = useState<
@@ -222,8 +216,6 @@ export function NoteEditor({
     );
     return () => cancelAnimationFrame(frame);
   }, [target, note.id, controller]);
-  const [agentTarget, setAgentTarget] = useState<NoteSelection>(null);
-  useNoteAgent(controller, agentTarget);
 
   // The optional reading face stays out of the default entry graph. Both
   // fonts are self-hosted; an unavailable subset can use the system fallback.
@@ -627,14 +619,6 @@ export function NoteEditor({
             sessions={sessions}
             notes={notes}
             onOpenLink={onOpenLink}
-            onAskAi={
-              openAssistant
-                ? () => {
-                    agentHost.conversations.setOptions({ includeContext: true });
-                    openAssistant();
-                  }
-                : undefined
-            }
             editorRef={source}
             live={view !== "source"}
             typewriter={settings.typewriter}
@@ -651,7 +635,6 @@ export function NoteEditor({
             readOnly={locked || !!initialError}
             maxLength={500_000}
             onChange={(body) => change({ body })}
-            onSelectionChange={(ranges) => setAgentTarget(ranges[0] ?? null)}
           />
         </div>
         {view === "read" && (

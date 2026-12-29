@@ -18,15 +18,13 @@
 
 ## 开发与维护
 
-| 主题              | 文档                                                                  |
-| ----------------- | --------------------------------------------------------------------- |
-| 环境、命令与测试  | [开发指南](DEVELOPMENT.md)                                            |
-| 生产构建与发布    | [部署](DEPLOYMENT.md)                                                 |
-| 分层与所有权      | [架构概览](ARCHITECTURE.md) · [Runtime 契约](RUNTIME-ARCHITECTURE.md) |
-| AI 会话与领域工具 | [Agent 接入](AGENT-UI.md) · [本地网关](local-agent-gateway.md)        |
-| 外部 AI 助手      | [MCP 入口选择](EXTERNAL-AGENTS.md) · [浏览器 Bridge](AGENT-BRIDGE.md) |
-| 界面与主题        | [工作区交互](WORKSPACE-UI.md) · [外观主题](THEMING.md)                |
-| 性能测量          | [搜索基准](SEARCH-BENCHMARK.md)                                       |
+| 主题             | 文档                                                                  |
+| ---------------- | --------------------------------------------------------------------- |
+| 环境、命令与测试 | [开发指南](DEVELOPMENT.md)                                            |
+| 生产构建与发布   | [部署](DEPLOYMENT.md)                                                 |
+| 分层与所有权     | [架构概览](ARCHITECTURE.md) · [Runtime 契约](RUNTIME-ARCHITECTURE.md) |
+| 界面与主题       | [工作区交互](WORKSPACE-UI.md) · [外观主题](THEMING.md)                |
+| 性能测量         | [搜索基准](SEARCH-BENCHMARK.md)                                       |
 
 ## 研究与设计依据
 
@@ -37,6 +35,5 @@
 ## 包级文档
 
 - [场景渲染器](../packages/scene-renderer/README.md)
-- [Agent Runtime](../crates/agent-runtime/README.md)（独立 Git 子模块）
 
 维护文档时，首页保留项目定位和入口，开发命令集中到开发指南，数据契约留在领域文档。避免重复列出版本号、测试总数和逐次变更记录；链接到配置、测试清单或 Git 历史。

@@ -19,8 +19,6 @@
     "@codemirror/view": "^6.43.12",
     "@excalidraw/excalidraw": "^0.18.1",
     "@excalidraw/mermaid-to-excalidraw": "^2.2.2",
-    "@folio/agent": "workspace:*",
-    "@folio/agent-ui": "workspace:*",
     "@folio/browser-storage": "workspace:*",
     "@folio/core": "workspace:*",
     "@folio/data-studio": "workspace:*",

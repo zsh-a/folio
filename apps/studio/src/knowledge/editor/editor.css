@@ -449,7 +449,7 @@
   text-wrap: pretty;
 }
 
-/* 锚点落点（大纲跳转/搜索高亮/Tab 聚焦）不被粘性条与浮标遮挡。 */
+/* 锚点落点（大纲跳转/搜索高亮/Tab 聚焦）不被粘性条遮挡。 */
 .knowledge-prose :is(h1, h2, h3, [id^="note-heading-"]) {
   scroll-margin-top: var(--space-6);
 }
@@ -609,10 +609,6 @@
 .knowledge-keyboard-tools button {
   min-width: var(--h-hit-target);
   height: var(--h-hit-target);
-}
-.knowledge-selection-tools button[aria-label="询问 AI"] {
-  color: var(--color-accent);
-  font-weight: 600;
 }
 .knowledge-link-popover-title {
   font-weight: 600;

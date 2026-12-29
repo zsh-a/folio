@@ -4,29 +4,28 @@
 
 ## 环境
 
-| 工具      | 要求                                                                                                                |
-| --------- | ------------------------------------------------------------------------------------------------------------------- |
-| Bun       | 使用根 [package.json](../package.json) 的 `packageManager` 版本                                                     |
-| Rust      | 安装 `wasm32-unknown-unknown` 目标；Agent 子模块使用自己的 [toolchain](../crates/agent-runtime/rust-toolchain.toml) |
-| wasm-pack | 构建 Rust/WASM；CI 的安装版本见 [ci.yml](../.github/workflows/ci.yml)                                               |
-| Node.js   | 运行 `scripts/*.mjs` 浏览器检查，使用支持仓库脚本的现代 Node 环境                                                   |
-| 浏览器    | 推荐 Chromium；本地持久化依赖安全上下文、OPFS 与 Web Locks                                                          |
+| 工具      | 要求                                                                  |
+| --------- | --------------------------------------------------------------------- |
+| Bun       | 使用根 [package.json](../package.json) 的 `packageManager` 版本       |
+| Rust      | 安装 `wasm32-unknown-unknown` 目标                                    |
+| wasm-pack | 构建 Rust/WASM；CI 的安装版本见 [ci.yml](../.github/workflows/ci.yml) |
+| Node.js   | 运行 `scripts/*.mjs` 浏览器检查，使用支持仓库脚本的现代 Node 环境     |
+| 浏览器    | 推荐 Chromium；本地持久化依赖安全上下文、OPFS 与 Web Locks            |
 
 Vite+ 随仓库安装，不需要全局安装 `vp`。下文用 `bunx vp` 调用本地工具。
 
 ## 首次启动
 
 ```sh
-git clone --recurse-submodules https://github.com/zsh-a/folio.git
+git clone https://github.com/zsh-a/folio.git
 cd folio
 bun install
 rustup target add wasm32-unknown-unknown
-(cd crates/agent-runtime && rustup target add wasm32-unknown-unknown)
 bun run build:wasm
 bun run dev
 ```
 
-已有 checkout 缺少 Agent 源码时，先执行 `git submodule update --init --recursive`。`build:wasm` 依次构建 kernels 和 Agent；生成目录不入库。
+`build:wasm` 只构建 `crates/kernels`，生成目录不入库。
 
 Studio 地址为 **http://localhost:5199**。`bun run dev`与`bun run studio` 指向同一入口；Reader、Documents、Data 由 Studio 加载，没有各自的开发服务器。
 
@@ -40,13 +39,10 @@ Studio 地址为 **http://localhost:5199**。`bun run dev`与`bun run studio` �
 | `bun run media` / `markets` / `manga` / `docgen` | 对应应用的独立开发入口            |
 | `bun run demo`                                   | 最小 Runtime 示例                 |
 | `bun run build:wasm`                             | 重建全部 WASM                     |
-| `bun run build:wasm:agent`                       | 只重建对应内核                    |
 | `bun run check`                                  | 格式、Lint、TypeScript 与依赖边界 |
 | `bun run typecheck`                              | 仅 TypeScript                     |
 | `bun run test`                                   | TypeScript 单元测试               |
 | `bun run build:cloudflare`                       | WASM 与 Studio 生产构建           |
-
-浏览器 Bridge 使用 `bun run bridge`，连接说明见 [Bridge](AGENT-BRIDGE.md)。
 
 完整命令以 [package.json](../package.json) 为准，开发端口由各应用的 `vite.config.ts` 指定。
 
@@ -98,6 +94,5 @@ CI 在 push/PR 时执行核心验证，手动触发 `full=true` 时增加完整�
 - 领域应用通过公开包入口互相引用；Runtime 分层由根 [vite.config.ts](../vite.config.ts) 的 Lint 规则约束。
 - 共享控件、令牌和响应式行为遵循[工作区交互约定](WORKSPACE-UI.md)，领域页面只管理自身内容与状态。
 - 新增任务、保存队列或编辑草稿时，接入 [Runtime 生命周期](RUNTIME-ARCHITECTURE.md)与[更新前保存](APP-UPDATES.md#领域接入)。
-- 模型接口按需配置；本地同源代理必须[显式启用](local-agent-gateway.md)。
 
 构建产物缺失、缓存或持久化问题见[部署排查](DEPLOYMENT.md#常见问题)和[更新与恢复](APP-UPDATES.md)。

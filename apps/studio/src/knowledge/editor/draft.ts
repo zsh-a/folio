@@ -14,7 +14,7 @@ export interface DraftSnapshot {
   readonly proposedTitle: string | null;
 }
 
-/** One note's draft, recovery copy and durable-save barrier, independent of React/Agent. */
+/** One note's draft, recovery copy and durable-save barrier, independent of React. */
 export class NoteDraft {
   private snapshot: DraftSnapshot;
   private base: KnowledgeNote;

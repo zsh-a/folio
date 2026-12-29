@@ -177,7 +177,7 @@ export function nativeFile(document: DiagramDocument): string {
   );
 }
 
-/** The engine's current scene is authoritative; this is a derived, bounded AI projection. */
+/** The engine's current scene is authoritative; this is a bounded projection for layout and citations. */
 export function describeScene(scene: DiagramScene) {
   const live = scene.elements.filter((element) => !element.isDeleted);
   const text = new Map(

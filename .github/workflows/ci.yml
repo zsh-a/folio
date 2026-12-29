@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       full:
-        description: Run all browser variants, native integration and standalone builds
+        description: Run all browser variants, standalone builds
         type: boolean
         default: false
       deploy:
@@ -28,8 +28,6 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v6
-        with:
-          submodules: true
 
       - uses: oven-sh/setup-bun@v2
 
@@ -37,22 +35,13 @@ jobs:
         with:
           targets: wasm32-unknown-unknown
 
-      # The Agent submodule pins its own Rust version. Targets installed for
-      # stable are not shared with that toolchain; resolve it from its directory.
-      - name: Prepare Agent Runtime Rust toolchain
-        working-directory: crates/agent-runtime
-        run: |
-          rustup show active-toolchain
-          rustup target add wasm32-unknown-unknown
-
       - uses: actions/cache@v4
         with:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
             crates/kernels/target
-            crates/agent-runtime/target
-          key: rust-${{ runner.os }}-${{ hashFiles('crates/kernels/Cargo.lock', 'crates/agent-runtime/Cargo.lock', 'crates/agent-runtime/rust-toolchain.toml') }}
+          key: rust-${{ runner.os }}-${{ hashFiles('crates/kernels/Cargo.lock') }}
 
       - name: Install dependencies
         run: bun ci
@@ -62,7 +51,7 @@ jobs:
           VERSION: 0.15.0
         run: curl -sSf https://raw.githubusercontent.com/wasm-bindgen/wasm-pack/v0.15.0/docs/_installer/init.sh | sh
 
-      - name: Build kernels and Agent WASM
+      - name: Build WASM kernels
         run: bun run build:wasm
 
       - name: Check TypeScript, formatting, and lint
@@ -75,11 +64,6 @@ jobs:
 
       - name: Run Rust tests
         run: cargo test --manifest-path crates/kernels/Cargo.toml
-
-      - name: Run Agent Runtime Rust tests
-        if: github.event_name == 'workflow_dispatch' && inputs.full
-        working-directory: crates/agent-runtime
-        run: cargo test
 
       - name: Build standalone apps and demo
         if: github.event_name == 'workflow_dispatch' && inputs.full
@@ -108,10 +92,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: wasm-packages
-          # Artifact paths are relative to their common ancestor: crates/.
-          path: |
-            crates/kernels/pkg
-            crates/agent-wasm/pkg
+          path: crates/kernels/pkg
           if-no-files-found: error
           retention-days: 1
 
@@ -127,8 +108,6 @@ jobs:
       FOLIO_BROWSER_SUITE: ${{ github.event_name == 'workflow_dispatch' && inputs.full && 'full' || 'core' }}
     steps:
       - uses: actions/checkout@v6
-        with:
-          submodules: true
 
       - uses: oven-sh/setup-bun@v2
 
@@ -139,7 +118,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: wasm-packages
-          path: crates
+          path: crates/kernels/pkg
 
       - name: Install Chromium
         run: node_modules/.bin/playwright install --with-deps chromium
@@ -220,8 +199,6 @@ jobs:
       - name: Checkout
         if: steps.cloudflare.outputs.configured == 'true'
         uses: actions/checkout@v6
-        with:
-          submodules: true
 
       - name: Set up Bun
         if: steps.cloudflare.outputs.configured == 'true'

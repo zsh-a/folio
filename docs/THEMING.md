@@ -52,7 +52,7 @@ Tailwind 界面引入 `@folio/react/theme.css`；手写 CSS 的界面引入 `@fo
 - 展示级字号连续过渡，不设台阶：`--text-xl` / `--text-2xl` 为 `clamp()`。
 - 布局宽度流体化：`--w-sidebar` clamp(240px, 22vw, 300px) / `--w-context` clamp(200px, 18vw, 260px) / `--content-max` min(960px, 100%)。
 - 浮层高度预算：`--h-overlay-max`（dvh 计量并扣安全区），弹层/对话框最大高度一律取它；矮窗内重定义为全屏高度。
-- 安全区一律 `max(var(--space-*), env(safe-area-inset-*))` 兜底，移动端 chrome（标题栏、底部导航、抽屉、浮标）同此。
+- 安全区一律 `max(var(--space-*), env(safe-area-inset-*))` 兜底，移动端 chrome（标题栏、底部导航、抽屉）同此。
 
 ### 容器查询约定
 
@@ -73,14 +73,14 @@ Tailwind 界面引入 `@folio/react/theme.css`；手写 CSS 的界面引入 `@fo
 
 - 1.4.10 Reflow：320×256 等效视口（1280×1024 的 400% 缩放）下知识库、/studio、home 及对话框/抽屉打开态均不得出现双向滚动（`documentElement.scrollWidth ≤ innerWidth + 1`，顶栏同理）；表格/画布等豁免区域必须自含滚动。
 - 400% 缩放等效（320px 视口 + 根字号 64px）下核心功能（新建笔记、搜索、视图模式切换）必须可达且文本不溢出。
-- 焦点/浮标不遮挡：桌面端用 `.knowledge-editor` 的底部留白与 `.knowledge-content` 的 `scroll-padding-block` 避让浮标，粘性条与浮标不压住跳转落点。
+- 焦点不遮挡：`.knowledge-content` 通过 `scroll-padding-block` 为大纲跳转、搜索高亮和键盘聚焦留出上下间隙。
 - `prefers-reduced-motion: reduce` 下形态过渡直达终端（`global.css` 兜底至 0.01ms，不做退场动画）。
 
 ## 主题与领域色
 
 Studio 顶栏的「工作区选项 → 外观」提供「跟随系统 / 浅色 / 深色」。默认跟随系统，选择保存在 `folio/theme`，同源标签页同步；存储不可用时仍可切换但提示不能保存。主题不进入知识库导出或 Git 同步。深色为石墨灰，浅色为柔和灰白；两套色值独立校验对比度，不简单反色。`apps/studio/index.html` 在样式与模块加载前恢复外观，避免首屏闪烁。
 
-领域界面（市场、量化、漫画、文档、数据、DocGen、媒体）与 Studio、知识库、AI 助手使用同一套 chrome 令牌。领域个性不再来自独立色板；仅**数据语义色**保留（涨跌、图表系列），映射到 `--color-success` / `--color-danger` / `--color-info` / `--color-amber`。
+领域界面（市场、漫画、文档、数据、DocGen、媒体）与 Studio、知识库使用同一套 chrome 令牌。领域个性不再来自独立色板；仅**数据语义色**保留（涨跌、图表系列），映射到 `--color-success` / `--color-danger` / `--color-info` / `--color-amber`。
 
 Reader 通过根元素的 `data-read-theme` 独立设置正文、顶部工具栏、书库、底部导航与阅读浮层的配色，切换时不改变工作区外观。四套配色在 `packages/reader-studio/src/reading/theme.css` 定义：纸张（`paper`，默认）、白昼（`day`）、松石（`sage`）、夜间（`night`）。漫画页底色只作用于画布。
 
@@ -94,8 +94,8 @@ Reader 通过根元素的 `data-read-theme` 独立设置正文、顶部工具栏
 
 - `apps/studio/tests/theme.test.ts`：偏好状态、存储异常，以及两套主题文字／状态色与四级背景遮罩的对比度。
 - `apps/studio/tests/background.test.ts` 与 `scripts/verify-background.mjs`：图片校验、压缩、保存恢复、异常保护、遮罩与移动端布局。
-- `scripts/verify-theme.mjs`：真实 Chromium 中验证系统跟随、刷新恢复、跨标签页、保存失败、知识库与助手、手机与横屏。
+- `scripts/verify-theme.mjs`：真实 Chromium 中验证系统跟随、刷新恢复、跨标签页、保存失败、知识库、手机与横屏。
 - `scripts/verify-shell-architecture.mjs`：领域懒加载不覆盖宿主主题。
-- `scripts/verify-responsive.mjs`：响应式 7 组断言——320px reflow（含对话框/抽屉打开态）、400% 缩放等效、连续拉伸三态切换、窄侧栏与容器降级（kb-rail/kb-main/dock-panel/ui-body）、编辑／阅读切换与源码入口、矮窗全屏 sheet 与安全区 max() 兜底、reduced-motion 直达终端、「继续对话」浮标避让（桌面内容列与移动端导航/FAB）。
+- `scripts/verify-responsive.mjs`：响应式 6 组断言——320px reflow（含对话框/抽屉打开态）、400% 缩放等效、连续拉伸三态切换、窄侧栏与容器降级（kb-rail/kb-main/dock-panel/ui-body）、编辑／阅读切换与源码入口、矮窗全屏 sheet 与安全区 max() 兜底、reduced-motion 直达终端。
 
 跨 App 的操作入口、反馈和模态约定见 [工作区交互约定](WORKSPACE-UI.md)。

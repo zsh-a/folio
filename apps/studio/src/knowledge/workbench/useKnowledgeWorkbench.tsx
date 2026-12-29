@@ -1,12 +1,11 @@
 import {
   useMediaQuery,
-  useOpenAssistant,
   useRuntime,
   useRuntimeActivity,
-  useCredential,
   useUpdateParticipant,
   protectLocalData,
 } from "@folio/react";
+import { useCredential } from "../sync/useCredential";
 import { knowledgeCredentialId } from "../sync/credential";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import {
@@ -56,7 +55,6 @@ export function useKnowledgeWorkbench() {
   const services = useRuntime(),
     active = useRuntimeActivity(),
     mobile = useMediaQuery("(width <= 45em)"),
-    openAssistant = useOpenAssistant(),
     navigate = useNavigate();
   const store = useMemo(() => workspaceServices(services).knowledge, [services]);
   const state = useSyncExternalStore(store.subscribe, store.getSnapshot);
@@ -270,10 +268,7 @@ export function useKnowledgeWorkbench() {
         setSwitcher(null);
         return;
       }
-      if (
-        !document.querySelector("dialog[open]") &&
-        !(event.target instanceof Element && event.target.closest(".assistant-window"))
-      ) {
+      if (!document.querySelector("dialog[open]")) {
         // 捕获阶段先于外壳的 ⌘K 全局面板：知识库内 ⌘/Ctrl+K 打开笔记命令面板。
         event.preventDefault();
         event.stopPropagation();
@@ -616,7 +611,6 @@ export function useKnowledgeWorkbench() {
     services,
     active,
     mobile,
-    openAssistant,
     navigate,
     store,
     state,

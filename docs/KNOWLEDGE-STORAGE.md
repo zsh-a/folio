@@ -4,8 +4,8 @@
 
 ## 职责与格式
 
-- `KnowledgeStore` 继续负责保存队列、草稿保护、审批计划、三方合并与历史；领域状态仍为 `KnowledgeState` 版本 1/2。
-- `KnowledgePersistence` 负责本地格式解码、迁移、分记录差异写入与损坏检测，不改变 GitHub / ZIP / Agent 的内容格式。
+- `KnowledgeStore` 继续负责保存队列、草稿保护、变更计划、三方合并与历史；领域状态仍为 `KnowledgeState` 版本 1/2。
+- `KnowledgePersistence` 负责本地格式解码、迁移、分记录差异写入与损坏检测，不改变 GitHub / ZIP 的内容格式。
 - `RuntimeMetadata.batch` 是可选的原子逻辑写入能力。SQLite 实现用同步 SQL 事务写入或删除多条 KV，再通过既有持久化队列等待一次快照落盘。
 
 新布局以 `workspace/knowledge.v1` 保存 `bcr-knowledge-records` 版本 5 清单，其中有提交标识、领域状态版本、记录 ID 列表和同步控制信息。正文不再内嵌在清单里。记录位于 `workspace/knowledge.records/` 下：
@@ -63,7 +63,7 @@ SQL 语句失败时整批回滚。SQL 成功后，若底层快照落盘回执失
 - **底层仍导出完整 SQLite 数据库快照**，并非 OPFS 原位页写入，不能据此宣称磁盘写放大已经解决。
 - Store 仍在内存持有完整领域状态，保存会复用未变化记录的校验与序列化结果，仍需比较记录清单。
 - 仍保留 32 MiB 本机知识库容量保护；Git/ZIP 的传输限制不变。迁移备份会额外占用本地空间。
-- 增量能力针对**全局搜索投影更新**，查询仍使用已有关键词评分逻辑，不是 SQLite FTS、倒排检索或向量检索。侧栏与 Agent 的领域检索仍使用原有共享排序。
+- 增量能力针对**全局搜索投影更新**，查询仍使用已有关键词评分逻辑，不是 SQLite FTS、倒排检索或向量检索。
 - 回收站计入本机容量，不会定期清空。移除回收站记录不会擦除 Git 历史或删除附件文件。
 
 ## 验证

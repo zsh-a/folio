@@ -12,20 +12,17 @@ import {
   useRunningApps,
 } from "@folio/react";
 import { useNavigate } from "@tanstack/react-router";
-import { Bot, Cable, ChevronUp, Command, House, RefreshCw, Search, Settings2 } from "lucide-react";
+import { ChevronUp, Command, House, RefreshCw, Search, Settings2 } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { MANIFESTS, type ActiveView } from "../shell/registry";
 import { useStudio } from "../useStudio";
 import { ThemePicker } from "../theme/ThemePicker";
 
-/** 全局导航：搜索、助手及归入工作区选项的命令、外观和运行状态。 */
+/** 全局导航：搜索及归入工作区选项的命令、外观和运行状态。 */
 export function TopBar(props: {
   active: ActiveView;
   onOpenPalette: () => void;
   onOpenSearch: () => void;
-  onOpenAgent: () => void;
-  onOpenExternalAgent?: (() => void) | undefined;
-  externalAgentConnected?: boolean | undefined;
   onCollapse?: (() => void) | undefined;
 }) {
   const navigate = useNavigate();
@@ -79,19 +76,6 @@ export function TopBar(props: {
         <kbd className="studio-topbar-search-key">{modifier}⇧F</kbd>
       </Button>
 
-      <Button
-        variant="ghost"
-        size="lg"
-        className="studio-topbar-action"
-        onClick={props.onOpenAgent}
-        title={`打开 AI 助手（${modifier}J）`}
-        aria-label="打开 AI 助手"
-        aria-keyshortcuts="Control+J Meta+J"
-      >
-        <Bot className="size-4" />
-        <span className="studio-topbar-button-label">AI 助手</span>
-      </Button>
-
       <IconButton
         ref={optionsTrigger}
         label="工作区选项"
@@ -131,20 +115,6 @@ export function TopBar(props: {
         }}
       >
         <div className="studio-options-heading">工作区选项</div>
-        {props.onOpenExternalAgent && (
-          <Button
-            variant="ghost"
-            className="studio-options-command"
-            onClick={() => {
-              options.current?.hidePopover();
-              props.onOpenExternalAgent?.();
-            }}
-          >
-            <Cable className="size-4" />
-            <span>外部 Agent</span>
-            {props.externalAgentConnected && <small>已连接</small>}
-          </Button>
-        )}
         <Button
           variant="ghost"
           className="studio-options-command"

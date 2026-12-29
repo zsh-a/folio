@@ -45,7 +45,7 @@ export const hostDefinitions = {
     id: "diagram",
     title: "绘图",
     path: "/diagram",
-    description: "绘制流程与架构，让 AI 协助生成和修改",
+    description: "绘制流程与架构，支持 Mermaid 和自由画布",
     section: "reading",
     installation: {
       name: "Folio 绘图",

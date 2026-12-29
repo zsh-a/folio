@@ -11,7 +11,6 @@ export {
   WorkspaceTrigger,
   WorkspaceNavigationProvider,
   ActionMenu,
-  useOpenAssistant,
 } from "./AppControls";
 export { usePublishRunningCount, useRunningApps } from "./application-status";
 export { AppUpdateProvider, useUpdateParticipant } from "./AppUpdate";
@@ -26,15 +25,8 @@ export { setAppOfflineState, protectLocalData } from "./offlineState";
 export { AppOfflinePanel } from "./AppOfflinePanel";
 export { SharedContentInbox } from "./SharedContentInbox";
 
-export { AgentProvider, useAgentHost } from "./AgentProvider";
-export { createAgentStorage } from "./agentStorage";
-export { createBrowserCredentials, browserSettingsStorage } from "./credentialStorage";
-export { useCredential } from "./useCredential";
-export { CredentialScopeField } from "./CredentialScopeField";
 export { SecretField } from "./SecretField";
 export { ConnectionSummary } from "./ConnectionSummary";
-
-export { useAgent, type AgentService } from "./agent";
 
 export {
   ResearchCaptureProvider,

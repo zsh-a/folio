@@ -17,7 +17,6 @@ import {
   Link,
   List,
   ListTodo,
-  MessageSquare,
   Paperclip,
   Quote,
   Redo2,
@@ -53,7 +52,6 @@ export function EditorContextMenu({
   readOnly,
   onClose,
   onOpenLink,
-  onAskAi,
   onPick,
   onFiles,
 }: {
@@ -61,7 +59,6 @@ export function EditorContextMenu({
   readOnly: boolean;
   onClose: () => void;
   onOpenLink?: ((target: string) => void) | undefined;
-  onAskAi?: (() => void) | undefined;
   onPick?: ((view: EditorView, image: boolean) => void) | undefined;
   onFiles?: ((view: EditorView, files: File[]) => void) | undefined;
 }) {
@@ -199,15 +196,6 @@ export function EditorContextMenu({
       shortcut: `${modifier}F`,
       run: () => {
         if (valid(target, false)) openSearchPanel(view);
-      },
-    };
-    const ai: ContextMenuAction = {
-      id: "ai",
-      label: "询问 AI",
-      icon: <MessageSquare />,
-      separated: true,
-      run: () => {
-        if (valid(target)) onAskAi?.();
       },
     };
     if (page === "format") {
@@ -393,7 +381,6 @@ export function EditorContextMenu({
             ]
           : []),
         ...(!writable || !selected ? [search] : []),
-        ...(onAskAi && writable ? [ai] : []),
       ];
     }
   }

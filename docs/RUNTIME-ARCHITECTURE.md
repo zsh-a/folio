@@ -65,7 +65,7 @@ Executor 的 completed 只代表计算产出。Scheduler 按顺序完成产物�
 升级前先保存并关闭旧版标签页和已安装的 PWA。使用原域名和端口打开新版，首次使用各功能时迁移数据。不同浏览器或不同来源之间仍需使用导出、导入或同步。迁移后旧版无法读取新版记录，请勿交替使用两个版本。
 
 - **偏好、书库镜像和草稿**：`@folio/browser-storage` 优先读取 Folio 键。仅在新键缺失时读取对应的旧值，写入并确认一致后再移除旧键。空间不足时仍可读旧值；清除草稿或凭据时同时移除两种键。会话存储不转入持久存储。
-- **会话、绘图和分享收件箱**：首次打开 `folio-agent`、`folio-diagrams`、`folio-share-inbox` 时，在浏览器写锁下迁移旧库。旧连接阻止升级时，关闭旧窗口再重试。目标库的创建和记录复制使用同一个 IndexedDB 事务，键集核对和提交成功后才删除旧库；已存在的目标库不与旧库自动合并。
+- **绘图和分享收件箱**：首次打开 `folio-diagrams`、`folio-share-inbox` 时，在浏览器写锁下迁移旧库。旧连接阻止升级时，关闭旧窗口再重试。目标库的创建和记录复制使用同一个 IndexedDB 事务，键集核对和提交成功后才删除旧库；已存在的目标库不与旧库自动合并。
 - **漫画模型**：使用 `folio-manga-models-v1`，按文件迁移并确认可读后回收原缓存。空间不足时保留尚未迁移的文件。
 - **资料包导入**：临时目录使用 `folio-research-imports-v1`，旧目录仅回收未持有导入锁的临时文件。项目、绘图与导入锁名跨版本共用，防止新旧标签页分别获得同一数据的写权限。
 
@@ -95,31 +95,27 @@ Media 在自身数据初始化完成后发布搜索文档；宿主不导入它�
 
 ## 验证与扩展
 
-### 宿主插件、导航和全局助手
+### 宿主插件与导航
 
-每个 App 的 `app-definition.ts` 只包含身份、路由、分组与 PWA 安装／启动配置，供构建工具直接使用；`AppManifest` 扩展它并添加 UI、插件和计算声明。宿主 UI 注册、安装清单和生成产物从同一份有序目录派生。全局工具使用 `PanelManifest`。AI 助手由 Shell 的唯一浮动面板承载，启动台、命令面板和快捷键不会切换当前领域。
+每个 App 的 `app-definition.ts` 只包含身份、路由、分组与 PWA 安装／启动配置，供构建工具直接使用；`AppManifest` 扩展它并添加 UI、插件和计算声明。宿主 UI 注册、安装清单和生成产物从同一份有序目录派生。
 
-领域服务通过 `WorkspacePlugin.activate({ runtime, agent, reportError })` 注册，返回幂等释放函数。宿主激活所需 manifest 声明的插件，拒绝重复 ID，初始化同步失败时逆序回收已经激活的插件。知识库搜索投影与 Agent 能力不依赖知识库页面是否打开；异步初始化错误按插件身份报告，恢复一个插件不会清除其他插件的错误。
-
-Shell 持有独立的 AgentHost，通过 `AgentProvider` 注入能力、编辑目标和会话管理器，不使用模块级执行单例。编辑目标替换后，旧实例的清理不能注销新实例。框架无关的 `createAgentSession` 负责上下文、工具授权、审批和版本校验；自建 `@folio/agent-ui` 只订阅宿主会话，不拥有执行生命周期。工具定义具有类型约束，执行上下文携带调用 ID 和取消信号；长任务需要主动响应信号。工具回执与文本按发生顺序保存在同一记录中，下一轮转换为原生工具调用/结果消息；WASM 序列化使用 assistant `tool_use` 与 user `tool_result` 内容块。插件可以声明独立的结果渲染器，详见 [Agent 对话与扩展](./AGENT-UI.md)。
+领域服务通过 `WorkspacePlugin.activate({ runtime, reportError })` 注册，返回幂等释放函数。宿主激活所需 manifest 声明的插件，拒绝重复 ID，初始化同步失败时逆序回收已经激活的插件。知识库搜索投影不依赖知识库页面是否打开；异步初始化错误按插件身份报告，恢复一个插件不会清除其他插件的错误。
 
 领域导航通过 `NavigationService` 读取一致的位置快照；嵌入时由 Router 的完成事件驱动，独立运行时由浏览器 History 驱动。调用方不再手工广播导航事件。同一引用再次打开也有独立的导航修订号。
 
 公共主题由 `@folio/react/theme.css` 提供（含统一令牌与控件原语），`base.css` 仅由独立启动入口加载。领域视图不修改 `body` 的布局与背景；Media、DocGen 的通用控件选择器限制在领域根节点，领域容器建立独立层叠上下文。所有领域 chrome 共用同一套令牌与控件；领域只允许保留数据语义色（涨跌、图表系列）与阅读/画布内容主题。
 
-领域页面目前仍采用 keep-alive，避免清理时丢失草稿、媒体资源和后台任务；自动回收页面需要先给领域状态增加明确的保存/恢复契约。Agent 会话已独立持久化；恢复只展示记录和草稿，不重放任务或待审批操作。
+领域页面目前仍采用 keep-alive，避免清理时丢失草稿、媒体资源和后台任务；自动回收页面需要先给领域状态增加明确的保存/恢复契约。
 
 ### 领域服务与代码职责
 
 Studio 的 `workspace.ts` 按会话的 ArtifactStore 身份共享 KnowledgeStore、ResearchStore 和 DiagramStore，并按需创建。元数据不可用时身份仍稳定，共享同一 Host 的不同会话也相互隔离。关闭只排空已创建的服务，不额外打开数据库。Runtime 持有组合入口，通过 `beforeDispose` 按领域服务、搜索、底层 Runtime 的顺序释放。插件只负责注册能力与搜索投影，不拥有数据库或领域服务的关闭权。
 
-知识库初始化失败后通过 `retryInitialization()` 原地恢复同一服务，页面、搜索和 Agent 保留同一状态与订阅；重试等待此前队列退出，不替换已注册的实例。
+知识库初始化失败后通过 `retryInitialization()` 原地恢复同一服务，页面和搜索 保留同一状态与订阅；重试等待此前队列退出，不替换已注册的实例。
 
 知识库同步的唯一运行状态由 `KnowledgeStore.runSync` 维护，并通过独立快照订阅发布。同步开始前的编辑器保存也在同一个同步互斥区内。关闭时先停止接受新同步，允许已经开始的同步提交远端发布回执，然后关闭并排空本地写入队列。ResearchStore 同时排空资料写入队列和资料包记录队列。
 
-`@folio/knowledge-core` 持有知识库状态、版本、回收站、路径与链接、附件、合并及分记录存储。Studio 的 `knowledge/` 组合工作台、编辑器、导入导出、同步界面、Agent 工具与搜索发布。附件提取状态与菜单由独立 Hook 持有，编辑器经过统一保存屏障再导航。标题、选区变化更新目标摘要，但不重新注册工具实例；切换笔记仍创建新的草稿与目标身份。
-
-Agent 的 `session.ts` 只编排单次任务和会话快照，`toolExecution.ts` 统一授权、审批、权限复核、执行及结果转换，`surfaceEdit.ts` 维护编辑建议与真实保存回执。模型配置由 AgentHost 的 `settings` 实例持有；默认无存储的 Host 仍相互隔离。Studio 注入独立的连接配置与凭据存储适配器：地址、模型自动保存，凭据默认内存，用户可选择标签页或设备记忆。凭据服务不使用会话或工作区数据库，不进入业务导出。浏览器共享存储的隔离边界是 origin，而不是 React Host。
+`@folio/knowledge-core` 持有知识库状态、版本、回收站、路径与链接、附件、合并及分记录存储。Studio 的 `knowledge/` 组合工作台、编辑器、导入导出、同步界面与搜索发布。附件提取状态与菜单由独立 Hook 持有，编辑器经过统一保存屏障再导航。切换笔记时会创建独立草稿。
 
 `@folio/research-core` 负责资料模型、引用核验、集合存储和备份。`apps/studio/src/research/` 编排跨应用导入、资料包和保存到知识库。`@folio/diagram-core` 管理图表模型、图结构、草稿版本和 IndexedDB 存储，画布组件与渲染仍在 Studio。`@folio/react` 的入口只导出 API，Runtime、任务和产物 hooks 分别在 `runtime.ts`、`tasks.ts`、`artifacts.ts`。通过 `useRuntime` 访问当前运行时。
 
@@ -135,15 +131,13 @@ Market 按 `overview/`、`sectors/`、`watchlists/`、`instrument/`、`search/` 
 
 ### 回归检查
 
-Agent 编辑目标的 `write()` 是异步持久化契约，返回资源 ID 和版本回执。会话只在回执成功后报告保存；资料构造由 `buildAgentMessages` 统一处理，系统消息只包含固定规则，不拼接领域文本。循环结果显式携带 `finishReason` 与轮次数，耗尽预算不再等同正常完成。
-
 知识库恢复以现有状态为基准进行预览，确认时重新验证基准与同步状态，通过现有串行持久化队列整次应用。知识库正文和附件索引已使用分记录存储；跨标签页协作、可恢复计算任务及细粒度数据外发权限仍是后续工作。
 
 新增计算应用时：提供执行模块和独立存储命名空间，通过 `createBrowserRuntime` 组装，在 React 中用 `useRuntimeSession` 挂载，在领域内发布搜索贡献。
 
 `bun run check` 包含格式、lint、所有 workspace 的自动发现类型检查和 Runtime 依赖边界检查。测试覆盖提交顺序、晚订阅、提交失败、关闭释放、跨会话预算、重复 operation 路由、项目租约和持久化写入合并；浏览器回归负责验证真实 Worker、OPFS 和页面恢复链路。
 
-`bun run build:wasm` 一次构建 kernels 和 Agent WASM，生产构建与 CI 使用同一入口。
+`bun run build:wasm` 构建计算内核 WASM，生产构建与 CI 使用同一入口。
 `test:browser` 按 workspace / collections / reader 三组执行核心流程，详细布局和格式组合通过
 `test:browser:full` 或手动 CI `full` 执行。流程归属以[检查清单](../scripts/lib/browser-suites.mjs)为准，
 运行方式见[开发指南](DEVELOPMENT.md#验证)。新增流程优先复用已有检查。

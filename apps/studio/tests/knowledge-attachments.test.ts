@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MemoryStore } from "@folio/storage-opfs";
-import { contentHash, artifactStore, ArtifactStoreTag, type RuntimeServices } from "@folio/core";
+import { artifactStore, ArtifactStoreTag, type RuntimeServices } from "@folio/core";
 import { Context, Effect, Layer } from "effect";
 import { createDocumentContentPackage } from "@folio/document-core";
 import {
@@ -33,7 +33,6 @@ import { GitHubKnowledge, GitHubNetworkError } from "@folio/knowledge-core/githu
 import { syncFailure } from "../src/knowledge/sync/syncFeedback";
 import { syncKnowledge } from "../src/knowledge/sync/sync";
 import { createKnowledgeGitHub } from "../../../scripts/fixtures/knowledge-github.mjs";
-import { knowledgeCapability } from "../src/knowledge/agent/agent";
 import { readAttachmentText } from "../src/knowledge/attachments/attachmentText";
 
 function device() {
@@ -380,24 +379,5 @@ describe("knowledge attachments", () => {
     }
     expect(output).toBe(text);
     expect(output).not.toContain("�");
-  });
-  it("offers paginated attachment tools with note provenance and immutable version guards", async () => {
-    const d = device(),
-      asset = await d.store.importAttachment(
-        new File(["引用原文"], "资料.txt", { type: "text/plain" }),
-      );
-    const note = { ...newNote("引用"), body: attachmentMarkdown(asset) };
-    await d.store.saveNote(note, null);
-    const tools = knowledgeCapability(d.store).tools;
-    const list = tools.find((tool) => tool.spec.name === "knowledge_list_attachments")!;
-    const read = tools.find((tool) => tool.spec.name === "knowledge_read_attachment")!;
-    const result = JSON.parse(await list.call(JSON.stringify({ noteId: note.id })));
-    expect(result.attachments[0].noteIds).toEqual([note.id]);
-    expect(
-      JSON.parse(await read.call(JSON.stringify({ id: asset.id, version: asset.hash }))).text,
-    ).toBe("引用原文");
-    await expect(
-      read.call(JSON.stringify({ id: asset.id, version: contentHash(new Uint8Array()) })),
-    ).rejects.toThrow("版本已变化");
   });
 });

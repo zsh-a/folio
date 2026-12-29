@@ -1,7 +1,6 @@
-// These three databases have one object store each. Import only while creating
+// These databases have one object store each. Import only while creating
 // the destination: another tab's existing Folio records always take priority.
 type Schema =
-  | { name: "agent"; store: "sessions"; keyPath?: never }
   | { name: "diagrams"; store: "records"; keyPath?: never }
   | { name: "share-inbox"; store: "shares"; keyPath: "id" };
 type Rows = { keys: IDBValidKey[]; values: unknown[] };

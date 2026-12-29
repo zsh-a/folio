@@ -14,7 +14,6 @@ import {
   Minimize2,
   PanelRightClose,
   PanelRightOpen,
-  Sparkles,
   PanelLeftClose,
   PanelLeftOpen,
   Plus,
@@ -40,7 +39,6 @@ export function KnowledgeToolbar({ controller }: { controller: KnowledgeWorkbenc
   const [installationOpen, setInstallationOpen] = useState(false);
   const {
     mobile,
-    openAssistant,
     state,
     busy,
     setPanel,
@@ -272,13 +270,6 @@ export function KnowledgeToolbar({ controller }: { controller: KnowledgeWorkbenc
               icon: <Maximize2 size={15} />,
               separator: true,
               run: () => setFocusMode(!focusMode),
-            },
-            {
-              label: "AI 助手",
-              hidden: !openAssistant,
-              icon: <Sparkles size={15} />,
-              disabled: !openAssistant,
-              run: () => openAssistant?.(),
             },
 
             {

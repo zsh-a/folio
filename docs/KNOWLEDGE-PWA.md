@@ -2,7 +2,7 @@
 
 [文档](README.md) → [PWA](INDEPENDENT-PWAS.md) → Notes
 
-独立 Notes 复用知识库组件与同源存储，不挂载 Studio 导航和全局助手。安装与数据边界统一见[PWA 说明](INDEPENDENT-PWAS.md)。
+独立 Notes 复用知识库组件与同源存储，不挂载 Studio 导航。安装与数据边界统一见[PWA 说明](INDEPENDENT-PWAS.md)。
 
 ## 路由
 
@@ -18,7 +18,7 @@
 
 ## 组合与构建
 
-[standalone.tsx](../apps/studio/src/knowledge/standalone.tsx) 组合更新协调、Agent 凭据与 Runtime Provider；内部路由仍为 `/knowledge`，通过 `basepath: "/notes"` 映射到独立地址。知识库自己的笔记搜索与命令面板仍可使用。
+[standalone.tsx](../apps/studio/src/knowledge/standalone.tsx) 组合更新协调与 Runtime Provider；内部路由仍为 `/knowledge`，通过 `basepath: "/notes"` 映射到独立地址。知识库自己的笔记搜索与命令面板仍可使用。
 
 [vite.config.ts](../apps/studio/vite.config.ts) 构建 Notes HTML 与 Service Worker，输出到同一 `apps/studio/dist`。更新检测使用与宿主相同的构建标识和[更新协议](APP-UPDATES.md)。
 

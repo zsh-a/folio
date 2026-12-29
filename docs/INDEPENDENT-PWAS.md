@@ -34,7 +34,7 @@ Reader 保留 `id: "/reader"` 与 `/manifest.webmanifest`；Notes 保留 `id: "/
 
 ## 离线与更新
 
-- 首次联网加载后，Service Worker 预缓存当前应用外壳。未下载的模型、实时行情与外部 AI 接口仍需要网络。
+- 首次联网加载后，Service Worker 预缓存当前应用外壳。未下载的模型、实时行情仍需要网络。
 - `/pwa/sw.js?app=<key>` 共用实现，按应用分别注册与缓存；Notes 使用 `/notes/sw.js`。
 - `/assets/sw.js` 只管理资源作用域，为 Worker 的嵌套 JS/WASM 请求提供缓存，不接管页面导航或安装身份。
 - 各应用的新外壳缓存使用 `folio-` 前缀。激活时跨新旧命名保留上一代外壳，供已打开的标签页加载旧资源。共享 Worker 资源复制成功后才删除旧缓存。

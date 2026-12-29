@@ -1,9 +1,9 @@
 import { openActionMenu, openStudioPanel } from "./lib/app-controls.mjs";
 import { closeTopBar, openTopBar, openWorkspaceOptions } from "./lib/topbar.mjs";
-/* 响应式验证：三档语义断点 + 容器降级 + 矮窗/安全区 + reduced-motion + 浮标避让。
+/* 响应式验证：三档语义断点 + 容器降级 + 矮窗/安全区 + reduced-motion。
  *
  * BASE_URL 语义与其他走查脚本一致（verify-ci 注入 dev server 地址）。
- * 断言分 7 组，逐组输出 PASS/FAIL；任一组失败进程退出码非 0。
+ * 断言分 6 组，逐组输出 PASS/FAIL；任一组失败进程退出码非 0。
  * 容器阈值用「元素样式注入 + 真实布局宽度」触发：--w-context-override 令牌与
  * 侧栏自身 width/flex-basis 直写（--w-sidebar 链有 50% 封顶，见 kb-main 段注释）
  * 直接驱动布局宽度，dock-panel / ui-body 改写容器自身 width，均需实测宽度
@@ -696,7 +696,10 @@ await group("6. reduced-motion：形态过渡 duration ≤ 0.01ms 且直达终�
     drawer: document.querySelector("dialog.knowledge-context-drawer").open,
   }));
   assert.equal(state.rail, "none", "reduced-motion 跨 bp-lg 应直达终端（右栏收起）");
-  assert.equal(state.drawer, true, "reduced-motion 跨 bp-lg 应直达终端（信息抽屉显示）");
+  assert.equal(state.drawer, false, "桌面右栏偏好不应自动弹出窄屏模态抽屉");
+  await page.getByRole("button", { name: "展开上下文栏", exact: true }).click();
+  const info = page.getByRole("dialog", { name: "笔记信息", exact: true });
+  assert(await info.evaluate((el) => el.matches(":modal")), "按需打开笔记信息应显示模态抽屉");
   await page.setViewportSize({ width: 1440, height: 1000 });
   await settle(60);
   state = await page.evaluate(() => ({
@@ -719,124 +722,12 @@ await group("6. reduced-motion：形态过渡 duration ≤ 0.01ms 且直达终�
   await page.emulateMedia({ media: null, reducedMotion: "no-preference" });
 });
 
-/* ---------- 7. 浮标不遮挡 ---------- */
-
-const intersects = (a, b) =>
-  a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
-
-await group("7. 「继续对话」浮标不遮挡知识库内容与工具栏", async () => {
-  await page.setViewportSize({ width: 1024, height: 768 });
-  await openKnowledge();
-  await openTopBar(page);
-  await page.getByRole("button", { name: "打开 AI 助手" }).click();
-  await page.locator(".assistant-window").waitFor({ state: "visible" });
-  await page.getByRole("button", { name: "收起 AI 助手" }).click();
-  const launcher = page.locator("button.assistant-launcher");
-  await launcher.waitFor({ state: "visible" });
-  assert((await launcher.textContent())?.includes("继续对话"), "浮标应携带「继续对话」文案");
-
-  // 浮标安全区：right/bottom 取 max(--space-5, env())
-  const insets = await page.evaluate(() => {
-    const style = getComputedStyle(document.querySelector(".assistant-launcher"));
-    return {
-      right: Number.parseFloat(style.right),
-      bottom: Number.parseFloat(style.bottom),
-    };
-  });
-  assert(insets.right >= 20, `浮标右侧安全区应 ≥20px（${insets.right}px）`);
-  assert(insets.bottom >= 20, `浮标底部安全区应 ≥20px（${insets.bottom}px）`);
-
-  // 文档列底部避让区（设计契约）：≥64px，且必须盖住浮标探入内容区的完整深度。
-  // 编辑列预留间距，滚动容器决定浮标遮挡的范围。
-  const { clearance, floatInset } = await page.evaluate(() => {
-    const content = document.querySelector(".knowledge-content");
-    const editor = content.querySelector(".knowledge-editor");
-    const launcher = document.querySelector(".assistant-launcher");
-    return {
-      clearance: Number.parseFloat(getComputedStyle(editor).paddingBottom),
-      floatInset: content.getBoundingClientRect().bottom - launcher.getBoundingClientRect().top,
-    };
-  });
-  assert(clearance >= 64, `文档列底部避让区应 ≥64px（${clearance}px）`);
-  assert(
-    clearance >= floatInset,
-    `避让区 ${clearance}px 应盖住浮标探入深度 ${Math.round(floatInset)}px`,
-  );
-
-  for (const viewport of [
-    { width: 1024, height: 768 },
-    { width: 1440, height: 1000 },
-  ]) {
-    await page.setViewportSize(viewport);
-    await settle(350);
-    await page.evaluate(() => {
-      const content = document.querySelector(".knowledge-content");
-      content.scrollTop = content.scrollHeight;
-    });
-    await settle(350);
-    const overlap = await page.evaluate(() => {
-      const launcherRect = document
-        .querySelector(".assistant-launcher")
-        .getBoundingClientRect()
-        .toJSON();
-      const probes = [...document.querySelectorAll(".knowledge-editor-source, .knowledge-prose")]
-        .filter((element) => {
-          const rect = element.getBoundingClientRect();
-          return rect.width > 0 && rect.height > 0;
-        })
-        .map((element) => ({
-          label: element.className,
-          rect: element.getBoundingClientRect().toJSON(),
-        }));
-      return { launcherRect, probes };
-    });
-    assert(overlap.probes.length > 0, `${viewport.width}px: 未找到文档底部元素探针`);
-    for (const probe of overlap.probes) {
-      assert(
-        !intersects(probe.rect, overlap.launcherRect),
-        `${viewport.width}px: 浮标遮挡了底部元素 ${probe.label}`,
-      );
-    }
-    await noHScroll(`${viewport.width}px 浮标检查`);
-  }
-
-  // 窄屏浮标位于视口内，不遮挡统一工具栏。
-  await page.setViewportSize({ width: 320, height: 800 });
-  await settle(350);
-  await launcher.waitFor({ state: "visible" });
-  const mobile = await page.evaluate(() => {
-    const rect = (selector) => {
-      const element = document.querySelector(selector);
-      return element === null ? null : element.getBoundingClientRect().toJSON();
-    };
-    const overlaps = (a, b) =>
-      a !== null &&
-      b !== null &&
-      a.x < b.x + b.width &&
-      b.x < a.x + a.width &&
-      a.y < b.y + b.height &&
-      b.y < a.y + a.height;
-    const launcher = rect(".assistant-launcher");
-    return {
-      launcher,
-      toolbar: rect(".knowledge-toolbar"),
-      overlap: overlaps(launcher, rect(".knowledge-toolbar")),
-    };
-  });
-  assert(mobile.launcher !== null, "320×800: 浮标应存在");
-  assert(mobile.toolbar !== null, "320×800: 统一工具栏应存在");
-  assert(!mobile.overlap, `320×800: 浮标不得遮挡工具栏（rect=${JSON.stringify(mobile.launcher)}）`);
-  assert(mobile.launcher.x >= 0 && mobile.launcher.x + mobile.launcher.width <= 321);
-  assert(mobile.launcher.y >= 0 && mobile.launcher.y + mobile.launcher.height <= 801);
-  await noHScroll("320×800 浮标检查");
-});
-
 assert.deepEqual(errors, [], "页面不应有未捕获异常");
 
 const failed = results.filter(([, status]) => status === "FAIL").length;
 console.log(
   failed === 0
-    ? `responsive verification PASSED（7 组断言全绿）`
-    : `responsive verification FAILED（${failed}/7 组失败）`,
+    ? `responsive verification PASSED（6 组断言全绿）`
+    : `responsive verification FAILED（${failed}/6 组失败）`,
 );
 await browser.close();

@@ -7,8 +7,6 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@folio/agent": "workspace:*",
-    "@folio/agent-ui": "workspace:*",
     "@folio/core": "workspace:*",
     "react": "catalog:"
   },

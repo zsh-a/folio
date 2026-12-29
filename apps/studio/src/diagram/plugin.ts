@@ -1,14 +1,10 @@
 import type { WorkspacePlugin } from "@folio/shell-contract";
 import { workspaceServices } from "../workspace";
-import { diagramCapability } from "./agent";
-import { diagramResultRenderers } from "./agentRenderers";
 
 export const diagramPlugin: WorkspacePlugin = {
   id: "diagram",
-  agentRenderers: diagramResultRenderers,
-  activate({ runtime, agent, reportError }) {
+  activate({ runtime, reportError }) {
     const store = workspaceServices(runtime).diagrams;
-    const unregister = agent.registerAgentCapability(diagramCapability(store));
     let disposed = false,
       ready = false;
     const publish = () => {
@@ -40,7 +36,6 @@ export const diagramPlugin: WorkspacePlugin = {
     return () => {
       disposed = true;
       unsubscribe();
-      unregister();
     };
   },
 };

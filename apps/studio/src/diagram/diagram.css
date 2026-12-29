@@ -350,7 +350,6 @@
       max(var(--space-2), env(safe-area-inset-right));
   }
   .diagram-toolbar > .ui-icon-btn,
-  .diagram-toolbar .diagram-ai-button,
   .diagram-toolbar > .ui-action-menu > .ui-icon-btn {
     flex: none;
     width: var(--h-hit-target);
@@ -376,9 +375,6 @@
   }
   .diagram-dialog-actions .ui-btn {
     flex: 1;
-  }
-  .diagram-ai-button span {
-    display: none;
   }
   .diagram-starters {
     gap: var(--space-2);

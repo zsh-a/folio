@@ -128,7 +128,6 @@ export function WorkspaceNavigation(
         expanded: open,
         controls: id,
         reveal,
-        openAssistant: props.onOpenAgent,
       }}
     >
       <div className="studio-shell-frame flex h-full flex-col" data-app={props.active}>
@@ -145,10 +144,6 @@ export function WorkspaceNavigation(
               {...props}
               onOpenSearch={() => openSurface(props.onOpenSearch)}
               onOpenPalette={() => openSurface(props.onOpenPalette)}
-              onOpenAgent={() => openSurface(props.onOpenAgent)}
-              onOpenExternalAgent={
-                props.onOpenExternalAgent ? () => openSurface(props.onOpenExternalAgent) : undefined
-              }
               onCollapse={floating ? () => close(true) : undefined}
             />
             {floating && (

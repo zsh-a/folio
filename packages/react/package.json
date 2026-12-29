@@ -13,7 +13,6 @@
     "./base.css": "./src/base.css"
   },
   "dependencies": {
-    "@folio/agent": "workspace:*",
     "@folio/browser-storage": "workspace:*",
     "@folio/core": "workspace:*",
     "effect": "catalog:",

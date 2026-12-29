@@ -68,7 +68,7 @@ try {
     [2, 4],
     "right click inside a selection keeps it",
   );
-  assert.equal(await menu().getByRole("menuitem").count(), 9);
+  assert.equal(await menu().getByRole("menuitem").count(), 8);
   assert.equal(await item("复制纯文本").count(), 1);
   await item("复制").click();
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), "文字");
@@ -310,23 +310,6 @@ try {
   await body().press("Shift+F10");
   assert.equal(await item("格式").isDisabled(), true);
   await page.keyboard.press("Escape");
-  await select(0, 3);
-  let modelCalls = 0;
-  page.on("request", (request) => {
-    if (/chat\/completions|\/responses/u.test(request.url())) modelCalls++;
-  });
-  await body().press("Shift+F10");
-  await item("询问 AI").click();
-  const assistant = page.getByRole("dialog", { name: "AI 助手", exact: true });
-  await assistant.waitFor();
-  await assistant.getByRole("button", { name: "当前内容 ✓", exact: true }).waitFor();
-  assert.equal(
-    modelCalls,
-    0,
-    "asking AI opens the existing assistant without submitting a model request",
-  );
-  assert.deepEqual([(await read()).from, (await read()).to], [0, 3]);
-  await assistant.getByRole("button", { name: "关闭 AI 助手", exact: true }).click();
 
   // Read-only state retains only non-mutating context actions.
   await body().evaluate(async (el) => {
@@ -381,7 +364,7 @@ try {
   assert.deepEqual(mobileErrors, []);
   await mobileContext.close();
   console.log(
-    "PASS: knowledge editor context — selection, keyboard, clipboard, links, attachments, AI, read-only, touch",
+    "PASS: knowledge editor context — selection, keyboard, clipboard, links, attachments, read-only, touch",
   );
 } finally {
   await context.close();

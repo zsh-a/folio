@@ -17,13 +17,13 @@ void test("core retains critical workflows and full retains every browser varian
   assert.deepEqual(
     core.map(({ name, checks }) => [name, checks.length]),
     [
-      ["workspace", 16],
+      ["workspace", 14],
       ["collections", 3],
       ["reader", 16],
     ],
   );
-  assert.equal(scripts(full).length, 83);
-  assert.equal(new Set(scripts(full)).size, 83);
+  assert.equal(scripts(full).length, 79);
+  assert.equal(new Set(scripts(full)).size, 79);
   for (const script of scripts(core)) assert.ok(scripts(full).includes(script), script);
   for (const script of scripts(full)) assert.ok(existsSync(new URL(script, root)), script);
   for (const critical of [
@@ -58,7 +58,7 @@ void test("independent matrix groups partition both suites without dropping chec
   }
   const live = scripts(selectBrowserGroups({ liveMarkets: true }));
   assert.equal(live.filter((script) => script === "scripts/verify-market-atlas.mjs").length, 1);
-  assert.equal(live.length, 36);
+  assert.equal(live.length, 34);
   assert.ok(
     !scripts(selectBrowserGroups({ group: "reader", liveMarkets: true })).includes(
       "scripts/verify-market-atlas.mjs",

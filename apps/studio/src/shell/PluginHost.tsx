@@ -1,4 +1,4 @@
-import { useAgentHost, useRuntime } from "@folio/react";
+import { useRuntime } from "@folio/react";
 import { useEffect, useState } from "react";
 import type { WorkspacePlugin } from "@folio/shell-contract";
 import { PLUGINS } from "./registry";
@@ -6,7 +6,6 @@ import { activatePlugins } from "./plugins";
 
 export function PluginHost({ plugins = PLUGINS }: { plugins?: readonly WorkspacePlugin[] }) {
   const runtime = useRuntime();
-  const agent = useAgentHost();
   const [errors, setErrors] = useState<Record<string, string>>({});
   useEffect(() => {
     setErrors({});
@@ -21,7 +20,7 @@ export function PluginHost({ plugins = PLUGINS }: { plugins?: readonly Workspace
         });
     };
     try {
-      const dispose = activatePlugins(plugins, { runtime, agent, reportError });
+      const dispose = activatePlugins(plugins, { runtime, reportError });
       return () => {
         active = false;
         dispose();
@@ -32,7 +31,7 @@ export function PluginHost({ plugins = PLUGINS }: { plugins?: readonly Workspace
         active = false;
       };
     }
-  }, [runtime, agent, plugins]);
+  }, [runtime, plugins]);
   const error = Object.values(errors).join("；");
   return error ? <div role="alert">领域能力初始化失败：{error}</div> : null;
 }

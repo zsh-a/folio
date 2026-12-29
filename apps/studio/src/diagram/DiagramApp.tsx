@@ -19,7 +19,6 @@ import {
   useNavigation,
   useResearchCapture,
   useLocationSearch,
-  useOpenAssistant,
   useUpdateParticipant,
 } from "@folio/react";
 import {
@@ -38,7 +37,6 @@ import {
   Plus,
   Scan,
   Shapes,
-  Sparkles,
   Trash2,
   Upload,
   Workflow,
@@ -284,7 +282,7 @@ export function DiagramApp() {
           </svg>
           <span className="diagram-eyebrow">把想法画清楚</span>
           <h1 id="diagram-heading">从一个想法，到一张图。</h1>
-          <p>自由绘制，或让 AI 帮你梳理流程与架构。</p>
+          <p>自由绘制，或从 Mermaid 代码生成图表。</p>
           <div className="diagram-starters">
             <button disabled={!ready || busy} onClick={() => void create()}>
               <Plus size={22} />
@@ -353,7 +351,6 @@ function DrawingEditor({
   const [mermaid, setMermaid] = useState<string | null>(null),
     [deleting, setDeleting] = useState(false),
     [notice, setNotice] = useState("");
-  const openAssistant = useOpenAssistant();
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const processing = busy || pending;
   const saveLabel = state.error
@@ -542,18 +539,6 @@ function DrawingEditor({
         >
           <Code2 size={18} />
         </IconButton>
-        <Button
-          className="diagram-ai-button"
-          aria-label="AI 绘图"
-          title="AI 绘图"
-          variant="ghost"
-          size="sm"
-          onClick={openAssistant}
-          disabled={!openAssistant}
-        >
-          <Sparkles size={16} />
-          <span>AI 绘图</span>
-        </Button>
         <ActionMenu label="图表操作" variant="menu" className="diagram-actions">
           <button type="button" role="menuitem" disabled={processing} onClick={onCreate}>
             <Plus size={16} />

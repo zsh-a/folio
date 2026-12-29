@@ -10,15 +10,10 @@ import "@fontsource/ibm-plex-mono/500.css";
 import "./knowledge-entry.css";
 import {
   AppUpdateProvider,
-  AgentProvider,
   RuntimeActivity,
   RuntimeProvider,
-  browserSettingsStorage,
-  createAgentStorage,
-  createBrowserCredentials,
   useRuntimeSession,
 } from "@folio/react";
-import { createAgentHost } from "@folio/agent";
 import {
   createRoute,
   createRootRoute,
@@ -27,7 +22,7 @@ import {
   RouterProvider,
 } from "@tanstack/react-router";
 import { createRoot } from "react-dom/client";
-import { useEffect, useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { createRuntimeServices } from "../runtime";
 import { KNOWLEDGE_PATH } from "../shell/host-manifests";
 import { KnowledgeApp } from "./workbench/KnowledgeApp";
@@ -36,7 +31,7 @@ import { KnowledgeApp } from "./workbench/KnowledgeApp";
  * 个人知识库的独立 PWA 入口（/notes/，scope /notes/）。
  *
  * 与宿主 Studio 共享同源的 OPFS / localStorage，因此嵌入版与独立版读写同一
- * 份笔记；差别只在组合根——这里不挂 Shell / 命令面板 / 助手，只保留
+ * 份笔记；差别只在组合根——这里不挂 Shell / 命令面板，只保留
  * KnowledgeApp 依赖的最小 Provider 链。SW 更新协议与 Reader 完全一致，
  * 通过共享更新状态与 AppUpdateProvider 协调保存和重载。
  *
@@ -71,37 +66,18 @@ function NotesRuntime({ children }: { children: ReactNode }) {
 }
 
 function NotesRoot() {
-  const [agent] = useState(() =>
-    createAgentHost({
-      storage: createAgentStorage(),
-      credentials: createBrowserCredentials(),
-      settingsStorage: browserSettingsStorage("localStorage"),
-    }),
-  );
-  useEffect(() => {
-    const flush = () => {
-      void agent.conversations.flush();
-    };
-    window.addEventListener("pagehide", flush);
-    return () => {
-      window.removeEventListener("pagehide", flush);
-      agent.conversations.dispose();
-    };
-  }, [agent]);
   return (
-    <AgentProvider host={agent}>
-      <NotesRuntime>
-        <div className="notes-standalone-frame">
-          <div className="notes-standalone-toolbar">
-            <span>Folio 笔记</span>
-            <InstallControl app={pwaForApp("knowledge")!} />
-          </div>
-          <div className="notes-standalone-content">
-            <Outlet />
-          </div>
+    <NotesRuntime>
+      <div className="notes-standalone-frame">
+        <div className="notes-standalone-toolbar">
+          <span>Folio 笔记</span>
+          <InstallControl app={pwaForApp("knowledge")!} />
         </div>
-      </NotesRuntime>
-    </AgentProvider>
+        <div className="notes-standalone-content">
+          <Outlet />
+        </div>
+      </div>
+    </NotesRuntime>
   );
 }
 

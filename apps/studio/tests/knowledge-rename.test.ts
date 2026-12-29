@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { newNote, type KnowledgeNote } from "@folio/knowledge-core/model";
 import { KnowledgeStore } from "@folio/knowledge-core/store";
 import { applyRenamedLinks, preserveRenamedLinks } from "@folio/knowledge-core/renameLinks";
-import { noteRevision } from "@folio/knowledge-core/noteRevision";
 
 const target = { ...newNote("旧标题"), id: "target", body: "[[旧标题]]" };
 const source = {
@@ -182,10 +181,5 @@ describe("editor rename reference transaction", () => {
     f.fail();
     await expect(rename(f.store)).rejects.toThrow("disk full");
     expect(f.store.getSnapshot()).toBe(original);
-  });
-  it("keeps an Agent single-note approval scoped to that note", async () => {
-    const f = await fixture();
-    await f.store.saveAgentNote({ ...target, title: "Agent 标题" }, noteRevision(target), () => {});
-    expect(f.store.getSnapshot().notes.source).toEqual(source);
   });
 });

@@ -57,15 +57,11 @@ node scripts/verify-deploy.mjs https://folio-studio.2494726068.workers.dev
 
 安装入口与缓存策略见[独立 PWA](INDEPENDENT-PWAS.md)，更新的保存屏障见[应用更新](APP-UPDATES.md)。
 
-## 浏览器 Agent 连接
-
-浏览器 Bridge 用于访问已经打开并授权的浏览器工作区，其连接和部署边界见 [Bridge](AGENT-BRIDGE.md#安全边界)。
-
 ## 常见问题
 
 | 现象                            | 检查方向                                                                                    |
 | ------------------------------- | ------------------------------------------------------------------------------------------- |
-| 缺少 WASM 或 Agent 模块         | 初始化 Git 子模块，重新运行 `bun run build:wasm`                                            |
+| 缺少 WASM 模块                  | 确认已安装 Rust 的 WebAssembly 目标，重新运行 `bun run build:wasm`                          |
 | Worker、字体或模块请求拿到 HTML | 检查资源路径和托管端 SPA 重写；运行部署自检                                                 |
 | 页面提示本地持久化不可用        | 检查安全上下文、站点存储权限、剩余容量及启动错误；不要用清除内容数据代替诊断                |
 | 手机仍显示旧版                  | 保持联网，返回应用等待更新提示；确认保存后更新。详见[更新与恢复](APP-UPDATES.md#更新与恢复) |

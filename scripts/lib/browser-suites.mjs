@@ -4,8 +4,6 @@ import { parseArgs } from "node:util";
 // format permutations stay available in the manually triggered full suite.
 const coreChecks = new Set([
   "media-studio",
-  "general-agent-chat",
-  "credentials",
   "diagram",
   "workspace-navigation",
   "session-isolation",
@@ -44,10 +42,7 @@ const groups = {
   workspace: [
     "media-studio",
     "windowed-asr",
-    "general-agent-chat",
     "diagram",
-    "agent-conversations",
-    "credentials",
     "shell-architecture",
     "home-organization",
     "workspace-navigation",
@@ -86,7 +81,6 @@ const groups = {
     "research-package-cancel",
   ],
   reader: [
-    "knowledge-agent-writes",
     "reader-studio",
     "reader-capture",
     "reader-large-txt",

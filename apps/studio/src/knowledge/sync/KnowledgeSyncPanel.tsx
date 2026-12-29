@@ -1,12 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import {
-  Button,
-  Input,
-  SecretField,
-  ConnectionSummary,
-  useAgentHost,
-  useCredential,
-} from "@folio/react";
+import { Button, Input, SecretField, ConnectionSummary } from "@folio/react";
+import { credentials, useCredential } from "./useCredential";
 import { knowledgeCredentialId } from "./credential";
 import { pendingCount, type KnowledgeState } from "@folio/knowledge-core/model";
 import type { KnowledgeStore } from "@folio/knowledge-core/store";
@@ -50,7 +44,6 @@ export function KnowledgeSyncPanel({
   onSyncProgress: (phase: SyncPhase) => void;
   onClose: () => void;
 }) {
-  const { credentials } = useAgentHost();
   const credential = useCredential(knowledgeCredentialId(state.sync.target));
   const [replacement, setReplacement] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<"clear" | "disconnect" | null>(null);

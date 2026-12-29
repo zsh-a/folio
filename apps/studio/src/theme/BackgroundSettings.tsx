@@ -131,7 +131,7 @@ export function BackgroundSettings() {
                 onKeyUp={commitShade}
                 onBlur={commitShade}
               />
-              <small>越高越柔和；编辑区和助手保持不透明，确保阅读清晰。</small>
+              <small>越高越柔和；编辑区保持不透明，确保阅读清晰。</small>
             </label>
           )}
           <Button

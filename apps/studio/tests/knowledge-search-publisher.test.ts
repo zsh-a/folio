@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
 import { createSearchIndex } from "@folio/core";
-import { createAgentHost } from "@folio/agent";
 import { createBrowserRuntime } from "@folio/runtime-browser";
 import { MemoryStore } from "@folio/storage-opfs";
 import { knowledgePlugin } from "../src/knowledge/plugin";
@@ -13,7 +12,7 @@ const b = { ...newNote("Beta"), id: "b", body: "beta text", updatedAt: 1 };
 const initial: KnowledgeContent = { notes: { a, b }, collections: {}, folders: [] };
 
 describe("incremental knowledge projections", () => {
-  it("recovers existing search and Agent subscriptions after knowledge initialization fails", async () => {
+  it("recovers existing search subscriptions after knowledge initialization fails", async () => {
     let fail = true;
     const records = new Map<string, string>();
     const session = await createBrowserRuntime({
@@ -36,13 +35,10 @@ describe("incremental knowledge projections", () => {
       execution: () => ({ executors: [], dispose: () => {} }),
     });
     const search = createSearchIndex(),
-      agent = createAgentHost(),
       reportError = vi.fn();
     const runtime = { ...session, search };
     const store = workspaceServices(runtime).knowledge;
-    const dispose = knowledgePlugin.activate({ runtime, agent, reportError });
-    const capability = agent.agentCapabilities()[0]!;
-    const find = capability.tools.find((tool) => tool.spec.name === "knowledge_find_notes")!;
+    const dispose = knowledgePlugin.activate({ runtime, reportError });
     try {
       await expect(store.ready).rejects.toThrow("temporary");
       await vi.waitFor(() => expect(reportError).toHaveBeenCalledWith(expect.any(Error)));
@@ -52,17 +48,12 @@ describe("incremental knowledge projections", () => {
       await vi.waitFor(() =>
         expect(search.documents().some((doc) => doc.title === "原地恢复")).toBe(true),
       );
-      expect(agent.agentCapabilities()[0]).toBe(capability);
-      expect(JSON.parse(await find.call(JSON.stringify({ query: "共享实例" }))).notes).toHaveLength(
-        1,
-      );
       expect(reportError).toHaveBeenLastCalledWith(undefined);
     } finally {
       dispose();
       await workspaceServices(runtime).close();
       await search.close();
       await session.dispose();
-      agent.conversations.dispose();
     }
   });
   it("rebuilds stale persisted projections once, then preserves untouched document identity", async () => {
