@@ -1,4 +1,4 @@
-import { Button } from "@folio/react";
+import { Button, useAdaptiveLayout } from "@folio/react";
 import { ArrowLeft, History, ChevronDown, ChevronUp, X } from "lucide-react";
 import {
   createLocator,
@@ -137,7 +137,8 @@ function ReadingMarks({ book }: { book: ReaderBook }) {
 }
 
 export function ReaderProgressScrubber(props: { book: ReaderBook; detail?: string }) {
-  const mobile = useReaderMobile();
+  const mobileBar = useReaderMobile();
+  const mobile = useAdaptiveLayout() !== "expanded";
   const panelId = useId();
   const titleId = useId();
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -206,7 +207,9 @@ export function ReaderProgressScrubber(props: { book: ReaderBook; detail?: strin
       />
       {!mobile && (
         <div className="reader-progress-dock-meta">
-          <span className="reader-progress-dock-label">阅读进度</span>
+          <span id={titleId} className="reader-progress-dock-label">
+            阅读进度
+          </span>
           <strong title={dragging ? previewContext : context}>
             {dragging ? previewContext : context}
           </strong>
@@ -342,7 +345,7 @@ export function ReaderProgressScrubber(props: { book: ReaderBook; detail?: strin
         aria-label="调整阅读进度"
         aria-expanded={expanded}
         aria-controls={panelId}
-        aria-haspopup={mobile ? "dialog" : undefined}
+        aria-haspopup="dialog"
         onClick={() => {
           setHistoryOpen(false);
           setExpanded((value) => !value);
@@ -350,28 +353,34 @@ export function ReaderProgressScrubber(props: { book: ReaderBook; detail?: strin
       >
         <span className="reader-progress-position">
           <span className="reader-progress-title">{dragging ? previewContext : context}</span>
-          {mobile && (
+          {mobileBar && (
             <span className="reader-progress-summary">
               <output>{percent(draft)}</output>
               {props.detail && <span>{props.detail}</span>}
             </span>
           )}
         </span>
-        {!mobile && <output>{percent(draft)}</output>}
+        {!mobileBar && <output>{percent(draft)}</output>}
         {expanded ? (
           <ChevronDown className="reader-icon" aria-hidden="true" />
         ) : (
           <ChevronUp className="reader-icon" aria-hidden="true" />
         )}
       </button>
-      {mobile ? (
-        <ReaderSheet
-          open={expanded}
-          onClose={close}
-          labelId={titleId}
-          className="reader-mobile-sheet-layer reader-progress-layer"
+      <ReaderSheet
+        desktopInline
+        keepMounted
+        open={expanded}
+        onClose={close}
+        labelId={titleId}
+        className="reader-mobile-sheet-layer reader-progress-layer"
+      >
+        <section
+          className={
+            mobile ? "reader-mobile-sheet reader-progress-sheet" : "reader-progress-desktop"
+          }
         >
-          <section className="reader-mobile-sheet reader-progress-sheet">
+          {mobile && (
             <header className="reader-progress-heading">
               {historyOpen && (
                 <Button
@@ -404,13 +413,15 @@ export function ReaderProgressScrubber(props: { book: ReaderBook; detail?: strin
                 <X className="reader-icon" />
               </Button>
             </header>
-            {historyOpen ? (
-              <div className="reader-progress-history">
-                <ReaderHistoryList showForward onNavigate={close} />
-              </div>
-            ) : (
-              <>
-                {panel}
+          )}
+          {mobile && historyOpen ? (
+            <div className="reader-progress-history">
+              <ReaderHistoryList showForward onNavigate={close} />
+            </div>
+          ) : (
+            <>
+              {panel}
+              {mobile && (
                 <div className="reader-progress-actions">
                   {back.length > 0 && (
                     <button
@@ -443,13 +454,11 @@ export function ReaderProgressScrubber(props: { book: ReaderBook; detail?: strin
                     跳转历史<span>{back.length + forward.length || "暂无"}</span>
                   </button>
                 </div>
-              </>
-            )}
-          </section>
-        </ReaderSheet>
-      ) : (
-        panel
-      )}
+              )}
+            </>
+          )}
+        </section>
+      </ReaderSheet>
     </section>
   );
 }

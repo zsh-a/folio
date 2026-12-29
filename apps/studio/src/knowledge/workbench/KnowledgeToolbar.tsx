@@ -5,7 +5,7 @@ import { AppToolbar, Button, IconButton } from "@folio/react";
 import {
   BookOpenText,
   House,
-  ChevronDown,
+  ChevronLeft,
   Download,
   Folder,
   FolderPlus,
@@ -42,8 +42,7 @@ export function KnowledgeToolbar({ controller }: { controller: KnowledgeWorkbenc
     state,
     busy,
     setPanel,
-    drawer,
-    setDrawer,
+    setListOpen,
     sidebarToggle,
     focusMode,
     setFocusMode,
@@ -83,52 +82,60 @@ export function KnowledgeToolbar({ controller }: { controller: KnowledgeWorkbenc
             onBackup={exportAll}
           />
         )}
-        <IconButton
-          ref={sidebarToggle}
-          label="切换笔记列表"
-          title="笔记列表 · Ctrl/⌘+B"
-          aria-expanded={!focusMode && (mobile ? drawer : sidebar === "expanded")}
-          onClick={() => {
-            setFocusMode(false);
-            if (mobile) setDrawer((open) => focusMode || !open);
-            else
-              workbench.setState((current) =>
-                setSidebar(
-                  current,
-                  !focusMode && current.sidebar === "expanded" ? "rail" : "expanded",
-                ),
-              );
-          }}
-        >
-          {!focusMode && (mobile ? drawer : sidebar === "expanded") ? (
-            <PanelLeftClose size={18} />
-          ) : (
-            <PanelLeftOpen size={18} />
-          )}
-        </IconButton>
         {mobile ? (
-          <button
-            type="button"
-            className="knowledge-mobile-title"
-            aria-label="搜索与切换笔记"
-            onClick={() => setSwitcher({ query: "" })}
+          <Button
+            ref={sidebarToggle}
+            variant="ghost"
+            className="kn-back"
+            aria-label="切换笔记列表"
+            title="返回笔记列表"
+            onClick={() =>
+              go(async () => {
+                await flushEditor();
+                setFocusMode(false);
+                setListOpen(true);
+              })
+            }
           >
-            <span>{note?.title || (note ? "未命名笔记" : "知识库")}</span>
-            <ChevronDown size={14} aria-hidden="true" />
-          </button>
+            <ChevronLeft size={22} />
+            笔记
+          </Button>
         ) : (
-          (sidebar !== "expanded" || focusMode) && (
-            <Button
-              className="knowledge-app-identity"
-              aria-label="知识首页"
-              variant="ghost"
-              title="返回知识首页"
-              onClick={controller.openHome}
+          <>
+            <IconButton
+              ref={sidebarToggle}
+              label="切换笔记列表"
+              title="笔记列表 · Ctrl/⌘+B"
+              aria-expanded={!focusMode && sidebar === "expanded"}
+              onClick={() => {
+                setFocusMode(false);
+                workbench.setState((current) =>
+                  setSidebar(
+                    current,
+                    !focusMode && current.sidebar === "expanded" ? "rail" : "expanded",
+                  ),
+                );
+              }}
             >
-              <House size={15} />
-              知识库
-            </Button>
-          )
+              {!focusMode && sidebar === "expanded" ? (
+                <PanelLeftClose size={18} />
+              ) : (
+                <PanelLeftOpen size={18} />
+              )}
+            </IconButton>
+            {(sidebar !== "expanded" || focusMode) && (
+              <Button
+                className="knowledge-app-identity"
+                aria-label="知识首页"
+                variant="ghost"
+                title="返回知识首页"
+                onClick={controller.openHome}
+              >
+                <House size={15} />
+                知识库
+              </Button>
+            )}
+          </>
         )}
         {!note && !mobile && <span className="ui-location kn-home-location">首页</span>}
         <NoteTabs
@@ -164,7 +171,7 @@ export function KnowledgeToolbar({ controller }: { controller: KnowledgeWorkbenc
             <div ref={controller.setToolbarSlot} className="knowledge-document-toolbar" />
           </div>
         )}
-        {mobile && (
+        {mobile && !note && (
           <IconButton
             className="knowledge-mobile-create"
             label="快速新建笔记"
@@ -230,7 +237,7 @@ export function KnowledgeToolbar({ controller }: { controller: KnowledgeWorkbenc
               run: () => {
                 setFocusMode(false);
                 controller.clearFilters();
-                setDrawer(true);
+                setListOpen(true);
                 workbench.setState((current) => setSidebar(current, "expanded"));
                 setTreeEdit({ kind: "create", parent: "", path: "" });
               },
@@ -360,7 +367,7 @@ export function KnowledgeSaveStatus({ controller }: { controller: KnowledgeWorkb
   return (
     <div className="knowledge-status" data-testid="knowledge-status">
       <SyncStatus
-        compact={!controller.mobile}
+        compact
         facts={{
           error: "",
           conflicts: controller.state.conflicts.length,

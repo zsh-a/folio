@@ -1,7 +1,8 @@
 import { useMemo, type MouseEvent } from "react";
 import { Button, ResourceHeader, ResourceSearch, IconButton, Select } from "@folio/react";
 import {
-  House,
+  CalendarDays,
+  ChevronLeft,
   ScanSearch,
   Tags,
   LocateFixed,
@@ -48,7 +49,7 @@ export function KnowledgeSidebar({ controller }: { controller: KnowledgeWorkbenc
     setQuery,
     collection,
     setCollection,
-    drawer,
+    listOpen,
     focusMode,
     setTreeMenu,
     treeEdit,
@@ -97,7 +98,8 @@ export function KnowledgeSidebar({ controller }: { controller: KnowledgeWorkbenc
       ref={sidebarElement}
       className="knowledge-sidebar"
       aria-label="知识库导航"
-      inert={focusMode || (mobile ? !drawer : sidebar === "hidden")}
+      tabIndex={mobile ? -1 : undefined}
+      inert={focusMode || (mobile ? !listOpen : sidebar === "hidden")}
     >
       {/* 图标栏：桌面收起后的窄形态（>bp-md 才显示）；rail 态下其余子元素整体隐藏。 */}
       <nav className="knowledge-sidebar-rail" aria-label="知识库快捷栏">
@@ -156,6 +158,15 @@ export function KnowledgeSidebar({ controller }: { controller: KnowledgeWorkbenc
         </IconButton>
       </nav>
       <div className="ui-panel-heading kn-library-heading">
+        {mobile && (
+          <IconButton
+            label="收起列表"
+            title={note ? "回到笔记" : "返回首页"}
+            onClick={() => controller.setListOpen(false)}
+          >
+            <ChevronLeft size={23} />
+          </IconButton>
+        )}
         <Button
           className="kn-library-home"
           aria-label="知识首页"
@@ -163,9 +174,18 @@ export function KnowledgeSidebar({ controller }: { controller: KnowledgeWorkbenc
           variant="ghost"
           onClick={controller.openHome}
         >
-          {mobile && <House size={16} />}
-          {mobile ? "知识首页" : "知识库"}
+          知识库
         </Button>
+        {mobile && (
+          <IconButton
+            label="今日日记"
+            title="今日日记"
+            disabled={busy}
+            onClick={() => void run(controller.openDaily)}
+          >
+            <CalendarDays size={19} />
+          </IconButton>
+        )}
         <Button
           variant="ghost"
           size="sm"
@@ -208,7 +228,6 @@ export function KnowledgeSidebar({ controller }: { controller: KnowledgeWorkbenc
           aria-keyshortcuts="Control+O Meta+O"
           title="全库搜索与命令 · Ctrl/⌘+O"
           onClick={() => {
-            controller.setDrawer(false);
             controller.setSwitcher({ query });
           }}
         >
@@ -434,25 +453,11 @@ export function KnowledgeSidebar({ controller }: { controller: KnowledgeWorkbenc
           )}
       </nav>
       <footer className="knowledge-library-footer">
-        <Button
-          size="sm"
-          variant="ghost"
-          onClick={() => {
-            controller.setDrawer(false);
-            setPanel("trash");
-          }}
-        >
+        <Button size="sm" variant="ghost" onClick={() => setPanel("trash")}>
           <Trash2 size={15} />
           回收站
         </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          onClick={() => {
-            controller.setDrawer(false);
-            setPanel("sync");
-          }}
-        >
+        <Button size="sm" variant="ghost" onClick={() => setPanel("sync")}>
           <RefreshCw size={14} />
           同步设置
         </Button>

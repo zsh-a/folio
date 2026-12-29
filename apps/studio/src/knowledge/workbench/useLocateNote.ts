@@ -4,7 +4,7 @@ import { revealFolder, setSidebar } from "./workbench";
 import type { KnowledgeWorkbench } from "./useKnowledgeWorkbench";
 
 export function useLocateNote(controller: KnowledgeWorkbench) {
-  const { note, mobile, workbench, sidebarElement, clearFilters, setFocusMode, setDrawer } =
+  const { note, mobile, workbench, sidebarElement, clearFilters, setFocusMode, setListOpen } =
     controller;
   const [locating, setLocating] = useState(0);
   useEffect(() => {
@@ -24,7 +24,7 @@ export function useLocateNote(controller: KnowledgeWorkbench) {
     clearFilters();
     setFocusMode(false);
     workbench.setState((current) => revealFolder(setSidebar(current, "expanded"), path));
-    if (mobile) setDrawer(true);
+    if (mobile) setListOpen(true);
     setLocating((value) => value + 1);
   };
 }

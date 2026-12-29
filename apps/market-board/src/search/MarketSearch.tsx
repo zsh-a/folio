@@ -1,12 +1,13 @@
 import { marketInstrumentName } from "@folio/market-data";
 import { ChevronRight, Search, X } from "lucide-react";
 import { Button, Kbd, Spinner } from "@folio/react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useLayoutEffect } from "react";
 import { useNavigation } from "@folio/react";
 import type { MarketInstrument, MarketSectorPulse } from "@folio/market-data";
 import type { useMarketDiscovery } from "./useMarketDiscovery";
 export function MarketSearch({
   discovery,
+  collapsed,
   macro,
   sectors,
   onSector,
@@ -16,6 +17,7 @@ export function MarketSearch({
   sectors: readonly MarketSectorPulse[];
   onSector: (s: MarketSectorPulse) => void;
   demo: boolean;
+  collapsed: boolean;
   macro: boolean;
   discovery: ReturnType<typeof useMarketDiscovery>;
   onOpen: (instrument: MarketInstrument) => Promise<void>;
@@ -33,6 +35,9 @@ export function MarketSearch({
     setSearchCursor,
     setQuoteError,
   } = discovery;
+  useLayoutEffect(() => {
+    if (collapsed && searchOpen) searchRef.current?.focus();
+  }, [collapsed, searchOpen, searchRef]);
   const nav = useNavigation();
   const [links, setLinks] = useState<{ label: string; type: string; url: string }[]>([]);
   const key = query.trim().toLowerCase();
@@ -52,7 +57,9 @@ export function MarketSearch({
     ? []
     : demo
       ? discovery.allQuotes
-          .filter((q) => matches(q.instrument.name + q.instrument.symbol))
+          .filter((q) =>
+            matches(marketInstrumentName(q.instrument) + q.instrument.name + q.instrument.symbol),
+          )
           .map((q) => ({ instrument: q.instrument, providerType: "演示" }))
       : search.results;
   const expanded = searchOpen && key.length >= 2;
@@ -81,12 +88,17 @@ export function MarketSearch({
   const choose = (index: number) => {
     if (results[index]) {
       setSearchOpen(false);
+      if (collapsed) searchRef.current?.blur();
       setQuery("");
       results[index].run();
     }
   };
   return (
-    <div className="ma-search-shell">
+    <div
+      className="ma-search-shell"
+      data-collapsed={collapsed || undefined}
+      data-searching={searchOpen || undefined}
+    >
       <div className="ma-search">
         {search.loading ? <Spinner size="sm" /> : <Search />}
         <input
@@ -101,7 +113,11 @@ export function MarketSearch({
           aria-autocomplete="list"
           value={query}
           onFocus={() => setSearchOpen(true)}
-          onBlur={() => window.setTimeout(() => setSearchOpen(false), 160)}
+          onBlur={() =>
+            window.setTimeout(() => {
+              if (document.activeElement !== searchRef.current) setSearchOpen(false);
+            }, 160)
+          }
           onChange={(event) => {
             setQuery(event.target.value);
             setSearchCursor(0);
@@ -130,7 +146,20 @@ export function MarketSearch({
           }}
           placeholder={macro ? "搜索经济体、指标、历史事件" : "搜索证券、行业、指标"}
         />
-        {query ? (
+        {collapsed ? (
+          <Button
+            className="ma-search-dismiss"
+            variant="ghost"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => {
+              setQuery("");
+              setSearchOpen(false);
+              searchRef.current?.blur();
+            }}
+          >
+            取消
+          </Button>
+        ) : query ? (
           <button
             type="button"
             className="ma-search-clear"

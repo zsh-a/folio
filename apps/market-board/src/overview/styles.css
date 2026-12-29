@@ -313,14 +313,10 @@
     flex: 1;
     padding-inline: var(--space-1);
   }
-  .ma-chart-tools {
-    width: 100%;
-  }
-  .ma-compare-picker {
-    margin-right: auto;
-  }
+
   .ma-price {
     gap: var(--space-3);
+    align-items: center;
   }
   .ma-price strong {
     font-size: calc(var(--text-2xl)*1.17);
@@ -355,5 +351,94 @@
   .ma-range.ui-resource-views button,
   .ma-regions.ui-resource-views button {
     min-height: var(--h-hit-target);
+  }
+}
+
+.ma-chart-options:has(.ma-chart-tools[data-compact]) {
+  gap: 0;
+  flex-wrap: nowrap;
+  padding: 0;
+}
+.ma-chart-tools[data-compact] {
+  flex: 1;
+  min-width: 0;
+}
+.ma-chart-tools[data-compact] .ma-compare-picker {
+  margin-right: auto;
+  min-width: 0;
+}
+.ma-chart-tools[data-compact] .ma-compare-picker .ui-btn:first-child {
+  padding-inline: var(--space-2);
+  min-width: 0;
+  flex-shrink: 1;
+}
+.ma-chart-tools[data-compact] .ui-icon-btn {
+  min-width: var(--h-hit-target);
+  height: var(--h-hit-target);
+}
+.ma-chart-options > .ui-choice {
+  width: auto;
+  min-height: var(--h-hit-target);
+  font-size: var(--text-sm);
+  background: var(--color-sidebar);
+  padding-inline: var(--space-2);
+  border: none;
+  box-shadow: none;
+}
+@container price (width <= 32em) {
+  .ma-price .ma-return {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+  .ma-price .ma-return:last-of-type {
+    margin-left: 0;
+  }
+  .ma-price {
+    justify-content: space-between;
+    gap: var(--space-1);
+  }
+  .ma-price strong {
+    font-size: calc(var(--text-2xl)*1.24);
+  }
+  .ma-asset-name h2 {
+    font-size: var(--text-xl);
+  }
+  .ma-asset-name h2 small {
+    letter-spacing: 0.01em;
+  }
+  .ma-asset-name .ui-icon-btn[aria-pressed="true"] {
+    background: none;
+    color: var(--color-text);
+  }
+  .ma-plot-caption {
+    gap: var(--space-1);
+  }
+  .ma-plot-caption .ma-data-stamp {
+    gap: var(--space-1);
+  }
+  .ma-plot-caption .ma-data-stamp.demo span {
+    display: none;
+  }
+  .ma-chart-tools[data-compact] svg {
+    width: var(--space-4);
+    height: var(--space-4);
+  }
+  .ma-compare-picker .ui-btn {
+    gap: var(--space-1);
+  }
+  .ma-focus-actions svg {
+    width: var(--space-5);
+    height: var(--space-5);
+  }
+}
+@container price (width < 330px) {
+  .ma-price strong {
+    font-size: var(--text-2xl);
+  }
+  .ma-compare-picker .ui-btn:first-child svg {
+    display: none;
+  }
+  .ma-asset-name h2 {
+    font-size: var(--text-lg);
   }
 }

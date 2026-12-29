@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { defaultRangeExtractor, useVirtualizer } from "@tanstack/react-virtual";
-import { IconButton } from "@folio/react";
+import { IconButton, useAdaptiveLayout } from "@folio/react";
 import type { MouseEvent } from "react";
 import type { TreeTarget } from "./NoteFileTree";
 import { Ellipsis, Star } from "lucide-react";
@@ -28,6 +28,7 @@ export function NoteResults({
   onSelect: (id: string) => void;
   onOpen: (id: string) => void;
 }) {
+  const compact = useAdaptiveLayout() === "compact";
   const scroll = useRef<HTMLDivElement>(null);
   const [focusIndex, setFocusIndex] = useState<number | null>(null);
   const selectedIndex = Math.max(
@@ -38,7 +39,7 @@ export function NoteResults({
   const virtualizer = useVirtualizer({
     count: notes.length,
     getScrollElement: () => scroll.current,
-    estimateSize: () => 76,
+    estimateSize: () => (compact ? 94 : 76),
     getItemKey: (index) => notes[index]!.id,
     overscan: 5,
     rangeExtractor: (range) =>
@@ -46,6 +47,9 @@ export function NoteResults({
         .filter((index) => index >= 0 && index < notes.length)
         .sort((a, b) => a - b),
   });
+  useLayoutEffect(() => {
+    virtualizer.measure();
+  }, [compact, virtualizer]);
   useLayoutEffect(() => {
     scroll.current?.scrollTo({ top: 0 });
     setFocusIndex(null);

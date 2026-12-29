@@ -1,6 +1,14 @@
 import { marketInstrumentName } from "@folio/market-data";
 import { useState } from "react";
-import { Button, Drawer, EmptyState, Spinner, ChoiceSelect, ResourceViews } from "@folio/react";
+import {
+  Button,
+  Drawer,
+  EmptyState,
+  Spinner,
+  ChoiceSelect,
+  ResourceViews,
+  useAdaptiveLayout,
+} from "@folio/react";
 import { Star, Maximize2, Minimize2, ChartCandlestick, Table2 } from "lucide-react";
 import type { HistoryRange, QuoteSnapshot, MarketHistoryBar } from "@folio/market-data";
 import { CandlestickChart } from "../components/CandlestickChart";
@@ -10,6 +18,7 @@ import { useDividends } from "./useDividends";
 import { compact, price, signed, tone } from "../data/marketFormat";
 
 import type { WatchModel } from "../watchlists/useMarketWatchlists";
+const periods = ["1M", "3M", "6M", "1Y", "3Y"] as const;
 function HistoryTable({ bars }: { bars: readonly MarketHistoryBar[] }) {
   return (
     <div className="ma-history-grid" role="region" aria-label="历史日线明细" tabIndex={0}>
@@ -57,6 +66,7 @@ export function StockDetail({
   model: WatchModel;
   onSearch: () => void;
 }) {
+  const narrow = useAdaptiveLayout() === "compact";
   const [groupId, setGroupId] = useState(model.activeGroup.id);
   const group = model.watchlists.groups.find((g) => g.id === groupId) ?? model.activeGroup;
   const watched = !!quote && group.instrumentIds.includes(quote.instrument.id);
@@ -79,12 +89,36 @@ export function StockDetail({
       ? history.series
       : null;
   const actions = dividend.series;
+  const metrics = quote && (
+    <dl className="ma-detail-metrics">
+      {[
+        ["昨收", quote.previousClose === null ? "—" : price(quote.previousClose)],
+        ["最高", quote.high === null ? "—" : price(quote.high)],
+        ["最低", quote.low === null ? "—" : price(quote.low)],
+        ...(narrow && series && series.bars.length > 1 && series.bars[0]!.close !== 0
+          ? [
+              [
+                range + " 涨跌",
+                signed((series.bars.at(-1)!.close / series.bars[0]!.close - 1) * 100),
+              ],
+            ]
+          : []),
+        ["成交量", compact(quote.volume)],
+        ["成交额", compact(quote.amount)],
+      ].map(([label, value]) => (
+        <div key={label}>
+          <dt>{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
   return (
     <Drawer
       open={open}
       onClose={onClose}
       title={loading ? "加载证券…" : quote ? marketInstrumentName(quote.instrument) : "证券详情"}
-      className={"ma-stock-detail" + (wide ? " wide" : "")}
+      className={"ma-stock-detail" + (narrow ? " compact" : "") + (wide ? " wide" : "")}
     >
       {loading ? (
         <p className="ma-operation" role="status">
@@ -116,6 +150,8 @@ export function StockDetail({
                   }}
                 />
                 <Button
+                  className="ma-watch-stock"
+                  aria-label={narrow ? (watched ? "移除自选" : "加入自选") : undefined}
                   variant={watched ? "ghost" : "primary"}
                   aria-pressed={watched}
                   onClick={() => {
@@ -124,7 +160,7 @@ export function StockDetail({
                   }}
                 >
                   <Star size={16} fill={watched ? "currentColor" : "none"} />
-                  {watched ? "已自选" : "加入自选"}
+                  {!narrow && (watched ? "已自选" : "加入自选")}
                 </Button>
                 <Button
                   variant="ghost"
@@ -164,20 +200,7 @@ export function StockDetail({
               quality={quote.quality}
               at={quote.sourceTimestamp ?? quote.receivedAt}
             />
-            <dl className="ma-detail-metrics">
-              {[
-                ["昨收", quote.previousClose === null ? "—" : price(quote.previousClose)],
-                ["最高", quote.high === null ? "—" : price(quote.high)],
-                ["最低", quote.low === null ? "—" : price(quote.low)],
-                ["成交量", compact(quote.volume)],
-                ["成交额", compact(quote.amount)],
-              ].map(([label, value]) => (
-                <div key={label}>
-                  <dt>{label}</dt>
-                  <dd>{value}</dd>
-                </div>
-              ))}
-            </dl>
+            {!narrow && metrics}
             <div className="ma-stock-tabs">
               <nav aria-label="证券详情视图">
                 <Button
@@ -212,17 +235,23 @@ export function StockDetail({
               </nav>
               {tab === "history" && (
                 <div className="ma-between ma-history-toolbar">
-                  <ResourceViews
-                    label="历史区间"
-                    className="ma-range ma-stock-range"
-                    views={(["1M", "3M", "6M", "1Y", "3Y"] as const).map((id) => ({
-                      id,
-                      label: id,
-                    }))}
-                    value={range}
-                    onValueChange={setRange}
-                  />
-                  {series && series.bars.length > 1 && series.bars[0]!.close !== 0 && (
+                  {narrow ? (
+                    <ChoiceSelect
+                      label="历史区间"
+                      value={range}
+                      options={periods.map((value) => ({ value, label: value }))}
+                      onValueChange={setRange}
+                    />
+                  ) : (
+                    <ResourceViews
+                      label="历史区间"
+                      className="ma-range ma-stock-range"
+                      views={periods.map((id) => ({ id, label: id }))}
+                      value={range}
+                      onValueChange={setRange}
+                    />
+                  )}
+                  {!narrow && series && series.bars.length > 1 && series.bars[0]!.close !== 0 && (
                     <span>
                       区间涨跌{" "}
                       <b className={tone(series.bars.at(-1)!.close - series.bars[0]!.close)}>
@@ -245,13 +274,19 @@ export function StockDetail({
                     onRetry={() => void history.refresh()}
                   />
                 )}
-                {series && (
-                  <DataStamp
-                    source={`${series.source} · 前复权日线 · ${series.bars.length} 条`}
-                    quality={series.quality}
-                    at={series.receivedAt}
-                  />
-                )}
+                {series &&
+                  !(
+                    narrow &&
+                    quote.quality === "demo" &&
+                    series.quality === "demo" &&
+                    Math.floor(series.receivedAt / 1000) === Math.floor(quote.receivedAt / 1000)
+                  ) && (
+                    <DataStamp
+                      source={`${series.source} · 前复权日线 · ${series.bars.length} 条`}
+                      quality={series.quality}
+                      at={series.receivedAt}
+                    />
+                  )}
               </>
             ) : (
               <section data-dividend-ledger>
@@ -299,6 +334,7 @@ export function StockDetail({
                 )}
               </section>
             )}
+            {narrow && metrics}
           </>
         )
       )}

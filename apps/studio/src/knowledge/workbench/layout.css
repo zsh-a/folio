@@ -3,9 +3,6 @@
  * 视觉令牌来自 tokens.css，控件原语来自 ui.css；圆角、间距、字号、动效只用令牌。
  */
 
-/* 断点桥接：@media 条件里的 theme(--bp-*) 需要本文件编译域内有 @theme。 */
-@import "@folio/react/tokens.css";
-
 /* ---------- 外壳与侧栏 ---------- */
 
 /* 知识库使用 MiSans 中西文字体；排版设置只作用于文档正文。 */
@@ -93,7 +90,7 @@
 }
 
 /* ---------- 桌面侧栏形态：expanded / rail / hidden ----------
-   形态只在 >bp-md 生效，小屏仍走抽屉（show-sidebar），两套状态正交互不干扰。
+   桌面保留侧栏偏好；紧凑模式在列表与正文之间切换。
    rail 只留图标栏，其余子元素整体隐藏，不做逐个适配。 */
 .knowledge-sidebar-rail {
   display: none;
@@ -112,27 +109,27 @@
   margin-top: auto;
 }
 
-@media (width > theme(--bp-md)) {
-  .knowledge-app[data-sidebar="expanded"] .knowledge-sidebar > .knowledge-panel-resize {
+.knowledge-app:not([data-layout="compact"]) {
+  &[data-sidebar="expanded"] .knowledge-sidebar > .knowledge-panel-resize {
     display: block;
   }
 
-  .knowledge-app[data-sidebar="rail"] .knowledge-sidebar {
+  &[data-sidebar="rail"] .knowledge-sidebar {
     width: var(--w-sidebar-rail);
     flex-basis: var(--w-sidebar-rail);
     padding-inline: var(--space-1);
     gap: var(--space-2);
   }
 
-  .knowledge-app[data-sidebar="rail"] .knowledge-sidebar > :not(.knowledge-sidebar-rail) {
+  &[data-sidebar="rail"] .knowledge-sidebar > :not(.knowledge-sidebar-rail) {
     display: none;
   }
 
-  .knowledge-app[data-sidebar="rail"] .knowledge-sidebar-rail {
+  &[data-sidebar="rail"] .knowledge-sidebar-rail {
     display: flex;
   }
 
-  .knowledge-app[data-sidebar="hidden"] .knowledge-sidebar {
+  &[data-sidebar="hidden"] .knowledge-sidebar {
     width: 0;
     flex-basis: 0;
     padding: 0;

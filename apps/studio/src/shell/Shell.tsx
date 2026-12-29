@@ -136,7 +136,7 @@ function ShellContent() {
         event.defaultPrevented ||
         event.isComposing ||
         event.repeat ||
-        document.querySelector("dialog[open]:not(.studio-command-center)")
+        document.querySelector("dialog:modal:not(.studio-command-center)")
       )
         return;
       const dismissLauncher = () =>

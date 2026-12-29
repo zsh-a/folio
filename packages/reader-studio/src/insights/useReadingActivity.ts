@@ -13,7 +13,7 @@ export function useReadingActivity(book: ReaderBook | undefined) {
       if (
         !event.isTrusted ||
         document.hidden ||
-        document.querySelector(".reader-studio dialog[open]")
+        document.querySelector(".reader-studio dialog:modal")
       )
         return;
       const root = document.querySelector(".reader-studio");

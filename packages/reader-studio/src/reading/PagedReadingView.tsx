@@ -17,7 +17,11 @@ import {
   type CSSProperties,
 } from "react";
 import { createLocator, type ReaderBook } from "@folio/reader-core";
-import { ChapterRail, MobileReadingBar } from "../navigation/ReaderNavigation";
+import {
+  ChapterRail,
+  MobileReadingBar,
+  useReadingNavigation,
+} from "../navigation/ReaderNavigation";
 import { SectionView } from "./SectionView";
 import { getReaderState, reader } from "../state/store";
 import { useReader } from "../state/useReader";
@@ -35,7 +39,6 @@ import {
   paginationGeometry,
   READER_PAGE_GUTTER,
 } from "../pagination/pagination";
-import { useReaderMobile } from "../workbench/useReaderMobile";
 import { settleReaderLayout } from "./readingRestore";
 
 /** Continuous TXT pages or structured chapters; source progress survives turns and reflow. */
@@ -44,7 +47,7 @@ export function PagedReadingView(props: {
   fontsReady: boolean;
   onToggleMobileChrome: () => void;
 }) {
-  const mobile = useReaderMobile();
+  const { docked } = useReadingNavigation();
   const settings = useReader((state) => state.settings);
   const activeId = useReader((state) => state.activeSectionId);
   const navigation = useReader((state) => state.navigationSequence);
@@ -176,7 +179,7 @@ export function PagedReadingView(props: {
     const viewport = viewportRef.current;
     if (viewport === null || section === undefined || !activeContent.ready) return;
     if (restoring.current || transitioning.current) return;
-    if (getReaderState().searchOpen || document.querySelector("dialog[open]") !== null) return;
+    if (getReaderState().searchOpen || document.querySelector("dialog:modal") !== null) return;
     const index = pageAtOffset(viewport.scrollLeft, viewport.clientWidth, countRef.current);
     if (
       targetPage.current !== null &&
@@ -350,7 +353,7 @@ export function PagedReadingView(props: {
   return (
     <div
       ref={frameRef}
-      className={`reader-reading-frame reader-paged-frame ${settings.tocPinned ? "reader-toc-pinned" : ""}`}
+      className={`reader-reading-frame reader-paged-frame ${docked ? "reader-toc-pinned" : ""}`}
       style={
         {
           ...readerTypographyStyle(settings),
@@ -587,7 +590,7 @@ export function PagedReadingView(props: {
           </div>
         )}
       </div>
-      {!mobile && settings.tocPinned && <ChapterRail book={props.book} />}
+      {docked && <ChapterRail book={props.book} />}
       <MobileReadingBar
         book={props.book}
         pagination={{

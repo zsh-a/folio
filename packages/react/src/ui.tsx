@@ -1,3 +1,4 @@
+import { useDialogSurface, type FocusTarget } from "./useDialogSurface";
 import { Button as CossButton, buttonVariants } from "./coss/button";
 import { Input as CossInput } from "./coss/input";
 import { Textarea as CossTextarea } from "./coss/textarea";
@@ -7,7 +8,6 @@ import { X } from "lucide-react";
 import {
   forwardRef,
   useId,
-  useLayoutEffect,
   useRef,
   type ButtonHTMLAttributes,
   type CSSProperties,
@@ -152,12 +152,14 @@ export function Dialog({
   closeLabel = "关闭",
   closable = true,
   initialFocusRef,
+  anchorRef,
   children,
 }: {
   open: boolean;
   onClose: () => void;
   title?: ReactNode;
-  placement?: "center" | "sheet" | "drawer";
+  placement?: "center" | "sheet" | "drawer" | "popover";
+  anchorRef?: FocusTarget | undefined;
   className?: string;
   closeLabel?: string;
   closable?: boolean;
@@ -168,35 +170,34 @@ export function Dialog({
   const titleId = useId();
   useModalViewport(ref, open);
 
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el || !open) return;
-    const trigger = document.activeElement;
-    if (!el.open) el.showModal();
-    initialFocusRef?.current?.focus({ preventScroll: true });
-    return () => {
-      if (el.open) el.close();
-      if (trigger instanceof HTMLElement && trigger.isConnected)
-        trigger.focus({ preventScroll: true });
-    };
-  }, [open, initialFocusRef]);
-
+  const popover = placement === "popover";
+  useDialogSurface(ref, open, popover, initialFocusRef, anchorRef);
   return (
     <dialog
       ref={ref}
       tabIndex={-1}
       aria-labelledby={title !== undefined ? titleId : undefined}
       className={`ui-dialog ui-dialog-${placement} ${className}`.trim()}
+      data-presentation={placement}
+      onToggle={(event) => {
+        if (
+          popover &&
+          open &&
+          event.newState === "closed" &&
+          !event.currentTarget.matches(":popover-open")
+        )
+          onClose();
+      }}
       onClose={(event) => {
         // 原生 close 可能晚于下一次 showModal，不能把已重新打开的面板也关掉。
-        if (open && !event.currentTarget.open) onClose();
+        if (!popover && open && !event.currentTarget.open) onClose();
       }}
       onCancel={(event) => {
         event.preventDefault();
         event.stopPropagation();
         if (closable) onClose();
       }}
-      onKeyDown={cycleDialogFocus}
+      onKeyDown={popover ? undefined : cycleDialogFocus}
       onClick={(event) => {
         if (closable && event.target === event.currentTarget) onClose();
       }}

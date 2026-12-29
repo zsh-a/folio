@@ -175,19 +175,9 @@
     width: var(--h-row);
   }
 }
-@media (width < theme(--bp-lg)) {
-  .knowledge-app .knowledge-document > .knowledge-context {
-    display: none;
-  }
-}
 .knowledge-app[data-context="hidden"] .knowledge-document > .knowledge-context {
   display: none;
 }
 .knowledge-app[data-focus-mode="on"] .knowledge-tab-navigation {
   display: none;
-}
-@media (width <= theme(--bp-md)) {
-  .knowledge-app .knowledge-tab-navigation {
-    display: none;
-  }
 }

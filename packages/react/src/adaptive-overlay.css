@@ -1,0 +1,60 @@
+.ui-dialog.ui-adaptive {
+  --adaptive-top: var(--modal-viewport-top, 0px);
+  --adaptive-height: min(var(--modal-viewport-height, 100dvh), 100dvh - var(--adaptive-top));
+  --h-overlay-max: calc(var(--adaptive-height) - env(safe-area-inset-top) - var(--space-3));
+  max-height: var(--h-overlay-max);
+}
+.ui-adaptive .ui-dialog-head {
+  min-height: var(--h-toolbar);
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4);
+}
+.ui-adaptive .ui-dialog-title {
+  font-size: var(--text-lg);
+}
+.ui-adaptive .ui-dialog-body {
+  min-height: 0;
+  overscroll-behavior: contain;
+  padding: var(--space-4) var(--space-4) max(var(--space-4), env(safe-area-inset-bottom));
+}
+.ui-dialog.ui-adaptive.ui-dialog-sheet {
+  inset: auto 0 max(0px, calc(100dvh - var(--adaptive-height) - var(--adaptive-top)));
+  margin: 0 auto;
+  width: min(100%, 560px);
+  height: auto;
+  max-width: none;
+  border: 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+.ui-dialog.ui-adaptive.ui-dialog-drawer {
+  --h-overlay-max: var(--adaptive-height);
+  top: var(--adaptive-top);
+  height: var(--adaptive-height);
+  width: min(410px, 85vw);
+}
+.ui-dialog.ui-adaptive.ui-dialog-popover {
+  width: min(360px, calc(100vw - var(--space-6)));
+  height: auto;
+  inset: var(--panel-y) auto auto var(--panel-x);
+  margin: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-floating);
+}
+.ui-dialog-popover:popover-open {
+  display: block;
+  opacity: 1;
+  transform: none;
+}
+.ui-dialog-popover::backdrop {
+  background: transparent;
+  backdrop-filter: none;
+}
+@starting-style {
+  .ui-adaptive.ui-dialog-sheet[open] {
+    transform: translateY(var(--space-6));
+  }
+  .ui-adaptive.ui-dialog-popover:popover-open {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+}

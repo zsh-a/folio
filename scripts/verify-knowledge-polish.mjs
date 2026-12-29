@@ -246,7 +246,7 @@ try {
     await page.setViewportSize({ width, height: 844 });
     await page.getByRole("button", { name: "更多操作", exact: true }).click();
     await page.getByRole("menuitem", { name: "定位当前笔记", exact: true }).click();
-    const library = page.getByRole("dialog", { name: "笔记库", exact: true });
+    const library = page.getByRole("complementary", { name: "知识库导航", exact: true });
     await library.locator('.knowledge-file-note[aria-current="page"]').waitFor();
     await page.keyboard.press("Escape");
     await library.waitFor({ state: "hidden" });

@@ -1,5 +1,5 @@
 import { importSharedNote } from "../notes/actions";
-import { Button, Dialog, IconButton, SharedContentInbox } from "@folio/react";
+import { Button, IconButton, SharedContentInbox } from "@folio/react";
 import { X } from "lucide-react";
 import { type CSSProperties } from "react";
 import { KNOWLEDGE_PATH } from "../../shell/host-manifests";
@@ -44,8 +44,7 @@ export function KnowledgeApp() {
     setCollection,
     panel,
     setPanel,
-    drawer,
-    setDrawer,
+    listOpen,
     focusMode,
     collectionName,
     setCollectionName,
@@ -97,7 +96,9 @@ export function KnowledgeApp() {
     );
   return (
     <div
-      className={`knowledge-app ${drawer ? "show-sidebar" : ""}`}
+      className="knowledge-app"
+      data-layout={controller.layout}
+      data-page={listOpen ? "library" : "document"}
       data-sidebar={sidebar}
       data-context={controller.contextOpen ? "expanded" : "hidden"}
       data-focus-mode={focusMode ? "on" : undefined}
@@ -167,29 +168,16 @@ export function KnowledgeApp() {
             </Button>
           </form>
         </KnowledgeDialog>
-        {mobile ? (
-          <Dialog
-            open={drawer && !focusMode}
-            onClose={() => setDrawer(false)}
-            title="笔记库"
-            closeLabel="收起列表"
-            placement="sheet"
-            className="knowledge-library-sheet"
-          >
-            <KnowledgeSidebar controller={controller} />
-            {treeMenu && (
-              <TreeMenu
-                x={treeMenu.x}
-                y={treeMenu.y}
-                items={treeItems(treeMenu.target)}
-                onClose={() => setTreeMenu(null)}
-              />
-            )}
-          </Dialog>
-        ) : (
-          <KnowledgeSidebar controller={controller} />
+        <KnowledgeSidebar controller={controller} />
+        {treeMenu && (
+          <TreeMenu
+            x={treeMenu.x}
+            y={treeMenu.y}
+            items={treeItems(treeMenu.target)}
+            onClose={() => setTreeMenu(null)}
+          />
         )}
-        <main className="knowledge-main">
+        <main className="knowledge-main" inert={listOpen}>
           <KnowledgeToolbar controller={controller} />
           <NoteMove
             open={moveTarget !== null}
@@ -262,14 +250,6 @@ export function KnowledgeApp() {
               </Button>
             </div>
           </KnowledgeDialog>
-          {treeMenu && !mobile && (
-            <TreeMenu
-              x={treeMenu.x}
-              y={treeMenu.y}
-              items={treeItems(treeMenu.target)}
-              onClose={() => setTreeMenu(null)}
-            />
-          )}
           {workbench.error && (
             <p role="status" className="knowledge-alert">
               {workbench.error}

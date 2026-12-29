@@ -370,3 +370,96 @@
     padding: var(--space-2);
   }
 }
+
+.ma-stock-detail.compact .ma-stock-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-1) var(--space-2);
+}
+.ma-stock-detail.compact .ma-stock-heading > div:first-child {
+  display: contents;
+}
+.ma-stock-detail.compact .ma-stock-heading p {
+  grid-column: 1/-1;
+  margin: 0;
+  font-size: var(--text-xs);
+}
+.ma-stock-detail.compact .ma-stock-heading strong {
+  grid-column: 1;
+  font-size: calc(var(--text-2xl)*1.24);
+  align-self: center;
+  margin: 0;
+}
+.ma-stock-detail.compact .ma-stock-heading em {
+  grid-area: 3/1;
+}
+.ma-stock-detail.compact .ma-stock-actions {
+  grid-area: 2/2/4/3;
+  width: auto;
+  gap: var(--space-1);
+}
+.ma-stock-detail.compact .ma-stock-actions .ui-choice {
+  max-width: min(33vw, 8rem);
+  padding-inline: var(--space-1);
+  box-shadow: none;
+  background: transparent;
+  border-color: transparent;
+}
+.ma-stock-detail.compact .ma-watch-stock {
+  width: var(--h-hit-target);
+  height: var(--h-hit-target);
+  padding: 0;
+}
+.ma-stock-detail.compact .ma-watch-stock svg {
+  width: var(--space-5);
+  height: var(--space-5);
+}
+.ma-stock-detail.compact .ma-stock-tabs {
+  flex-wrap: nowrap;
+  margin-top: var(--space-2);
+  padding-block: var(--space-2);
+}
+.ma-stock-detail.compact .ma-stock-tabs .ui-btn {
+  padding-inline: var(--space-2);
+}
+.ma-stock-detail.compact .ma-history-toolbar {
+  width: auto;
+  padding: 0;
+}
+.ma-stock-detail.compact .ma-history-toolbar .ui-choice {
+  width: auto;
+}
+.ma-stock-detail.compact .ma-detail-metrics {
+  border: 0;
+  margin: 0;
+  gap: var(--space-4);
+}
+.ma-stock-detail.compact .ma-detail-metrics dt {
+  font-size: var(--text-xs);
+}
+.ma-stock-detail.compact .ma-detail-metrics dd {
+  font-size: var(--text-sm);
+}
+.ma-stock-detail.compact .ma-candle-chart {
+  height: clamp(196px, 28dvh, 336px);
+}
+.ma-stock-detail.compact .ma-candle-readout {
+  font-size: var(--text-xs);
+}
+.ma-stock-detail.compact .ma-chart-slider {
+  margin: 0;
+}
+.ma-stock-detail.compact .ma-chart-slider input {
+  height: var(--h-hit-target);
+}
+.ma-stock-detail.compact .ma-data-stamp {
+  margin-block: var(--space-2);
+}
+@media (width < 360px) {
+  .ma-stock-detail.compact .ma-stock-heading strong {
+    font-size: var(--text-2xl);
+  }
+  .ma-stock-detail.compact .ma-stock-tabs nav svg {
+    display: none;
+  }
+}

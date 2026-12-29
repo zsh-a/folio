@@ -100,6 +100,11 @@
   width: var(--button-height);
   padding: 0;
 }
+/* Keep rem-based icons inside their pixel-sized controls at high text zoom. */
+.ui-btn svg.lucide {
+  max-width: var(--space-6);
+  max-height: var(--space-6);
+}
 .ui-btn:disabled {
   cursor: default;
   opacity: 0.46;
@@ -111,8 +116,13 @@
 .ui-btn-ghost:not(:hover, :active, [aria-pressed="true"], [aria-expanded="true"]) {
   color: var(--color-muted);
 }
-@media (pointer: coarse) {
-  .ui-btn:not(.ui-btn-sm) {
+@media (pointer: coarse), (width <= theme(--bp-md)) {
+  .ui-btn.ui-icon-btn,
+  .ui-action-menu > .ui-icon-btn {
+    min-width: var(--h-hit-target);
+    min-height: var(--h-hit-target);
+  }
+  .ui-btn.ui-icon-btn {
     --button-height: var(--h-hit-target);
   }
 }

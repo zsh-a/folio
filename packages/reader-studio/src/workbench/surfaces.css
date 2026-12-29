@@ -1,0 +1,247 @@
+/* Presentation follows the available workspace; reading geometry still uses the device
+   breakpoint, so rotating a tablet doesn't change the text under an open drawer. */
+.reader-studio:not([data-reader-layout="expanded"]) .reader-workspace {
+  grid-template-columns: minmax(0, 1fr);
+}
+.reader-studio:not([data-reader-layout="expanded"]) .reader-sidebar {
+  position: absolute;
+  width: 0;
+  border: 0;
+  box-shadow: none;
+}
+.reader-studio:not([data-reader-layout="expanded"]) .reader-pin-toc {
+  display: none;
+}
+
+.reader-progress-layer[data-presentation="inline"][open],
+.reader-progress-desktop {
+  display: contents;
+}
+.reader-library-layer[data-presentation="inline"][open] {
+  position: static;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+}
+.reader-library-layer[data-presentation="inline"] .reader-library-sheet {
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+  max-height: none;
+  height: 100%;
+}
+.reader-search-layer[data-presentation="inline"][open] {
+  position: absolute;
+  inset: calc(var(--h-topbar) + var(--space-2)) var(--space-3) auto auto;
+  z-index: var(--layer-menu);
+  padding: 0;
+  width: min(380px, calc(100% - var(--space-6)));
+  height: auto;
+  max-height: calc(100% - var(--h-topbar) - var(--space-5));
+  align-items: stretch;
+  overflow: visible;
+}
+.reader-search-layer[data-presentation="inline"] .reader-search-panel {
+  position: static;
+  width: 100%;
+  max-height: min(560px, calc(100dvh - var(--h-topbar) - var(--space-8)));
+}
+.reader-studio
+  .reader-modal-layer:is([data-presentation="drawer"], [data-presentation="sheet"])[open] {
+  --reader-modal-top: var(--modal-viewport-top, 0px);
+  position: fixed;
+  top: var(--reader-modal-top);
+  bottom: auto;
+  height: min(var(--modal-viewport-height, 100dvh), 100dvh - var(--reader-modal-top));
+  background: transparent;
+}
+.reader-studio .reader-modal-layer[data-presentation="drawer"][open] {
+  --reader-drawer-width: min(410px, 85vw);
+  align-items: stretch;
+  justify-content: flex-end;
+  padding: 0;
+}
+.reader-studio .reader-modal-layer[data-presentation="drawer"].reader-library-manager-layer {
+  --reader-drawer-width: min(620px, 85vw);
+}
+.reader-studio .reader-modal-layer[data-presentation="drawer"].reader-progress-layer {
+  --reader-drawer-width: min(560px, 85vw);
+}
+.reader-studio
+  .reader-modal-layer[data-presentation="drawer"]
+  > :is(section, form, .reader-install-card) {
+  position: static;
+  width: var(--reader-drawer-width);
+  height: 100%;
+  max-height: 100%;
+  margin: 0;
+  border-radius: 0;
+  border: 0;
+  border-inline-start: 1px solid var(--read-border);
+  background: var(--read-raised);
+  padding-top: max(var(--space-1), env(safe-area-inset-top));
+  padding-bottom: max(var(--space-2), env(safe-area-inset-bottom));
+  padding-inline-end: env(safe-area-inset-right);
+  box-shadow: var(--shadow-dialog);
+}
+.reader-studio .reader-modal-layer[data-presentation="drawer"] > .reader-note-sheet {
+  padding: var(--space-4);
+  gap: var(--space-3);
+}
+.reader-modal-layer[data-presentation="drawer"] .reader-note-sheet [data-slot="textarea-control"] {
+  display: flex;
+  flex: 1;
+  min-height: 6em;
+  background: var(--read-bg);
+}
+.reader-modal-layer[data-presentation="drawer"] .reader-note-sheet [data-slot="textarea"] {
+  flex: 1;
+  max-height: none;
+  resize: none;
+}
+.reader-studio .reader-modal-layer[data-presentation="drawer"] > .reader-progress-sheet {
+  padding-inline: var(--space-5);
+}
+.reader-studio .reader-modal-layer[data-presentation="sheet"][open] {
+  align-items: flex-end;
+  justify-content: center;
+  padding: max(var(--space-4), env(safe-area-inset-top)) 0 0;
+}
+.reader-studio
+  .reader-modal-layer[data-presentation="sheet"]
+  > :is(section, form, .reader-install-card) {
+  width: min(100%, 560px);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  max-height: 100%;
+  margin: 0;
+}
+.reader-studio .reader-modal-layer[data-presentation="sheet"] > .reader-search-panel {
+  position: static;
+  height: min(88dvh, 100%);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.reader-studio .reader-modal-layer[data-presentation="sheet"] .reader-library-manager {
+  width: min(100%, 720px);
+  height: min(92dvh, 100%);
+  background: var(--read-bg);
+}
+.reader-studio .reader-modal-layer[data-presentation="sheet"] .reader-note-sheet {
+  width: min(100%, 560px);
+  padding: var(--space-3) var(--space-4) max(var(--space-4), env(safe-area-inset-bottom));
+}
+
+.reader-modal-layer:is([data-presentation="drawer"], [data-presentation="sheet"])
+  :is(
+    .ui-resource-views > button,
+    .reader-settings-sheet .ui-btn,
+    .reader-quick-type .ui-choice,
+    .reader-quick-filter button,
+    .reader-search-panel-heading .ui-icon-btn
+  ) {
+  min-height: var(--h-hit-target);
+}
+.reader-modal-layer:is([data-presentation="drawer"], [data-presentation="sheet"])
+  .reader-mobile-sheet-heading {
+  padding: var(--space-2) var(--space-3);
+  min-height: var(--h-topbar);
+}
+.reader-modal-layer:is([data-presentation="drawer"], [data-presentation="sheet"])
+  .reader-quick-type
+  input[type="range"] {
+  min-height: var(--h-hit-target);
+}
+.reader-modal-layer:is([data-presentation="drawer"], [data-presentation="sheet"])
+  .reader-mobile-settings-scroll {
+  padding: var(--space-3) var(--space-4) max(var(--space-4), env(safe-area-inset-bottom));
+}
+.reader-modal-layer[data-presentation="drawer"]
+  .reader-mobile-sheet-heading:has(.reader-settings-tabs) {
+  gap: var(--space-2);
+}
+.reader-modal-layer[data-presentation="drawer"] .reader-mobile-sheet-heading .reader-settings-tabs {
+  margin-inline-start: auto;
+}
+.reader-modal-layer[data-presentation="drawer"] .reader-mobile-setting-group {
+  gap: var(--space-3);
+}
+.reader-modal-layer[data-presentation="drawer"]
+  .reader-mobile-setting-group
+  + .reader-mobile-setting-group {
+  border-top: 1px solid var(--read-border);
+  padding-block-start: var(--space-2);
+}
+.reader-modal-layer:is([data-presentation="drawer"], [data-presentation="sheet"])
+  .reader-mobile-setting-group
+  .ui-resource-views
+  button {
+  min-width: 0;
+}
+.reader-modal-layer[data-presentation="sheet"] .reader-mobile-settings-scroll,
+.reader-modal-layer[data-presentation="drawer"] .reader-mobile-settings-scroll {
+  scrollbar-gutter: auto;
+}
+.reader-modal-layer:is([data-presentation="drawer"], [data-presentation="sheet"])
+  :is(.reader-note-sheet button, .reader-library-full .rd-import) {
+  min-height: var(--h-hit-target);
+}
+.reader-note-sheet .reader-annotation-composer-footer {
+  flex-shrink: 0;
+}
+@media (pointer: coarse) {
+  .reader-studio .reader-selection-actions button,
+  .reader-studio .reader-mobile-nav button,
+  .reader-studio .reader-library-panel .ui-icon-btn {
+    min-width: var(--h-hit-target);
+    min-height: var(--h-hit-target);
+  }
+}
+/* Short drawers scroll as a whole. Keep management actions and list items reachable
+   when the software keyboard leaves too little height for a separate list. */
+.reader-library-manager {
+  container-type: size;
+}
+@container shelf (height < 490px) {
+  .reader-library-panel.reader-library-full {
+    padding-block: var(--space-2);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .reader-library-full .reader-library-list {
+    flex: none;
+    overflow: visible;
+  }
+  .reader-library-full .reader-shelf-options {
+    gap: var(--space-1);
+  }
+  .reader-library-full .reader-sidebar-heading {
+    position: sticky;
+    top: calc(-1 * var(--space-2));
+    z-index: var(--layer-menu);
+    background: var(--read-raised);
+    padding-block: var(--space-1);
+  }
+}
+@container shelf (height < 490px) and (width > 530px) {
+  .reader-library-full .reader-sidebar-heading .reader-library-resource-search {
+    order: 0;
+    width: 32%;
+  }
+}
+@media (height < 460px) {
+  .reader-modal-layer[data-presentation="drawer"]
+    .reader-mobile-setting-group
+    + .reader-mobile-setting-group {
+    border: 0;
+    padding-block-start: 0;
+  }
+  .reader-modal-layer[data-presentation="drawer"] .reader-mobile-settings-scroll {
+    padding-block: 0;
+  }
+  .reader-modal-layer[data-presentation="drawer"] .reader-mobile-sheet-heading {
+    padding-block: 0;
+  }
+  .reader-modal-layer[data-presentation="drawer"] .reader-preferences,
+  .reader-modal-layer[data-presentation="drawer"] .reader-quick-type {
+    gap: var(--space-1);
+  }
+}

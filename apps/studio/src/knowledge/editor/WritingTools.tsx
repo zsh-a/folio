@@ -1,4 +1,4 @@
-import { Button, IconButton, ResourceViews, Kbd } from "@folio/react";
+import { AdaptiveOverlay, Button, IconButton, ResourceViews, Kbd } from "@folio/react";
 import {
   CodeXml,
   Info,
@@ -7,7 +7,7 @@ import {
   SlidersHorizontal,
   TextCursorInput,
 } from "lucide-react";
-import { useId, useRef, useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import type { KnowledgeNote } from "@folio/knowledge-core/model";
 import { themeStore } from "../../theme/browser";
 import { useReadingSettings } from "./useReadingSettings";
@@ -43,16 +43,13 @@ export function WritingTools({
   onTemplate: (template: KnowledgeNote) => void;
   disabled: boolean;
 }) {
-  const menuId = useId();
-  const menuAnchor = `--writing-menu-${menuId.replaceAll(/[^a-zA-Z0-9]/g, "")}`;
   const trigger = useRef<HTMLButtonElement>(null);
-  const menu = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const appearance = useSyncExternalStore(themeStore.subscribe, themeStore.getSnapshot);
   const { settings, updateSettings, error } = useReadingSettings();
   const label = mobile && view === "read" ? "阅读设置" : "更多写作工具";
   function run(action: () => void) {
-    menu.current?.hidePopover();
+    setOpen(false);
     action();
   }
   return (
@@ -83,30 +80,16 @@ export function WritingTools({
           ref={trigger}
           aria-haspopup="dialog"
           aria-expanded={open}
-          popoverTarget={menuId}
-          style={{ anchorName: menuAnchor }}
+          onClick={() => setOpen(!open)}
         >
-          {view === "source" ? <CodeXml size={17} /> : <SlidersHorizontal size={16} />}
+          {view === "source" ? <CodeXml size={18} /> : <SlidersHorizontal size={18} />}
         </IconButton>
-        <div
-          ref={menu}
-          id={menuId}
-          popover="auto"
-          role="dialog"
-          aria-label="写作与阅读设置"
-          data-open={open}
-          className="ui-popover knowledge-tools-menu"
-          style={{ positionAnchor: menuAnchor }}
-          onToggle={(event) => {
-            if (event.currentTarget === event.target) setOpen(event.newState === "open");
-          }}
-          onKeyDown={(event) => {
-            if (event.key === "Escape") {
-              event.preventDefault();
-              event.stopPropagation();
-              run(() => trigger.current?.focus());
-            }
-          }}
+        <AdaptiveOverlay
+          title="写作与阅读设置"
+          anchorRef={trigger}
+          open={open}
+          onClose={() => setOpen(false)}
+          className="knowledge-tools-menu"
         >
           {mobile && (
             <Button variant="ghost" onClick={() => run(onOpenInfo)}>
@@ -239,7 +222,7 @@ export function WritingTools({
               </details>
             </>
           )}
-        </div>
+        </AdaptiveOverlay>
       </div>
     </div>
   );

@@ -4,6 +4,7 @@
 @import "./overview/styles.css";
 @import "./overview/assets.css";
 @import "./watchlists/styles.css";
+@import "./watchlists/compact.css";
 @import "./instrument/styles.css";
 @import "./responsive.css";
 @import "./overview/pulse.css";

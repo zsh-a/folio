@@ -259,7 +259,7 @@ dialog.studio-command-center::backdrop {
   font-size: var(--text-sm);
 }
 @media (pointer: coarse), (width <= 45em) {
-  .command-center-modes button,
+  .command-center-modes button.ui-btn,
   .home-command .studio-search-filter,
   .studio-command-center .studio-search-filter,
   .studio-command-center .studio-command-row {
@@ -278,8 +278,22 @@ dialog.studio-command-center::backdrop {
 }
 @media (width <= 40em) {
   dialog.studio-command-center {
-    margin-top: max(var(--space-2), env(safe-area-inset-top));
+    --command-top: max(var(--space-2), env(safe-area-inset-top));
+    --h-overlay-max: calc(
+      var(--modal-viewport-height, 100dvh) - var(--command-top) - var(--space-2) -
+        env(safe-area-inset-bottom)
+    );
+    margin-top: calc(var(--modal-viewport-top, 0px) + var(--command-top));
     max-width: calc(100vw - var(--space-4));
+  }
+  .studio-command-center .command-center-list {
+    max-height: min(60dvh, 520px);
+  }
+  .studio-command-center .command-center-row {
+    min-height: 48px;
+  }
+  .command-center-modes button.ui-btn {
+    padding-inline: var(--space-2);
   }
   .command-center-field {
     padding-inline-start: var(--space-4);

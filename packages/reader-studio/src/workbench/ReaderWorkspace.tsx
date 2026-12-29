@@ -113,24 +113,20 @@ export function ReaderWorkspace(props: {
             />
           </section>
         </ReaderSheet>
-        {!mobile && (
-          <aside className="reader-sidebar" aria-label="本地书库">
-            {sidebarOpen && (
-              <LibraryPanel onShelf={openShelf} runtime={props.runtime} onImport={props.onImport} />
-            )}
-          </aside>
-        )}
-        {mobile && (
+        <aside className="reader-sidebar" aria-label="本地书库">
           <ReaderSheet
             open={sidebarOpen}
+            desktopInline
             labelId="reader-library-title"
+            className="reader-mobile-sheet-layer reader-library-layer"
             onClose={() => reader.toggleSidebar()}
+            fallbackFocus={() => document.querySelector('.reader-toolbar [aria-label="打开书库"]')}
           >
             <section className="reader-mobile-sheet reader-library-sheet">
               <LibraryPanel onShelf={openShelf} runtime={props.runtime} onImport={props.onImport} />
             </section>
           </ReaderSheet>
-        )}
+        </aside>
         <main id="reader-content" ref={readerMainRef} className="reader-main" aria-label="阅读内容">
           {!readerUsesPagedText(active, settings) && (
             <>
@@ -147,18 +143,15 @@ export function ReaderWorkspace(props: {
               </button>
             </>
           )}
-          {mobile ? (
-            <ReaderSheet
-              open={searchOpen}
-              labelId="reader-search-title"
-              onClose={() => reader.setSearchOpen(false)}
-              className="reader-mobile-sheet-layer reader-search-layer"
-            >
-              <SearchPanel hits={searchHits} searchRef={props.searchRef} />
-            </ReaderSheet>
-          ) : (
-            searchOpen && <SearchPanel hits={searchHits} searchRef={props.searchRef} />
-          )}
+          <ReaderSheet
+            open={searchOpen}
+            desktopInline
+            labelId="reader-search-title"
+            onClose={() => reader.setSearchOpen(false)}
+            className="reader-mobile-sheet-layer reader-search-layer"
+          >
+            <SearchPanel hits={searchHits} searchRef={props.searchRef} />
+          </ReaderSheet>
           <ReaderToolbar
             onShelf={openShelf}
             libraryControlsRef={props.onLibraryControlsMount}

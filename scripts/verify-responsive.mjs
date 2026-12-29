@@ -142,6 +142,9 @@ await group("1. 320px reflow（WCAG 1.4.10，禁双向滚动）", async () => {
   // 单行工具栏的次要操作仍可达，面板在矮窗内独立滚动。
   const options = await openWorkspaceOptions(page);
   assert(await options.getByRole("radio", { name: "浅色", exact: true }).isVisible());
+  await options.evaluate((el) =>
+    Promise.allSettled(el.getAnimations().map((effect) => effect.finished)),
+  );
   const optionsBox = await options.boundingBox();
   assert(
     optionsBox &&
@@ -168,11 +171,11 @@ await group("1. 320px reflow（WCAG 1.4.10，禁双向滚动）", async () => {
   await page.keyboard.press("Escape");
   await page.locator("dialog.knowledge-switcher").waitFor({ state: "hidden" });
 
-  // 抽屉打开态（知识库侧栏 + 工作区面板）
+  // 窄屏笔记列表与工作区抽屉
   await page.getByRole("button", { name: "切换笔记列表", exact: true }).click();
-  await page.locator(".knowledge-app.show-sidebar").waitFor();
+  await page.locator(".knowledge-app[data-page=library]").waitFor();
   await settle(300);
-  await noHScroll("320×256 knowledge 抽屉打开");
+  await noHScroll("320×256 knowledge 列表打开");
   await page.getByRole("button", { name: "收起列表" }).click();
   await settle(300);
 
@@ -253,9 +256,11 @@ await group("2. 400% 缩放等效（320px + root 64px 核心功能可达）", as
 async function threeState(width) {
   const state = await page.evaluate(() => {
     const side = document.querySelector(".knowledge-sidebar");
+    const host = document.querySelector(".workspace-view");
     const menuButton = document.querySelector('[aria-label="切换笔记列表"]');
     const rail = document.querySelector(".knowledge-document > .knowledge-context");
     return {
+      available: host.clientWidth,
       sidebarPosition: getComputedStyle(side).position,
       sidebarOpacity: Number(getComputedStyle(side).opacity),
       menuDisplay: getComputedStyle(menuButton).display,
@@ -265,32 +270,32 @@ async function threeState(width) {
   });
   assert(state.menuDisplay !== "none", `${width}px: 统一侧栏入口应可见`);
   assert.equal(state.railDisplay, "none", `${width}px: 上下文默认按需展开`);
-  if (width <= BP_MD) {
+  if (state.available <= BP_MD) {
     assert.equal(
       await page.locator(".knowledge-sidebar").isVisible(),
       false,
       `${width}px: 笔记库关闭时不可见`,
     );
-    const library = page.locator(".knowledge-library-sheet");
+    const library = page.locator(".knowledge-sidebar");
     await page.getByRole("button", { name: "切换笔记列表", exact: true }).click();
     await library.waitFor();
     assert(
-      await library.evaluate((element) => element.matches(":modal")),
-      `${width}px: 笔记库使用原生模态抽屉`,
+      await page.locator(".knowledge-main").evaluate((element) => element.inert),
+      `${width}px: 列表页不能操作背后的编辑器`,
     );
     await page.keyboard.press("Escape");
     await library.waitFor({ state: "hidden" });
-    assert.equal(state.inert, true, `${width}px: 关闭的抽屉不参与键盘操作`);
+    assert.equal(state.inert, true, `${width}px: 隐藏的笔记列表不参与键盘操作`);
   } else {
     assert.notEqual(state.sidebarPosition, "absolute", `${width}px: 侧栏应常驻`);
     assert(state.sidebarOpacity > 0.9, `${width}px: 侧栏应可见（opacity=${state.sidebarOpacity}）`);
     assert.equal(state.inert, false, `${width}px: 桌面侧栏允许键盘操作`);
   }
-  if (width <= 720) {
+  if (state.available <= BP_MD) {
     await page.getByRole("button", { name: "更多写作工具", exact: true }).click();
     await page.getByRole("button", { name: "大纲、链接与属性", exact: true }).click();
   } else await page.getByRole("button", { name: "展开上下文栏", exact: true }).click();
-  if (width < BP_LG) {
+  if (state.available < BP_LG) {
     const info = page.getByRole("dialog", { name: "笔记信息", exact: true });
     await info.waitFor();
     assert(await info.evaluate((element) => element.matches(":modal")));
@@ -316,23 +321,24 @@ await group("3. 连续拉伸 320→1920→320（无溢出 + 三态正确切换�
     await threeState(width);
   }
 
-  // 抽屉语义：覆盖正文（overlay）而非挤开内容
+  // 列表占满工作区，返回时保留同一篇文档和筛选条件。
   await page.setViewportSize({ width: 520, height: 900 });
-  await settle(320);
-  const mainWidth = () =>
-    page.evaluate(() => document.querySelector(".knowledge-main").getBoundingClientRect().width);
-  const closed = await mainWidth();
-  await page.getByRole("button", { name: "切换笔记列表", exact: true }).click();
-  await page.locator(".knowledge-app.show-sidebar").waitFor();
-  await settle(320);
-  const drawer = page.locator(".knowledge-library-sheet");
-  assert(await drawer.evaluate((element) => element.matches(":modal")), "笔记库应在顶层覆盖正文");
-  assert(await drawer.locator(".knowledge-sidebar").isVisible(), "打开抽屉后笔记列表可见");
-  const open = await mainWidth();
-  assert(Math.abs(open - closed) <= 1, `抽屉应覆盖而非挤开正文：${closed} → ${open}`);
+  const main = page.locator(".knowledge-main");
+  const library = page.getByRole("complementary", { name: "知识库导航" });
+  const toggle = page.getByRole("button", { name: "切换笔记列表", exact: true });
+  await toggle.click();
+  await library.waitFor();
+  assert(!(await main.isVisible()));
+  assert(Math.abs((await library.boundingBox()).width - 520) <= 1);
+  const search = library.getByLabel("筛选笔记列表", { exact: true });
+  await search.fill("响应式");
   await page.getByRole("button", { name: "收起列表" }).click();
-  await settle(320);
-  assert.equal(await mainWidth(), open, "收起抽屉后正文宽度应还原");
+  await main.waitFor();
+  assert.equal(await page.getByLabel("笔记标题", { exact: true }).inputValue(), "响应式验证笔记");
+  await toggle.click();
+  assert.equal(await search.inputValue(), "响应式");
+  await search.fill("");
+  await page.getByRole("button", { name: "收起列表" }).click();
   await page.setViewportSize({ width: 1440, height: 1000 });
   await settle(320);
 });
@@ -627,9 +633,9 @@ await group("5. 矮窗（1440×480）全屏 sheet + 安全区 max() 兜底", asy
   await page.setViewportSize({ width: 320, height: 800 });
   await settle(350);
   await page.getByRole("button", { name: "切换笔记列表", exact: true }).click();
-  await page.locator(".knowledge-library-sheet .knowledge-sidebar").waitFor();
+  await page.locator(".knowledge-sidebar").waitFor();
   const safe = await page.evaluate(() => {
-    const side = document.querySelector(".knowledge-library-sheet .knowledge-sidebar");
+    const side = document.querySelector(".knowledge-sidebar");
     const toolbar = document.querySelector(".knowledge-toolbar");
     const px = (value) => Number.parseFloat(value);
     return {
@@ -647,7 +653,7 @@ await group("5. 矮窗（1440×480）全屏 sheet + 安全区 max() 兜底", asy
   );
   await noHScroll("320×800 安全区检查");
   await page.keyboard.press("Escape");
-  await page.locator(".knowledge-library-sheet").waitFor({ state: "hidden" });
+  await page.locator(".knowledge-sidebar").waitFor({ state: "hidden" });
 });
 
 /* ---------- 6. reduced-motion：形态过渡直达终端 ---------- */
@@ -688,7 +694,12 @@ await group("6. reduced-motion：形态过渡 duration ≤ 0.01ms 且直达终�
     drawer: document.querySelector("dialog.knowledge-context-drawer").open,
   }));
   assert.equal(state.rail, "none", "reduced-motion 跨 bp-lg 应直达终端（右栏收起）");
-  assert.equal(state.drawer, false, "桌面右栏偏好不应自动弹出窄屏模态抽屉");
+  assert.equal(state.drawer, true, "已打开的笔记信息应随窗口变窄切换为抽屉");
+  await openKnowledge();
+  assert(
+    !(await page.locator("dialog.knowledge-context-drawer").isVisible()),
+    "重新进入窄屏时桌面右栏偏好不应自动打开抽屉",
+  );
   await page.getByRole("button", { name: "展开上下文栏", exact: true }).click();
   const info = page.getByRole("dialog", { name: "笔记信息", exact: true });
   assert(await info.evaluate((el) => el.matches(":modal")), "按需打开笔记信息应显示模态抽屉");

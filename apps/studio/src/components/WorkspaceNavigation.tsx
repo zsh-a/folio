@@ -1,4 +1,9 @@
-import { WorkspaceNavigationProvider, useMediaQuery, useRunningApps } from "@folio/react";
+import {
+  AdaptiveRegion,
+  WorkspaceNavigationProvider,
+  useMediaQuery,
+  useRunningApps,
+} from "@folio/react";
 import { Link } from "@tanstack/react-router";
 import {
   Command,
@@ -76,7 +81,7 @@ export function WorkspaceNavigation({
   };
   const toggle = (source?: HTMLButtonElement, focus = true) => {
     const panel = surface.current;
-    if (!panel || document.querySelector("dialog[open]")) return;
+    if (!panel || document.querySelector("dialog:modal")) return;
     if (panel.matches(":popover-open")) return close(true);
     opener.current =
       source ??
@@ -110,7 +115,7 @@ export function WorkspaceNavigation({
         event.defaultPrevented ||
         event.isComposing ||
         event.repeat ||
-        document.querySelector("dialog[open]")
+        document.querySelector("dialog:modal")
       )
         return;
       if (event.altKey && !event.ctrlKey && !event.metaKey && event.code === "Backquote") {
@@ -330,7 +335,7 @@ export function WorkspaceNavigation({
             ))}
           </nav>
         </div>
-        <div className="workspace-view">{children}</div>
+        <AdaptiveRegion className="workspace-view">{children}</AdaptiveRegion>
         {showSide && notes && (
           <div className="workspace-side">
             <Suspense fallback={<span role="status">正在打开笔记…</span>}>

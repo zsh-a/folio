@@ -459,12 +459,13 @@ function readerElementScrollPosition(
   const pdfTools = target.closest(".reader-pdf-page")
     ? container.querySelector<HTMLElement>(".reader-pdf-tools")
     : null;
-  // Page jumps must clear the sticky PDF controls as well as the reading header.
+  // Page jumps clear sticky PDF controls; text jumps respect the same header
+  // inset as native anchor scrolling, even with the controls temporarily hidden.
   const topInset = pdfTools
     ? Math.max(0, Number.parseFloat(getComputedStyle(pdfTools).top) || 0) +
       pdfTools.offsetHeight +
       12
-    : 28;
+    : 28 + (Number.parseFloat(getComputedStyle(container).scrollPaddingTop) || 0);
   return {
     top: Math.min(
       maxTop,

@@ -1,5 +1,6 @@
 import { currentTxtChapter } from "./content/txtChapters";
 import {
+  useAdaptiveLayout,
   useRuntimeActivity,
   useNavigation,
   SharedContentInbox,
@@ -90,6 +91,7 @@ function parseReaderRouteSearch(value: string): ReaderRouteSearch {
 }
 
 export function App(props: { workspaceCollections?: boolean } = {}) {
+  const layout = useAdaptiveLayout();
   const navigation = useNavigation();
   const { runtime, error: runtimeError, recovery } = useReaderBoot();
   const hostServices = useOptionalRuntime();
@@ -151,10 +153,10 @@ export function App(props: { workspaceCollections?: boolean } = {}) {
       history.replaceState(history.state, "", url);
       return;
     }
-    if (window.matchMedia("(max-width: 860px)").matches && getReaderState().sidebarOpen) {
+    if (layout !== "expanded" && getReaderState().sidebarOpen) {
       reader.toggleSidebar();
     }
-  }, [status]);
+  }, [status, layout]);
 
   useEffect(() => {
     if (routeSearch.book === undefined) {
@@ -288,7 +290,7 @@ export function App(props: { workspaceCollections?: boolean } = {}) {
     const onKeyDown = (event: KeyboardEvent) => {
       if (
         event.defaultPrevented ||
-        document.querySelector("dialog[open], [popover]:popover-open") !== null
+        document.querySelector("dialog:modal, [popover]:popover-open") !== null
       )
         return;
       if ((event.metaKey || event.ctrlKey) && event.key.toLocaleLowerCase() === "f") {
@@ -647,6 +649,7 @@ export function App(props: { workspaceCollections?: boolean } = {}) {
         if (e.key === "Escape" && !e.defaultPrevented) setMobileChromeVisible(true);
       }}
       data-ui-overlay-host=""
+      data-reader-layout={layout}
       data-read-theme={settings.theme}
       className={`reader-studio ${readerUsesPagedText(active, settings) ? "reader-paged-session" : ""} ${mobileChromeVisible ? "mobile-chrome-visible" : "mobile-chrome-hidden"}`}
     >

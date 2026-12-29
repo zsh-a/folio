@@ -294,14 +294,14 @@
 .rd-cover-picker label:focus-within {
   outline: 2px solid currentColor;
 }
-@media (max-width: 860px) {
+@container shelf (width <= 860px) {
   .reader-library-panel.reader-library-full {
     padding: max(18px, env(safe-area-inset-top)) 18px max(10px, env(safe-area-inset-bottom));
     gap: 12px;
   }
   .reader-library-full .reader-sidebar-heading {
     flex-wrap: wrap;
-    gap: 4px;
+    gap: var(--space-2) var(--space-1);
   }
   .reader-library-full .reader-sidebar-heading .reader-library-resource-search {
     order: 5;
@@ -386,7 +386,7 @@
   }
 }
 
-@media (max-width: 365px) {
+@container shelf (width <= 365px) {
   .reader-library-full .reader-library-management button {
     padding-inline: var(--space-1);
   }

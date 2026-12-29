@@ -142,8 +142,19 @@ try {
   await installation.waitFor({ state: "hidden" });
 
   await button("切换笔记列表").click();
-  const library = page.getByRole("dialog", { name: "笔记库", exact: true });
-  await modalFocus(library);
+  const library = page.getByRole("complementary", { name: "知识库导航", exact: true });
+  await library.waitFor();
+  assert(await page.locator(".knowledge-main").evaluate((element) => element.inert));
+  assert(
+    await library.evaluate(
+      (element) =>
+        element.contains(document.activeElement) &&
+        !document.activeElement.matches("input, textarea"),
+    ),
+    "navigation takes focus without opening the keyboard",
+  );
+  const filter = library.getByLabel("筛选笔记列表", { exact: true });
+  await filter.focus();
   await fitsKeyboard(library, 420);
   await library
     .getByRole("button", { name: "笔记操作：移动端阅读与写作体验", exact: true })
@@ -155,6 +166,7 @@ try {
   assert.equal(await library.locator(".knowledge-result").count(), 1);
   await page.keyboard.press("Escape");
   await library.waitFor({ state: "hidden" });
+  assert.equal(await title.inputValue(), "移动端阅读与写作体验");
   assert(await button("切换笔记列表").evaluate((element) => element === document.activeElement));
 
   await button("更多写作工具").click();

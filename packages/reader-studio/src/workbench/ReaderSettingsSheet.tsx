@@ -1,4 +1,4 @@
-import { Button, IconButton, ChoiceSelect, ResourceViews } from "@folio/react";
+import { Button, IconButton, ChoiceSelect, ResourceViews, useAdaptiveLayout } from "@folio/react";
 import { useEffect, useState } from "react";
 import { Check, Minus, Plus, X } from "lucide-react";
 import type { ReaderSettings, ReaderTheme } from "../state/model";
@@ -23,6 +23,7 @@ export function ReaderSettingsSheet(props: {
   settings: ReaderSettings;
   onClose: () => void;
 }) {
+  const layout = useAdaptiveLayout();
   const bookId = useReader((state) => state.activeBookId);
   const pdfColor = useReader((state) =>
     bookId ? state.settings.books?.[bookId]?.pdfColor : undefined,
@@ -42,7 +43,7 @@ export function ReaderSettingsSheet(props: {
         onClick={(event) => event.stopPropagation()}
       >
         <div className="reader-mobile-sheet-heading ui-panel-heading">
-          <strong id="reader-mobile-settings-title" hidden={!fixed}>
+          <strong id="reader-mobile-settings-title" hidden={!fixed && layout !== "medium"}>
             阅读设置
           </strong>
           {!fixed && (

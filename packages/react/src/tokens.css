@@ -175,8 +175,10 @@
 
 @media (pointer: coarse), (width <= 45em) {
   :root {
-    --h-compact: 44px;
-    --h-control: 44px;
+    --text-sm: 14px;
+    --text-base: 16px;
+    --h-compact: 32px;
+    --h-control: 36px;
     --h-row: 44px;
     --h-toolbar: 52px;
     --h-topbar: 52px;

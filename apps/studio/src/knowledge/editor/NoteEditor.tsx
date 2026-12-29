@@ -31,8 +31,8 @@ import { useReadingSettings } from "./useReadingSettings";
 import {
   Button,
   IconButton,
-  Dialog,
-  useMediaQuery,
+  AdaptiveOverlay,
+  useAdaptiveLayout,
   useNavigation,
   useUpdateParticipant,
 } from "@folio/react";
@@ -104,7 +104,8 @@ export function NoteEditor({
   saveStatus?: ReactNode;
 }) {
   const navigation = useNavigation();
-  const mobile = useMediaQuery("(width <= 45em)");
+  const mobile = useAdaptiveLayout() === "compact";
+  const [tagEntry, setTagEntry] = useState<string | null>(null);
   const [contextView, setContextView] = useState<
     "outline" | "links" | "properties" | "attachments"
   >("outline");
@@ -225,6 +226,8 @@ export function NoteEditor({
   const properties = (
     <NoteProperties
       key={draft.id}
+      tagEntry={tagEntry}
+      onTagEntry={setTagEntry}
       notes={notes}
       controller={controller}
       onMove={() => {
@@ -389,7 +392,6 @@ export function NoteEditor({
             )}
           </div>
         )}
-        {/* 阅读态用 hidden 收起；类名用于把它接进编辑区的 flex 纵列。 */}
         {/* The hidden editor keeps the undo history for explicit attachment actions in reading view. */}
         <div className="knowledge-editor-source" hidden={view === "read"}>
           <MarkdownEditor
@@ -458,19 +460,17 @@ export function NoteEditor({
         )}
       </section>
       {narrow ? (
-        <Dialog
+        <AdaptiveOverlay
           open={contextOpen && !focusMode}
           onClose={() => onContextOpenChange(false)}
           title="笔记信息"
-          placement={mobile ? "sheet" : "drawer"}
           className="knowledge-context-drawer"
         >
           {contextOpen && !focusMode && context}
-        </Dialog>
+        </AdaptiveOverlay>
       ) : (
         contextOpen && !focusMode && context
       )}
-      {/* 右栏宽度手柄：贴在上下文栏左缘，宽度变量随拖拽写在本容器上。 */}
       <PanelResizer
         edge="left"
         variable="--w-context-override"

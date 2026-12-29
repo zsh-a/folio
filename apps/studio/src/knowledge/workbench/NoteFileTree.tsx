@@ -25,7 +25,8 @@ import {
   type TreeEditing,
   type NoteTreeRow,
 } from "./noteTreeModel";
-import { IconButton } from "@folio/react";
+import { IconButton, useAdaptiveLayout } from "@folio/react";
+import { excerpt } from "../discovery/preview";
 import { noteWhen } from "../editor/format";
 import { type KnowledgeNote } from "@folio/knowledge-core/model";
 import { notePath, parentPath, pathKey } from "@folio/knowledge-core/paths";
@@ -153,11 +154,12 @@ export function NoteFileTree({
     observer.observe(parent);
     return () => observer.disconnect();
   }, [virtual]);
+  const compact = useAdaptiveLayout() === "compact";
   const virtualizer = useVirtualizer({
     count: virtual ? rows.length : 0,
     getScrollElement: () =>
       element.current?.closest<HTMLElement>(".knowledge-note-list, .knowledge-move-picker") ?? null,
-    estimateSize: () => (matchMedia("(width <= 45em)").matches ? 52 : 44),
+    estimateSize: () => (compact ? 72 : 44),
     getItemKey: (index) => rows[index]!.key,
     overscan: 6,
     scrollMargin,
@@ -378,7 +380,14 @@ export function NoteFileTree({
           ) : (
             <FileText size={15} aria-hidden="true" />
           )}
-          <span>{title}</span>
+          <span className="kn-tree-copy">
+            <span>{title}</span>
+            {compact && (
+              <small>
+                {excerpt(note.body) || note.tags.map((tag) => "#" + tag).join(" ") || "暂无正文"}
+              </small>
+            )}
+          </span>
           <time aria-hidden="true" dateTime={new Date(note.updatedAt).toISOString()}>
             {noteWhen(note.updatedAt)}
           </time>

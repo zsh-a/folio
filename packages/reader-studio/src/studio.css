@@ -1,8 +1,9 @@
 @import "./workbench/preferences.css";
-@reference "@folio/react/tokens.css";
 @import "./library/desk.css";
 @import "./capture/notes.css";
 @import "./navigation/records.css";
+@import "./workbench/surfaces.css";
+@reference "@folio/react/tokens.css";
 
 .reader-studio .reader-scroll-text-flow .reader-prose[data-chapter-heading] {
   font-size: calc(var(--read-font-size, 20px) * 1.3);
@@ -245,7 +246,7 @@
     font: 500 var(--text-xs)/1.5 var(--font-sans);
     font-variant-numeric: tabular-nums;
   }
-  .reader-studio.mobile-chrome-hidden:not(:has(dialog[open], .reader-search-panel))
+  .reader-studio.mobile-chrome-hidden:not(:has(dialog:modal, .reader-search-panel))
     :is(.reader-toolbar, .reader-mobile-nav, .reader-welcome) {
     visibility: hidden;
     opacity: 0;
@@ -268,31 +269,35 @@
   .reader-mobile-chrome-reveal:hover {
     background: var(--color-hover);
   }
-  .reader-studio .reader-modal-layer[open]:has(.reader-settings-sheet) {
+  .reader-studio
+    .reader-modal-layer[data-presentation="popover"][open]:has(.reader-settings-sheet) {
     align-items: flex-start;
     justify-content: flex-end;
     padding: calc(var(--h-topbar) + var(--space-3)) var(--space-5) var(--space-3);
   }
-  .reader-modal-layer:has(.reader-settings-sheet, .reader-note-sheet)::backdrop {
+  .reader-modal-layer[data-presentation="popover"]:has(
+      .reader-settings-sheet,
+      .reader-note-sheet
+    )::backdrop {
     background: transparent;
   }
-  .reader-studio .reader-settings-sheet {
+  .reader-studio [data-presentation="popover"] > .reader-settings-sheet {
     width: 344px;
     max-height: 100%;
     border: 1px solid var(--read-border);
     box-shadow: var(--shadow-floating);
     border-radius: var(--radius-lg);
   }
-  .reader-studio .reader-modal-layer[open]:has(.reader-note-sheet) {
+  .reader-studio .reader-modal-layer[data-presentation="popover"][open]:has(.reader-note-sheet) {
     align-items: center;
   }
-  .reader-studio .reader-note-sheet {
+  .reader-studio [data-presentation="popover"] > .reader-note-sheet {
     width: min(408px, 100%);
     border-radius: var(--radius-lg);
     padding: var(--space-3) var(--space-4) var(--space-4);
     box-shadow: var(--shadow-floating);
   }
-  .reader-studio .reader-note-sheet[data-anchored] {
+  .reader-studio [data-presentation="popover"] > .reader-note-sheet[data-anchored] {
     position: absolute;
     margin: 0;
     left: clamp(var(--space-4), calc(var(--quote-x) - 204px), calc(100% - 424px));
@@ -327,5 +332,16 @@
 @media (prefers-reduced-motion: reduce) {
   .reader-studio * {
     transition: none;
+  }
+}
+@media (max-width: theme(--bp-reader-landscape)) {
+  .reader-studio .reader-reading-frame > .reader-mobile-nav:not(.is-search) {
+    grid-template-columns: var(--h-hit-target) var(--h-hit-target) minmax(0, 1fr) var(
+        --h-hit-target
+      ) var(--h-hit-target);
+    gap: var(--space-1);
+  }
+  .reader-studio .reader-reading-frame > .reader-mobile-nav[data-single]:not(.is-search) {
+    grid-template-columns: var(--h-hit-target) minmax(0, 1fr) var(--h-hit-target);
   }
 }

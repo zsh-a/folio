@@ -136,6 +136,53 @@ try {
       false,
     );
   }
+  const more = page.getByRole("button", { name: "更多自选操作" });
+  await more.waitFor();
+  const rows = page.locator(".ma-watch-rows");
+  assert.equal(await rows.getByRole("checkbox").count(), 0);
+  assert.equal(await rows.getByRole("button", { name: /移除自选|上移/ }).count(), 0);
+  assert((await rows.boundingBox()).y < 192, "The list must precede management tools on mobile");
+  await page.getByRole("button", { name: "添加证券" }).click();
+  await page.getByLabel("搜索证券", { exact: true }).fill("沪深");
+  await page
+    .getByRole("option", { name: /沪深300/ })
+    .first()
+    .click();
+  await page.getByRole("button", { name: "加入自选", exact: true }).click();
+  await page.keyboard.press("Escape");
+  await more.click();
+  await page.locator(".ma-watch-tools.ui-dialog-sheet[open]").waitFor();
+  await page.getByRole("button", { name: "对比证券" }).click();
+  const checks = rows.getByRole("checkbox");
+  assert.equal(await checks.count(), 2);
+  await checks.first().uncheck();
+  const batch = page.getByRole("group", { name: "对比操作" });
+  const bar = await batch.boundingBox();
+  assert(
+    bar.width + bar.x <= 320 && bar.y + bar.height <= 844,
+    "Batch actions stay within the viewport",
+  );
+  await page.setViewportSize({ width: 880, height: 844 });
+  await page.getByRole("button", { name: "保存对比组合", exact: true }).waitFor();
+  assert(!(await checks.first().isChecked()));
+  await page.setViewportSize({ width: 320, height: 844 });
+  await batch.waitFor();
+  assert(!(await checks.first().isChecked()), "Selection survives layout changes");
+  await page.getByRole("button", { name: "完成", exact: true }).click();
+  await more.click();
+  await page.getByRole("button", { name: "新建分组", exact: true }).click();
+  const draft = page.getByLabel("分组名称", { exact: true });
+  await draft.fill("观察组");
+  for (const [width, placement] of [
+    [880, "drawer"],
+    [1440, "popover"],
+    [320, "sheet"],
+  ]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.locator(".ma-group-dialog.ui-dialog-" + placement).waitFor();
+    assert.equal(await draft.inputValue(), "观察组");
+  }
+  await page.getByRole("button", { name: "取消", exact: true }).click();
   await page.screenshot({ path: `${shots}/market-mobile.png`, fullPage: true });
   await page.setViewportSize({ width: 1440, height: 1000 });
   assert.deepEqual(errors, []);

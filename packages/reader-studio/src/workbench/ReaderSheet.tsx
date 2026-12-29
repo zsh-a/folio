@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { cycleDialogFocus, useModalViewport } from "@folio/react";
+import { cycleDialogFocus, useAdaptiveLayout, useModalViewport } from "@folio/react";
 
 /**
  * Native top-layer modality: inert background, focus containment and restoration.
@@ -12,8 +12,12 @@ export function ReaderSheet(props: {
   onClose: () => void;
   labelId: string;
   className?: string;
+  desktopInline?: boolean;
+  keepMounted?: boolean;
   fallbackFocus?: () => HTMLElement | null;
 }) {
+  const layout = useAdaptiveLayout();
+  const inline = layout === "expanded" && props.desktopInline === true;
   const ref = useRef<HTMLDialogElement>(null);
   useModalViewport(ref, props.open);
   const triggerRef = useRef<HTMLElement | null>(null);
@@ -27,24 +31,44 @@ export function ReaderSheet(props: {
     triggerRef.current =
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setSettled(false);
-    dialog.showModal();
     return () => {
       dialog.close();
-      const trigger = triggerRef.current?.isConnected
+      const trigger = triggerRef.current?.getClientRects().length
         ? triggerRef.current
         : props.fallbackFocus?.();
       trigger?.focus({ preventScroll: true });
       // A removed book can still be connected during layout-effect cleanup.
       // Recheck after the DOM commit, without moving focus out of a new modal.
       queueMicrotask(() => {
-        if (dialog.open || triggerRef.current?.isConnected) return;
+        if (dialog.open || triggerRef.current?.getClientRects().length) return;
         const fallback = props.fallbackFocus?.();
-        const activeDialog = document.activeElement?.closest("dialog[open]");
+        const activeDialog = document.activeElement?.closest("dialog:modal");
         if (fallback?.isConnected && (!activeDialog || activeDialog.contains(fallback)))
           fallback.focus({ preventScroll: true });
       });
     };
   }, [props.open]);
+
+  // Keep the same editor, caret and scroll container while changing native modality.
+  useLayoutEffect(() => {
+    const dialog = ref.current;
+    if (!dialog || !props.open) return;
+    const present = () => {
+      const focused = dialog.ownerDocument.activeElement;
+      const resume = focused instanceof HTMLElement && dialog.contains(focused) ? focused : null;
+      if (dialog.open) dialog.close();
+      if (inline) dialog.show();
+      else dialog.showModal();
+      resume?.focus({ preventScroll: true });
+    };
+    // A nested rename or backup confirmation must stay on top during a resize.
+    const nested = dialog.querySelector("dialog:modal");
+    if (nested) {
+      nested.addEventListener("close", present, { once: true });
+      return () => nested.removeEventListener("close", present);
+    }
+    present();
+  }, [props.open, inline]);
 
   // 退出动效结束后卸载内容;transitionend 提前到达则提前卸载,计时兜底。
   useEffect(() => {
@@ -53,25 +77,35 @@ export function ReaderSheet(props: {
     return () => window.clearTimeout(timer);
   }, [props.open]);
 
-  const content = props.open ? props.children : settled ? null : frozenRef.current;
+  const content =
+    props.open || props.keepMounted ? props.children : settled || inline ? null : frozenRef.current;
   return (
     <dialog
       ref={ref}
       className={`reader-modal-layer ${props.className ?? "reader-mobile-sheet-layer"}`}
+      data-presentation={
+        inline
+          ? "inline"
+          : layout === "medium"
+            ? "drawer"
+            : layout === "compact"
+              ? "sheet"
+              : "popover"
+      }
       aria-labelledby={props.labelId}
       aria-hidden={!props.open}
       inert={!props.open}
       onTransitionEnd={(event) => {
         if (!props.open && event.target === event.currentTarget) setSettled(true);
       }}
-      onKeyDown={cycleDialogFocus}
+      onKeyDown={inline ? undefined : cycleDialogFocus}
       onCancel={(event) => {
         event.preventDefault();
         event.stopPropagation();
         props.onClose();
       }}
       onClick={(event) => {
-        if (event.target === event.currentTarget) props.onClose();
+        if (!inline && event.target === event.currentTarget) props.onClose();
       }}
     >
       {content}

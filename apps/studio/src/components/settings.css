@@ -254,10 +254,17 @@
 @media (width <= theme(--bp-sm)) {
   .ui-dialog.studio-settings {
     max-width: none;
-    --settings-gutter: var(--space-4);
+    --settings-gutter: clamp(16px, 5vw, 24px);
+    --h-overlay-max: calc(
+      var(--modal-viewport-height, 100dvh) - env(safe-area-inset-top) - var(--space-2)
+    );
+    bottom: max(
+      0px,
+      calc(100dvh - var(--modal-viewport-height, 100dvh) - var(--modal-viewport-top, 0px))
+    );
   }
   .studio-settings .ui-dialog-frame {
-    height: min(35rem, var(--h-overlay-max));
+    height: min(42rem, 84dvh, var(--h-overlay-max));
   }
   .studio-settings .ui-dialog-head {
     background: var(--color-surface);
@@ -268,6 +275,8 @@
   }
   .studio-settings .ui-dialog-title span:first-child {
     padding-inline-start: var(--settings-gutter);
+    color: var(--color-text);
+    font-size: var(--text-xl);
   }
   .settings-tabs {
     grid-template-columns: minmax(0, 1fr);
@@ -294,6 +303,12 @@
     min-width: var(--h-hit-target);
     padding: 0;
     font-size: var(--text-sm);
+  }
+  .settings-rail .settings-command {
+    position: absolute;
+    top: var(--space-1);
+    right: calc(var(--h-hit-target) + var(--space-3));
+    margin: 0;
   }
   .settings-rail [role="tab"] {
     flex: 1;

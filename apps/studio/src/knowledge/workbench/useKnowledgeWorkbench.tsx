@@ -1,5 +1,5 @@
 import {
-  useMediaQuery,
+  useAdaptiveLayout,
   useRuntime,
   useRuntimeActivity,
   useUpdateParticipant,
@@ -44,8 +44,9 @@ import { useLibrary } from "./useLibrary";
 import { EditorSessions } from "../editor/editorSessions";
 import { resolveNoteLink, splitNoteTarget } from "@folio/knowledge-core/markdownAnalysis";
 import { useRelations } from "../relations/useRelations";
+import { useAdaptiveWorkbench } from "./useAdaptiveWorkbench";
 import { useWorkbench } from "./useWorkbench";
-import { openNote, revealFolder, setContext, setSidebar, toggleFavorite } from "./workbench";
+import { openNote, revealFolder, setSidebar, toggleFavorite } from "./workbench";
 import { knowledgePaletteActions } from "./knowledgePalette";
 import { type TreeDrag, type TreeTarget } from "./NoteFileTree";
 import { type TreeMenuItem } from "./TreeMenu";
@@ -55,7 +56,7 @@ import { type MoveTarget } from "./NoteMove";
 export function useKnowledgeWorkbench() {
   const services = useRuntime(),
     active = useRuntimeActivity(),
-    mobile = useMediaQuery("(width <= 45em)"),
+    layout = useAdaptiveLayout(),
     navigate = useNavigate();
   const store = useMemo(() => workspaceServices(services).knowledge, [services]);
   const state = useSyncExternalStore(store.subscribe, store.getSnapshot);
@@ -72,10 +73,6 @@ export function useKnowledgeWorkbench() {
   const [panel, setPanel] = useState<"sync" | "history" | "trash" | "restore" | "conflicts" | null>(
     null,
   );
-  // 移动端抽屉覆盖层（show-sidebar）与桌面侧栏形态（workbench.sidebar）正交：
-  // 抽屉只在 ≤bp-md 生效，形态只在 >bp-md 生效，互不干扰。
-  const [drawer, setDrawer] = useState(false);
-  const sidebarToggle = useRef<HTMLButtonElement>(null);
   // 专注模式：外壳持有，命令面板与 Esc 才能开关；渲染成 data-focus-mode 供样式收起 chrome。
   const [focusMode, setFocusMode] = useState(false);
   const credential = useCredential(knowledgeCredentialId(state.sync.target));
@@ -108,7 +105,6 @@ export function useKnowledgeWorkbench() {
     input = useRef<HTMLInputElement>(null),
     search = useRef<HTMLInputElement>(null);
   const [toolbarSlot, setToolbarSlot] = useState<HTMLDivElement | null>(null);
-  const sidebarElement = useRef<HTMLElement>(null);
   // Focus a real input during storage and route changes, including the first IME composition.
   const [creation, setCreation] = useState<{
     title: string;
@@ -183,23 +179,26 @@ export function useKnowledgeWorkbench() {
   }, [creation, creating, note?.id]);
 
   const workbench = useWorkbench(ready ? note?.id : undefined);
-  // 侧栏形态随 workbench 持久化，刷新后保持；rail/hidden 都是桌面收起态。
   const sidebar = workbench.state.sidebar;
-  // A modal covers the page: never restore it from the desktop panel preference.
-  const contextDrawer = useMediaQuery("(width < 68.75em)");
-  const [infoOpen, setInfoOpen] = useState(false);
-  useLayoutEffect(() => setInfoOpen(false), [contextDrawer, note?.id]);
-  const contextOpen =
-    !focusMode && (contextDrawer ? infoOpen : workbench.state.context === "expanded");
-  function setContextOpen(open: boolean) {
-    if (open) setFocusMode(false);
-    if (contextDrawer) setInfoOpen(open);
-    else workbench.setState((current) => setContext(current, open ? "expanded" : "hidden"));
-  }
-  const toggleContext = () => setContextOpen(!contextOpen);
+  const adaptive = useAdaptiveWorkbench({
+    layout,
+    workbench,
+    noteId: note?.id,
+    selectedId,
+    focusMode,
+    creating: !!creating,
+    home: atHome,
+    ready,
+    active,
+  });
+  const { mobile, listOpen, setListOpen, contextOpen, setContextOpen } = adaptive;
+  const toggleContext = () => {
+    setFocusMode(false);
+    setContextOpen(!contextOpen);
+  };
   useLayoutEffect(() => {
-    if (focusMode) setDrawer(false);
-  }, [focusMode]);
+    if (focusMode || request === "new") setListOpen(false);
+  }, [focusMode, request, setListOpen]);
   useLayoutEffect(() => {
     if (active && note && content.current)
       content.current.scrollTop = scrollPositions.current.get(note.id) ?? 0;
@@ -241,7 +240,7 @@ export function useKnowledgeWorkbench() {
           event.preventDefault();
           event.stopPropagation();
           setFocusMode(false);
-          if (mobile) setDrawer((open) => !open);
+          if (mobile) setListOpen(!listOpen);
           else
             workbench.setState((current) =>
               setSidebar(current, current.sidebar === "expanded" ? "hidden" : "expanded"),
@@ -251,7 +250,7 @@ export function useKnowledgeWorkbench() {
         if (
           event.key === "Escape" &&
           mobile &&
-          drawer &&
+          listOpen &&
           !treeEdit &&
           !treeMenu &&
           !document.querySelector("dialog[open], [popover]:popover-open")
@@ -264,8 +263,7 @@ export function useKnowledgeWorkbench() {
             return;
           event.preventDefault();
           event.stopPropagation();
-          setDrawer(false);
-          sidebarToggle.current?.focus();
+          setListOpen(false);
           return;
         }
         // Esc 退出专注模式；浮层/对话框/⋯ 菜单在前时让它们先收（本监听在捕获阶段）。
@@ -299,7 +297,7 @@ export function useKnowledgeWorkbench() {
     };
     window.addEventListener("keydown", key, { capture: true });
     return () => window.removeEventListener("keydown", key, { capture: true });
-  }, [active, ready, focusMode, mobile, drawer, treeEdit, treeMenu, embedded]);
+  }, [active, ready, focusMode, mobile, listOpen, setListOpen, treeEdit, treeMenu, embedded]);
   const relations = useRelations(state.notes);
   const library = useLibrary(notes, state.notes, workbench.state);
   const { query, collection, setQuery, setView, setTag } = library;
@@ -325,7 +323,7 @@ export function useKnowledgeWorkbench() {
     if (open) workbench.setState((current) => openNote(current, id));
     setAtHome(false);
     await navigate({ to: KNOWLEDGE_PATH, search: { note: id } });
-    setDrawer(false);
+    setListOpen(false);
     setConfirmDelete(null);
   };
   const flushEditor = useCallback(async () => {
@@ -488,7 +486,7 @@ export function useKnowledgeWorkbench() {
     library.clearFilters();
   };
   const create = async (title = "", folder = "") => {
-    setDrawer(false);
+    setListOpen(false);
     setCreation({ title });
     try {
       const id = await actions.create(collection || null, title, folder);
@@ -590,7 +588,7 @@ export function useKnowledgeWorkbench() {
   const locked = !!note && state.conflicts.some((c) => c.kind === "note" && c.key === note.id);
   const favorite = !!note && workbench.state.favorites.includes(note.id);
   async function showHome() {
-    setDrawer(false);
+    setListOpen(false);
     setFocusMode(false);
     setAtHome(true);
     await navigate({ to: KNOWLEDGE_PATH, search: {} });
@@ -615,13 +613,17 @@ export function useKnowledgeWorkbench() {
     run,
     create,
     openDaily,
-    editTitle: () => editor.current?.editTitle(),
+    editTitle: () => {
+      setListOpen(false);
+      editor.current?.editTitle();
+    },
     flushEditor,
     exportNote,
     importResearch,
     exportAll,
     openPanel: setPanel,
-    closeDrawer: () => setDrawer(false),
+    closeDrawer: () => setListOpen(false),
+    toggleList: mobile ? () => setListOpen(!listOpen) : undefined,
     moveNote: (id) => setMoveTarget({ noteId: id }),
     confirmDelete: setConfirmDelete,
     importMarkdown: () => input.current?.click(),
@@ -633,7 +635,7 @@ export function useKnowledgeWorkbench() {
     setDraftStatus,
     services,
     active,
-    mobile,
+    ...adaptive,
     navigate,
     store,
     state,
@@ -649,13 +651,7 @@ export function useKnowledgeWorkbench() {
     openHome,
     panel,
     setPanel,
-    drawer,
-    setDrawer,
-    sidebarToggle,
     focusMode,
-    contextOpen,
-    contextDrawer,
-    setContextOpen,
     toggleContext,
     setFocusMode,
     token,
@@ -688,7 +684,6 @@ export function useKnowledgeWorkbench() {
     search,
     toolbarSlot,
     setToolbarSlot,
-    sidebarElement,
     content,
     scrollPositions,
     showHome,

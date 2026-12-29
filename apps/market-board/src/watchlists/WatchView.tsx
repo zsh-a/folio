@@ -4,10 +4,19 @@ import type {
   QuoteSnapshot,
   MarketWatchlistGroup,
 } from "@folio/market-data";
-import { Button, Dialog, Input, EmptyState } from "@folio/react";
-import { ListFilter, Pencil, Plus, Trash2, Search } from "lucide-react";
-import { useLayoutEffect, useRef, useState } from "react";
+import {
+  AdaptiveOverlay,
+  Button,
+  IconButton,
+  Input,
+  EmptyState,
+  ResourceSearch,
+  useAdaptiveLayout,
+} from "@folio/react";
+import { ListFilter, Pencil, Plus, Trash2, Search, Ellipsis, ChevronDown } from "lucide-react";
+import { type ReactNode, type RefObject, useLayoutEffect, useRef, useState } from "react";
 import { DataStamp } from "../components/DataStamp";
+import { WatchTools, type WatchMode, type WatchPanel } from "./WatchTools";
 import { WatchRows } from "./WatchRows";
 import type { WatchModel } from "./useMarketWatchlists";
 
@@ -17,15 +26,18 @@ type Panel =
 function GroupPanel({
   model,
   initial,
+  anchor,
   close,
 }: {
   model: WatchModel;
   initial: "manage" | "create";
+  anchor: RefObject<HTMLButtonElement | null>;
   close: () => void;
 }) {
   const [panel, setPanel] = useState<Panel>({ kind: initial });
   const [value, setValue] = useState("");
   const input = useRef<HTMLInputElement>(null);
+
   const cancel = useRef<HTMLButtonElement>(null);
   const groups = model.watchlists.groups;
   const key = value.trim().normalize("NFKC").toLowerCase();
@@ -46,12 +58,15 @@ function GroupPanel({
   };
   const back = () => (panel.kind === initial ? close() : edit({ kind: "manage" }));
   return (
-    <Dialog
+    <AdaptiveOverlay
       key={panel.kind}
+      anchorRef={anchor}
       open
       title={title}
       onClose={back}
-      initialFocusRef={panel.kind === "delete" ? cancel : input}
+      {...(panel.kind === "manage"
+        ? {}
+        : { initialFocusRef: panel.kind === "delete" ? cancel : input })}
       className="ma-group-dialog"
     >
       {panel.kind === "manage" ? (
@@ -156,7 +171,7 @@ function GroupPanel({
           </div>
         </form>
       )}
-    </Dialog>
+    </AdaptiveOverlay>
   );
 }
 
@@ -166,59 +181,164 @@ export function WatchView({
   snapshot,
   openInstrument,
   onSearch,
+  onRefresh,
+  refreshing,
+  onSource,
+  demoAction,
 }: {
   model: WatchModel;
   allQuotes: readonly QuoteSnapshot[];
   snapshot: MarketAtlasSnapshot | null;
   openInstrument: (instrument: MarketInstrument) => void;
   onSearch: () => void;
+  onRefresh: (() => void) | null;
+  refreshing: boolean;
+  onSource: () => void;
+  demoAction: ReactNode;
 }) {
   const { watchlists, activeGroup, toggleWatch, moveWatch, selectGroup } = model;
-  const [panel, setPanel] = useState<"manage" | "create" | null>(null);
+  const compact = useAdaptiveLayout() === "compact";
+  const [panel, setPanel] = useState<WatchPanel>(null);
+  const [mode, setMode] = useState<WatchMode>("browse");
+  const [sort, setSort] = useState("manual");
+  const [filter, setFilter] = useState("");
+  const [finding, setFinding] = useState(false);
+  const search = useRef<HTMLInputElement>(null);
+  const more = useRef<HTMLButtonElement>(null);
+  const groupButton = useRef<HTMLButtonElement>(null);
+  const createButton = useRef<HTMLButtonElement>(null);
+  const manageButton = useRef<HTMLButtonElement>(null);
+  const editing = compact && mode === "edit";
+  useLayoutEffect(() => {
+    if (finding) search.current?.focus();
+  }, [finding]);
   const selectedTab = useRef<HTMLButtonElement>(null);
   useLayoutEffect(() => {
     selectedTab.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    setFilter("");
+    setFinding(false);
+    setMode("browse");
+    setSort("manual");
   }, [activeGroup.id]);
   const watched = activeGroup.instrumentIds.flatMap((id) => {
     const quote = allQuotes.find((q) => q.instrument.id === id);
     return quote ? [quote] : [];
   });
   return (
-    <section>
-      <div className="ma-watchlist-groups">
-        <nav aria-label="自选分组">
-          {watchlists.groups.map((group) => (
-            <Button
-              key={group.id}
-              ref={group.id === activeGroup.id ? selectedTab : undefined}
-              variant="ghost"
-              aria-pressed={group.id === activeGroup.id}
-              onClick={() => selectGroup(group.id)}
-            >
-              {group.name}
-              <small>{group.instrumentIds.length}</small>
-            </Button>
-          ))}
-        </nav>
-        <div className="ma-group-tools">
-          <Button size="sm" variant="ghost" onClick={() => setPanel("manage")}>
-            <ListFilter size={16} />
-            管理分组
+    <section className="ma-watch" data-mode={compact ? mode : "desktop"}>
+      {compact ? (
+        <div className="ma-watch-title">
+          <Button
+            variant="ghost"
+            className="ma-switch-group"
+            ref={groupButton}
+            aria-label={"切换自选分组：" + activeGroup.name}
+            onClick={() => setPanel("groups")}
+          >
+            <span>{activeGroup.name}</span>
+            <ChevronDown size={16} />
           </Button>
-          <Button size="sm" variant="ghost" onClick={() => setPanel("create")}>
-            <Plus size={16} />
-            新建分组
-          </Button>
-          {!!activeGroup.instrumentIds.length && (
-            <Button variant="primary" onClick={onSearch}>
-              <Search size={16} />
-              搜索证券
+          {demoAction}
+          {mode !== "browse" ? (
+            <Button variant="ghost" onClick={() => setMode("browse")}>
+              完成
             </Button>
+          ) : (
+            <>
+              <IconButton label="添加证券" onClick={onSearch}>
+                <Plus size={21} />
+              </IconButton>
+              <IconButton label="更多自选操作" ref={more} onClick={() => setPanel("more")}>
+                <Ellipsis size={20} />
+              </IconButton>
+            </>
           )}
         </div>
-      </div>
-      {panel && <GroupPanel initial={panel} model={model} close={() => setPanel(null)} />}
+      ) : (
+        <div className="ma-watchlist-groups">
+          <nav aria-label="自选分组">
+            {watchlists.groups.map((group) => (
+              <Button
+                key={group.id}
+                ref={group.id === activeGroup.id ? selectedTab : undefined}
+                variant="ghost"
+                aria-pressed={group.id === activeGroup.id}
+                onClick={() => selectGroup(group.id)}
+              >
+                {group.name}
+                <small>{group.instrumentIds.length}</small>
+              </Button>
+            ))}
+          </nav>
+          <div className="ma-group-tools">
+            <Button ref={manageButton} size="sm" variant="ghost" onClick={() => setPanel("manage")}>
+              <ListFilter size={16} />
+              管理分组
+            </Button>
+            <Button ref={createButton} size="sm" variant="ghost" onClick={() => setPanel("create")}>
+              <Plus size={16} />
+              新建分组
+            </Button>
+            {!!activeGroup.instrumentIds.length && (
+              <Button variant="primary" onClick={onSearch}>
+                <Search size={16} />
+                搜索证券
+              </Button>
+            )}
+          </div>
+        </div>
+      )}
+      {(panel === "more" || panel === "groups") && (
+        <WatchTools
+          panel={panel}
+          setPanel={setPanel}
+          anchor={panel === "more" ? more : groupButton}
+          model={model}
+          count={watched.length}
+          sort={sort}
+          onSort={setSort}
+          onSearch={() => setFinding(true)}
+          onMode={setMode}
+          onRefresh={onRefresh}
+          onSource={onSource}
+          refreshing={refreshing}
+        />
+      )}
+      {(panel === "manage" || panel === "create") && (
+        <GroupPanel
+          initial={panel}
+          anchor={panel === "create" ? createButton : manageButton}
+          model={model}
+          close={() => setPanel(null)}
+        />
+      )}
+      {compact && !editing && (finding || filter) && (
+        <div className="ma-watch-find">
+          <ResourceSearch
+            ref={search}
+            aria-label="查找组内证券"
+            placeholder="名称或代码"
+            value={filter}
+            onValueChange={setFilter}
+          />
+          <Button
+            variant="ghost"
+            onClick={() => {
+              setFinding(false);
+              setFilter("");
+            }}
+          >
+            取消
+          </Button>
+        </div>
+      )}
       <WatchRows
+        compact={compact}
+        mode={mode}
+        sort={editing ? "manual" : sort}
+        onSort={setSort}
+        filter={editing ? "" : filter}
+        onFilter={setFilter}
         quotes={watched}
         group={activeGroup.id}
         key={activeGroup.id}
@@ -239,8 +359,10 @@ export function WatchView({
       )}
       {activeGroup.instrumentIds.length > watched.length && (
         <p className="ma-caption">
-          {activeGroup.instrumentIds.length - watched.length}{" "}
-          只证券尚未取得行情，可通过顶部搜索加载。
+          {activeGroup.instrumentIds.length - watched.length} 只证券尚未取得行情。
+          <Button variant="ghost" onClick={onSearch}>
+            搜索证券
+          </Button>
         </p>
       )}
       {snapshot && (

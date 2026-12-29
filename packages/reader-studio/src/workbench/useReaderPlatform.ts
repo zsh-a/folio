@@ -44,7 +44,7 @@ export function useReaderFullscreen(
     const onKeyDown = (event: KeyboardEvent) => {
       if (
         event.defaultPrevented ||
-        document.querySelector("dialog[open], [popover]:popover-open") !== null
+        document.querySelector("dialog:modal, [popover]:popover-open") !== null
       )
         return;
       if (event.key !== "Escape" || document.fullscreenElement !== targetRef.current) return;

@@ -1,3 +1,5 @@
+export { AdaptiveRegion, useAdaptiveLayout, type AdaptiveLayout } from "./AdaptiveLayout";
+export { AdaptiveOverlay } from "./AdaptiveOverlay";
 export type { RuntimeHost, RuntimeMetadata, RuntimeServices, RuntimeSession } from "@folio/core";
 export * from "./ui";
 export { Tabs, TabsList, TabsTrigger, TabsContent } from "./Tabs";

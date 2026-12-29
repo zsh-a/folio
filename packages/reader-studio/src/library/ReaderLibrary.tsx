@@ -21,6 +21,7 @@ import {
   ActionMenuItem,
   ContextMenu,
   ResourceSearch,
+  useAdaptiveLayout,
   type ContextMenuAction,
 } from "@folio/react";
 import { readerAcceptAttribute, type ReaderBook } from "@folio/reader-core";
@@ -52,6 +53,7 @@ export function LibraryPanel(props: {
   mode?: "quick" | "manage";
   onClose?: () => void;
 }) {
+  const layout = useAdaptiveLayout();
   const library = useReader((state) => state.library);
   const activeBookId = useReader((state) => state.activeBookId);
   const sidebarOpen = useReader((state) => state.sidebarOpen);
@@ -92,7 +94,7 @@ export function LibraryPanel(props: {
   const openBook = (id: string) => {
     reader.openBook(id);
     props.onClose?.();
-    if (sidebarOpen && window.matchMedia("(max-width: 860px)").matches) reader.toggleSidebar();
+    if (sidebarOpen && layout !== "expanded") reader.toggleSidebar();
   };
   const showBookDialog = (id: string, mode: BookDialogMode, trigger?: HTMLElement) => {
     trigger?.focus({ preventScroll: true });

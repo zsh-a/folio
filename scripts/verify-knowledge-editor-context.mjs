@@ -343,7 +343,7 @@ try {
   await mobile.goto(`${origin}/knowledge`);
   await mobile.getByRole("button", { name: "切换笔记列表", exact: true }).click();
   await mobile
-    .getByRole("dialog", { name: "笔记库", exact: true })
+    .getByRole("complementary", { name: "知识库导航", exact: true })
     .getByRole("button", { name: "新建笔记", exact: true })
     .click();
   const mobileBody = mobile.getByLabel("笔记正文", { exact: true });

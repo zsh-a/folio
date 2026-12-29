@@ -1,4 +1,3 @@
-@import "@folio/react/tokens.css";
 @import "./refinement.css";
 @import "./toolbar.css";
 @import "./mobile.css";
@@ -227,27 +226,6 @@
 }
 .knowledge-app[data-focus-mode="on"] .knowledge-toolbar .knowledge-app-identity {
   margin-right: auto;
-}
-@media (width <= theme(--bp-md)) {
-  .knowledge-toolbar {
-    padding-inline: var(--space-2);
-  }
-  .knowledge-toolbar .knowledge-tabs {
-    display: none;
-  }
-  .knowledge-toolbar .knowledge-app-identity {
-    flex: 1;
-    margin-inline: 0;
-  }
-  .knowledge-focus-action {
-    display: none;
-  }
-  .knowledge-sidebar {
-    width: min(320px, 90vw);
-  }
-  .knowledge-create {
-    display: inline-flex;
-  }
 }
 @media (pointer: coarse) {
   .knowledge-filter-row > button,

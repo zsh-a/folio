@@ -17,15 +17,17 @@ export function LibraryScope({ controller }: { controller: KnowledgeWorkbench })
   };
   return (
     <div className="kn-scope-navigation">
-      <Button
-        variant="ghost"
-        className="kn-daily"
-        disabled={busy}
-        onClick={() => void run(openDaily)}
-      >
-        <CalendarDays size={16} />
-        今日日记
-      </Button>
+      {!controller.mobile && (
+        <Button
+          variant="ghost"
+          className="kn-daily"
+          disabled={busy}
+          onClick={() => void run(openDaily)}
+        >
+          <CalendarDays size={16} />
+          今日日记
+        </Button>
+      )}
       <div
         role="group"
         aria-label="笔记范围"
@@ -66,8 +68,8 @@ export function LibraryScope({ controller }: { controller: KnowledgeWorkbench })
             tabIndex={view === id ? 0 : -1}
             onClick={() => setView(id)}
           >
-            <Icon size={16} />
-            {title}
+            {!controller.mobile && <Icon size={16} />}
+            {controller.mobile ? name : title}
             {count[id] > 0 && <span aria-hidden="true">{count[id].toLocaleString()}</span>}
           </Button>
         ))}

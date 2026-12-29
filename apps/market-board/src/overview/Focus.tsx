@@ -7,7 +7,14 @@ import {
   type MarketLandscapeSnapshot,
   type HistoryRange,
 } from "@folio/market-data";
-import { Button, Dialog, ResourceViews, IconButton } from "@folio/react";
+import {
+  Button,
+  Dialog,
+  ResourceViews,
+  IconButton,
+  ChoiceSelect,
+  useAdaptiveLayout,
+} from "@folio/react";
 import {
   ChevronLeft,
   Maximize2,
@@ -32,6 +39,10 @@ import { useQuoteTrends, type QuoteTrendResource } from "./useQuoteTrends";
 
 type Region = MarketRegion | "ALL";
 type Range = HistoryRange | "5D";
+const ranges = (["5D", "1M", "3M", "6M", "1Y", "3Y"] as const).map((id) => ({
+  id,
+  label: id === "1M" ? "20日" : id === "5D" ? "5日" : id,
+}));
 const regions = { ALL: "全部", CN: "A 股", HK: "港股", US: "美股", GLOBAL: "全球" };
 function useSeries(
   quote: QuoteSnapshot | undefined,
@@ -70,6 +81,7 @@ export function Focus({
   toggle: (id: string) => void;
   open: (i: MarketInstrument) => void;
 }) {
+  const compact = useAdaptiveLayout() === "compact";
   const [focus, setFocus] = useState(""),
     [compare, setCompare] = useState(""),
     [relative, setRelative] = useState(false),
@@ -232,17 +244,23 @@ export function Focus({
         </dl>
       </div>
       <div className="ma-between ma-chart-options">
-        <ResourceViews
-          label="走势区间"
-          className="ma-range"
-          views={(["5D", "1M", "3M", "6M", "1Y", "3Y"] as const).map((id) => ({
-            id,
-            label: id === "1M" ? "20日" : id === "5D" ? "5日" : id,
-          }))}
-          value={range}
-          onValueChange={setRange}
-        />
-        <div className="ma-chart-tools">
+        {compact ? (
+          <ChoiceSelect
+            label="走势区间"
+            value={range}
+            options={ranges.map(({ id, label }) => ({ value: id, label }))}
+            onValueChange={setRange}
+          />
+        ) : (
+          <ResourceViews
+            label="走势区间"
+            className="ma-range"
+            views={ranges}
+            value={range}
+            onValueChange={setRange}
+          />
+        )}
+        <div className="ma-chart-tools" data-compact={compact || undefined}>
           <ComparePicker quotes={quotes} current={q} other={other} onChange={setCompare} />
           {!other && (
             <IconButton

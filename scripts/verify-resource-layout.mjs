@@ -140,6 +140,9 @@ try {
   }
   for (const width of [320, 390, 812]) {
     await page.setViewportSize({ width, height: 844 });
+    await page
+      .locator(`.workspace-view[data-layout="${width <= 720 ? "compact" : "medium"}"]`)
+      .waitFor();
     await fits();
     if (width <= 720) {
       assert.equal(await page.locator(".knowledge-sidebar").evaluate((el) => el.inert), true);
@@ -156,6 +159,10 @@ try {
     } else await page.getByRole("button", { name: "展开上下文栏", exact: true }).click();
     await noteInfo().waitFor();
     assert(await noteInfo().evaluate((el) => el.matches(":modal")));
+    assert.equal(
+      await noteInfo().getAttribute("data-presentation"),
+      width <= 720 ? "sheet" : "drawer",
+    );
     await noteInfo()
       .getByRole("group", { name: "笔记信息视图" })
       .getByRole("button", { name: /^大纲/u })
@@ -219,12 +226,53 @@ try {
   const diagrams = page.getByRole("dialog", { name: "我的图表", exact: true });
   const drawingSearch = diagrams.getByLabel("搜索图表", { exact: true });
   await drawingSearch.fill("unmatched-diagram-fixture");
+  // Keep the same query, caret and field when switching native top-layer modes.
+  await drawingSearch.evaluate((input) => input.setSelectionRange(3, 7));
+  for (const [width, height, placement] of [
+    [1440, 900, "popover"],
+    [930, 744, "drawer"],
+    [390, 844, "sheet"],
+    [812, 375, "drawer"],
+    [1366, 768, "popover"],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.locator(`dialog.diagram-library[data-presentation="${placement}"]`).waitFor();
+    const bounds = await diagrams.boundingBox();
+    assert(
+      bounds.x >= 0 &&
+        bounds.y >= 0 &&
+        bounds.x + bounds.width <= width + 1 &&
+        bounds.y + bounds.height <= height + 1,
+    );
+    assert(
+      await diagrams.evaluate(
+        (el, mode) => el.matches(mode === "popover" ? ":popover-open" : ":modal"),
+        placement,
+      ),
+    );
+    assert.equal(await drawingSearch.inputValue(), "unmatched-diagram-fixture");
+    assert.deepEqual(
+      await drawingSearch.evaluate((el) => [
+        document.activeElement === el,
+        el.selectionStart,
+        el.selectionEnd,
+      ]),
+      [true, 3, 7],
+    );
+  }
   await diagrams
     .locator(".diagram-library-empty")
     .getByRole("button", { name: "清除搜索", exact: true })
     .click();
   assert.equal(await drawingSearch.inputValue(), "");
   assert(await drawingSearch.evaluate((el) => el === document.activeElement));
+  await page.keyboard.press("Escape");
+  await diagrams.waitFor({ state: "hidden" });
+  assert(
+    await page
+      .getByRole("button", { name: "我的图表", exact: true })
+      .evaluate((el) => el === document.activeElement),
+  );
   assert.deepEqual(errors, []);
   console.log(
     "PASS: compact resources, ranked search, recent order, scoped clearing, properties, narrow context drawers and Reader theme boundaries",

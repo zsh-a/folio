@@ -484,7 +484,7 @@ try {
   }
   await a.page.getByRole("button", { name: "切换笔记列表", exact: true }).click();
   await a.page
-    .getByRole("dialog", { name: "笔记库", exact: true })
+    .getByRole("complementary", { name: "知识库导航", exact: true })
     .getByRole("button", { name: "新建笔记", exact: true })
     .waitFor();
   await a.page.getByRole("button", { name: "收起列表", exact: true }).click();

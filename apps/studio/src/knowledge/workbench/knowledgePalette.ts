@@ -30,6 +30,7 @@ export interface KnowledgePaletteContext {
   exportAll: () => Promise<void>;
   openPanel: (panel: KnowledgePanel) => void;
   closeDrawer: () => void;
+  toggleList: (() => void) | undefined;
   moveNote: (noteId: string) => void;
   confirmDelete: (noteId: string) => void;
   importMarkdown: () => void;
@@ -172,6 +173,7 @@ export function knowledgePaletteActions(context: KnowledgePaletteContext): Palet
       label: "切换侧边栏",
       hint: "⌘B",
       run: async () => {
+        if (context.toggleList) return context.toggleList();
         setWorkbench((current) =>
           setSidebar(current, current.sidebar === "expanded" ? "hidden" : "expanded"),
         );

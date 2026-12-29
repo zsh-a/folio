@@ -12,7 +12,11 @@ import {
 } from "react";
 import { createLocator, locatorAtPercentage, type ReaderBook } from "@folio/reader-core";
 import { PdfReaderView } from "./PdfReaderView";
-import { ChapterRail, MobileReadingBar } from "../navigation/ReaderNavigation";
+import {
+  ChapterRail,
+  MobileReadingBar,
+  useReadingNavigation,
+} from "../navigation/ReaderNavigation";
 import { resolveReaderInternalLink, type ReaderInternalLinkTarget } from "../navigation/navigation";
 import {
   readerInternalLinkScrollPosition,
@@ -66,6 +70,7 @@ export function ReadingView(props: ReadingViewProps) {
 
 function ContinuousReadingView(props: ReadingViewProps) {
   const mobile = useReaderMobile();
+  const { docked } = useReadingNavigation();
   const settings = useReader((state) => state.settings);
   const activeSectionId = useReader((state) => state.activeSectionId);
   const navigationSequence = useReader((state) => state.navigationSequence);
@@ -134,7 +139,7 @@ function ContinuousReadingView(props: ReadingViewProps) {
     if (layoutCalibrationRef.current || !activeContent.ready) return;
     // Search and modal surfaces occlude the caret probes. Measuring through
     // them can replace a valid text anchor with a different paragraph/page.
-    if (getReaderState().searchOpen || document.querySelector("dialog[open]") !== null) return;
+    if (getReaderState().searchOpen || document.querySelector("dialog:modal") !== null) return;
     const container = containerRef.current;
     if (container === null || props.book.sections.length === 0) return;
     const percentage = readerScrollPercentage(container, settings.layout);
@@ -160,7 +165,7 @@ function ContinuousReadingView(props: ReadingViewProps) {
   }, [activeSectionId, props.book, settings.layout, activeContent.ready]);
   useEffect(() => {
     const capture = () => {
-      if (getReaderState().searchOpen || document.querySelector("dialog[open]") !== null) return;
+      if (getReaderState().searchOpen || document.querySelector("dialog:modal") !== null) return;
       // Rapid consecutive jumps must retain the requested destination, not
       // capture the previous DOM before its navigation frame has committed.
       if (
@@ -194,6 +199,8 @@ function ContinuousReadingView(props: ReadingViewProps) {
     const contentLoaded = () => {
       if (!userScrollRef.current) scheduleCalibration();
     };
+    const resize = new ResizeObserver(scheduleCalibration);
+    resize.observe(container, { box: "border-box" });
     container.addEventListener("folio-reader-content-ready", contentLoaded);
     window.addEventListener("resize", scheduleCalibration);
     window.addEventListener("folio-reader-fonts-ready", scheduleCalibration);
@@ -203,6 +210,7 @@ function ContinuousReadingView(props: ReadingViewProps) {
     return () => {
       cancelled = true;
       if (frame !== null) window.cancelAnimationFrame(frame);
+      resize.disconnect();
       container.removeEventListener("folio-reader-content-ready", contentLoaded);
       window.removeEventListener("resize", scheduleCalibration);
       window.removeEventListener("folio-reader-fonts-ready", scheduleCalibration);
@@ -393,7 +401,7 @@ function ContinuousReadingView(props: ReadingViewProps) {
   );
   return (
     <div
-      className={`reader-reading-frame reader-layout-scroll ${props.book.source.format === "txt" ? "reader-scroll-text-flow" : ""} reader-width-${settings.contentWidth} ${settings.tocPinned ? "reader-toc-pinned" : ""}`}
+      className={`reader-reading-frame reader-layout-scroll ${props.book.source.format === "txt" ? "reader-scroll-text-flow" : ""} reader-width-${settings.contentWidth} ${docked ? "reader-toc-pinned" : ""}`}
       style={
         {
           ...readerTypographyStyle(settings),
@@ -558,7 +566,7 @@ function ContinuousReadingView(props: ReadingViewProps) {
           <ReadingEnd book={props.book} />
         </div>
       </div>
-      {!mobile && settings.tocPinned && <ChapterRail book={props.book} />}
+      {docked && <ChapterRail book={props.book} />}
       <MobileReadingBar book={props.book} />
     </div>
   );

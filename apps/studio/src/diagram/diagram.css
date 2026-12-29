@@ -307,7 +307,7 @@
 }
 .diagram-library .diagram-list {
   overflow-y: auto;
-  flex: 1;
+  flex: 1 1 auto;
 }
 .diagram-index .diagram-list {
   border-top: 1px solid var(--color-border);

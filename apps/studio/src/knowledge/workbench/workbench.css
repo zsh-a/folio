@@ -3,9 +3,6 @@
  * 令牌与原语同 knowledge.css；hover 只做颜色/背景变化。
  */
 
-/* 断点桥接：@media 条件里的 theme(--bp-*) 需要本文件编译域内有 @theme。 */
-@import "@folio/react/tokens.css";
-
 /* ---------- 行内链接（实时预览控件） ---------- */
 
 /* quiet chip：label 文本 + 微底色/细边；hover 只做颜色与边框变化。 */
@@ -75,37 +72,17 @@
   position: relative;
 }
 
-/* 原生顶层浮窗：跟随触发器，并在窄屏内收住左右边界。 */
-.ui-popover.knowledge-tools-menu {
-  position: fixed;
-  inset: auto;
-  top: anchor(bottom);
-  --writing-menu-width: min(336px, calc(100vw - 2 * var(--space-3)));
-  right: clamp(
-    var(--space-3),
-    anchor(right),
-    calc(100vw - var(--writing-menu-width) - var(--space-3))
-  );
-  margin: var(--space-2) 0 0;
-  position-try-fallbacks: flip-block;
-  width: var(--writing-menu-width);
-  max-height: min(560px, calc(100dvh - var(--h-topbar) - var(--space-6)));
-  padding: var(--space-2);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-.knowledge-tools-menu:popover-open {
+.knowledge-tools-menu .ui-dialog-body {
   display: grid;
+  gap: var(--space-1);
 }
-
-.knowledge-tools-menu > .ui-btn,
+.knowledge-tools-menu .ui-dialog-body > .ui-btn,
 .knowledge-tools-list .ui-btn {
   justify-content: flex-start;
   width: 100%;
   min-height: var(--h-menu-row);
 }
-.knowledge-tools-menu > .ui-btn[aria-pressed="true"] {
+.knowledge-tools-menu .ui-dialog-body > .ui-btn[aria-pressed="true"] {
   color: var(--color-accent);
   background: var(--color-accent-dim);
 }
@@ -306,20 +283,11 @@
   }
 }
 
-/* 上下文栏 ≥--bp-lg 可在右侧展开；窄屏通过共享 Dialog 打开。 */
-@media (width < theme(--bp-lg)) {
-  .knowledge-document > .knowledge-context {
-    display: none;
-    opacity: 0;
-  }
+.knowledge-app[data-layout="expanded"][data-context="expanded"]
+  .knowledge-document
+  > .knowledge-panel-resize {
+  display: block;
 }
-
-@media (width >= theme(--bp-lg)) {
-  .knowledge-app[data-context="expanded"] .knowledge-document > .knowledge-panel-resize {
-    display: block;
-  }
-}
-
 /* ---------- 容器降级 ---------- */
 
 @container kb-doc (width < 560px) {

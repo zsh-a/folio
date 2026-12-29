@@ -151,7 +151,7 @@
   align-items: center;
   flex: none;
 }
-@media (width > theme(--bp-md)) {
+.knowledge-app:not([data-layout="compact"]) {
   .knowledge-document-bar::before,
   .knowledge-segmented::after {
     content: "";

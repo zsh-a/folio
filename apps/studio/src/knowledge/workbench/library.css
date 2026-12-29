@@ -103,32 +103,9 @@
 .knowledge-editor .knowledge-title {
   --color-focus: var(--color-border-strong);
 }
-@media (width > 45em) and (height >= 640px) {
-  .knowledge-app:not([data-focus-mode="on"]) .knowledge-editor {
+@media (height >= 640px) {
+  .knowledge-app:not([data-layout="compact"], [data-focus-mode="on"]) .knowledge-editor {
     padding-top: clamp(var(--space-8), 6dvh, 72px);
-  }
-}
-@media (width <= 45em) {
-  .knowledge-library-sheet :is(.kn-library-heading, .kn-search-row) .ui-btn,
-  .knowledge-library-sheet :is(.knowledge-filter-row, .knowledge-scope) > button,
-  .knowledge-library-sheet .knowledge-scope label {
-    min-width: var(--h-hit-target);
-    min-height: var(--h-hit-target);
-  }
-  .knowledge-library-sheet .knowledge-search {
-    height: var(--h-hit-target);
-  }
-  .knowledge-document .knowledge-editor-meta {
-    padding-block: 0 var(--space-1);
-    margin-bottom: var(--space-2);
-  }
-  .knowledge-toolbar > .knowledge-mobile-create {
-    color: var(--color-accent);
-  }
-}
-@media (width <= 380px) {
-  .knowledge-toolbar:has(.knowledge-document-bar) > .knowledge-mobile-create {
-    display: none;
   }
 }
 @media (height < 500px) {

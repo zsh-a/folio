@@ -20,6 +20,8 @@ import type { NoteDraft } from "./draft";
 
 export function NoteProperties({
   controller,
+  tagEntry,
+  onTagEntry,
   notes,
   collections,
   disabled,
@@ -27,6 +29,8 @@ export function NoteProperties({
   characters,
 }: {
   controller: NoteDraft;
+  tagEntry: string | null;
+  onTagEntry: (text: string | null) => void;
   notes: readonly KnowledgeNote[];
   collections: KnowledgeCollection[];
   disabled: boolean;
@@ -35,8 +39,8 @@ export function NoteProperties({
 }) {
   const draft = controller.getSnapshot().note;
   const change = controller.change;
-  const [tagDraft, setTagDraft] = useState("");
-  const [tagEditing, setTagEditing] = useState(false);
+  const tagDraft = tagEntry ?? "";
+  const tagEditing = tagEntry !== null;
   const tagInput = useRef<HTMLInputElement>(null);
   const [warning, setWarning] = useState("");
   const [removed, setRemoved] = useState<{ tag: string; index: number }>();
@@ -81,7 +85,7 @@ export function NoteProperties({
       setRemoved(undefined);
     }
     setWarning("");
-    setTagDraft("");
+    onTagEntry("");
     return true;
   }
   function remove(tag: string) {
@@ -159,7 +163,7 @@ export function NoteProperties({
               className="knowledge-tag-add"
               aria-label="添加标签"
               disabled={disabled}
-              onClick={() => setTagEditing(true)}
+              onClick={() => onTagEntry("")}
             >
               <Plus size={14} />
               {!draft.tags.length && "添加"}
@@ -183,7 +187,7 @@ export function NoteProperties({
               }}
               onChange={(event) => {
                 const value = event.target.value;
-                setTagDraft(value);
+                onTagEntry(value);
                 setWarning("");
                 if (!composing.current && /[,，]/u.test(value)) add(value);
               }}
@@ -196,9 +200,8 @@ export function NoteProperties({
                 } else if (event.key === "Escape") {
                   event.preventDefault();
                   event.stopPropagation();
-                  setTagDraft("");
                   setWarning("");
-                  setTagEditing(false);
+                  onTagEntry(null);
                 } else if (event.key === "Backspace" && !tagDraft && draft.tags.length) {
                   remove(draft.tags[draft.tags.length - 1]!);
                 }
@@ -209,7 +212,7 @@ export function NoteProperties({
                   event.relatedTarget.closest("[data-tag-choice]")
                 )
                   return;
-                if (add(tagDraft)) setTagEditing(false);
+                if (add(tagDraft)) onTagEntry(null);
               }}
             />
             <IconButton

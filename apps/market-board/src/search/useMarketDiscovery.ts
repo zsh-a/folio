@@ -118,6 +118,7 @@ export function useMarketDiscovery(
       const target = event.target as HTMLElement | null;
       if (event.key === "/" && target?.tagName !== "INPUT" && target?.tagName !== "TEXTAREA") {
         event.preventDefault();
+        setSearchOpen(true);
         searchRef.current?.focus();
       }
     };

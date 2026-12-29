@@ -399,8 +399,6 @@
     margin-inline: calc(-1 * var(--space-8));
   }
 }
-@import "./codeTools.css";
-@import "./tableEditing.css";
 
 .knowledge-editor:not([data-source]) .cm-line:not(.knowledge-live-code):has(> br:only-child) {
   line-height: 0.9;

@@ -1,4 +1,4 @@
-import { Button, IconButton } from "@folio/react";
+import { Button, IconButton, useAdaptiveLayout } from "@folio/react";
 import { NavigationContent } from "./NavigationContent";
 import { currentTxtChapter } from "../content/txtChapters";
 import {
@@ -9,6 +9,7 @@ import {
   Minimize2,
   Columns2,
   ScrollText,
+  NotebookPen,
 } from "lucide-react";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import type { ReaderAnnotation, ReaderBook } from "@folio/reader-core";
@@ -76,7 +77,7 @@ export function ReaderNavigationProvider(
     initialCollapsed(props.book),
   );
   const pinned = useReader((state) => state.settings.tocPinned ?? false);
-  const mobile = useReaderMobile();
+  const allowDocking = useAdaptiveLayout() === "expanded";
   useEffect(() => {
     setExcerpt(null);
     setPanel(defaultPanel);
@@ -85,8 +86,8 @@ export function ReaderNavigationProvider(
     setCollapsed(initialCollapsed(props.book));
   }, [props.book.id, props.book.toc, defaultPanel]);
   useEffect(() => {
-    if (pinned && !mobile) setOpen(false);
-  }, [pinned, mobile]);
+    if (pinned && allowDocking) setOpen(false);
+  }, [pinned, allowDocking]);
   const state: NavigationState = {
     excerpt,
     setExcerpt,
@@ -95,7 +96,7 @@ export function ReaderNavigationProvider(
     panel,
     setPanel,
     open,
-    docked: pinned && !mobile,
+    docked: pinned && allowDocking,
     query,
     setQuery,
     collapsed,
@@ -119,7 +120,7 @@ export function ReaderNavigationProvider(
             return expanded;
           });
       }
-      if (pinned && !mobile) {
+      if (pinned && allowDocking) {
         requestAnimationFrame(() =>
           document
             .querySelector<HTMLElement>(
@@ -313,6 +314,17 @@ export function MobileReadingBar(props: {
               <ChevronRight className="reader-icon" />
               {mobile && <span>下{stepUnit}</span>}
             </button>
+            {mobile && (
+              <button
+                type="button"
+                className="reader-mobile-nav-notes"
+                aria-label="打开本书笔记"
+                onClick={() => navigation.openPanel("notes")}
+              >
+                <NotebookPen className="reader-icon" />
+                <span>笔记</span>
+              </button>
+            )}
             {!mobile && (
               <div className="reader-navigation-end">
                 <ReaderHistoryBar />

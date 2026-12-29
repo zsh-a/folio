@@ -1,6 +1,8 @@
 /* Ordered application style entry; feature styles retain the original cascade. */
 @import "./workbench/layout.css";
 @import "./editor/editor.css";
+@import "./editor/codeTools.css";
+@import "./editor/tableEditing.css";
 @import "./workbench/citations.css";
 @import "./sync/panels.css";
 @import "./workbench/feedback.css";

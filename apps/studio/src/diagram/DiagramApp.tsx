@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import {
   AppToolbar,
   Button,
-  Drawer,
+  AdaptiveOverlay,
   IconButton,
   useRuntime,
   useRuntimeActivity,
@@ -188,7 +188,7 @@ export function DiagramApp() {
           if (file) void upload(file);
         }}
       />
-      <Drawer
+      <AdaptiveOverlay
         open={library}
         onClose={() => setLibrary(false)}
         title="我的图表"
@@ -202,7 +202,7 @@ export function DiagramApp() {
           onSelect={select}
           onCreate={() => void create()}
         />
-      </Drawer>
+      </AdaptiveOverlay>
       {error && (
         <div role="alert" className="diagram-alert">
           {error}

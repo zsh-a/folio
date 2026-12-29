@@ -5,6 +5,7 @@ import {
   Button,
   EmptyState,
   Spinner,
+  useAdaptiveLayout,
   useLocationSearch,
   useNavigation,
   useRuntimeActivity,
@@ -52,6 +53,7 @@ function Workspace({ demo, onDemo }: { demo: boolean; onDemo: () => void }) {
   const navigation = useNavigation(),
     params = new URLSearchParams(useLocationSearch());
   const view: MarketView = VIEWS.find((v) => v.id === params.get("view"))?.id ?? "overview";
+  const compactWatch = useAdaptiveLayout() === "compact" && view === "watchlist";
   const layer = view === "sectors" ? (params.get("layer") ?? "map") : "map";
   const needAtlas = view === "overview" || view === "watchlist";
   const needLand = view === "overview" || (view === "sectors" && layer !== "rotation");
@@ -150,6 +152,20 @@ function Workspace({ demo, onDemo }: { demo: boolean; onDemo: () => void }) {
     if (stockOpen) closeStock();
     onDemo();
   };
+  const demoAction = demo && (
+    <Button
+      className="ma-demo-action"
+      variant="ghost"
+      size="sm"
+      aria-label="退出演示"
+      title="示例行情，仅供体验。点击退出演示"
+      onClick={switchMode}
+    >
+      <FlaskConical size={14} aria-hidden="true" />
+      示例行情
+      <X size={13} />
+    </Button>
+  );
   const marketActivity = view === "overview" && landscape && (
     <div className="ma-overview-grid">
       <section>
@@ -187,6 +203,7 @@ function Workspace({ demo, onDemo }: { demo: boolean; onDemo: () => void }) {
           onValueChange={(next) => moveView(next)}
         />
         <MarketSearch
+          collapsed={compactWatch}
           macro={view === "macro"}
           discovery={discovery}
           onOpen={openInstrument}
@@ -194,21 +211,11 @@ function Workspace({ demo, onDemo }: { demo: boolean; onDemo: () => void }) {
           onSector={setSector}
           demo={demo}
         />
-        <div className="ma-header-actions ui-header-actions" hidden={view === "macro"}>
-          {demo && (
-            <Button
-              className="ma-demo-action"
-              variant="ghost"
-              size="sm"
-              aria-label="退出演示"
-              title="示例行情，仅供体验。点击退出演示"
-              onClick={switchMode}
-            >
-              <FlaskConical size={14} aria-hidden="true" />
-              示例行情
-              <X size={13} />
-            </Button>
-          )}
+        <div
+          className="ma-header-actions ui-header-actions"
+          hidden={view === "macro" || compactWatch}
+        >
+          {demoAction}
           <Button
             variant="ghost"
             className="ui-icon-btn"
@@ -339,11 +346,18 @@ function Workspace({ demo, onDemo }: { demo: boolean; onDemo: () => void }) {
         )}
         {view === "watchlist" && (
           <WatchView
+            demoAction={demoAction}
+            onSource={() => setSourceOpen(true)}
+            onRefresh={demo ? null : () => void refresh()}
+            refreshing={refreshing}
             model={lists}
             allQuotes={allQuotes}
             snapshot={snapshot}
             openInstrument={openInstrument}
-            onSearch={() => searchRef.current?.focus()}
+            onSearch={() => {
+              setSearchOpen(true);
+              searchRef.current?.focus();
+            }}
           />
         )}
       </main>
@@ -363,7 +377,10 @@ function Workspace({ demo, onDemo }: { demo: boolean; onDemo: () => void }) {
         model={lists}
         onSearch={() => {
           closeStock();
-          requestAnimationFrame(() => searchRef.current?.focus());
+          requestAnimationFrame(() => {
+            setSearchOpen(true);
+            searchRef.current?.focus();
+          });
         }}
       />
       <SourceSettings

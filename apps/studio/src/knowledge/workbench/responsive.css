@@ -1,26 +1,3 @@
-/* ---------- 小屏：列表抽屉 ---------- */
-
-@media (width <= theme(--bp-md)) {
-  /* 抽屉内的目录树保留触控高度。 */
-  .knowledge-file-note,
-  .knowledge-file-folder > summary {
-    min-height: var(--h-control-lg);
-  }
-  .knowledge-editor {
-    padding: var(--space-6) var(--space-5) 0;
-  }
-  .knowledge-editor-meta {
-    margin-bottom: var(--space-6);
-  }
-  .knowledge-body {
-    font-size: var(--text-lg);
-  }
-  .knowledge-panel {
-    margin: var(--space-3);
-    padding: var(--space-5);
-  }
-}
-
 /* ---------- 容器降级：主区 < 640px（随容器而非视口） ---------- */
 
 @container kb-main (width < 640px) {
