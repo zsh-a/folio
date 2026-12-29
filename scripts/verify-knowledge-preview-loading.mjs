@@ -24,20 +24,28 @@ try {
   await page.waitForFunction(() => !document.querySelector(".knowledge-attachment-status"));
   await setSource(page);
 
-  const reference = await page.evaluate(async () => {
+  const seeded = await page.evaluate(async () => {
     const source = await fetch("/src/knowledge/editor/markdownEditor.ts").then((r) => r.text());
     const url = source.match(/from "([^"]*\/@codemirror_view\.js[^"]*)"/u)[1];
     const { EditorView } = await import(url);
     const editor = EditorView.findFromDOM(document.querySelector('[aria-label="笔记正文"]'));
-    return editor.state.doc.toString().match(/attachment:[a-z\d-]+/u)[0];
+    const reference = editor.state.doc.toString().match(/attachment:[a-z\d-]+/u)[0];
+    const fixture = Array.from(
+      { length: 8 },
+      (_, index) =>
+        `## 第 ${index + 1} 张图\n\n![预览 ${index + 1}](${reference})\n\n` +
+        "图片之间的正文。\n\n".repeat(70),
+    ).join("\n\n");
+    // Seed the full document in one transaction. Chromium's contenteditable
+    // fill edits hundreds of lines outside CodeMirror's virtual viewport.
+    editor.dispatch({
+      changes: { from: 0, to: editor.state.doc.length, insert: fixture },
+      selection: { anchor: 0 },
+      scrollIntoView: true,
+    });
+    return editor.state.doc.toString() === fixture;
   });
-  const fixture = Array.from(
-    { length: 8 },
-    (_, index) =>
-      `## 第 ${index + 1} 张图\n\n![预览 ${index + 1}](${reference})\n\n` +
-      "图片之间的正文。\n\n".repeat(70),
-  ).join("\n\n");
-  await body().fill(fixture);
+  assert(seeded, "all eight attachment references and intervening paragraphs were inserted");
   await body().press("Control+Home");
   // Separate fixture setup from the save notification that publishes its body.
   await page.waitForTimeout(800);
