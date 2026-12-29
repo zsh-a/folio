@@ -147,7 +147,13 @@ export function CommandModes({
         </>
       )}
       {collections !== null && (
-        <Button variant="ghost" size="sm" aria-pressed={inLibrary} onClick={onLibrary}>
+        <Button
+          variant="ghost"
+          size="sm"
+          aria-label={`资料集合 · ${collections} 个集合`}
+          aria-pressed={inLibrary}
+          onClick={onLibrary}
+        >
           <BookMarked size={14} />
           资料集合{collections > 0 && <span>{collections}</span>}
         </Button>

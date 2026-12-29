@@ -387,11 +387,10 @@
         env(safe-area-inset-top)
     );
   }
-  :root:has(.workspace-view :read-write:focus) {
-    --workspace-bottom: 0px;
-    .workspace-rail {
-      display: none;
-    }
+  /* Keep fixed actions at the same offset between pointerdown and click,
+     even when focus leaves an editor and the rail returns. */
+  .studio-shell-frame:has(.workspace-view :read-write:focus) > .workspace-rail {
+    display: none;
   }
 }
 .studio-shell-frame[data-app="knowledge"]:has(.knowledge-app[data-focus-mode="on"])
