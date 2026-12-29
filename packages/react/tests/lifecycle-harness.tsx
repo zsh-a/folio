@@ -1,4 +1,4 @@
-import { createBrowserRuntime } from "@bcr/runtime-browser";
+import { createBrowserRuntime } from "@folio/runtime-browser";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { useRuntimeSession } from "../src";

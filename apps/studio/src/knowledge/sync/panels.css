@@ -131,7 +131,7 @@
   margin: 0;
 }
 
-.knowledge-sync .bcr-connection-manage > label {
+.knowledge-sync .folio-connection-manage > label {
   display: block;
   margin-top: var(--space-3);
 }

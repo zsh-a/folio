@@ -5,7 +5,7 @@ import {
   observationMonth,
   type CycleIndicatorId,
   type CycleSnapshot,
-} from "@bcr/market-data/cycle";
+} from "@folio/market-data/cycle";
 import { cycleTrendEnd, cycleViewUrl, parseCycleState } from "../src/cycle/state";
 import { cycleCsv, cycleTableSeries } from "../src/cycle/CycleData";
 import { manifest } from "../src/app-manifest";

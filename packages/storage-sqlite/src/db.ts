@@ -1,4 +1,4 @@
-import type { BinaryStore } from "@bcr/storage-opfs";
+import type { BinaryStore } from "@folio/storage-opfs";
 
 /**
  * 注入的 SQLite WASM 模块（§8 Local Project Engine 的元数据引擎）。

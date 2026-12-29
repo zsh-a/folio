@@ -1,10 +1,11 @@
+import { localStore } from "@folio/browser-storage";
 import { useState } from "react";
 
-const key = "bcr:macro-research-layout";
+const key = "folio:macro-research-layout";
 export function useSavedResearch() {
   const [saved, setSaved] = useState<string | null>(() => {
     try {
-      const raw: unknown = JSON.parse(localStorage.getItem(key) ?? "null");
+      const raw: unknown = JSON.parse(localStore.getItem(key) ?? "null");
       if (
         raw &&
         typeof raw === "object" &&
@@ -22,7 +23,7 @@ export function useSavedResearch() {
   });
   const save = (url: string) => {
     try {
-      localStorage.setItem(key, JSON.stringify({ version: 1, url }));
+      localStore.setItem(key, JSON.stringify({ version: 1, url }));
       setSaved(url);
       return true;
     } catch {

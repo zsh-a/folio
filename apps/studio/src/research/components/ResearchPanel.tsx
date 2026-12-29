@@ -8,10 +8,10 @@ import {
   clearDraft,
   pruneDrafts,
   browserDraftStorage,
-} from "@bcr/research-core/management";
-import type { SearchIndex } from "@bcr/core";
+} from "@folio/research-core/management";
+import type { SearchIndex } from "@folio/core";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { SectionLabel } from "@bcr/react";
+import { SectionLabel } from "@folio/react";
 import { ResearchPackagePanel } from "./ResearchPackagePanel";
 import { ResearchReview } from "./ResearchReview";
 import { ResearchBackupPanel } from "./ResearchBackupPanel";
@@ -20,8 +20,8 @@ import type {
   ResearchExcerpt,
   ResearchLibrary,
   ResearchStore,
-} from "@bcr/research-core";
-import { exportResearch, assessExcerpt, type ExcerptStatus } from "@bcr/research-core";
+} from "@folio/research-core";
+import { exportResearch, assessExcerpt, type ExcerptStatus } from "@folio/research-core";
 
 const button = "ui-btn ui-btn-default ui-btn-sm";
 export function ResearchPanel(props: {
@@ -55,7 +55,15 @@ export function ResearchPanel(props: {
     setChecked("正在核验当前集合…");
     const entries =
       props.library.collections.find((item) => item.id === props.selected)?.excerpts ?? [];
-    const counts = { exact: 0, relocated: 0, missing: 0, changed: 0, ambiguous: 0, unverified: 0 };
+    const counts = {
+      exact: 0,
+      relocated: 0,
+      missing: 0,
+      changed: 0,
+      ambiguous: 0,
+      unverified: 0,
+      archived: 0,
+    };
     for (let i = 0; i < entries.length; i++) {
       if (token !== checkToken.current) return;
       counts[assessExcerpt(entries[i]!, props.search).state]++;
@@ -64,7 +72,7 @@ export function ResearchPanel(props: {
     if (token === checkToken.current) {
       setChecking(false);
       setChecked(
-        `已核验 ${entries.length} 条：可定位 ${counts.exact + counts.relocated}，需核对 ${counts.changed + counts.ambiguous}，来源缺失 ${counts.missing}，待核验 ${counts.unverified}。未加载的来源请先打开对应工作台。`,
+        `已核验 ${entries.length} 条：可定位 ${counts.exact + counts.relocated}，需核对 ${counts.changed + counts.ambiguous}，来源缺失 ${counts.missing}，待核验 ${counts.unverified}，历史快照 ${counts.archived}。未加载的来源请先打开对应工作台。`,
       );
     }
   };
@@ -318,6 +326,7 @@ export function ResearchPanel(props: {
               >
                 <option value="all">全部状态</option>
                 <option value="unverified">待核验</option>
+                <option value="archived">历史快照</option>
                 <option value="missing">来源缺失</option>
                 <option value="changed">正文变化</option>
                 <option value="ambiguous">多处匹配</option>
@@ -365,7 +374,7 @@ export function ResearchPanel(props: {
             }
             status={assessExcerpt(item, props.search)}
             busy={props.busy}
-            onOpen={() => props.onOpen({ ...item, route: assessExcerpt(item, props.search).route })}
+            onOpen={(route) => props.onOpen({ ...item, route })}
             onSave={(note, done) =>
               props.run(async () => {
                 await updateCollection((current) => ({
@@ -413,7 +422,7 @@ function ExcerptCard(props: {
   readonly onMove: (target: string) => void;
   readonly status: ExcerptStatus;
   readonly busy: boolean;
-  readonly onOpen: () => void;
+  readonly onOpen: (route: string) => void;
   readonly onRemove: () => void;
   readonly onSave: (note: string, done: () => void) => void;
 }) {
@@ -489,14 +498,18 @@ function ExcerptCard(props: {
           <h3 className="text-base font-medium text-text">{props.item.title}</h3>
           <p className="mt-1 text-xs text-faint">{props.item.source}</p>
         </div>
-        <button
-          type="button"
-          className={button}
-          disabled={["missing", "changed", "ambiguous"].includes(props.status.state)}
-          onClick={props.onOpen}
-        >
-          回到原文
-        </button>
+        {props.status.state !== "archived" && (
+          <button
+            type="button"
+            className={button}
+            disabled={["missing", "changed", "ambiguous"].includes(props.status.state)}
+            onClick={() => {
+              if (props.status.route) props.onOpen(props.status.route);
+            }}
+          >
+            回到原文
+          </button>
+        )}
       </div>
       <p
         data-citation-status={props.status.state}

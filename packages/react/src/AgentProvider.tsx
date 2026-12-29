@@ -1,5 +1,5 @@
 import { createContext, useContext, type ReactNode } from "react";
-import type { AgentHost } from "@bcr/agent";
+import type { AgentHost } from "@folio/agent";
 
 const AgentContext = createContext<AgentHost | null>(null);
 /** The embedding host owns storage, transport and lifetime; this only binds React. */

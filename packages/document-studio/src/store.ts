@@ -1,4 +1,5 @@
-import type { NoticeTone, RuntimeMetadata } from "@bcr/react";
+import { localStore } from "@folio/browser-storage";
+import type { NoticeTone, RuntimeMetadata } from "@folio/react";
 import {
   createDocumentJob,
   documentOcrSettings,
@@ -9,7 +10,7 @@ import {
   type DocumentJob,
   type DocumentOcrSettings,
   type DocumentStageId,
-} from "@bcr/document-core";
+} from "@folio/document-core";
 
 export interface DocumentState {
   readonly jobs: ReadonlyArray<DocumentJob>;
@@ -20,7 +21,7 @@ export interface DocumentState {
   readonly saveError: string | null;
 }
 
-const STORAGE_KEY = "bcr.document-studio.v1";
+const STORAGE_KEY = "folio.document-studio.v1";
 const METADATA_KEY = "document-studio.jobs.v1";
 
 function demoJob(): DocumentJob {
@@ -145,7 +146,7 @@ class DocumentStore {
         if (jobs !== this.state.jobs) return;
         const payload = JSON.stringify({ version: 1, jobs: serializedJobs(jobs) });
         if (metadata) await metadata.set(METADATA_KEY, payload);
-        else if (typeof localStorage !== "undefined") localStorage.setItem(STORAGE_KEY, payload);
+        else if (typeof localStorage !== "undefined") localStore.setItem(STORAGE_KEY, payload);
         if (jobs === this.state.jobs) {
           this.dirty = false;
           if (this.state.saveError) this.set({ saveError: null });
@@ -173,7 +174,7 @@ class DocumentStore {
   /** Load before mounting the inbox, search publisher or handoff receiver. */
   async connectMetadata(metadata: RuntimeMetadata | undefined): Promise<void> {
     if (metadata && this.metadata === metadata) return;
-    const raw = metadata ? await metadata.get(METADATA_KEY) : localStorage.getItem(STORAGE_KEY);
+    const raw = metadata ? await metadata.get(METADATA_KEY) : localStore.getItem(STORAGE_KEY);
     const jobs = parseJobs(raw ?? null);
     this.metadata = metadata;
     this.state = initialState(jobs);

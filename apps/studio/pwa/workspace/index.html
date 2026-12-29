@@ -8,7 +8,8 @@
       // Set the appearance before styles/modules load; storage may be unavailable.
       let preference = "system";
       try {
-        preference = localStorage.getItem("bcr/theme") || "system";
+        preference =
+          localStorage.getItem("folio/theme") || localStorage.getItem("bcr/theme") || "system";
       } catch {}
       const dark =
         preference === "dark" ||
@@ -18,13 +19,13 @@
       document.documentElement.style.colorScheme = dark ? "dark" : "light";
     </script>
     <meta name="theme-color" content="#147a73" />
-    <meta name="application-name" content="BCR Workspace" />
+    <meta name="application-name" content="Folio Workspace" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <link rel="apple-touch-icon" href="/icons/workspace-icon-192.png" />
     <link rel="manifest" href="/pwa/workspace/manifest.webmanifest" />
-    <title>BCR Workspace</title>
+    <title>Folio Workspace</title>
   </head>
   <body>
     <div id="root"></div>

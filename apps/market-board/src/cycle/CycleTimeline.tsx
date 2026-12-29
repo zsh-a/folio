@@ -1,5 +1,5 @@
 import { Pause, Play } from "lucide-react";
-import { Button, Select } from "@bcr/react";
+import { Button, Select } from "@folio/react";
 import type { CycleViewState } from "./state";
 
 export function CycleTimeline({

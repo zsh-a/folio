@@ -147,7 +147,7 @@ export interface CacheStore {
   ) => Effect.Effect<CachePruneResult>;
 }
 
-export class CacheStoreTag extends Context.Tag("bcr/CacheStore")<CacheStoreTag, CacheStore>() {}
+export class CacheStoreTag extends Context.Tag("folio/CacheStore")<CacheStoreTag, CacheStore>() {}
 
 export function memoryCacheStore(): Layer.Layer<CacheStoreTag> {
   return Layer.sync(CacheStoreTag, () => {

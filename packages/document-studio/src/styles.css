@@ -1,10 +1,10 @@
 /*
  * Document Studio —— 安静编辑部工作站。
- * 视觉只消费 @bcr/react 令牌；眉标排版走 ui-section-label，按钮走 .ui-btn。
+ * 视觉只消费 @folio/react 令牌；眉标排版走 ui-section-label，按钮走 .ui-btn。
  * hover 只做颜色/边框变化，不位移、不发光；圆角/间距/字号/动效只用令牌。
  */
-@import "@bcr/react/theme.css";
-@import "@bcr/react/ui.css";
+@import "@folio/react/theme.css";
+@import "@folio/react/ui.css";
 
 @source ".";
 

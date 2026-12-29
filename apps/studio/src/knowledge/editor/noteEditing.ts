@@ -11,9 +11,9 @@ import {
 import { syntaxTree } from "@codemirror/language";
 import { Prec } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
-import { notePath } from "@bcr/knowledge-core/paths";
-import type { KnowledgeNote } from "@bcr/knowledge-core/model";
-import { noteWikiLink } from "@bcr/knowledge-core/markdownAnalysis";
+import { notePath } from "@folio/knowledge-core/paths";
+import type { KnowledgeNote } from "@folio/knowledge-core/model";
+import { noteWikiLink } from "@folio/knowledge-core/markdownAnalysis";
 import { analyzeMarkdownAsync } from "../notes/markdownAnalysisClient";
 import { fillTemplate } from "./format";
 import { editorLinkAt, safeEditorLink } from "./editorContext";

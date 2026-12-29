@@ -1,6 +1,6 @@
-import type { RuntimeSession } from "@bcr/core";
-import { createBrowserRuntime } from "@bcr/runtime-browser";
-import { workerExecutor, WorkerPool } from "@bcr/runtime-worker";
+import type { RuntimeSession } from "@folio/core";
+import { createBrowserRuntime } from "@folio/runtime-browser";
+import { workerExecutor, WorkerPool } from "@folio/runtime-worker";
 
 export async function createRuntimeServices(): Promise<RuntimeSession> {
   return createBrowserRuntime({

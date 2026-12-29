@@ -1,4 +1,4 @@
-import type { ArtifactInventoryEntry, CachePrunePlan, TaskJournalPrunePlan } from "@bcr/core";
+import type { ArtifactInventoryEntry, CachePrunePlan, TaskJournalPrunePlan } from "@folio/core";
 import { Effect } from "effect";
 import { Database, HardDrive, RefreshCw, ShieldCheck } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -13,7 +13,7 @@ import {
   Spinner,
   useArtifactUsage,
   useRuntime,
-} from "@bcr/react";
+} from "@folio/react";
 
 interface StorageSnapshot {
   readonly inventory: ReadonlyArray<ArtifactInventoryEntry>;

@@ -1,5 +1,5 @@
 {
-  "name": "@bcr/market-board",
+  "name": "@folio/market-board",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -9,11 +9,11 @@
     "./app-definition": "./src/app-definition.ts"
   },
   "dependencies": {
-    "@bcr/core": "workspace:*",
-    "@bcr/market-data": "workspace:*",
-    "@bcr/react": "workspace:*",
-    "@bcr/shell-contract": "workspace:*",
-    "@bcr/storage-opfs": "workspace:*",
+    "@folio/browser-storage": "workspace:*",
+    "@folio/market-data": "workspace:*",
+    "@folio/react": "workspace:*",
+    "@folio/shell-contract": "workspace:*",
+    "@folio/storage-opfs": "workspace:*",
     "@fontsource-variable/newsreader": "^5.2.8",
     "@fontsource/ibm-plex-mono": "catalog:",
     "@fontsource/ibm-plex-sans": "catalog:",

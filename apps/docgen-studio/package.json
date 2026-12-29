@@ -1,5 +1,5 @@
 {
-  "name": "@bcr/docgen-studio",
+  "name": "@folio/docgen-studio",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -9,9 +9,9 @@
     "./app-definition": "./src/app-definition.ts"
   },
   "dependencies": {
-    "@bcr/docgen-core": "workspace:*",
-    "@bcr/react": "workspace:*",
-    "@bcr/shell-contract": "workspace:*",
+    "@folio/docgen-core": "workspace:*",
+    "@folio/react": "workspace:*",
+    "@folio/shell-contract": "workspace:*",
     "lucide-react": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:"

@@ -1,5 +1,5 @@
 import { Download } from "lucide-react";
-import type { ReaderBook, ReaderBookmark } from "@bcr/reader-core";
+import type { ReaderBook, ReaderBookmark } from "@folio/reader-core";
 import { downloadReaderBookmarks } from "./bookmarkExport";
 
 export function ReaderBookmarkExport(props: {

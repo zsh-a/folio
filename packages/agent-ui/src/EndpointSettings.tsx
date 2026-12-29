@@ -1,12 +1,12 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { normalizeEndpointUrl } from "@bcr/agent";
+import { normalizeEndpointUrl } from "@folio/agent";
 import {
   useAgent,
   useAgentHost,
   CredentialScopeField,
   SecretField,
   ConnectionSummary,
-} from "@bcr/react";
+} from "@folio/react";
 
 function normalized(value: string) {
   try {
@@ -61,7 +61,7 @@ export function EndpointSettings({ onClose }: { onClose: () => void }) {
   }
   return (
     <section
-      className="bcr-chat bcr-chat-settings"
+      className="folio-chat folio-chat-settings"
       aria-label="模型连接设置"
       onKeyDown={(event) => {
         if (event.key === "Escape") {
@@ -71,14 +71,14 @@ export function EndpointSettings({ onClose }: { onClose: () => void }) {
         }
       }}
     >
-      <header className="bcr-connection-header">
+      <header className="folio-connection-header">
         <button ref={back} type="button" className="ui-btn ui-btn-default" onClick={leave}>
           ← 返回对话
         </button>
         <strong>模型连接</strong>
       </header>
       <form
-        className="bcr-connection-form"
+        className="folio-connection-form"
         onChange={() => {
           setError(null);
           setMessage("");
@@ -100,7 +100,7 @@ export function EndpointSettings({ onClose }: { onClose: () => void }) {
           }
         }}
       >
-        <div className="bcr-connection-body">
+        <div className="folio-connection-body">
           {!editing ? (
             <>
               <ConnectionSummary
@@ -125,12 +125,12 @@ export function EndpointSettings({ onClose }: { onClose: () => void }) {
                   编辑连接
                 </button>
               </ConnectionSummary>
-              <p className="bcr-chat-hint">
+              <p className="folio-chat-hint">
                 配置已保存不代表连通性已验证。地址与模型会在此浏览器保留。
               </p>
-              <details className="bcr-connection-manage">
+              <details className="folio-connection-manage">
                 <summary>管理连接</summary>
-                <div className="bcr-chat-card-actions">
+                <div className="folio-chat-card-actions">
                   <button
                     type="button"
                     className="ui-btn ui-btn-default"
@@ -153,7 +153,7 @@ export function EndpointSettings({ onClose }: { onClose: () => void }) {
             <>
               <div>
                 <h3>连接你的模型</h3>
-                <p className="bcr-chat-hint">支持兼容接口，也可使用无需密钥的本地网关。</p>
+                <p className="folio-chat-hint">支持兼容接口，也可使用无需密钥的本地网关。</p>
               </div>
               <label>
                 接口地址
@@ -193,7 +193,7 @@ export function EndpointSettings({ onClose }: { onClose: () => void }) {
                 placeholder="本地接口可留空"
               />
               {!sameTarget && agent.endpoint.apiKey && (
-                <p className="bcr-chat-hint">接口目标已更改，原密钥不会发送到新地址。</p>
+                <p className="folio-chat-hint">接口目标已更改，原密钥不会发送到新地址。</p>
               )}
               <CredentialScopeField
                 label="AI 密钥保存范围"
@@ -204,7 +204,7 @@ export function EndpointSettings({ onClose }: { onClose: () => void }) {
               {agent.persistence.needsKey && (
                 <p role="status">连接已恢复，请重新填写密钥，或选择无需密钥的本地接口。</p>
               )}
-              <p className="bcr-chat-hint">
+              <p className="folio-chat-hint">
                 同源路径需服务端启用代理；直连接口须允许跨域访问。更换接口目标后需重新填写密钥。
               </p>
             </>
@@ -214,7 +214,7 @@ export function EndpointSettings({ onClose }: { onClose: () => void }) {
           )}
           {message && !agent.persistence.error && <p role="status">{message}</p>}
           {confirm && (
-            <div ref={confirmation} className="bcr-connection-confirm" role="alert">
+            <div ref={confirmation} className="folio-connection-confirm" role="alert">
               <p>
                 {confirm === "leave"
                   ? "有未保存的修改，是否放弃并返回对话？"
@@ -222,7 +222,7 @@ export function EndpointSettings({ onClose }: { onClose: () => void }) {
                     ? "清除本连接密钥？地址和模型会保留。"
                     : "删除连接及其保存的密钥？对话记录不会删除。"}
               </p>
-              <div className="bcr-chat-card-actions">
+              <div className="folio-chat-card-actions">
                 <button
                   type="button"
                   className="ui-btn ui-btn-default"
@@ -261,7 +261,7 @@ export function EndpointSettings({ onClose }: { onClose: () => void }) {
           )}
         </div>
         {editing && (
-          <footer className="bcr-connection-footer">
+          <footer className="folio-connection-footer">
             <span>{dirty ? "有未保存的修改" : "修改后保存生效"}</span>
             <button
               type="button"

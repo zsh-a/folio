@@ -1,6 +1,6 @@
-import { type ArtifactRef, type PipelineHandle } from "@bcr/core";
-import { compile, type Graph } from "@bcr/graph";
-import type { RuntimeServices } from "@bcr/react";
+import { type ArtifactRef, type PipelineHandle } from "@folio/core";
+import { compile, type Graph } from "@folio/graph";
+import type { RuntimeServices } from "@folio/react";
 import { Effect, Stream } from "effect";
 import { OPERATIONS } from "./operations";
 import { studio } from "./store";

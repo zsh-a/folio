@@ -193,7 +193,7 @@ try {
   assert.equal(await tabs().locator(".knowledge-tab.active").getAttribute("data-preview"), "true");
   assert.ok(
     !JSON.parse(
-      await page.evaluate(() => localStorage.getItem("bcr/knowledge-workbench/v1")),
+      await page.evaluate(() => localStorage.getItem("folio/knowledge-workbench/v1")),
     ).tabs.includes(clash),
   );
   await activeVisible();

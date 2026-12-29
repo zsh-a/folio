@@ -8,7 +8,7 @@ export interface ResearchVolumeBook {
   readonly volume: number;
 }
 export interface ResearchVolumeCatalog {
-  readonly format: "bcr-research-volumes";
+  readonly format: "folio-research-volumes" | "bcr-research-volumes";
   readonly version: 1;
   readonly researchHash: string;
   readonly total: number;
@@ -19,7 +19,7 @@ export function decodeVolumeCatalog(value: unknown): ResearchVolumeCatalog {
   const hash = (value: unknown) => typeof value === "string" && /^[a-f0-9]{64}$/u.test(value);
   if (
     !catalog ||
-    catalog.format !== "bcr-research-volumes" ||
+    (catalog.format !== "folio-research-volumes" && catalog.format !== "bcr-research-volumes") ||
     catalog.version !== 1 ||
     !hash(catalog.researchHash) ||
     !Number.isSafeInteger(catalog.total) ||

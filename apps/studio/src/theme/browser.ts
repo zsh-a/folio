@@ -1,9 +1,10 @@
+import { localStore } from "@folio/browser-storage";
 import { createThemeStore, THEME_KEY } from "./store";
 
 const media = window.matchMedia("(prefers-color-scheme: dark)");
 export const themeStore = createThemeStore({
-  read: () => localStorage.getItem(THEME_KEY),
-  write: (value) => localStorage.setItem(THEME_KEY, value),
+  read: () => localStore.getItem(THEME_KEY),
+  write: (value) => localStore.setItem(THEME_KEY, value),
   systemDark: () => media.matches,
   apply: (resolved) => {
     const root = document.documentElement;

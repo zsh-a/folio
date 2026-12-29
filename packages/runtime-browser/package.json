@@ -1,5 +1,5 @@
 {
-  "name": "@bcr/runtime-browser",
+  "name": "@folio/runtime-browser",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -8,9 +8,9 @@
     "./project-lease": "./src/project-lease.ts"
   },
   "dependencies": {
-    "@bcr/core": "workspace:*",
-    "@bcr/storage-opfs": "workspace:*",
-    "@bcr/storage-sqlite": "workspace:*",
+    "@folio/core": "workspace:*",
+    "@folio/storage-opfs": "workspace:*",
+    "@folio/storage-sqlite": "workspace:*",
     "effect": "catalog:"
   }
 }

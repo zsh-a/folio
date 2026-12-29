@@ -1,7 +1,7 @@
-import { artifactPath, type ArtifactRef } from "@bcr/core";
-import type { OperationHandler } from "@bcr/runtime-worker";
-import { sizeOf, throwIfAborted, WINDOW, type ArtifactIO } from "@bcr/runtime-worker";
-import init, { StreamingBlake3 } from "../../../../crates/kernels/pkg/bcr_kernels.js";
+import { artifactPath, type ArtifactRef } from "@folio/core";
+import type { OperationHandler } from "@folio/runtime-worker";
+import { sizeOf, throwIfAborted, WINDOW, type ArtifactIO } from "@folio/runtime-worker";
+import init, { StreamingBlake3 } from "../../../../crates/kernels/pkg/folio_kernels.js";
 
 export function createHashHandler(io: ArtifactIO): OperationHandler {
   const binary = io.store;

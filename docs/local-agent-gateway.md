@@ -3,7 +3,7 @@
 网关 `http://127.0.0.1:3000/v1` 没有允许页面来源的 CORS 响应头时，浏览器不能直连。Studio 提供显式启用的开发 / 预览同源代理：
 
 ```sh
-BCR_LOCAL_LLM=1 bun run dev --host 127.0.0.1
+FOLIO_LOCAL_LLM=1 bun run dev --host 127.0.0.1
 ```
 
 在 AI 助手「接口」中填写：
@@ -23,7 +23,7 @@ BCR_LOCAL_LLM=1 bun run dev --host 127.0.0.1
 启动网关及开启代理的 Studio 后运行（会调用真实模型；仅在隔离浏览器中创建虚构测试笔记）：
 
 ```sh
-BCR_AGENT_LIVE=1 BCR_APP_URL=http://127.0.0.1:5199 node scripts/verify-agent-live.mjs
+FOLIO_AGENT_LIVE=1 FOLIO_APP_URL=http://127.0.0.1:5199 node scripts/verify-agent-live.mjs
 ```
 
 覆盖流式对话、多轮上下文、跨领域检索、编辑批准 / 拒绝 / 再次调用、切换工作区使审批失效、禁用能力、取消与恢复、刷新持久化。报告写入系统临时目录，不包含接口密钥；模型输出具有非确定性。

@@ -10,14 +10,14 @@ import {
   type ArtifactUsage,
   type ComputeTask,
   type TaskHandle,
-} from "@bcr/core";
+} from "@folio/core";
 import {
   dataTableStats,
   decodeDataTablePackage,
   type DataFormat,
   type DataTablePackage,
-} from "@bcr/data-core";
-import type { RuntimeServices } from "@bcr/react";
+} from "@folio/data-core";
+import type { RuntimeServices } from "@folio/react";
 import { Effect, Fiber, Stream } from "effect";
 
 const SNAPSHOT_KEY = "data-studio.snapshot.v1";

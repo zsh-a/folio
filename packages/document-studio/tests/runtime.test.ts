@@ -1,4 +1,4 @@
-import { artifactStore, ArtifactStoreTag, type ArtifactRef } from "@bcr/core";
+import { artifactStore, ArtifactStoreTag, type ArtifactRef } from "@folio/core";
 import {
   createDocumentContentPackage,
   createDocumentJob,
@@ -6,7 +6,7 @@ import {
   serializeDocumentExport,
   stageById,
   updateStage,
-} from "@bcr/document-core";
+} from "@folio/document-core";
 import { Context, Effect, Layer, Stream } from "effect";
 import { describe, expect, it } from "vitest";
 import {
@@ -17,7 +17,7 @@ import {
   saveDocumentOcrReview,
 } from "../src/runtime";
 import { documents } from "../src/store";
-import type { RuntimeServices } from "@bcr/react";
+import type { RuntimeServices } from "@folio/react";
 
 class TestBinaryStore {
   private readonly files = new Map<string, Uint8Array>();

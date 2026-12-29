@@ -1,13 +1,13 @@
 import { useState } from "react";
-import type { SearchDocument, SearchIndex, TextRange } from "@bcr/core";
+import type { SearchDocument, SearchIndex, TextRange } from "@folio/core";
 import {
   boundReaderExcerpt,
   citationRoute,
   type ResearchExcerpt,
   type ResearchStore,
-} from "@bcr/research-core";
-import { SectionLabel } from "@bcr/react";
-import { linkPreview, relinkExcerpt } from "@bcr/research-core/review";
+} from "@folio/research-core";
+import { SectionLabel } from "@folio/react";
+import { linkPreview, relinkExcerpt } from "@folio/research-core/review";
 const button = "ui-btn ui-btn-default ui-btn-sm";
 export function ResearchReview(props: {
   readonly item: ResearchExcerpt;

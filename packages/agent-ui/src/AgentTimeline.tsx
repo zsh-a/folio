@@ -1,12 +1,12 @@
 import { memo, useLayoutEffect, useRef, useState, type ComponentType } from "react";
 import { ArrowDown, Sparkles } from "lucide-react";
-import type { AgentConversation, AgentRun, AgentConversations } from "@bcr/agent";
+import type { AgentConversation, AgentRun, AgentConversations } from "@folio/agent";
 import { ToolExecutionCard } from "./ToolExecutionCard";
 import { ActivityGroup } from "./ActivityGroup";
 import { timelineGroups } from "./timelineGroups";
 import type { ResultRegistry } from "./renderers";
 
-const PlainText = ({ text }: { text: string }) => <p className="bcr-chat-text">{text}</p>;
+const PlainText = ({ text }: { text: string }) => <p className="folio-chat-text">{text}</p>;
 const RunView = memo(function RunView({
   run,
   last,
@@ -30,12 +30,12 @@ const RunView = memo(function RunView({
   const running = run.status === "running" || run.status === "awaiting_approval";
   const hasTools = run.parts.some((part) => part.type === "tool");
   return (
-    <div className="bcr-chat-turn" data-run-id={run.id}>
-      <article className="bcr-chat-line is-user" aria-label="你的消息">
+    <div className="folio-chat-turn" data-run-id={run.id}>
+      <article className="folio-chat-line is-user" aria-label="你的消息">
         <p>{run.input}</p>
       </article>
-      <article className="bcr-chat-line is-agent" aria-label="助手回复" aria-busy={running}>
-        <div className="bcr-chat-turn-meta">
+      <article className="folio-chat-line is-agent" aria-label="助手回复" aria-busy={running}>
+        <div className="folio-chat-turn-meta">
           <Sparkles size={13} aria-hidden="true" />
           <span>{run.workspace}</span>
           <span>
@@ -64,12 +64,12 @@ const RunView = memo(function RunView({
           ),
         )}
         {running && run.parts.length === 0 && (
-          <p className="bcr-chat-wait">
+          <p className="folio-chat-wait">
             正在连接模型<span aria-hidden="true">…</span>
           </p>
         )}
         {run.status === "failed" && (
-          <div className="bcr-chat-error" role="alert">
+          <div className="folio-chat-error" role="alert">
             <strong>本次请求未完成</strong>
             <p>{run.error}</p>
             <p>
@@ -98,13 +98,13 @@ const RunView = memo(function RunView({
           </div>
         )}
         {(run.status === "cancelled" || run.status === "interrupted") && (
-          <p className="bcr-chat-hint">
+          <p className="folio-chat-hint">
             {run.status === "cancelled" ? "已停止生成。" : "上次任务已中断，未自动恢复执行。"}
             {hasTools && "请核实工具回执后再继续；没有回执的操作结果未知。"}
           </p>
         )}
         {run.status === "round_limit" && (
-          <p className="bcr-chat-hint">
+          <p className="folio-chat-hint">
             已达到本次执行上限，任务可能尚未完成。请核实工具结果后发送新指令。
           </p>
         )}
@@ -152,9 +152,9 @@ export function AgentTimeline({
     return () => observer.disconnect();
   }, []);
   return (
-    <div className="bcr-chat-thread">
+    <div className="folio-chat-thread">
       <div
-        className="bcr-chat-viewport"
+        className="folio-chat-viewport"
         ref={viewport}
         role="region"
         aria-label="对话记录"
@@ -165,9 +165,9 @@ export function AgentTimeline({
           if (following.current) setUnread(false);
         }}
       >
-        <div ref={content} className="bcr-chat-timeline">
+        <div ref={content} className="folio-chat-timeline">
           {conversation.runs.length === 0 ? (
-            <div className="bcr-chat-empty">
+            <div className="folio-chat-empty">
               <Sparkles size={25} strokeWidth={1.3} aria-hidden="true" />
               <small className="ui-section-label">随时开始 · 跨领域协作</small>
               <h2>把下一步，交给助手。</h2>
@@ -197,7 +197,7 @@ export function AgentTimeline({
       {unread && (
         <button
           type="button"
-          className="ui-btn ui-btn-default bcr-chat-jump"
+          className="ui-btn ui-btn-default folio-chat-jump"
           onClick={() => {
             following.current = true;
             setUnread(false);

@@ -12,8 +12,8 @@ import {
 } from "echarts/components";
 import { SVGRenderer } from "echarts/renderers";
 import { LabelLayout } from "echarts/features";
-import type { MacroSnapshot } from "@bcr/market-data/macro";
-import type { MacroEvent } from "@bcr/market-data/macro/events";
+import type { MacroSnapshot } from "@folio/market-data/macro";
+import type { MacroEvent } from "@folio/market-data/macro/events";
 import { createMacroChartOption, type ChartPalette } from "./chartOptions";
 import { MAX_YEAR, MIN_YEAR, SERIES_TOKENS, type MacroViewState } from "./state";
 import { groupChartEvents } from "./chartData";

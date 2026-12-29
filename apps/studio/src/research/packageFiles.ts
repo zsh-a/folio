@@ -6,7 +6,7 @@ type SaveWindow = Window & {
   }) => Promise<{ createWritable(): Promise<WritableStream<Uint8Array>> }>;
 };
 function packageFilename(plan: ResearchPackagePlan, index: number): string {
-  return `bcr-reader-research-${plan.set.slice(0, 12)}-${index + 1}-of-${plan.volumes.length}.zip`;
+  return `folio-reader-research-${plan.set.slice(0, 12)}-${index + 1}-of-${plan.volumes.length}.zip`;
 }
 export function canSavePackageDirectly(): boolean {
   return typeof (window as SaveWindow).showSaveFilePicker === "function";

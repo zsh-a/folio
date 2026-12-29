@@ -1,5 +1,5 @@
 {
-  "name": "@bcr/runtime-worker",
+  "name": "@folio/runtime-worker",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -8,10 +8,10 @@
     "./worker": "./src/worker.ts"
   },
   "dependencies": {
-    "@bcr/core": "workspace:*",
+    "@folio/core": "workspace:*",
     "effect": "catalog:"
   },
   "devDependencies": {
-    "@bcr/storage-opfs": "workspace:*"
+    "@folio/storage-opfs": "workspace:*"
   }
 }

@@ -6,7 +6,7 @@ import {
   ResourceViews,
   IconButton,
   Select,
-} from "@bcr/react";
+} from "@folio/react";
 import {
   CalendarDays,
   House,

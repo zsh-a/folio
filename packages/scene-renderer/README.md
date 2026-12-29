@@ -1,11 +1,11 @@
-# @bcr/scene-renderer
+# @folio/scene-renderer
 
 浏览器端的通用静态场景渲染与图片导出库。用独立于 Three.js 的场景描述定义几何体、材质、灯光和相机，输出 PNG、JPEG 或 WebP。支持 WebGPU，并在不可用时回退到 WebGL 2。
 
 纸张、账单、商品或卡片都由调用方组合场景。库本身不包含业务模板、纸张预设或 React 依赖。docgen 的接入示例位于 `packages/docgen-core/src/photo-scene.ts`。
 
 ```ts
-import { renderScene } from "@bcr/scene-renderer";
+import { renderScene } from "@folio/scene-renderer";
 
 const result = await renderScene(
   {
@@ -47,7 +47,7 @@ const result = await renderScene(
 `renderScene()` 自动创建并释放渲染器。批量工作使用一个实例，所有请求自动串行，避免输出画布互相覆盖：
 
 ```ts
-import { createSceneRenderer } from "@bcr/scene-renderer";
+import { createSceneRenderer } from "@folio/scene-renderer";
 
 const renderer = await createSceneRenderer({ backend: "auto" });
 try {
@@ -88,6 +88,6 @@ bun x vp test run packages/scene-renderer/tests
 node scripts/verify-scene-renderer.mjs
 ```
 
-浏览器验证覆盖 WebGPU、强制 WebGL 2、无 WebGPU 时自动回退、纸张与商品场景、不同图像输入的方向、横竖尺寸、三种导出格式、重复渲染和资源生命周期。产物默认写入 `/tmp/bcr-scene-renderer`。可通过 `BCR_SCENE_URL`、`BCR_SCENE_OUTPUT`、`BCR_BROWSER_PATH` 指定运行环境。
+浏览器验证覆盖 WebGPU、强制 WebGL 2、无 WebGPU 时自动回退、纸张与商品场景、不同图像输入的方向、横竖尺寸、三种导出格式、重复渲染和资源生命周期。产物默认写入 `/tmp/folio-scene-renderer`。可通过 `FOLIO_SCENE_URL`、`FOLIO_SCENE_OUTPUT`、`FOLIO_BROWSER_PATH` 指定运行环境。
 
 `node scripts/verify-docgen-photo.mjs` 另外验证 docgen 场景选择、预览下载和全部 12 个模板的生成链路。

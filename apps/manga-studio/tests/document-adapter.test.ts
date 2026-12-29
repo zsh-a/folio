@@ -1,5 +1,8 @@
-import type { ArtifactRef } from "@bcr/core";
-import { createDocumentContentPackage, createDocumentTranslationPackage } from "@bcr/document-core";
+import type { ArtifactRef } from "@folio/core";
+import {
+  createDocumentContentPackage,
+  createDocumentTranslationPackage,
+} from "@folio/document-core";
 import { describe, expect, it } from "vitest";
 import {
   documentContentToMangaRegions,

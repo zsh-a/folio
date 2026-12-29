@@ -17,7 +17,7 @@ const focused = (name) =>
     (label) => document.activeElement?.getAttribute("aria-label") === label,
     name,
   );
-const geometry = () => page.locator(".research-header").boundingBox();
+const geometry = () => page.locator(".ma-header").boundingBox();
 const close = async () => {
   await page.getByRole("button", { name: "收起工作区导航", exact: true }).click();
   await hidden();
@@ -32,8 +32,8 @@ try {
   await page.goto(origin, { waitUntil: "networkidle" });
   assert(await page.locator(".studio-topbar").isVisible());
   assert.equal(await entrance().count(), 0);
-  await page.goto(`${origin}/quant`, { waitUntil: "networkidle" });
-  await page.locator(".research-header").waitFor();
+  await page.goto(`${origin}/markets`, { waitUntil: "networkidle" });
+  await page.locator(".ma-header").waitFor();
   await entrance().waitFor();
   assert.equal(await page.locator(".studio-topbar").isVisible(), false);
   const before = await geometry();
@@ -42,13 +42,12 @@ try {
   await page.screenshot({ path: `${shots}/workspace-navigation-hidden.png` });
 
   // Hover leaves the app alone; the launcher opens explicitly and stays open until dismissed.
-  const run = page.getByRole("button", { name: "运行回测", exact: true });
-  await page.waitForFunction(() => !document.querySelector(".research-run-button")?.disabled);
-  await run.focus();
+  const marketTab = page.getByRole("button", { name: "行业洞察", exact: true });
+  await marketTab.focus();
   await entrance().hover();
   await page.waitForTimeout(350);
   assert.equal(await surface().isVisible(), false);
-  assert(await run.evaluate((el) => el === document.activeElement));
+  assert(await marketTab.evaluate((el) => el === document.activeElement));
   await entrance().click();
   await surface().waitFor();
   await page.getByRole("navigation", { name: "切换应用", exact: true }).waitFor();
@@ -105,10 +104,8 @@ try {
   await focused("展开工作区导航");
   assert.equal(await surface().isVisible(), false, "search returns to the unobstructed app");
 
-  // A completed app session survives navigation; the shell never remounts the app.
-  await run.click();
-  await page.locator(".research-run-result").waitFor();
-  const runId = await page.locator(".research-run-result").getAttribute("data-run-id");
+  // Keep the same Market instance when switching apps.
+  const header = await page.locator(".ma-header").elementHandle();
   await openTopBar(page);
   const switcher = page.getByRole("navigation", { name: "切换应用", exact: true });
   await switcher.getByText("更多工具", { exact: true }).click();
@@ -116,9 +113,9 @@ try {
   await page.locator(".media-header").waitFor();
   assert.equal((await page.locator(".media-header").boundingBox()).y, 0);
   assert.equal(await surface().isVisible(), false);
-  await command("Quant Lab");
-  await page.locator(".research-header").waitFor();
-  assert.equal(await page.locator(".research-run-result").getAttribute("data-run-id"), runId);
+  await command("Market");
+  await page.locator(".ma-header").waitFor();
+  assert(await header.evaluate((el) => el.isConnected));
 
   for (const [route, selector] of [
     ["/documents", ".document-header"],
@@ -148,8 +145,8 @@ try {
   assert.deepEqual(await page.locator(".reader-workspace").boundingBox(), reading);
   await close();
   assert.deepEqual(await page.locator(".reader-workspace").boundingBox(), reading);
-  await page.goto(`${origin}/quant`, { waitUntil: "networkidle" });
-  await page.locator(".research-header").waitFor();
+  await page.goto(`${origin}/markets`, { waitUntil: "networkidle" });
+  await page.locator(".ma-header").waitFor();
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const theme of ["light", "dark"]) {
     await openWorkspaceOptions(page);
@@ -182,7 +179,7 @@ try {
   });
   const mobile = await touch.newPage();
   mobile.on("pageerror", (error) => errors.push(error.message));
-  await mobile.goto(`${origin}/quant`, { waitUntil: "networkidle" });
+  await mobile.goto(`${origin}/markets`, { waitUntil: "networkidle" });
   const mobileEntrance = mobile.getByRole("button", { name: "展开工作区导航", exact: true });
   await mobileEntrance.waitFor();
   assert((await mobileEntrance.boundingBox()).height >= 44);

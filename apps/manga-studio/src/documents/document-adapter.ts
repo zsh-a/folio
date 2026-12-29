@@ -1,10 +1,10 @@
-import type { ArtifactRef } from "@bcr/core";
+import type { ArtifactRef } from "@folio/core";
 import {
   createDocumentContentPackage,
   createDocumentTranslationPackage,
   type DocumentContentPackage,
   type DocumentTranslationPackage,
-} from "@bcr/document-core";
+} from "@folio/document-core";
 import type {
   MangaOcrAdapterId,
   MangaOcrArtifact,

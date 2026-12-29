@@ -1,6 +1,6 @@
 import { useState } from "react";
-import type { MarketLandscapeSnapshot, MarketSectorPulse } from "@bcr/market-data";
-import { Button, EmptyState, Input } from "@bcr/react";
+import type { MarketLandscapeSnapshot, MarketSectorPulse } from "@folio/market-data";
+import { Button, EmptyState, Input } from "@folio/react";
 import { DataStamp } from "../components/DataStamp";
 import { compact, tone, signed } from "../data/marketFormat";
 import { SectorMap, metrics, sectorValue } from "./SectorMap";

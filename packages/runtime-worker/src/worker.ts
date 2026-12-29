@@ -1,4 +1,4 @@
-import type { ArtifactRef, ComputeTask } from "@bcr/core";
+import type { ArtifactRef, ComputeTask } from "@folio/core";
 import { Either } from "effect";
 import { decodeWorkerCommand } from "./protocol";
 

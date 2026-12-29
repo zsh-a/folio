@@ -3,7 +3,7 @@ import { Trash2 } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { studio, type LogLevel } from "../store";
 import { useStudio } from "../useStudio";
-import { formatTime, PanelEmpty } from "@bcr/react";
+import { formatTime, PanelEmpty } from "@folio/react";
 
 const levelColor: Record<LogLevel, string> = {
   info: "text-info",

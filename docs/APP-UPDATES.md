@@ -24,7 +24,7 @@
 
 ## 领域接入
 
-通过 `@bcr/react` 注册：
+通过 `@folio/react` 注册：
 
 ```ts
 useUpdateParticipant({

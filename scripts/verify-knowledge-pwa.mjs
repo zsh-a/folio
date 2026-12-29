@@ -9,7 +9,7 @@ import { chromium } from "playwright";
 const root = resolve("apps/studio/dist");
 const worker = await readFile(resolve(root, "notes/sw.js"), "utf8");
 const buildId = worker.match(/[`"'](\d{13})[`"']/u)?.[1];
-assert(buildId, "Build BCR Studio before running the Notes PWA check");
+assert(buildId, "Build Folio Studio before running the Notes PWA check");
 let version = 0;
 const unavailable = new Set();
 const types = {
@@ -239,7 +239,7 @@ try {
   );
   assert.equal(
     await page.evaluate(
-      async (id) => (await caches.keys()).includes(`bcr-knowledge-shell-${id}`),
+      async (id) => (await caches.keys()).includes(`folio-knowledge-shell-${id}`),
       String(Number(buildId) + version),
     ),
     false,

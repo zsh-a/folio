@@ -1,4 +1,4 @@
-import type { AppDefinition } from "@bcr/shell-contract";
+import type { AppDefinition } from "@folio/shell-contract";
 
 /** Pure application identity, shared by routes and installation/build metadata. */
 export const definition = {
@@ -9,7 +9,7 @@ export const definition = {
   description: "导入表格，浏览、搜索与导出数据",
   section: "tools",
   installation: {
-    name: "BCR Data Studio",
+    name: "Folio Data Studio",
     shortName: "数据",
     entry: "../../packages/data-studio/src/App.tsx",
     boot: "workspace",

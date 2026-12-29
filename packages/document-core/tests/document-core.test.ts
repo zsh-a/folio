@@ -266,7 +266,7 @@ describe("document-core", () => {
       hash: "hash",
     };
     values.set(
-      "bcr.document-handoff.v1",
+      "folio.document-handoff.v1",
       JSON.stringify({
         id: "recovered-handoff",
         target: "reader",

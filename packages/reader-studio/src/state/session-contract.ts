@@ -4,7 +4,7 @@ import {
   type ReaderTextAnchor,
   type ReaderBook,
   type ReaderProgress,
-} from "@bcr/reader-core";
+} from "@folio/reader-core";
 
 export type ReaderProgressSnapshot = Readonly<Record<string, ReaderProgress>>;
 

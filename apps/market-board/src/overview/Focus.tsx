@@ -5,8 +5,8 @@ import {
   type QuoteSnapshot,
   type MarketRegion,
   type HistoryRange,
-} from "@bcr/market-data";
-import { Button, Dialog } from "@bcr/react";
+} from "@folio/market-data";
+import { Button, Dialog } from "@folio/react";
 import { Maximize2, ChevronRight } from "lucide-react";
 import { SeriesChart, SeriesLegend } from "../components/SeriesChart";
 import { alignPrices } from "../components/chartData";

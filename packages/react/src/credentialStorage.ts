@@ -1,12 +1,9 @@
-import { createCredentialStore, type SettingsStorage } from "@bcr/agent";
+import { localStore, sessionStore } from "@folio/browser-storage";
+import { createCredentialStore, type SettingsStorage } from "@folio/agent";
 
 // Resolve storage lazily: accessing window.localStorage itself can throw.
 export function browserSettingsStorage(kind: "localStorage" | "sessionStorage"): SettingsStorage {
-  return {
-    getItem: (key) => window[kind].getItem(key),
-    setItem: (key, value) => window[kind].setItem(key, value),
-    removeItem: (key) => window[kind].removeItem(key),
-  };
+  return kind === "sessionStorage" ? sessionStore : localStore;
 }
 export function createBrowserCredentials() {
   return createCredentialStore({

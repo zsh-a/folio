@@ -1,11 +1,11 @@
 /*
  * Data Studio —— 安静编辑部工作站。
- * 视觉只消费 @bcr/react 令牌；眉标排版走 ui-section-label，按钮走 .ui-btn。
+ * 视觉只消费 @folio/react 令牌；眉标排版走 ui-section-label，按钮走 .ui-btn。
  * 数据语义色只用共享名（success / danger / info / amber），无领域色。
  */
-@import "@bcr/react/tokens.css";
-@import "@bcr/react/global.css";
-@import "@bcr/react/ui.css";
+@import "@folio/react/tokens.css";
+@import "@folio/react/global.css";
+@import "@folio/react/ui.css";
 
 .data-studio {
   height: 100%;

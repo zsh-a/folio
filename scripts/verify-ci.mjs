@@ -24,7 +24,7 @@ const liveProcesses = new Set();
 const options = parseBrowserOptions(process.argv.slice(2));
 const groups = selectBrowserGroups({
   ...options,
-  liveMarkets: process.env.BCR_VERIFY_LIVE_MARKETS === "1",
+  liveMarkets: process.env.FOLIO_VERIFY_LIVE_MARKETS === "1",
 });
 
 if (options.list) {
@@ -142,7 +142,7 @@ async function withServer({ group, app, port, checks, timings }) {
     await once(child, "spawn");
     await waitForServer(url, child, logPath);
     for (const { script } of checks) {
-      await runCheck(script, { BASE_URL: url, BCR_VERIFY_PROFILE: profileName }, group, timings);
+      await runCheck(script, { BASE_URL: url, FOLIO_VERIFY_PROFILE: profileName }, group, timings);
     }
   } finally {
     await stopProcess(child);
@@ -172,8 +172,8 @@ async function verify() {
           if (!appChecks.length) continue;
           const port =
             app === "media"
-              ? Number(process.env.BCR_VERIFY_MEDIA_PORT ?? 5180)
-              : Number(process.env.BCR_VERIFY_STUDIO_PORT ?? 5199) +
+              ? Number(process.env.FOLIO_VERIFY_MEDIA_PORT ?? 5180)
+              : Number(process.env.FOLIO_VERIFY_STUDIO_PORT ?? 5199) +
                 browserGroupNames.indexOf(name);
           await withServer({ group: name, app, port, checks: appChecks, timings });
         }

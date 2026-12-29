@@ -74,10 +74,10 @@ export async function firstPage(context, options) {
  * share cache and project data. Do not run two scripts for the same app in
  * parallel — Chromium holds a single-instance lock on the profile.
  *
- * Set `BCR_VERIFY_PROFILE` to share or separate a profile explicitly.
+ * Set `FOLIO_VERIFY_PROFILE` to share or separate a profile explicitly.
  */
 export async function launchVerifyBrowser(app, options = {}) {
-  const profileName = process.env.BCR_VERIFY_PROFILE ?? app;
+  const profileName = process.env.FOLIO_VERIFY_PROFILE ?? app;
   const profileDir = path.join(scriptsDir, `.pw-profile-${profileName}`);
   ensureDir(profileDir);
   ensureShots();

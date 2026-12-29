@@ -1,4 +1,4 @@
-import type { SearchDocument, SearchIndex } from "@bcr/core";
+import type { SearchDocument, SearchIndex } from "@folio/core";
 
 let documents: Promise<ReadonlyArray<SearchDocument>> | undefined;
 const publications = new WeakMap<SearchIndex, Promise<void>>();

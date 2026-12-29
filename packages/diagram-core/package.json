@@ -1,5 +1,5 @@
 {
-  "name": "@bcr/diagram-core",
+  "name": "@folio/diagram-core",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -10,8 +10,9 @@
     "./store": "./src/store.ts"
   },
   "dependencies": {
-    "@bcr/core": "workspace:*",
     "@excalidraw/excalidraw": "^0.18.1",
+    "@folio/browser-storage": "workspace:*",
+    "@folio/core": "workspace:*",
     "elkjs": "^0.12.0"
   }
 }

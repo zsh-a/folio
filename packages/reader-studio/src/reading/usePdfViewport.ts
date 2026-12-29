@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
-import { createLocator, type ReaderBook } from "@bcr/reader-core";
+import { createLocator, type ReaderBook } from "@folio/reader-core";
 import { getReaderState, reader } from "../state/store";
 import { readerProbeTopOffset } from "./readingPosition";
 
@@ -74,7 +74,7 @@ export function usePdfGestures(
     let clickTimer = 0;
     let frame = 0;
     const blockClick = () => {
-      window.dispatchEvent(new Event("bcr-reader-pdf-gesture"));
+      window.dispatchEvent(new Event("folio-reader-pdf-gesture"));
       suppressClick = true;
       window.clearTimeout(clickTimer);
       clickTimer = window.setTimeout(() => {
@@ -100,7 +100,7 @@ export function usePdfGestures(
     const commit = (anchor: ReturnType<typeof capture>, next: number) => {
       const section = book.sections.find((s) => s.id === anchor.sectionId);
       if (!section) return;
-      window.dispatchEvent(new Event("bcr-reader-capture-progress"));
+      window.dispatchEvent(new Event("folio-reader-capture-progress"));
       latest.current.changeZoom(next);
       const sequence = getReaderState().navigationSequence;
       cancelAnimationFrame(frame);

@@ -1,5 +1,5 @@
 {
-  "name": "@bcr/graph",
+  "name": "@folio/graph",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -8,7 +8,7 @@
     "./react": "./src/react/index.ts"
   },
   "dependencies": {
-    "@bcr/core": "workspace:*",
+    "@folio/core": "workspace:*",
     "effect": "catalog:",
     "react": "catalog:"
   },

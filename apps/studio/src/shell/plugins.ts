@@ -1,4 +1,4 @@
-import type { PluginContext, WorkspacePlugin } from "@bcr/shell-contract";
+import type { PluginContext, WorkspacePlugin } from "@folio/shell-contract";
 
 /** Validate before side effects; roll back partial activation and release in reverse order. */
 export function activatePlugins(

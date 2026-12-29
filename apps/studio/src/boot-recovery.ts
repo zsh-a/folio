@@ -17,11 +17,11 @@ function action(label: string, run: () => void | Promise<void>): HTMLButtonEleme
 
 export function appendBootRecovery(container: HTMLElement): void {
   const hint = document.createElement("p");
-  hint.className = "bcr-bootstrap-hint";
+  hint.className = "folio-bootstrap-hint";
   hint.textContent =
     "持续出现时，多半是本地缓存的旧版本与线上资源对不上；清除缓存后会重新加载最新版本，笔记与设置保留。";
   const actions = document.createElement("div");
-  actions.className = "bcr-bootstrap-actions";
+  actions.className = "folio-bootstrap-actions";
   const reset = action("清除缓存并重载", async () => {
     reset.disabled = true;
     try {

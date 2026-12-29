@@ -1,3 +1,4 @@
+import { sessionStore } from "@folio/browser-storage";
 import { registerPwaWorker } from "./pwa/register";
 import { captureInstallPrompt, syncInstallMetadata } from "./pwa/install";
 import { pwaAtPath, PWA_APPS } from "./pwa/apps";
@@ -20,7 +21,7 @@ function isStandaloneReader(): boolean {
   // A selection made in the lightweight installed Reader opens the workspace
   // in the same tab, where the shared collection store owns persistence.
   try {
-    if (sessionStorage.getItem("bcr-reader-pending-capture")) return false;
+    if (sessionStore.getItem("folio-reader-pending-capture")) return false;
   } catch {
     /* The standalone Reader remains usable without sessionStorage. */
   }
@@ -40,8 +41,8 @@ function showBootstrapError(reason: unknown): void {
   const message = reason instanceof Error ? reason.message : String(reason);
   container.replaceChildren();
   const error = document.createElement("p");
-  error.className = "bcr-bootstrap-error";
-  error.textContent = `BCR 启动失败：${message}`;
+  error.className = "folio-bootstrap-error";
+  error.textContent = `Folio 启动失败：${message}`;
   container.append(error);
   appendBootRecovery(container);
 }

@@ -1,4 +1,4 @@
-import { WorkspaceTrigger } from "@bcr/react";
+import { WorkspaceTrigger } from "@folio/react";
 import { currentTxtChapter } from "../content/txtChapters";
 import {
   ALargeSmall,
@@ -12,7 +12,7 @@ import {
   Search,
 } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import { sameLocator, type ReaderBook, type ReaderLocator } from "@bcr/reader-core";
+import { sameLocator, type ReaderBook, type ReaderLocator } from "@folio/reader-core";
 import { readerUsesPagedText, type ReaderSettings } from "../state/model";
 import { getReaderState, reader } from "../state/store";
 import { useReader } from "../state/useReader";
@@ -36,7 +36,7 @@ export function ReaderToolbar(props: {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const openSettings = () => {
     if (props.settings.layout === "paged")
-      window.dispatchEvent(new Event("bcr-reader-capture-progress"));
+      window.dispatchEvent(new Event("folio-reader-capture-progress"));
     setSettingsOpen(true);
   };
   const locator = useReader((state) => state.progressByBook[props.book.id]?.locator);

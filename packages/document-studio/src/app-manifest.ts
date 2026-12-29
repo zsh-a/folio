@@ -1,6 +1,6 @@
 import { definition } from "./app-definition";
 import { FileStack } from "lucide-react";
-import type { AppManifest } from "@bcr/shell-contract";
+import type { AppManifest } from "@folio/shell-contract";
 
 /** Document Studio — cross-workspace ingest/extract/OCR pipeline. */
 /** Operations this app contributes to the host compute worker. */

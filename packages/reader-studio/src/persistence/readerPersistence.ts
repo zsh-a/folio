@@ -1,9 +1,9 @@
+import { localStore } from "@folio/browser-storage";
 import { type ReaderState } from "../state/model";
 import type { ReaderRuntime } from "../runtime/readerRuntimeCore";
 import {
   type PersistReaderOptions,
   type PersistedReaderLibrary,
-  type PersistedReaderSnapshot,
   type PersistedReaderSession,
 } from "./model";
 import { readerLibrarySignature, persistBook } from "./codec";
@@ -11,8 +11,6 @@ import {
   writeReaderValue,
   READER_LIBRARY_META_KEY,
   READER_LIBRARY_STORAGE_KEY,
-  READER_META_KEY,
-  READER_STORAGE_KEY,
   READER_SESSION_META_KEY,
   READER_SESSION_STORAGE_KEY,
 } from "./storage";
@@ -34,7 +32,7 @@ export async function persistReader(
   const sessionRaw = JSON.stringify(session);
   // Make the small session durable even when the async metadata backend is
   // unavailable or the mobile page is terminated during a pending write.
-  if (mirrorSession) mirrorReaderSession(state);
+  const mirrored = mirrorSession && writeSessionMirror(sessionRaw);
   const localLibraryOutdated =
     options.forceLibrary === true ||
     persistedLocalLibrarySignatures.get(runtime) !== librarySignature;
@@ -45,22 +43,7 @@ export async function persistReader(
   if (localLibraryOutdated || metadataLibraryOutdated) {
     const books = state.library.map(persistBook);
     const library: PersistedReaderLibrary = { version: 1, books };
-    const legacy: PersistedReaderSnapshot = {
-      ...library,
-      librarySignature,
-      activeBookId: state.activeBookId,
-      progressByBook: state.progressByBook,
-      settings: state.settings,
-      bookmarksByBook: state.bookmarksByBook,
-      annotationsByBook: state.annotationsByBook,
-      searchSession: {
-        query: state.query,
-        searchBookId: state.searchBookId,
-        searchOpen: state.searchOpen,
-      },
-    };
     const libraryRaw = JSON.stringify(library);
-    const legacyRaw = JSON.stringify(legacy);
     const librarySaved = await writeReaderValue(
       runtime,
       READER_LIBRARY_META_KEY,
@@ -72,15 +55,6 @@ export async function persistReader(
     );
     if (!librarySaved.local && !librarySaved.metadata && localLibraryOutdated)
       throw new Error("书库未能保存：本地存储不可用或空间不足");
-    await writeReaderValue(
-      runtime,
-      READER_META_KEY,
-      READER_STORAGE_KEY,
-      legacyRaw,
-      localLibraryOutdated,
-      true,
-      check,
-    );
     if (librarySaved.local) {
       persistedLocalLibrarySignatures.set(runtime, librarySignature);
     }
@@ -93,12 +67,12 @@ export async function persistReader(
     READER_SESSION_META_KEY,
     READER_SESSION_STORAGE_KEY,
     sessionRaw,
-    mirrorSession,
-    true,
+    false,
+    !mirrored,
     check,
   );
   check();
-  if (!sessionSaved.local && !sessionSaved.metadata)
+  if (!mirrored && !sessionSaved.local && !sessionSaved.metadata)
     throw new Error("阅读记录未能保存，请检查本地存储空间后重试");
 }
 
@@ -123,11 +97,16 @@ function persistedReaderSession(state: ReaderState): PersistedReaderSession {
 
 /** Synchronous best-effort mirror used by pagehide/visibilitychange flushes. */
 export function mirrorReaderSession(state: ReaderState): void {
+  writeSessionMirror(JSON.stringify(persistedReaderSession(state)));
+}
+
+function writeSessionMirror(raw: string): boolean {
   try {
-    if (typeof localStorage === "undefined") return;
-    localStorage.setItem(READER_SESSION_STORAGE_KEY, JSON.stringify(persistedReaderSession(state)));
+    localStore.setItem(READER_SESSION_STORAGE_KEY, raw);
+    return true;
   } catch {
     // Private browsing or a full quota is handled by the async metadata path.
+    return false;
   }
 }
 
@@ -141,7 +120,7 @@ export function mirrorReaderLibrary(runtime: ReaderRuntime, state: ReaderState):
       version: 1,
       books: state.library.map(persistBook),
     };
-    localStorage.setItem(READER_LIBRARY_STORAGE_KEY, JSON.stringify(library));
+    localStore.setItem(READER_LIBRARY_STORAGE_KEY, JSON.stringify(library));
     persistedLocalLibrarySignatures.set(runtime, signature);
     return true;
   } catch {

@@ -1,5 +1,5 @@
 export type ThemePreference = "system" | "light" | "dark";
-export const THEME_KEY = "bcr/theme";
+export const THEME_KEY = "folio/theme";
 export function themePreference(value: unknown): ThemePreference {
   return value === "light" || value === "dark" ? value : "system";
 }

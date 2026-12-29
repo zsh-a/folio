@@ -7,7 +7,28 @@
  * clear only Manga model bytes when a user asks it to.
  */
 
-export const MANGA_MODEL_CACHE_NAME = "bcr-manga-models-v1";
+export const MANGA_MODEL_CACHE_NAME = "folio-manga-models-v1";
+const LEGACY_CACHE = "bcr-manga-models-v1";
+
+async function openCache(storage: CacheStorage): Promise<Cache> {
+  const current = await storage.open(MANGA_MODEL_CACHE_NAME);
+  if (!(await storage.has(LEGACY_CACHE))) return current;
+  const previous = await storage.open(LEGACY_CACHE);
+  try {
+    // Move one model file at a time, not a second copy of the entire cache.
+    for (const request of await previous.keys()) {
+      if (await current.match(request)) continue;
+      const response = await previous.match(request);
+      if (!response) continue;
+      await current.put(request, response);
+      if (await current.match(request)) await previous.delete(request);
+    }
+    if (!(await previous.keys()).length) await storage.delete(LEGACY_CACHE);
+  } catch (error) {
+    console.warn("漫画模型缓存迁移未完成，保留原缓存", error);
+  }
+  return current;
+}
 
 export interface MangaModelCacheInfo {
   readonly supported: boolean;
@@ -37,7 +58,7 @@ export async function openMangaModelCache(): Promise<Cache | undefined> {
   if (cachePromise !== undefined) return cachePromise;
   const storage = cacheStorage();
   if (storage === undefined) return undefined;
-  cachePromise = storage.open(MANGA_MODEL_CACHE_NAME).catch(() => undefined);
+  cachePromise = openCache(storage).catch(() => undefined);
   return cachePromise;
 }
 
@@ -52,10 +73,7 @@ export async function configureMangaTransformersCache(
   // while a pooled Worker remains alive; a fresh Cache handle observes that
   // deletion instead of retaining a stale object from before the clear.
   const storage = cacheStorage();
-  const cache =
-    storage === undefined
-      ? undefined
-      : await storage.open(MANGA_MODEL_CACHE_NAME).catch(() => undefined);
+  const cache = storage === undefined ? undefined : await openCache(storage).catch(() => undefined);
   if (cache !== undefined) cachePromise = Promise.resolve(cache);
   if (cache === undefined) return false;
   environment.useCustomCache = true;
@@ -102,8 +120,9 @@ export async function clearMangaModelCache(): Promise<boolean> {
   if (storage === undefined) return false;
   try {
     const deleted = await storage.delete(MANGA_MODEL_CACHE_NAME);
+    const legacyDeleted = await storage.delete(LEGACY_CACHE);
     cachePromise = undefined;
-    return deleted;
+    return deleted || legacyDeleted;
   } catch {
     return false;
   }

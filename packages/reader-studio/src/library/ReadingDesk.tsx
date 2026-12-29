@@ -1,5 +1,5 @@
 import { ArrowUpRight, Ellipsis, Quote } from "lucide-react";
-import type { ReaderBook, ReaderProgress } from "@bcr/reader-core";
+import type { ReaderBook, ReaderProgress } from "@folio/reader-core";
 import { useMemo } from "react";
 import { BookCover } from "./BookCover";
 import { currentTxtChapter } from "../content/txtChapters";

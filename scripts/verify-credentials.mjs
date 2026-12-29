@@ -58,7 +58,8 @@ try {
   await fresh.goto(`${origin}/credential-test`);
   assert.equal(
     await fresh.evaluate(
-      () => Object.keys(sessionStorage).filter((key) => key.startsWith("bcr/credentials/")).length,
+      () =>
+        Object.keys(sessionStorage).filter((key) => key.startsWith("folio/credentials/")).length,
     ),
     0,
     "new tab cannot read the previous tab's session key",
@@ -69,7 +70,7 @@ try {
     await fresh.evaluate(() =>
       Object.keys(localStorage).some(
         (key) =>
-          key.startsWith("bcr/credentials/") &&
+          key.startsWith("folio/credentials/") &&
           localStorage.getItem(key).includes("session-test-key"),
       ),
     ),
@@ -85,13 +86,14 @@ try {
   await save(panel);
   assert.equal(
     await page.evaluate(
-      () => Object.keys(localStorage).filter((key) => key.startsWith("bcr/credentials/")).length,
+      () => Object.keys(localStorage).filter((key) => key.startsWith("folio/credentials/")).length,
     ),
     0,
   );
   assert.equal(
     await page.evaluate(
-      () => Object.keys(sessionStorage).filter((key) => key.startsWith("bcr/credentials/")).length,
+      () =>
+        Object.keys(sessionStorage).filter((key) => key.startsWith("folio/credentials/")).length,
     ),
     0,
   );
@@ -106,7 +108,7 @@ try {
   await save(panel);
   assert.equal(
     await page.evaluate(
-      () => Object.keys(localStorage).filter((key) => key.startsWith("bcr/credentials/")).length,
+      () => Object.keys(localStorage).filter((key) => key.startsWith("folio/credentials/")).length,
     ),
     0,
   );
@@ -114,7 +116,7 @@ try {
   await panel.getByRole("button", { name: "保存连接", exact: true }).click();
   await panel.getByRole("alert").filter({ hasText: "接口地址无效" }).waitFor();
   assert.ok(
-    !(await page.evaluate(() => localStorage.getItem("bcr/agent-connection/v1"))).includes(
+    !(await page.evaluate(() => localStorage.getItem("folio/agent-connection/v1"))).includes(
       "unsafe",
     ),
   );
@@ -125,9 +127,12 @@ try {
   await panel.getByRole("button", { name: "取消", exact: true }).click();
   await panel.getByText("管理连接", { exact: true }).click();
   await panel.getByRole("button", { name: "删除连接", exact: true }).click();
-  assert.notEqual(await page.evaluate(() => localStorage.getItem("bcr/agent-connection/v1")), null);
+  assert.notEqual(
+    await page.evaluate(() => localStorage.getItem("folio/agent-connection/v1")),
+    null,
+  );
   await panel.getByRole("button", { name: "确认删除", exact: true }).click();
-  assert.equal(await page.evaluate(() => localStorage.getItem("bcr/agent-connection/v1")), null);
+  assert.equal(await page.evaluate(() => localStorage.getItem("folio/agent-connection/v1")), null);
 
   // New knowledge sync UX: the dialog opens from the sync status popover.
   const syncSettings = async (target) => {
@@ -170,7 +175,7 @@ try {
   assert.equal(await sync.getByLabel("GitHub 仓库地址").inputValue(), "test-owner/discarded-repo");
   // …but the draft never touches the stored connection.
   assert.equal(
-    await sync.locator(".bcr-connection-summary strong").textContent(),
+    await sync.locator(".folio-connection-summary strong").textContent(),
     "test-owner/notes",
   );
   await page.reload({ waitUntil: "networkidle" });
@@ -189,7 +194,7 @@ try {
   await sync.getByRole("alert").filter({ hasText: "请使用私有仓库" }).waitFor();
   assert.equal(
     await page.evaluate(
-      () => Object.keys(localStorage).filter((key) => key.startsWith("bcr/credentials/")).length,
+      () => Object.keys(localStorage).filter((key) => key.startsWith("folio/credentials/")).length,
     ),
     1,
   );
@@ -199,7 +204,7 @@ try {
   assert.equal(await sync.getByLabel("自动同步", { exact: true }).isChecked(), false);
   assert.equal(
     await page.evaluate(
-      () => Object.keys(localStorage).filter((key) => key.startsWith("bcr/credentials/")).length,
+      () => Object.keys(localStorage).filter((key) => key.startsWith("folio/credentials/")).length,
     ),
     0,
   );
@@ -210,7 +215,7 @@ try {
   await sync.getByRole("button", { name: "确认清除", exact: true }).click();
   assert.equal(
     await page.evaluate(
-      () => Object.keys(localStorage).filter((key) => key.startsWith("bcr/credentials/")).length,
+      () => Object.keys(localStorage).filter((key) => key.startsWith("folio/credentials/")).length,
     ),
     0,
   );
@@ -223,7 +228,7 @@ try {
   await page.evaluate(() => {
     const set = Object.getOwnPropertyDescriptor(Storage.prototype, "setItem").value;
     Storage.prototype.setItem = function (key, value) {
-      if (key.startsWith("bcr/credentials/"))
+      if (key.startsWith("folio/credentials/"))
         throw new DOMException("Quota exceeded", "QuotaExceededError");
       return set.call(this, key, value);
     };
@@ -242,7 +247,7 @@ try {
     await page.setViewportSize(viewport);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.waitForFunction(() => {
-      const footer = document.querySelector(".bcr-connection-footer");
+      const footer = document.querySelector(".folio-connection-footer");
       return footer && footer.getBoundingClientRect().bottom <= window.innerHeight;
     });
     const footer = panel.getByRole("button", { name: "保存连接", exact: true });
@@ -254,7 +259,7 @@ try {
     );
     assert.ok(
       await panel
-        .locator(".bcr-connection-body")
+        .locator(".folio-connection-body")
         .evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
       "settings must not scroll horizontally",
     );

@@ -5,8 +5,8 @@ import {
   readKnowledgeBackup,
   writeKnowledgeBackup,
 } from "../src/knowledge/storage/backup";
-import { contentOf, newNote } from "@bcr/knowledge-core/model";
-import { KnowledgeStore } from "@bcr/knowledge-core/store";
+import { contentOf, newNote } from "@folio/knowledge-core/model";
+import { KnowledgeStore } from "@folio/knowledge-core/store";
 
 const note = { ...newNote("Backup"), id: "note", body: "original", collectionId: "collection" };
 const original = {

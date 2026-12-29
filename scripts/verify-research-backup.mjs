@@ -49,7 +49,7 @@ try {
     );
   }, citationModule);
   const fixture = {
-    format: "bcr-research-backup",
+    format: "folio-research-backup",
     version: 1,
     createdAt: 100,
     includesDrafts: true,
@@ -110,7 +110,7 @@ try {
   await page.evaluate(() => {
     window.originalDraftGet = Storage.prototype.getItem;
     Storage.prototype.getItem = function (key) {
-      if (key.startsWith("bcr/research-draft/")) throw new Error("read blocked");
+      if (key.startsWith("folio/research-draft/")) throw new Error("read blocked");
       return window.originalDraftGet.call(this, key);
     };
   });
@@ -127,7 +127,7 @@ try {
   await page.evaluate(() => {
     window.originalDraftSet = Storage.prototype.setItem;
     Storage.prototype.setItem = function (key, value) {
-      if (key.startsWith("bcr/research-draft/")) throw new Error("quota full");
+      if (key.startsWith("folio/research-draft/")) throw new Error("quota full");
       return window.originalDraftSet.call(this, key, value);
     };
   });
@@ -177,11 +177,27 @@ try {
     throw error;
   });
   await openBackup(restored);
-  await choose(downloaded, restored);
+  const legacy = JSON.parse(downloaded);
+  legacy.format = "bcr-research-backup";
+  legacy.library.collections[0].excerpts.push({
+    id: "retired",
+    documentId: "quant:old",
+    title: "旧策略报告",
+    source: "Quant",
+    route: "/quant?run=old",
+    text: "历史研究摘录",
+    note: "保留原文",
+    savedAt: 100,
+  });
+  await choose(JSON.stringify(legacy), restored);
   await restored.getByRole("button", { name: "确认导入集合", exact: true }).click();
   await saved(restored);
   assert.equal(await notes(restored).inputValue(), "新的未保存草稿");
   await restored.locator('[data-citation-status="unverified"]').waitFor();
+  const archived = restored.getByRole("article").filter({ hasText: "旧策略报告" });
+  await archived.locator('[data-citation-status="archived"]').waitFor();
+  assert.equal(await archived.getByText("回到原文").count(), 0);
+  assert((await archived.innerText()).includes("历史研究摘录"));
   await restored.reload({ waitUntil: "networkidle" });
   await openCollections(restored);
   await openBackup(restored);
@@ -197,14 +213,22 @@ try {
   // Browser project lease prevents a second tab from opening the writable store.
   const second = await context.newPage();
   await second.goto(`${origin}/studio`);
-  await second.getByText(/already open in another session/u).waitFor();
+  await second.getByRole("alert").filter({ hasText: "此应用需要工作区写入权限" }).waitFor();
+  assert.equal(
+    await second.evaluate(
+      async () =>
+        (await navigator.locks.query()).held.filter((lock) => lock.name === "bcr:project:studio")
+          .length,
+    ),
+    1,
+  );
   await second.close();
 
   await page.getByRole("button", { name: "删除集合", exact: true }).click();
   await page.getByRole("button", { name: "确认删除集合", exact: true }).click();
   await saved();
   await page.waitForFunction(
-    () => !Object.keys(localStorage).some((key) => key.startsWith("bcr/research-draft/v1/")),
+    () => !Object.keys(localStorage).some((key) => key.startsWith("folio/research-draft/v1/")),
   );
   assert.deepEqual(errors, []);
   console.log("Research backup and draft recovery verification PASSED");

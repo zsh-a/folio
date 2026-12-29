@@ -1,5 +1,5 @@
 import { useMemo, useSyncExternalStore } from "react";
-import { useResearchCapture, type ReaderClip } from "@bcr/react";
+import { useResearchCapture, type ReaderClip } from "@folio/react";
 const empty: readonly ReaderClip[] = [];
 const noClips = () => empty;
 const noop = () => () => {};

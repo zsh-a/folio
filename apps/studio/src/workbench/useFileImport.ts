@@ -1,4 +1,4 @@
-import { useRuntime } from "@bcr/react";
+import { useRuntime } from "@folio/react";
 import { useCallback } from "react";
 import { importFile } from "../runtime";
 import { studio } from "../store";

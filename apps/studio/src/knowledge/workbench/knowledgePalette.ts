@@ -1,6 +1,6 @@
 import type { Dispatch, SetStateAction } from "react";
 import type { PaletteAction } from "../discovery/search";
-import type { KnowledgeNote } from "@bcr/knowledge-core/model";
+import type { KnowledgeNote } from "@folio/knowledge-core/model";
 import { closeOtherNotes, setSidebar, type WorkbenchState } from "./workbench";
 
 /** 面板种类：与外壳的面板栈同型。 */

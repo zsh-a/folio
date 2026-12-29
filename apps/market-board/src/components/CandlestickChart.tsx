@@ -1,5 +1,5 @@
-import { Button, EmptyState, Skeleton, Spinner } from "@bcr/react";
-import type { MarketHistoryBar } from "@bcr/market-data";
+import { Button, EmptyState, Skeleton, Spinner } from "@folio/react";
+import type { MarketHistoryBar } from "@folio/market-data";
 import { useMemo, useState, type PointerEvent } from "react";
 
 const WIDTH = 920;

@@ -1,13 +1,14 @@
+import { localStore } from "@folio/browser-storage";
 import { useState } from "react";
-import type { GitTarget } from "@bcr/knowledge-core/model";
+import type { GitTarget } from "@folio/knowledge-core/model";
 import { knowledgeCredentialId } from "./credential";
 
-const key = "bcr/knowledge-auto-sync";
+const key = "folio/knowledge-auto-sync";
 export function useAutoSync(target: GitTarget | null, onError: (message: string) => void) {
   const identity = target ? `${knowledgeCredentialId(target)}:${target.branch}` : "";
   const [saved, setSaved] = useState(() => {
     try {
-      return localStorage.getItem(key) ?? "";
+      return localStore.getItem(key) ?? "";
     } catch {
       return "";
     }
@@ -15,8 +16,8 @@ export function useAutoSync(target: GitTarget | null, onError: (message: string)
   function setAuto(enabled: boolean) {
     const next = enabled ? identity : "";
     try {
-      if (next) localStorage.setItem(key, next);
-      else localStorage.removeItem(key);
+      if (next) localStore.setItem(key, next);
+      else localStore.removeItem(key);
       setSaved(next);
     } catch {
       // Disable in memory even if persistence is unavailable.

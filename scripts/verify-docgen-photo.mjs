@@ -5,11 +5,11 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 
-const base = process.env.BCR_SCENE_URL ?? "http://127.0.0.1:5209";
-const output = process.env.BCR_SCENE_OUTPUT ?? "/tmp/bcr-scene-renderer";
+const base = process.env.FOLIO_SCENE_URL ?? "http://127.0.0.1:5209";
+const output = process.env.FOLIO_SCENE_OUTPUT ?? "/tmp/folio-scene-renderer";
 const root = fileURLToPath(new URL("../", import.meta.url)).replace(/\/$/, "");
 const executablePath =
-  process.env.BCR_BROWSER_PATH ??
+  process.env.FOLIO_BROWSER_PATH ??
   (existsSync("/usr/bin/chromium") ? "/usr/bin/chromium" : chromium.executablePath());
 const browser = await chromium.launch({
   executablePath,

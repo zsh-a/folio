@@ -1,4 +1,4 @@
-import type { GeometrySpec, LightSpec, SceneDescription, SceneObject } from "@bcr/scene-renderer";
+import type { GeometrySpec, LightSpec, SceneDescription, SceneObject } from "@folio/scene-renderer";
 import { mulberry32 } from "./hash";
 import { deskTexture, paperBump } from "./photo-materials";
 import { photoConfig, type PaperPhotoOptions, type PaperPhotoSource } from "./photo-options";

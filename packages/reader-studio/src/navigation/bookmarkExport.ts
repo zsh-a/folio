@@ -1,4 +1,4 @@
-import type { ReaderBook, ReaderBookmark } from "@bcr/reader-core";
+import type { ReaderBook, ReaderBookmark } from "@folio/reader-core";
 
 /** A standalone document retains semantic positions, without ephemeral source URLs. */
 export function readerBookmarksDocument(
@@ -7,7 +7,7 @@ export function readerBookmarksDocument(
   exportedAt = Date.now(),
 ) {
   return {
-    format: "bcr-reader-bookmarks" as const,
+    format: "folio-reader-bookmarks" as const,
     version: 1,
     exportedAt,
     book: {

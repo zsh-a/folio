@@ -1,7 +1,8 @@
+import { localStore } from "@folio/browser-storage";
 import { createDemoHistory } from "./history";
 import type { MarketHistoryProvider, MarketHistoryRequest, MarketHistorySeries } from "./model";
 
-const CACHE_PREFIX = "bcr.market-atlas.history.v1";
+const CACHE_PREFIX = "folio.market-atlas.history.v1";
 
 function cacheKey(request: MarketHistoryRequest): string {
   return `${CACHE_PREFIX}:${request.instrument.id}:${request.range}`;
@@ -10,7 +11,7 @@ function cacheKey(request: MarketHistoryRequest): string {
 function readCache(request: MarketHistoryRequest): MarketHistorySeries | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = window.localStorage.getItem(cacheKey(request));
+    const raw = localStore.getItem(cacheKey(request));
     return raw === null ? null : (JSON.parse(raw) as MarketHistorySeries);
   } catch {
     return null;
@@ -20,7 +21,7 @@ function readCache(request: MarketHistoryRequest): MarketHistorySeries | null {
 function writeCache(request: MarketHistoryRequest, series: MarketHistorySeries): void {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(cacheKey(request), JSON.stringify(series));
+    localStore.setItem(cacheKey(request), JSON.stringify(series));
   } catch {
     // History cache is opportunistic; the live response remains usable without it.
   }

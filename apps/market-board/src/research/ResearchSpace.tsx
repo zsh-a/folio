@@ -4,10 +4,10 @@ import {
   cyclePeriods,
   cycleSpacePoints,
   monthIndex,
-} from "@bcr/market-data/cycle";
-import { economicPeriodEnd } from "@bcr/market-data/economy";
+} from "@folio/market-data/cycle";
+import { economicPeriodEnd } from "@folio/market-data/economy";
 import CycleSpace3D from "../cycle/CycleSpace3D";
-import { bundledEconomicRepository } from "@bcr/market-data/economy";
+import { bundledEconomicRepository } from "@folio/market-data/economy";
 
 export default function ResearchSpace({
   countries,

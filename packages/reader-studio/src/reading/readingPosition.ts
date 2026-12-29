@@ -10,7 +10,7 @@ import {
   type ReaderBook,
   type ReaderLocator,
   type ReaderSection,
-} from "@bcr/reader-core";
+} from "@folio/reader-core";
 import type { ReaderSettings } from "../state/model";
 import type { ReaderInternalLinkTarget } from "../navigation/navigation";
 import { loadSectionContent, subscribeSectionContent } from "../content/readerContent";

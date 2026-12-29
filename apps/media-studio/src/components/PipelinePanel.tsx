@@ -1,5 +1,5 @@
-import { findOperation, type NodeRunState } from "@bcr/graph";
-import { ProgressBar } from "@bcr/react";
+import { findOperation, type NodeRunState } from "@folio/graph";
+import { ProgressBar } from "@folio/react";
 import { OPERATIONS } from "../operations";
 import { useStudio } from "../useStudio";
 

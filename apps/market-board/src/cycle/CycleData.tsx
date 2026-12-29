@@ -1,5 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
-import { Dialog } from "@bcr/react";
+import { Dialog } from "@folio/react";
 import {
   CYCLE_COUNTRIES,
   CYCLE_INDICATORS,
@@ -13,7 +13,7 @@ import {
   shiftMonth,
   type CycleSeries,
   type CycleSnapshot,
-} from "@bcr/market-data/cycle";
+} from "@folio/market-data/cycle";
 import { cycleTrendEnd, type CycleViewState } from "./state";
 
 export const frequencyLabel = { M: "月度", Q: "季度", W: "周度", D: "日度" };

@@ -38,7 +38,7 @@ try {
   // An existing market shelf must not trigger stock requests from the macro view.
   await context.addInitScript(() =>
     localStorage.setItem(
-      "bcr.market-atlas.instruments.v1",
+      "folio.market-atlas.instruments.v1",
       JSON.stringify([
         { id: "US:NASDAQ:AAPL", symbol: "AAPL", name: "苹果", market: "US", assetClass: "equity" },
       ]),
@@ -211,8 +211,20 @@ try {
   assert.deepEqual(errors, []);
   await page.unroute("https://api.worldbank.org/**");
   let refreshRequests = 0;
+  // A refresh must be newer than the bundled series even after weekly updates.
+  const bundled = JSON.parse(
+    await readFile(
+      new URL("../packages/market-data/src/macro/worldbank-snapshot.json", import.meta.url),
+      "utf8",
+    ),
+  );
+  const nextUpdate = new Date(bundled.sourceUpdatedAt);
+  nextUpdate.setUTCDate(nextUpdate.getUTCDate() + 1);
   const envelope = (rows) =>
-    JSON.stringify([{ page: 1, pages: 1, total: rows.length, lastupdated: "2026-10-25" }, rows]);
+    JSON.stringify([
+      { page: 1, pages: 1, total: rows.length, lastupdated: nextUpdate.toISOString().slice(0, 10) },
+      rows,
+    ]);
   await page.route("https://api.worldbank.org/**", (route) => {
     refreshRequests += 1;
     const rows = new URL(route.request().url()).pathname.includes("/indicator/")

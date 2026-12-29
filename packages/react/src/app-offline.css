@@ -1,78 +1,78 @@
-.bcr-offline-panel {
+.folio-offline-panel {
   display: grid;
   gap: var(--space-3);
   padding-block: var(--space-4);
   border-top: 1px solid var(--color-border);
 }
-.bcr-offline-panel p {
+.folio-offline-panel p {
   margin: 0;
   color: var(--color-muted);
   font-size: var(--text-sm);
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
-.bcr-offline-heading {
+.folio-offline-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
 }
-.bcr-offline-heading span {
+.folio-offline-heading span {
   color: var(--color-muted);
   font-size: var(--text-sm);
 }
-.bcr-offline-panel [data-offline-state="ready"] {
+.folio-offline-panel [data-offline-state="ready"] {
   color: var(--color-accent);
 }
-.bcr-offline-panel [data-offline-state="error"] {
+.folio-offline-panel [data-offline-state="error"] {
   color: var(--color-danger);
 }
-.bcr-offline-storage {
+.folio-offline-storage {
   display: grid;
   gap: var(--space-2);
   padding: var(--space-3);
   border-radius: var(--radius-md);
   background: var(--color-surface);
 }
-.bcr-offline-panel button {
+.folio-offline-panel button {
   min-height: 48px;
   justify-self: start;
 }
-.bcr-offline-usage {
+.folio-offline-usage {
   display: grid;
   gap: var(--space-1);
 }
-.bcr-offline-usage strong {
+.folio-offline-usage strong {
   color: var(--color-text);
   font-variant-numeric: tabular-nums;
 }
-.bcr-offline-usage meter {
+.folio-offline-usage meter {
   width: 100%;
   height: 12px;
   accent-color: var(--color-accent);
 }
-.bcr-offline-actions {
+.folio-offline-actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
 }
-.bcr-install-help {
+.folio-install-help {
   margin-block: var(--space-3);
   color: var(--color-muted);
   font-size: var(--text-sm);
   line-height: 1.6;
 }
-.bcr-install-help summary {
+.folio-install-help summary {
   min-height: 48px;
   align-content: center;
   cursor: pointer;
   color: var(--color-text);
 }
-.bcr-install-help summary:focus-visible {
+.folio-install-help summary:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
   border-radius: var(--radius-sm);
 }
-.bcr-install-help p {
+.folio-install-help p {
   margin-block: var(--space-2);
 }

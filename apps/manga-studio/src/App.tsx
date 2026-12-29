@@ -1,11 +1,11 @@
-import { useNavigation } from "@bcr/react";
-import type { SearchDocument } from "@bcr/core";
+import { useNavigation } from "@folio/react";
+import type { SearchDocument } from "@folio/core";
 import {
   consumeDocumentHandoff,
   getDocumentHandoffMarker,
   markDocumentHandoffExpired,
   publishDocumentHandoff,
-} from "@bcr/document-core";
+} from "@folio/document-core";
 import {
   Button,
   Dialog,
@@ -17,7 +17,7 @@ import {
   useLocationSearch,
   useOptionalRuntime,
   usePublishRunningCount,
-} from "@bcr/react";
+} from "@folio/react";
 import { CircleAlert } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { expandMangaArchive, formatForMangaFile } from "./project/archive";

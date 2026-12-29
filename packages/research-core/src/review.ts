@@ -1,4 +1,4 @@
-import type { SearchDocument, SearchIndex, TextRange } from "@bcr/core";
+import type { SearchDocument, SearchIndex, TextRange } from "@folio/core";
 import { citationRoute, excerptFromResult, type ResearchLibrary, type ResearchLink } from "./index";
 
 export function linkPreview(

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { Button } from "@bcr/react";
+import { Button } from "@folio/react";
 import { Copy } from "lucide-react";
-import type { KnowledgeAttachments } from "@bcr/knowledge-core/attachments";
-import type { KnowledgeAttachment } from "@bcr/knowledge-core/attachmentModel";
+import type { KnowledgeAttachments } from "@folio/knowledge-core/attachments";
+import type { KnowledgeAttachment } from "@folio/knowledge-core/attachmentModel";
 
 export function AttachmentTextPreview({
   asset,

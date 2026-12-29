@@ -1,4 +1,4 @@
-import { textVersion, type TextRange } from "@bcr/core";
+import { textVersion, type TextRange } from "@folio/core";
 
 /**
  * A proposed change to a run of text.

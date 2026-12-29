@@ -1,6 +1,6 @@
-import type { SearchDocument } from "@bcr/core";
-import { dataTableStats, type DataTablePackage } from "@bcr/data-core";
-import { type Notice, type NoticeTone, useLocationSearch, useOptionalRuntime } from "@bcr/react";
+import type { SearchDocument } from "@folio/core";
+import { dataTableStats, type DataTablePackage } from "@folio/data-core";
+import { type Notice, type NoticeTone, useLocationSearch, useOptionalRuntime } from "@folio/react";
 import { useEffect, useState } from "react";
 import { downloadDataTable, formatBytes, tableSearchPreview } from "./dataFormat";
 import {

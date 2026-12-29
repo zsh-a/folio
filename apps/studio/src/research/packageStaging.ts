@@ -1,7 +1,8 @@
-import { createContentHasher } from "@bcr/core";
+import { createContentHasher } from "@folio/core";
 
 export const IMPORT_MEMORY_LIMIT = 32 * 1024 * 1024;
-const ROOT = "bcr-research-imports-v1";
+const ROOT = "folio-research-imports-v1";
+const OLD_ROOT = "bcr-research-imports-v1";
 const lockName = (id: string) => `bcr:research-import:${id}`;
 export interface PackageStaging {
   readonly mode: "disk" | "memory";
@@ -67,9 +68,22 @@ export async function createPackageStaging(signal?: AbortSignal): Promise<Packag
     !!navigator.locks?.request;
   if (disk) {
     try {
-      root = await (
-        await navigator.storage.getDirectory()
-      ).getDirectoryHandle(ROOT, { create: true });
+      const base = await navigator.storage.getDirectory();
+      // Staging areas only contain temporary extracts. Respect the same per-import
+      // leases as older tabs and never recursively remove a shared root.
+      try {
+        await sweep(await base.getDirectoryHandle(OLD_ROOT));
+        await base.removeEntry(OLD_ROOT);
+      } catch (error) {
+        if (
+          !(
+            error instanceof DOMException &&
+            ["NotFoundError", "InvalidModificationError"].includes(error.name)
+          )
+        )
+          throw error;
+      }
+      root = await base.getDirectoryHandle(ROOT, { create: true });
       await sweep(root);
       signal?.throwIfAborted();
       unlock = await holdLock(id);

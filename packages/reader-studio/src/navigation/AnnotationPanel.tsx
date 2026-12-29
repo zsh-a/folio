@@ -1,7 +1,7 @@
 import { Fragment, useState } from "react";
 import { MessageSquarePlus, ChevronRight, X } from "lucide-react";
-import { percentageForLocator, type ReaderBook, type ReaderAnnotation } from "@bcr/reader-core";
-import { useResearchCapture, type ReaderClip } from "@bcr/react";
+import { percentageForLocator, type ReaderBook, type ReaderAnnotation } from "@folio/reader-core";
+import { useResearchCapture, type ReaderClip } from "@folio/react";
 import { currentTxtChapter } from "../content/txtChapters";
 import { reader } from "../state/store";
 import { ReaderRecordEditor } from "../library/ReaderRecordEditor";

@@ -1,9 +1,9 @@
-import { artifactPath } from "@bcr/core";
+import { artifactPath } from "@folio/core";
 import { FIXTURE_PAGE_URL } from "./fixture";
 import type { PersistedSource } from "./persistence";
 import type { MangaSource } from "./model";
-import { hashReadableStream, type ArtifactRef, type ArtifactStore } from "@bcr/core";
-import { MemoryStore } from "@bcr/storage-opfs";
+import { hashReadableStream, type ArtifactRef, type ArtifactStore } from "@folio/core";
+import { MemoryStore } from "@folio/storage-opfs";
 import { Effect } from "effect";
 import { manga } from "./store";
 import { type MangaStorageContext } from "./context";

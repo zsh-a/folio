@@ -7,7 +7,7 @@ import {
   type TaskJournal,
   type TaskJournalEntry,
   type TaskJournalPruneOptions,
-} from "@bcr/core";
+} from "@folio/core";
 import { Effect, Layer, Schema } from "effect";
 import type { SqliteDb } from "./db";
 

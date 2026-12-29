@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { createLocator, createTextLocator, type ReaderBook } from "@bcr/reader-core";
+import { createLocator, createTextLocator, type ReaderBook } from "@folio/reader-core";
 import { createDemoBook, DEFAULT_READER_SETTINGS } from "../src/state/model";
 import { getReaderState, reader } from "../src/state/store";
 

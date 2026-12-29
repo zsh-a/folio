@@ -1,5 +1,5 @@
 {
-  "name": "@bcr/market-data",
+  "name": "@folio/market-data",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -9,14 +9,10 @@
     "./macro/events": "./src/macro/events.ts",
     "./cycle": "./src/cycle/index.ts",
     "./debt": "./src/debt/index.ts",
-    "./research/*": "./src/research/*.ts",
-    "./binance/*": "./src/binance/*.ts",
     "./economy": "./src/economy/index.ts"
   },
   "dependencies": {
-    "@bcr/core": "workspace:*",
-    "@bcr/storage-opfs": "workspace:*",
-    "@zip.js/zip.js": "catalog:",
+    "@folio/browser-storage": "workspace:*",
     "effect": "catalog:",
     "stock-sdk": "2.4.2"
   }

@@ -5,7 +5,7 @@ import {
   type RuntimeExecutor,
   type RuntimeKind,
   type TaskEvent,
-} from "@bcr/core";
+} from "@folio/core";
 import { Chunk, Effect, Either, Option, Stream } from "effect";
 import type { WorkerPool } from "./pool";
 import { decodeWorkerEvent, type ChunkEventMessage } from "./protocol";

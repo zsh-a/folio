@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "bcr-studio",
+  "name": "folio-studio",
   "compatibility_date": "2026-09-02",
   "assets": {
     "directory": "./apps/studio/dist",

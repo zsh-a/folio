@@ -1,4 +1,4 @@
-import type { BinaryStore } from "@bcr/storage-opfs";
+import type { BinaryStore } from "@folio/storage-opfs";
 import { Context, Effect, Layer } from "effect";
 import { ArtifactNotFound } from "./errors";
 import { noopLineageStore, type LineageSnapshot, type LineageStore } from "./lineage";
@@ -144,7 +144,7 @@ export interface ArtifactStore {
   readonly outputsOf: (taskId: string) => Effect.Effect<ReadonlyArray<string>>;
 }
 
-export class ArtifactStoreTag extends Context.Tag("bcr/ArtifactStore")<
+export class ArtifactStoreTag extends Context.Tag("folio/ArtifactStore")<
   ArtifactStoreTag,
   ArtifactStore
 >() {}

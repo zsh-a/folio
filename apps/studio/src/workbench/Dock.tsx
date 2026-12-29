@@ -1,4 +1,5 @@
-import { ActionMenu, Drawer, Select, WorkspaceTrigger, useMediaQuery } from "@bcr/react";
+import { localStore } from "@folio/browser-storage";
+import { ActionMenu, Drawer, Select, WorkspaceTrigger, useMediaQuery } from "@folio/react";
 import {
   DockviewReact,
   themeAbyss,
@@ -174,7 +175,7 @@ export function Dock() {
     const { api } = event;
 
     let restored = false;
-    const saved = localStorage.getItem(LAYOUT_KEY);
+    const saved = localStore.getItem(LAYOUT_KEY);
     if (saved !== null) {
       try {
         api.fromJSON(withMinSizes(JSON.parse(saved)));
@@ -198,7 +199,7 @@ export function Dock() {
     const layout = dockApi.onDidLayoutChange(() => {
       window.clearTimeout(timer);
       timer = window.setTimeout(
-        () => localStorage.setItem(LAYOUT_KEY, JSON.stringify(dockApi.toJSON())),
+        () => localStore.setItem(LAYOUT_KEY, JSON.stringify(dockApi.toJSON())),
         400,
       );
     });

@@ -40,7 +40,7 @@ Token 默认仅存页面内存，刷新或关闭页面后需重新输入；可�
 
 ```text
 knowledge/
-  manifest.json               # 格式声明：bcr-knowledge / version 1
+  manifest.json               # 格式声明：folio-knowledge / version 1
   notes/<stable-id>.md         # YAML 元数据 + 原始 Markdown 正文
   citations/<stable-id>.json   # 引用快照、来源身份与本地回跳位置
   collections/<stable-id>.json
@@ -84,7 +84,7 @@ BASE_URL=http://127.0.0.1:5199 node scripts/verify-knowledge.mjs
 BASE_URL=http://127.0.0.1:5199 node scripts/verify-knowledge-sync-ux.mjs
 # 生产资源与关闭页面后的离线冷启动
 bunx vp -C apps/studio build
-BCR_KNOWLEDGE_PRODUCTION=1 node scripts/verify-knowledge.mjs
+FOLIO_KNOWLEDGE_PRODUCTION=1 node scripts/verify-knowledge.mjs
 # 通用 AI 对话：用桩端点，不需要真实密钥或外网
 bun run build:wasm:agent
 BASE_URL=http://127.0.0.1:5199 node scripts/verify-general-agent-chat.mjs

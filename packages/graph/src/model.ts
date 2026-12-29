@@ -1,4 +1,4 @@
-import type { ArtifactRef, PipelineNode, ResourceRequirements, RuntimeKind } from "@bcr/core";
+import type { ArtifactRef, PipelineNode, ResourceRequirements, RuntimeKind } from "@folio/core";
 
 /**
  * Pipeline DAG 图模型（纯逻辑，无 React）。

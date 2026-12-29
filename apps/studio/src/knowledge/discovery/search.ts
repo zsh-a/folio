@@ -1,6 +1,6 @@
-import { findTextMatches } from "@bcr/core";
-import type { KnowledgeNote } from "@bcr/knowledge-core/model";
-import { searchKnowledge } from "@bcr/knowledge-core/retrieval";
+import { findTextMatches } from "@folio/core";
+import type { KnowledgeNote } from "@folio/knowledge-core/model";
+import { searchKnowledge } from "@folio/knowledge-core/retrieval";
 export interface PaletteAction {
   id: string;
   label: string;

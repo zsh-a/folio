@@ -1,5 +1,5 @@
 /** Backward-compatible docgen adapter to the domain-independent scene renderer. */
-import { renderScene } from "@bcr/scene-renderer";
+import { renderScene } from "@folio/scene-renderer";
 import { createDocumentScene } from "./photo-scene";
 import type { PaperPhotoOptions, PaperPhotoSource } from "./photo-options";
 

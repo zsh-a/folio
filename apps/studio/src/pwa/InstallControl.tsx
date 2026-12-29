@@ -1,4 +1,4 @@
-import { AppOfflinePanel, Button, Dialog, useAppInstallation } from "@bcr/react";
+import { AppOfflinePanel, Button, Dialog, useAppInstallation } from "@folio/react";
 import { Download } from "lucide-react";
 import { useState } from "react";
 import { pwaAtPath, type PwaApp } from "./apps";
@@ -45,7 +45,7 @@ export function PwaInstallDialog({
             </Button>
           ) : null}
           {dedicated && (
-            <details className="bcr-install-help" open={!installation.canPrompt}>
+            <details className="folio-install-help" open={!installation.canPrompt}>
               <summary>通过 Chrome 菜单安装</summary>
               <p>在 Android Chrome 菜单选择“添加到主屏幕”或“安装应用”，确认名称为“{app.name}”。</p>
               <p>未看到安装选项？请用 Chrome 打开此页；已安装时可从桌面图标打开。</p>

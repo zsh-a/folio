@@ -1,6 +1,6 @@
-import type { ArtifactRef } from "@bcr/core";
-import type { Graph, NodeRunState } from "@bcr/graph";
-import { updateNodeConfig } from "@bcr/graph";
+import type { ArtifactRef } from "@folio/core";
+import type { Graph, NodeRunState } from "@folio/graph";
+import { updateNodeConfig } from "@folio/graph";
 import { defaultGraph, OPERATIONS, withoutTranslate, withTranslate } from "./operations";
 import type { MediaInfo, SubtitleCue } from "./subtitles";
 

@@ -1,3 +1,4 @@
+import { localStore } from "@folio/browser-storage";
 import {
   useDeferredValue,
   useEffect,
@@ -13,17 +14,17 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { CodeXml, Info, Paperclip, SlidersHorizontal, X } from "lucide-react";
-import { type KnowledgeNote, type KnowledgeCollection } from "@bcr/knowledge-core/model";
+import { type KnowledgeNote, type KnowledgeCollection } from "@folio/knowledge-core/model";
 import { MarkdownEditor, type MarkdownEditorHandle } from "./MarkdownEditor";
 import type { EditorSessions } from "./editorSessions";
-import { analyzeMarkdown, linkKey } from "@bcr/knowledge-core/markdownAnalysis";
+import { analyzeMarkdown, linkKey } from "@folio/knowledge-core/markdownAnalysis";
 import type { Relations } from "../relations";
 import { NoteContext } from "./NoteContext";
 import { NoteProperties, NoteMetadata } from "./NoteProperties";
 import { PanelResizer } from "../workbench/PanelResizer";
 import { CONTEXT_MAX_WIDTH, CONTEXT_MIN_WIDTH } from "../workbench/workbench";
 import { fillTemplate } from "./format";
-import type { KnowledgeStore } from "@bcr/knowledge-core/store";
+import type { KnowledgeStore } from "@folio/knowledge-core/store";
 import { useNoteDraft } from "./useNoteDraft";
 import { useNoteAgent } from "../agent/useNoteAgent";
 import type { NoteSelection } from "../agent/editorAgent";
@@ -44,12 +45,12 @@ import {
   useAgentHost,
   useOpenAssistant,
   useUpdateParticipant,
-} from "@bcr/react";
+} from "@folio/react";
 import { useNoteAttachments } from "../attachments/useNoteAttachments";
 import { NoteAttachmentOverlays } from "../attachments/NoteAttachmentOverlays";
 import { NoteAttachmentList } from "../attachments/NoteAttachmentList";
 import { AttachmentDocumentPreview } from "../attachments/AttachmentDocumentPreview";
-import { isPlainTextAttachment } from "@bcr/knowledge-core/attachmentPlainText";
+import { isPlainTextAttachment } from "@folio/knowledge-core/attachmentPlainText";
 import type { LocalSaveStatus } from "../sync/syncPopover";
 import { themeStore } from "../../theme/browser";
 import { useMarkdownFacts } from "./useMarkdownFacts";
@@ -62,7 +63,7 @@ export interface EditorHandle {
 }
 
 type EditorView = "edit" | "source" | "read";
-const MOBILE_VIEW_KEY = "bcr.knowledge.mobile-view";
+const MOBILE_VIEW_KEY = "folio.knowledge.mobile-view";
 
 export function NoteEditor({
   note,
@@ -133,7 +134,7 @@ export function NoteEditor({
   const [view, setView] = useState<EditorView>(() => {
     if (!mobile || !note.body) return "edit";
     try {
-      return localStorage.getItem(MOBILE_VIEW_KEY) === "read" ? "read" : "edit";
+      return localStore.getItem(MOBILE_VIEW_KEY) === "read" ? "read" : "edit";
     } catch {
       return "edit";
     }
@@ -143,14 +144,14 @@ export function NoteEditor({
     setView(next);
     if (mobile) {
       try {
-        localStorage.setItem(MOBILE_VIEW_KEY, next === "read" ? "read" : "edit");
+        localStore.setItem(MOBILE_VIEW_KEY, next === "read" ? "read" : "edit");
       } catch {
         /* Keep the current view when storage is unavailable. */
       }
     }
   }
   const [settings, setSettings] = useState<ReadingSettings>(() =>
-    decodeReadingSettings(localStorage.getItem(READING_SETTINGS_KEY)),
+    decodeReadingSettings(localStore.getItem(READING_SETTINGS_KEY)),
   );
   const [menuOpen, setMenuOpen] = useState(false);
   const menuId = useId();
@@ -251,7 +252,7 @@ export function NoteEditor({
     setSettings((current) => {
       const next = { ...current, ...patch };
       try {
-        localStorage.setItem(READING_SETTINGS_KEY, JSON.stringify({ version: 1, ...next }));
+        localStore.setItem(READING_SETTINGS_KEY, JSON.stringify({ version: 1, ...next }));
       } catch {
         /* 存储受限时设置只在本次会话生效。 */
       }

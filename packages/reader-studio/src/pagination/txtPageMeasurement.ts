@@ -1,4 +1,4 @@
-import type { ReaderBook } from "@bcr/reader-core";
+import type { ReaderBook } from "@folio/reader-core";
 import { loadSectionContent } from "../content/readerContent";
 import type { TxtMeasuredParagraph } from "./txtPageLayout";
 

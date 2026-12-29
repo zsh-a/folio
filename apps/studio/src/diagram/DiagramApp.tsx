@@ -21,7 +21,7 @@ import {
   useLocationSearch,
   useOpenAssistant,
   useUpdateParticipant,
-} from "@bcr/react";
+} from "@folio/react";
 import {
   AlertCircle,
   NotebookPen,
@@ -46,8 +46,8 @@ import {
 } from "lucide-react";
 import { workspaceServices } from "../workspace";
 import { themeStore } from "../theme/browser";
-import { describeScene, nativeFile, type DiagramScene } from "@bcr/diagram-core/model";
-import type { DiagramDraft, DiagramStore } from "@bcr/diagram-core/store";
+import { describeScene, nativeFile, type DiagramScene } from "@folio/diagram-core/model";
+import type { DiagramDraft, DiagramStore } from "@folio/diagram-core/store";
 import { createGraph, importFile, importMermaid, layoutScene, renderPng, renderSvg } from "./scene";
 import { architectureTemplate, flowTemplate, mermaidExample } from "./templates";
 import "@excalidraw/excalidraw/index.css";

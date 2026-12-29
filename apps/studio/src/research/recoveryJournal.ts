@@ -1,7 +1,7 @@
-import { textVersion } from "@bcr/core";
-import type { ResearchStore } from "@bcr/research-core";
-import { decodeResearchBackup, type ResearchBackup } from "@bcr/research-core/backup";
-import type { PreparedReaderBackup } from "@bcr/reader-studio/research-transfer";
+import { textVersion } from "@folio/core";
+import type { ResearchStore } from "@folio/research-core";
+import { decodeResearchBackup, type ResearchBackup } from "@folio/research-core/backup";
+import type { PreparedReaderBackup } from "@folio/reader-studio/research-transfer";
 
 export type RecoveryPhase = "pending" | "reader-restored" | "collections-merged" | "complete";
 export interface RecoverySnapshot {
@@ -39,7 +39,7 @@ function encode(record: object) {
   return JSON.stringify({ ...record, checksum: textVersion(JSON.stringify(record)) });
 }
 async function decodeSnapshot(value: RecoverySnapshot): Promise<RecoverySnapshot> {
-  const { decodeReaderBackup } = await import("@bcr/reader-studio/research-transfer");
+  const { decodeReaderBackup } = await import("@folio/reader-studio/research-transfer");
   return {
     backup: decodeResearchBackup(JSON.stringify(value.backup)),
     manifest: decodeReaderBackup(value.manifest),

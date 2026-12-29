@@ -4,7 +4,7 @@ import {
   progressForLocator,
   sameLocator,
   type ReaderLocator,
-} from "@bcr/reader-core";
+} from "@folio/reader-core";
 import {
   activeBook,
   type ReaderState,
@@ -160,7 +160,7 @@ export function createReaderNavigationActions(port: ReaderStatePort) {
 
   function currentPosition(): ReaderHistoryEntry | undefined {
     if (typeof window !== "undefined")
-      window.dispatchEvent(new Event("bcr-reader-capture-progress"));
+      window.dispatchEvent(new Event("folio-reader-capture-progress"));
     const bookId = getSnapshot().activeBookId;
     const locator = bookId === null ? undefined : getSnapshot().progressByBook[bookId]?.locator;
     return bookId === null || locator === undefined ? undefined : { bookId, locator };
@@ -175,7 +175,7 @@ export function createReaderNavigationActions(port: ReaderStatePort) {
       typeof window !== "undefined" &&
       !(last?.bookId === entry.bookId && sameLocator(last.locator, entry.locator))
     )
-      window.dispatchEvent(new CustomEvent("bcr-reader-remember-position", { detail: entry }));
+      window.dispatchEvent(new CustomEvent("folio-reader-remember-position", { detail: entry }));
     update({
       navigationHistory: {
         back:
@@ -199,7 +199,7 @@ export function createReaderNavigationActions(port: ReaderStatePort) {
     if (target === undefined || book === undefined) return;
     if (!fromBrowser && typeof window !== "undefined") {
       const detail = { direction, distance: count, handled: false };
-      window.dispatchEvent(new CustomEvent("bcr-reader-history-request", { detail }));
+      window.dispatchEvent(new CustomEvent("folio-reader-history-request", { detail }));
       if (detail.handled) return;
     }
     const other = direction === "back" ? "forward" : "back";

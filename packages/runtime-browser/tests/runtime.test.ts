@@ -4,9 +4,9 @@ import {
   ResourceManagerTag,
   type ComputeTask,
   type RuntimeExecutor,
-} from "@bcr/core";
-import { MemoryStore } from "@bcr/storage-opfs";
-import type { SqliteDb } from "@bcr/storage-sqlite";
+} from "@folio/core";
+import { MemoryStore } from "@folio/storage-opfs";
+import type { SqliteDb } from "@folio/storage-sqlite";
 import { Context, Effect, Exit, Layer, Stream } from "effect";
 import { describe, expect, it, vi } from "vitest";
 import { createBrowserRuntime } from "../src";

@@ -7,7 +7,7 @@ import {
   formatDebtValue,
   type DebtPhasePoint,
   type DebtUnit,
-} from "@bcr/market-data/debt";
+} from "@folio/market-data/debt";
 import { baseChartOption, CHART_MONO, createChartTooltip, transparent } from "../macro/chartStyle";
 import type { DebtChartInput } from "./chart-types";
 

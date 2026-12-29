@@ -1,6 +1,6 @@
 import { txtHeadingFromText, txtToc, type TxtHeading } from "./txtChapters";
-import { textVersion } from "@bcr/core";
-import { makeSearchSnippet, searchTextRanges, type SearchHit } from "@bcr/reader-core";
+import { textVersion } from "@folio/core";
+import { makeSearchSnippet, searchTextRanges, type SearchHit } from "@folio/reader-core";
 
 export interface TxtRange {
   readonly start: number;

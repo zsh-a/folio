@@ -1,5 +1,7 @@
-const BUILD_ID = globalThis.__BCR_READER_BUILD_ID__;
-const CACHE_PREFIX = "bcr-reader-shell-";
+const BUILD_ID = globalThis.__FOLIO_READER_BUILD_ID__;
+const SHELL = "reader";
+const CACHE_PREFIX = `folio-${SHELL}-shell-`;
+const LEGACY_PREFIX = `bcr-${SHELL}-shell-`;
 const CACHE_NAME = `${CACHE_PREFIX}${BUILD_ID}`;
 const BUILD_MANIFEST = "/build-manifest.json";
 const NETWORK_TIMEOUT_MS = 2_000;
@@ -142,7 +144,7 @@ function refreshAllowed() {
 
 async function readerCacheNames() {
   const keys = await caches.keys();
-  return keys.filter((key) => key.startsWith(CACHE_PREFIX));
+  return keys.filter((key) => key.startsWith(CACHE_PREFIX) || key.startsWith(LEGACY_PREFIX));
 }
 
 async function matchCached(request, pathname) {
@@ -182,17 +184,15 @@ globalThis.addEventListener("message", (event) => {
 globalThis.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
-      const candidates = (await readerCacheNames()).filter((name) => name !== CACHE_NAME);
-      const generatedCandidates = candidates
-        .filter((name) => /^\d+$/u.test(name.slice(CACHE_PREFIX.length)))
-        .sort()
-        .reverse();
-      const previous = generatedCandidates.slice(0, 1);
-      const retained = new Set([CACHE_NAME, ...previous]);
+      // Keep one previous generation across both names for already-open tabs.
+      const names = await readerCacheNames();
+      const previous = names
+        .filter((key) => key !== CACHE_NAME && /-shell-\d+$/u.test(key))
+        .sort((a, b) => Number(b.split("-").at(-1)) - Number(a.split("-").at(-1)))[0];
       await Promise.all(
-        (await readerCacheNames())
-          .filter((name) => !retained.has(name))
-          .map((name) => caches.delete(name)),
+        names
+          .filter((key) => key !== CACHE_NAME && key !== previous)
+          .map((key) => caches.delete(key)),
       );
       await globalThis.clients.claim();
     })(),

@@ -1,8 +1,8 @@
-import { marketInstrumentName } from "@bcr/market-data";
+import { marketInstrumentName } from "@folio/market-data";
 import { useState } from "react";
-import { Button, Drawer, EmptyState, Spinner } from "@bcr/react";
+import { Button, Drawer, EmptyState, Spinner } from "@folio/react";
 import { Star } from "lucide-react";
-import type { HistoryRange, QuoteSnapshot } from "@bcr/market-data";
+import type { HistoryRange, QuoteSnapshot } from "@folio/market-data";
 import { CandlestickChart } from "../components/CandlestickChart";
 import { DataStamp } from "../components/DataStamp";
 import { useMarketHistory } from "./useMarketHistory";

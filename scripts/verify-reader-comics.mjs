@@ -71,7 +71,7 @@ try {
     await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
     await page.waitForTimeout(500);
     const saved = await page.evaluate(() => {
-      const session = JSON.parse(localStorage.getItem("bcr.reader.session.v1"));
+      const session = JSON.parse(localStorage.getItem("folio.reader.session.v1"));
       return session.progressByBook[session.activeBookId].locator;
     });
     assert.equal(

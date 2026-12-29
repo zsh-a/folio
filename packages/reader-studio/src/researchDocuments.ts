@@ -5,8 +5,8 @@ import {
   type CitationSource,
   type CitationResolution,
   type SearchDocument,
-} from "@bcr/core";
-import type { ReaderBook, ReaderSection } from "@bcr/reader-core";
+} from "@folio/core";
+import type { ReaderBook, ReaderSection } from "@folio/reader-core";
 
 export function readerCitationSource(
   bookId: string,

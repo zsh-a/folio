@@ -1,4 +1,5 @@
-import type { ArtifactRef } from "@bcr/core";
+import { sessionStore } from "@folio/browser-storage";
+import type { ArtifactRef } from "@folio/core";
 import type { DocumentContentPackage } from "./content";
 import type { DocumentFormat } from "./model";
 import type { DocumentTranslationPackage } from "./translation";
@@ -69,11 +70,11 @@ export interface DocumentHandoffMarker {
   readonly createdAt: number;
 }
 
-export const DOCUMENT_HANDOFF_EVENT = "bcr:document-handoff";
+export const DOCUMENT_HANDOFF_EVENT = "folio:document-handoff";
 
 const pending = new Map<string, DocumentHandoff>();
-const SESSION_KEY = "bcr.document-handoff.v1";
-const HISTORY_KEY = "bcr.document-handoff.history.v1";
+const SESSION_KEY = "folio.document-handoff.v1";
+const HISTORY_KEY = "folio.document-handoff.history.v1";
 const MAX_HISTORY = 24;
 let memoryHistory: ReadonlyArray<DocumentHandoffRecord> = [];
 
@@ -114,7 +115,7 @@ function isDocumentFormat(value: unknown): value is DocumentFormat {
 function writeMarker(marker: DocumentHandoffMarker): void {
   if (typeof sessionStorage === "undefined") return;
   try {
-    sessionStorage.setItem(SESSION_KEY, JSON.stringify(marker));
+    sessionStore.setItem(SESSION_KEY, JSON.stringify(marker));
   } catch {
     // Private browsing / disabled storage should not prevent an in-tab handoff.
   }
@@ -128,7 +129,7 @@ function dispatchHandoffEvent(): void {
 function readHistory(): ReadonlyArray<DocumentHandoffRecord> {
   if (typeof sessionStorage === "undefined") return memoryHistory;
   try {
-    const raw = sessionStorage.getItem(HISTORY_KEY);
+    const raw = sessionStore.getItem(HISTORY_KEY);
     if (raw === null) return memoryHistory;
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return memoryHistory;
@@ -155,7 +156,7 @@ function writeHistory(records: ReadonlyArray<DocumentHandoffRecord>): void {
   memoryHistory = records.slice(0, MAX_HISTORY);
   if (typeof sessionStorage === "undefined") return;
   try {
-    sessionStorage.setItem(HISTORY_KEY, JSON.stringify(memoryHistory));
+    sessionStore.setItem(HISTORY_KEY, JSON.stringify(memoryHistory));
   } catch {
     // History is observability only; a disabled session store must not block handoff.
   }
@@ -200,7 +201,7 @@ export function markDocumentHandoffExpired(
 export function getDocumentHandoffMarker(): DocumentHandoffMarker | undefined {
   if (typeof sessionStorage === "undefined") return undefined;
   try {
-    const raw = sessionStorage.getItem(SESSION_KEY);
+    const raw = sessionStore.getItem(SESSION_KEY);
     if (raw === null) return undefined;
     const marker = JSON.parse(raw) as Partial<DocumentHandoffMarker>;
     if (
@@ -240,9 +241,9 @@ export function getDocumentHandoffMarker(): DocumentHandoffMarker | undefined {
 function clearMarker(id: string): void {
   if (typeof sessionStorage === "undefined") return;
   try {
-    const raw = sessionStorage.getItem(SESSION_KEY);
+    const raw = sessionStore.getItem(SESSION_KEY);
     if (raw === null || (JSON.parse(raw) as { id?: unknown }).id === id) {
-      sessionStorage.removeItem(SESSION_KEY);
+      sessionStore.removeItem(SESSION_KEY);
     }
   } catch {
     // Best effort only; the in-memory fast path may still be available.

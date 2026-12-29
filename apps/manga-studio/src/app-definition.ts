@@ -1,4 +1,4 @@
-import type { AppDefinition } from "@bcr/shell-contract";
+import type { AppDefinition } from "@folio/shell-contract";
 
 /** Pure application identity, shared by routes and installation/build metadata. */
 export const definition = {
@@ -9,7 +9,7 @@ export const definition = {
   description: "漫画文字识别、翻译与排版审校",
   section: "experimental",
   installation: {
-    name: "BCR Manga Studio",
+    name: "Folio Manga Studio",
     shortName: "漫画",
     entry: "../manga-studio/src/App.tsx",
     boot: "independent",

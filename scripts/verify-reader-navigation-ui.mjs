@@ -160,7 +160,7 @@ try {
   await page.waitForFunction(() => document.activeElement?.textContent?.includes("分节 180"));
   await drawer.getByLabel("筛选章节", { exact: true }).fill("分节 150");
   await tree.getByRole("button", { name: "分节 150", exact: true }).click();
-  await page.evaluate(() => window.dispatchEvent(new Event("bcr-reader-fonts-ready")));
+  await page.evaluate(() => window.dispatchEvent(new Event("folio-reader-fonts-ready")));
   await page.waitForFunction(() => {
     const target = document.getElementById("part-150");
     const scroll = document.querySelector(".reader-reading-scroll");

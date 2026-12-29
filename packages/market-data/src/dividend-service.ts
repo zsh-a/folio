@@ -1,7 +1,8 @@
+import { localStore } from "@folio/browser-storage";
 import { createDemoDividendSeries } from "./dividend";
 import type { DividendSeries, MarketDiscoveryProvider, MarketInstrument } from "./model";
 
-const CACHE_PREFIX = "bcr.market-atlas.dividends.v1";
+const CACHE_PREFIX = "folio.market-atlas.dividends.v1";
 
 function cacheKey(instrument: MarketInstrument): string {
   return `${CACHE_PREFIX}:${instrument.id}`;
@@ -10,7 +11,7 @@ function cacheKey(instrument: MarketInstrument): string {
 function readCache(instrument: MarketInstrument): DividendSeries | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = window.localStorage.getItem(cacheKey(instrument));
+    const raw = localStore.getItem(cacheKey(instrument));
     if (raw === null) return null;
     const cached = JSON.parse(raw) as DividendSeries;
     return cached.instrument?.id === instrument.id && Array.isArray(cached.events) ? cached : null;
@@ -22,7 +23,7 @@ function readCache(instrument: MarketInstrument): DividendSeries | null {
 function writeCache(instrument: MarketInstrument, series: DividendSeries): void {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(cacheKey(instrument), JSON.stringify(series));
+    localStore.setItem(cacheKey(instrument), JSON.stringify(series));
   } catch {
     // Corporate-action data remains usable when browser storage is blocked.
   }

@@ -1,5 +1,5 @@
 import { attachReaderContent } from "./readerContent";
-import type { ReaderBook, ReaderOpenInput, ReaderSection } from "@bcr/reader-core";
+import type { ReaderBook, ReaderOpenInput, ReaderSection } from "@folio/reader-core";
 import { makeBook } from "../adapters/readerAdapterShared";
 import { escapeHtml } from "../adapters/readerMarkup";
 import { readTxtRange, scanTxtIndex, searchTxt, type TxtRange } from "./txtIndex";

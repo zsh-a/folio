@@ -1,5 +1,6 @@
-import type { WorkspacePlugin } from "@bcr/shell-contract";
-import { createKnowledgePublisher } from "@bcr/knowledge-core/search";
+import { localStore } from "@folio/browser-storage";
+import type { WorkspacePlugin } from "@folio/shell-contract";
+import { createKnowledgePublisher } from "@folio/knowledge-core/search";
 import { workspaceServices } from "../workspace";
 import { knowledgeCapability } from "./agent/agent";
 import { knowledgeResultRenderers } from "./agent/agentRenderers";
@@ -14,7 +15,7 @@ export const knowledgePlugin: WorkspacePlugin = {
     const unregister = agent.registerAgentCapability(
       knowledgeCapability(store, (id) => {
         // Includes recoverable drafts whose editor is not mounted. Fail closed if storage is unavailable.
-        if (localStorage.getItem(draftStorageKey(id)) !== null)
+        if (localStore.getItem(draftStorageKey(id)) !== null)
           throw new Error("笔记有本地恢复草稿，请先打开笔记并保存或处理草稿");
       }),
     );

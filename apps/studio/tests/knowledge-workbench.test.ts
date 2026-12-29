@@ -11,8 +11,8 @@ import {
   resolveNoteLink,
   remarkKnowledgeLinks,
   internalTarget,
-} from "@bcr/knowledge-core/markdownAnalysis";
-import { newNote } from "@bcr/knowledge-core/model";
+} from "@folio/knowledge-core/markdownAnalysis";
+import { newNote } from "@folio/knowledge-core/model";
 import { EditorSessions } from "../src/knowledge/editor/editorSessions";
 import {
   decodeWorkbench,

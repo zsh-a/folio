@@ -1,5 +1,5 @@
-import type { SearchDocument } from "@bcr/core";
-import { listKnownInstruments } from "@bcr/market-data";
+import type { SearchDocument } from "@folio/core";
+import { listKnownInstruments } from "@folio/market-data";
 
 /** The immutable market catalog is loaded after the shell's first render. */
 export function marketDocuments(): ReadonlyArray<SearchDocument> {

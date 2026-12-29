@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   bundledEconomicRepository as repository,
   queryEconomicTracks,
-} from "@bcr/market-data/economy";
+} from "@folio/market-data/economy";
 import { parseResearchState, researchCutoff } from "../src/research/state";
 import { researchMetrics } from "../src/research/presets";
 import { trackReading } from "../src/research/presentation";

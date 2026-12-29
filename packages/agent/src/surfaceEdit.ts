@@ -1,4 +1,4 @@
-import { textVersion } from "@bcr/core";
+import { textVersion } from "@folio/core";
 import type { AgentHostServices } from "./host";
 import type { ToolCall } from "./loop";
 import type { AgentTool } from "./runtime";

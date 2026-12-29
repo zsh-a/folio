@@ -7,7 +7,6 @@ const shots = ensureShots();
 const browser = await launchEphemeralBrowser({ headless: true });
 const errors = [];
 const apps = [
-  ["quant", ".research-header"],
   ["documents", ".document-header"],
   ["media", ".media-header"],
   ["data", ".data-header"],

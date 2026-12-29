@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { bundledMacroSnapshot, type MacroSnapshot } from "@bcr/market-data/macro";
-import { MACRO_EVENTS } from "@bcr/market-data/macro/events";
+import { bundledMacroSnapshot, type MacroSnapshot } from "@folio/market-data/macro";
+import { MACRO_EVENTS } from "@folio/market-data/macro/events";
 import { manifest } from "../src/app-manifest";
 import {
   eventDateLabel,

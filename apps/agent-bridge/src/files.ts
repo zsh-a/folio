@@ -6,7 +6,7 @@ import { randomUUID } from "node:crypto";
 import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { file } from "bun";
-import { BridgeError, MAX_FILE_BYTES, record } from "@bcr/agent/bridge";
+import { BridgeError, MAX_FILE_BYTES, record } from "@folio/agent/bridge";
 import type { BridgeBroker } from "./broker";
 
 type Transfer = {
@@ -24,7 +24,7 @@ type Transfer = {
 /** Short-lived disk spools keep binary data out of MCP messages and cap memory usage. */
 export class BridgeFiles {
   private transfers = new Map<string, Transfer>();
-  private directory = mkdtemp(join(tmpdir(), "bcr-bridge-"));
+  private directory = mkdtemp(join(tmpdir(), "folio-bridge-"));
   constructor(private readonly broker: BridgeBroker) {}
   private async create(kind: Transfer["kind"], name: string, mime: string) {
     await this.prune();

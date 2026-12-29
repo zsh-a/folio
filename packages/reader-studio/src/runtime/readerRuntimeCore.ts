@@ -1,10 +1,10 @@
-import { artifactStore, ArtifactStoreTag, type ArtifactStore } from "@bcr/core";
-import { isOpfsSupported, MemoryStore, OpfsStore, type BinaryStore } from "@bcr/storage-opfs";
-import type { SqliteDb, SqliteModule } from "@bcr/storage-sqlite";
+import { artifactStore, ArtifactStoreTag, type ArtifactStore } from "@folio/core";
+import { isOpfsSupported, MemoryStore, OpfsStore, type BinaryStore } from "@folio/storage-opfs";
+import type { SqliteDb, SqliteModule } from "@folio/storage-sqlite";
 import { Context, Effect, Layer } from "effect";
 import type { ReaderParseSession } from "../adapters/parse-session";
 import { createLazyReaderIndexSession, type ReaderIndexSession } from "../search/session";
-import { acquireProjectLease } from "@bcr/runtime-browser/project-lease";
+import { acquireProjectLease } from "@folio/runtime-browser/project-lease";
 import { readerStorageLifetime } from "./readerStorage";
 
 export interface ReaderRuntime {
@@ -40,7 +40,7 @@ async function openMetaDb(store: BinaryStore): Promise<SqliteDb> {
   const [{ default: initSqlite }, { default: wasmUrl }, { openSqliteDb }] = await Promise.all([
     import("@sqlite.org/sqlite-wasm"),
     import("@sqlite.org/sqlite-wasm/sqlite3.wasm?url"),
-    import("@bcr/storage-sqlite"),
+    import("@folio/storage-sqlite"),
   ]);
   const init = initSqlite as unknown as SqliteInit;
   const sqlite3 = await init({ locateFile: () => wasmUrl });

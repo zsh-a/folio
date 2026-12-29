@@ -17,6 +17,10 @@ bunx vp -C apps/studio preview --host 127.0.0.1
 
 ## Cloudflare
 
+Folio 正式入口为 [folio-studio.2494726068.workers.dev](https://folio-studio.2494726068.workers.dev)。`/version.json` 提供产品版本、构建时间戳和 CI 提交号。生产自检会核对提交号再检查静态资源。
+
+旧站 [bcr-studio.2494726068.workers.dev](https://bcr-studio.2494726068.workers.dev) 独立保留，不自动跳转。域名不同，浏览器不会自动转移旧站的书库、笔记、草稿和凭据。在旧站保存草稿并导出备份，再到新站导入；核对完成前不要清除旧站数据。已安装的 PWA 也需从新站重新安装。
+
 [wrangler.jsonc](../wrangler.jsonc) 使用 Workers Static Assets 发布 `apps/studio/dist`，SPA 路由回退由 `not_found_handling` 配置。
 
 ```sh
@@ -37,7 +41,7 @@ bun run deploy:cloudflare
 部署后运行：
 
 ```sh
-node scripts/verify-deploy.mjs https://your-domain.example
+node scripts/verify-deploy.mjs https://folio-studio.2494726068.workers.dev
 ```
 
 该检查确认资源 URL 返回实际资源，而非 SPA 回退页面。

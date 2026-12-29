@@ -1,11 +1,11 @@
-import { type BinaryStore } from "@bcr/storage-opfs";
-import { openSqliteDb, type SqliteDb } from "@bcr/storage-sqlite";
+import { type BinaryStore } from "@folio/storage-opfs";
+import { openSqliteDb, type SqliteDb } from "@folio/storage-sqlite";
 import initSqlite from "@sqlite.org/sqlite-wasm";
 import wasmUrl from "@sqlite.org/sqlite-wasm/sqlite3.wasm?url";
 import { Effect } from "effect";
-import type { RuntimeHost, RuntimeSession } from "@bcr/core";
-import { createBrowserRuntime } from "@bcr/runtime-browser";
-import { WorkerPool, workerExecutor } from "@bcr/runtime-worker";
+import type { RuntimeHost, RuntimeSession } from "@folio/core";
+import { createBrowserRuntime } from "@folio/runtime-browser";
+import { WorkerPool, workerExecutor } from "@folio/runtime-worker";
 import { MANGA_COMPUTE } from "./execution/operations";
 import { createMangaPipeline } from "./execution/pipeline";
 import { MangaModelRegistry } from "./models/model-registry";

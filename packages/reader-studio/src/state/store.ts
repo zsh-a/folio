@@ -9,7 +9,7 @@ import {
   type ReaderBook,
   type ReaderBookmark,
   type ReaderProgress,
-} from "@bcr/reader-core";
+} from "@folio/reader-core";
 import {
   createDemoBook,
   DEFAULT_READER_SETTINGS,

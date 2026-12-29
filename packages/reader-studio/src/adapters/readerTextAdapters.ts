@@ -1,5 +1,5 @@
 import { inlineTxtToc } from "../content/txtChapters";
-import type { ReaderBook, ReaderOpenInput } from "@bcr/reader-core";
+import type { ReaderBook, ReaderOpenInput } from "@folio/reader-core";
 import { makeBook } from "./readerAdapterShared";
 import { markdownToHtml, sanitizeHtml, textSections } from "./readerMarkup";
 import { firstLocalElement, localName } from "./readerXml";

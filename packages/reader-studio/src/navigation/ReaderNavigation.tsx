@@ -1,7 +1,7 @@
 import { useClips } from "../capture/useClips";
 import { ClipsPanel } from "../capture/ClipsPanel";
 import { AnnotationPanel } from "./AnnotationPanel";
-import { useResearchCapture } from "@bcr/react";
+import { useResearchCapture } from "@folio/react";
 import { currentTxtChapter } from "../content/txtChapters";
 import { VirtualSectionList } from "../reading/VirtualSectionList";
 import { SECTION_WINDOW_THRESHOLD } from "../reading/VirtualPublicationSections";
@@ -27,8 +27,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { ReaderAnnotation, ReaderBook, ReaderBookmark } from "@bcr/reader-core";
-import { percentageForLocator, sameLocator } from "@bcr/reader-core";
+import type { ReaderAnnotation, ReaderBook, ReaderBookmark } from "@folio/reader-core";
+import { percentageForLocator, sameLocator } from "@folio/reader-core";
 import { ReaderRecordEditor } from "../library/ReaderRecordEditor";
 import { ReaderBookmarkExport } from "./ReaderBookmarkExport";
 import { percent } from "../reading/readerPresentation";

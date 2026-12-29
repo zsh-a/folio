@@ -1,7 +1,7 @@
 import { blake3 } from "@noble/hashes/blake3.js";
 import { bytesToHex } from "@noble/hashes/utils.js";
 
-/** BCR 内容寻址统一使用的 BLAKE3 十六进制摘要。 */
+/** Folio 内容寻址统一使用的 BLAKE3 十六进制摘要。 */
 export function contentHash(data: Uint8Array): string {
   return bytesToHex(blake3(data));
 }

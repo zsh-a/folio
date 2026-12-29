@@ -9,7 +9,6 @@ const browser = await launchEphemeralBrowser({ headless: true });
 const errors = [];
 const primary = [
   ["markets", "Market"],
-  ["quant", "Quant Lab"],
   ["reader", "Reader Studio"],
   ["knowledge", "个人知识库"],
   ["diagram", "绘图"],
@@ -56,10 +55,10 @@ try {
     await cards.evaluateAll((els) => els.map((el) => el.dataset.appId)),
     primary.map(([id]) => id),
   );
-  assert.deepEqual(await page.locator(".home-section h2").allTextContents(), [
-    "市场与策略",
-    "阅读与创作",
-  ]);
+  assert.equal(
+    await page.getByRole("navigation", { name: "常用应用" }).getByRole("link").count(),
+    primary.length,
+  );
   assert.equal(
     await page
       .locator(".studio-home")

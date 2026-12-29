@@ -1,6 +1,9 @@
+import kernelUrl from "../../../../crates/kernels/pkg/folio_kernels_bg.wasm?url";
 import { receiveShare } from "../pwa/share-target";
-const BUILD_ID = globalThis.__BCR_NOTES_BUILD_ID__;
-const CACHE_PREFIX = "bcr-knowledge-shell-";
+const BUILD_ID = globalThis.__FOLIO_NOTES_BUILD_ID__;
+const SHELL = "knowledge";
+const CACHE_PREFIX = `folio-${SHELL}-shell-`;
+const LEGACY_PREFIX = `bcr-${SHELL}-shell-`;
 const CACHE_NAME = `${CACHE_PREFIX}${BUILD_ID}`;
 const BUILD_MANIFEST = "/build-manifest.json";
 const NETWORK_TIMEOUT_MS = 2_000;
@@ -101,9 +104,7 @@ async function shellUrls() {
   addManifestEntry(manifest, "knowledge-analysis-workers", urls, visited);
   // Export and restore must work even when their first use is offline.
   addManifestEntry(manifest, "src/knowledge/storage/backupArchive.ts", urls, visited);
-  for (const key of Object.keys(manifest)) {
-    if (key.endsWith("/bcr_kernels_bg.wasm")) addManifestEntry(manifest, key, urls, visited);
-  }
+  urls.add(kernelUrl);
   return [...urls];
 }
 
@@ -145,7 +146,7 @@ function refreshAllowed() {
 
 async function knowledgeCacheNames() {
   const keys = await caches.keys();
-  return keys.filter((key) => key.startsWith(CACHE_PREFIX));
+  return keys.filter((key) => key.startsWith(CACHE_PREFIX) || key.startsWith(LEGACY_PREFIX));
 }
 
 function notesPath(url) {
@@ -190,15 +191,15 @@ globalThis.addEventListener("message", (event) => {
 globalThis.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
+      // Keep one previous generation across both names for already-open tabs.
       const names = await knowledgeCacheNames();
-      const generated = names
-        .filter((name) => name !== CACHE_NAME && /^\d+$/u.test(name.slice(CACHE_PREFIX.length)))
-        .sort()
-        .reverse();
-      // 保留上一个时间戳版本，让已打开的旧标签页能继续取到旧 chunk。
-      const retained = new Set([CACHE_NAME, ...generated.slice(0, 1)]);
+      const previous = names
+        .filter((key) => key !== CACHE_NAME && /-shell-\d+$/u.test(key))
+        .sort((a, b) => Number(b.split("-").at(-1)) - Number(a.split("-").at(-1)))[0];
       await Promise.all(
-        names.filter((name) => !retained.has(name)).map((name) => caches.delete(name)),
+        names
+          .filter((key) => key !== CACHE_NAME && key !== previous)
+          .map((key) => caches.delete(key)),
       );
       await globalThis.clients.claim();
     })(),

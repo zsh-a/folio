@@ -23,7 +23,7 @@ try {
   async function navigate(index, settings = {}) {
     await page.evaluate(
       async ({ index, settings }) => {
-        const url = (await window.__bcrTestModuleUrls())
+        const url = (await window.__folioTestModuleUrls())
           .filter((url) =>
             new URL(url).pathname.endsWith("/packages/reader-studio/src/state/store.ts"),
           )
@@ -67,14 +67,14 @@ try {
   await assertVisible(0);
   async function assertLazyState() {
     const stats = await page.evaluate(async () => {
-      const url = (await window.__bcrTestModuleUrls())
+      const url = (await window.__folioTestModuleUrls())
         .filter((url) =>
           new URL(url).pathname.endsWith("/packages/reader-studio/src/state/store.ts"),
         )
         .at(-1);
       const { getReaderState } = await import(url);
       const book = getReaderState().library.find((book) => book.source.name === "large-window.txt");
-      const snapshot = JSON.parse(localStorage.getItem("bcr.reader.library.v1")).books.find(
+      const snapshot = JSON.parse(localStorage.getItem("folio.reader.library.v1")).books.find(
         (item) => item.id === book.id,
       );
       return {
@@ -112,7 +112,7 @@ try {
   await page.mouse.wheel(0, 2000);
   await page.waitForTimeout(1000);
   const scrolledIndex = await page.evaluate(async () => {
-    const url = (await window.__bcrTestModuleUrls())
+    const url = (await window.__folioTestModuleUrls())
       .filter((url) => new URL(url).pathname.endsWith("/packages/reader-studio/src/state/store.ts"))
       .at(-1);
     const { getReaderState } = await import(url);

@@ -1,5 +1,5 @@
 {
-  "name": "@bcr/react",
+  "name": "@folio/react",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -13,13 +13,14 @@
     "./base.css": "./src/base.css"
   },
   "dependencies": {
-    "@bcr/agent": "workspace:*",
-    "@bcr/core": "workspace:*",
+    "@folio/agent": "workspace:*",
+    "@folio/browser-storage": "workspace:*",
+    "@folio/core": "workspace:*",
     "effect": "catalog:",
     "react": "catalog:"
   },
   "devDependencies": {
-    "@bcr/runtime-browser": "workspace:*",
+    "@folio/runtime-browser": "workspace:*",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "react-dom": "catalog:"

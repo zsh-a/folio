@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
-import { searchKnowledge } from "@bcr/knowledge-core/retrieval";
-import type { KnowledgeNote } from "@bcr/knowledge-core/model";
+import { searchKnowledge } from "@folio/knowledge-core/retrieval";
+import type { KnowledgeNote } from "@folio/knowledge-core/model";
 import type { WorkbenchState } from "./workbench";
 
 export function useLibrary(

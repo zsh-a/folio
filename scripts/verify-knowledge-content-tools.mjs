@@ -17,7 +17,7 @@ const tools = () => body().getByRole("group", { name: "代码块操作", exact: 
 const popup = () => page.getByRole("dialog", { name: "链接操作", exact: true });
 const dialog = () => page.getByRole("dialog", { name: "编辑链接", exact: true });
 const fixture =
-  '# 内容工具\n\n```js title=demo\nconst total = 42;\n\nconsole.log("中文🙂", total);\n```\n\n> ~~~yaml\n> name: bcr\n> \n> ~~~\n\n[**参考**](<https://example.com/original> "保留标题") 与 [引用][ref]\n\n[ref]: https://reference.test "Reference title"\n\n结尾。';
+  '# 内容工具\n\n```js title=demo\nconst total = 42;\n\nconsole.log("中文🙂", total);\n```\n\n> ~~~yaml\n> name: folio\n> \n> ~~~\n\n[**参考**](<https://example.com/original> "保留标题") 与 [引用][ref]\n\n[ref]: https://reference.test "Reference title"\n\n结尾。';
 async function state() {
   return page.evaluate(() => ({
     text: window.__content.view.state.doc.toString(),
@@ -117,7 +117,7 @@ try {
     'const total = 42;\n\nconsole.log("中文🙂", total);',
   );
   await tools().nth(1).getByRole("button", { name: "复制代码", exact: true }).click();
-  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), "name: bcr\n");
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), "name: folio\n");
   assert.deepEqual(await state(), beforeCopy);
   await tools().first().getByLabel("代码块语言", { exact: true }).selectOption("");
   assert.equal((await state()).text, fixture.replace("```js", "```text"));

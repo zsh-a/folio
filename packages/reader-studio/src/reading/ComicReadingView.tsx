@@ -4,10 +4,10 @@ import {
   sectionImages,
   subscribeSectionContent,
 } from "../content/readerContent";
-import type { ReaderSection } from "@bcr/reader-core";
+import type { ReaderSection } from "@folio/reader-core";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Minus, Plus, Images, SlidersHorizontal, X } from "lucide-react";
-import { createLocator, type ReaderBook } from "@bcr/reader-core";
+import { createLocator, type ReaderBook } from "@folio/reader-core";
 import { getReaderState, reader } from "../state/store";
 import { useReader } from "../state/useReader";
 import { ReaderSheet } from "../workbench/ReaderSheet";
@@ -171,8 +171,8 @@ export function ComicReadingView({ book }: { book: ReaderBook }) {
     });
   }, [book.id, page]);
   useEffect(() => {
-    window.addEventListener("bcr-reader-capture-progress", save);
-    return () => window.removeEventListener("bcr-reader-capture-progress", save);
+    window.addEventListener("folio-reader-capture-progress", save);
+    return () => window.removeEventListener("folio-reader-capture-progress", save);
   }, [save]);
   const openThumbnails = () => {
     setPageInput(String(current + 1));

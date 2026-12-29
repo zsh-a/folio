@@ -4,7 +4,7 @@ import { useFileImport } from "./useFileImport";
 import { runTask } from "../runtime";
 import { useSelection } from "./useSelection";
 import { useStudio } from "../useStudio";
-import { Badge, Button, EmptyState, formatBytes, useRuntime } from "@bcr/react";
+import { Badge, Button, EmptyState, formatBytes, useRuntime } from "@folio/react";
 
 export function WorkspacePanel() {
   const services = useRuntime();

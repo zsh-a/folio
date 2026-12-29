@@ -1,7 +1,7 @@
 @import "tailwindcss";
-@import "@bcr/react/tokens.css";
-@import "@bcr/react/global.css";
-@import "@bcr/react/ui.css";
+@import "@folio/react/tokens.css";
+@import "@folio/react/global.css";
+@import "@folio/react/ui.css";
 
 @import "./reading/theme.css";
 @import "./workbench/styles.css";

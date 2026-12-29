@@ -1,14 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { createSearchIndex, createTextCitation, textVersion, type SearchDocument } from "@bcr/core";
+import {
+  createSearchIndex,
+  createTextCitation,
+  textVersion,
+  type SearchDocument,
+} from "@folio/core";
 import {
   assessExcerpt,
   decodeResearch,
   exportResearch,
   ResearchStore,
   type ResearchLibrary,
-} from "@bcr/research-core";
-import { createResearchBackup, decodeResearchBackup } from "@bcr/research-core/backup";
-import { linkPreview, relinkExcerpt } from "@bcr/research-core/review";
+} from "@folio/research-core";
+import { createResearchBackup, decodeResearchBackup } from "@folio/research-core/backup";
+import { linkPreview, relinkExcerpt } from "@folio/research-core/review";
 const originalText = "最初的证据。",
   updatedText = "修订后的证据。";
 const source = {

@@ -1,6 +1,6 @@
 import { definition } from "./app-definition";
 import { LibraryBig } from "lucide-react";
-import type { AppManifest } from "@bcr/shell-contract";
+import type { AppManifest } from "@folio/shell-contract";
 
 /**
  * Reader Studio — multi-format local reading with search and progress restore.

@@ -6,7 +6,7 @@ import {
   type CachePruneOptions,
   type CacheStore,
   type ArtifactRef,
-} from "@bcr/core";
+} from "@folio/core";
 import { Effect, Layer } from "effect";
 import type { SqliteDb } from "./db";
 

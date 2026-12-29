@@ -3,8 +3,8 @@ import {
   publishResearch,
   researchSource,
   researchTarget,
-} from "@bcr/research-core/search";
-import type { SearchDocument, SearchDocumentKind, SearchResult } from "@bcr/core";
+} from "@folio/research-core/search";
+import type { SearchDocument, SearchDocumentKind, SearchResult } from "@folio/core";
 import {
   useEffect,
   useId,
@@ -28,11 +28,16 @@ import {
   TerminalSquare,
   WandSparkles,
 } from "lucide-react";
-import { citationRoute, excerptFromResult, resultDocument, sameExcerpt } from "@bcr/research-core";
+import {
+  citationRoute,
+  excerptFromResult,
+  resultDocument,
+  sameExcerpt,
+} from "@folio/research-core";
 import { ResearchPanel } from "../research/components/ResearchPanel";
-import { Button, Dialog, Kbd, Select, useRuntime } from "@bcr/react";
+import { Button, Dialog, Kbd, Select, useRuntime } from "@folio/react";
 import { workspaceServices } from "../workspace";
-import { EMPTY_RESEARCH } from "@bcr/research-core";
+import { EMPTY_RESEARCH } from "@folio/research-core";
 import { MANIFESTS, LAUNCH_PAD_APPS } from "../shell/registry";
 import { recentWorkspaceDocument, type RecentWorkspace } from "../shell/recent-workspaces";
 import { prepareMarketSearch } from "../search/marketSearch";

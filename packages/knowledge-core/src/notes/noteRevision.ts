@@ -1,4 +1,4 @@
-import { textVersion } from "@bcr/core";
+import { textVersion } from "@folio/core";
 import { decodeNote, type KnowledgeNote } from "../session/model";
 
 /** Covers metadata and citations as well as the body; body version still serves pagination. */

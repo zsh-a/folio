@@ -2,9 +2,9 @@ import {
   createDocumentContentPackage,
   type DocumentContentPackage,
   type DocumentFormat,
-} from "@bcr/document-core";
-import type { ArtifactRef } from "@bcr/core";
-import type { ReaderBook, ReaderSection } from "@bcr/reader-core";
+} from "@folio/document-core";
+import type { ArtifactRef } from "@folio/core";
+import type { ReaderBook, ReaderSection } from "@folio/reader-core";
 
 /**
  * Reader keeps a few publication formats that Document does not parse itself

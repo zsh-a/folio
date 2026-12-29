@@ -1,4 +1,4 @@
-import { Button, Dialog, PanelEmpty, Spinner, formatBytes } from "@bcr/react";
+import { Button, Dialog, PanelEmpty, Spinner, formatBytes } from "@folio/react";
 import type {
   CleanupState,
   MaintenanceState,

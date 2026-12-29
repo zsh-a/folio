@@ -1,5 +1,6 @@
-import { marketInstrumentName, type QuoteSnapshot } from "@bcr/market-data";
-import { Button } from "@bcr/react";
+import { localStore } from "@folio/browser-storage";
+import { marketInstrumentName, type QuoteSnapshot } from "@folio/market-data";
+import { Button } from "@folio/react";
 import { ArrowUp, Star } from "lucide-react";
 import { useState } from "react";
 import { price, qualityLabel, signed, tone } from "../data/marketFormat";
@@ -22,10 +23,10 @@ export function WatchRows({
   onWatch: (id: string) => void;
 }) {
   const trends = useQuoteTrends(quotes, true);
-  const storageKey = "bcr.market.compare." + group;
+  const storageKey = "folio.market.compare." + group;
   const [ids, setIds] = useState<string[] | null>(() => {
     try {
-      const saved = localStorage.getItem(storageKey);
+      const saved = localStore.getItem(storageKey);
       return saved === null ? null : saved.split("|").slice(0, 6);
     } catch {
       return null;
@@ -76,7 +77,7 @@ export function WatchRows({
           size="sm"
           onClick={() => {
             try {
-              localStorage.setItem(storageKey, selected.join("|"));
+              localStore.setItem(storageKey, selected.join("|"));
               setSaved("已保存");
             } catch {
               setSaved("存储不可用");

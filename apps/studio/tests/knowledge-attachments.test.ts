@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { MemoryStore } from "@bcr/storage-opfs";
-import { contentHash, artifactStore, ArtifactStoreTag, type RuntimeServices } from "@bcr/core";
+import { MemoryStore } from "@folio/storage-opfs";
+import { contentHash, artifactStore, ArtifactStoreTag, type RuntimeServices } from "@folio/core";
 import { Context, Effect, Layer } from "effect";
-import { createDocumentContentPackage } from "@bcr/document-core";
+import { createDocumentContentPackage } from "@folio/document-core";
 import {
   BlobReader,
   BlobWriter,
@@ -11,8 +11,8 @@ import {
   ZipReader,
   ZipWriter,
 } from "@zip.js/zip.js";
-import { KnowledgeStore } from "@bcr/knowledge-core/store";
-import { contentOf, decodeState, newNote } from "@bcr/knowledge-core/model";
+import { KnowledgeStore } from "@folio/knowledge-core/store";
+import { contentOf, decodeState, newNote } from "@folio/knowledge-core/model";
 import {
   attachmentArchivePath,
   attachmentPath,
@@ -21,15 +21,15 @@ import {
   decodeAttachments,
   mergeAttachments,
   rewriteAttachmentUrls,
-} from "@bcr/knowledge-core/attachmentModel";
+} from "@folio/knowledge-core/attachmentModel";
 import {
   planKnowledgeRestore,
   readKnowledgeBackup,
   writeKnowledgeBackup,
   writeMarkdownArchive,
 } from "../src/knowledge/storage/backup";
-import { contentFiles } from "@bcr/knowledge-core/files";
-import { GitHubKnowledge, GitHubNetworkError } from "@bcr/knowledge-core/github";
+import { contentFiles } from "@folio/knowledge-core/files";
+import { GitHubKnowledge, GitHubNetworkError } from "@folio/knowledge-core/github";
 import { syncFailure } from "../src/knowledge/sync/syncFeedback";
 import { syncKnowledge } from "../src/knowledge/sync/sync";
 import { createKnowledgeGitHub } from "../../../scripts/fixtures/knowledge-github.mjs";

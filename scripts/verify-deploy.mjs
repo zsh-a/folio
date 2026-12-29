@@ -9,7 +9,7 @@
  *      Service Worker 预缓存的事实源，也覆盖惰性分块的引用（事故所在层）。
  *   3. 部署传播有延迟，整体重试至多 90s。
  *
- * 用法：node scripts/verify-deploy.mjs https://bcr-studio.example.workers.dev
+ * 用法：node scripts/verify-deploy.mjs https://folio-studio.example.workers.dev
  */
 import assert from "node:assert/strict";
 
@@ -51,6 +51,11 @@ async function checkOnce() {
   if (!index.ok || !indexType.includes("text/html"))
     problems.push(`/ -> ${index.status} ${indexType}`);
 
+  if (process.env.GITHUB_SHA) {
+    const version = await fetch(`${origin}/version.json`);
+    if (!version.ok || (await version.json()).commit !== process.env.GITHUB_SHA)
+      return ["线上构建与发布提交不一致"];
+  }
   const manifestResponse = await fetch(`${origin}/build-manifest.json`, { redirect: "follow" });
   const manifestType = manifestResponse.headers.get("content-type") ?? "";
   if (!manifestResponse.ok || manifestType.includes("text/html")) {

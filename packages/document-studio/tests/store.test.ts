@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createDocumentJob, markReadyStages, stageById, updateStage } from "@bcr/document-core";
+import { createDocumentJob, markReadyStages, stageById, updateStage } from "@folio/document-core";
 import { documents } from "../src/store";
 
 describe("Document task idempotency", () => {

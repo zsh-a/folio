@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { EditorView } from "@codemirror/view";
-import type { NoteHeading } from "@bcr/knowledge-core/markdownAnalysis";
+import type { NoteHeading } from "@folio/knowledge-core/markdownAnalysis";
 
 type Mode = "edit" | "source" | "read";
 function headingPositions(

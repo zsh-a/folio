@@ -1,4 +1,4 @@
-import { markdownFacts } from "@bcr/knowledge-core/markdownAnalysis";
+import { markdownFacts } from "@folio/knowledge-core/markdownAnalysis";
 
 self.addEventListener("message", (event: MessageEvent<{ id: number; source: string }>) => {
   const { id, source } = event.data;

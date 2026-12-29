@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { newNote, type KnowledgeNote } from "@bcr/knowledge-core/model";
-import { KnowledgeStore } from "@bcr/knowledge-core/store";
-import { applyRenamedLinks, preserveRenamedLinks } from "@bcr/knowledge-core/renameLinks";
-import { noteRevision } from "@bcr/knowledge-core/noteRevision";
+import { newNote, type KnowledgeNote } from "@folio/knowledge-core/model";
+import { KnowledgeStore } from "@folio/knowledge-core/store";
+import { applyRenamedLinks, preserveRenamedLinks } from "@folio/knowledge-core/renameLinks";
+import { noteRevision } from "@folio/knowledge-core/noteRevision";
 
 const target = { ...newNote("旧标题"), id: "target", body: "[[旧标题]]" };
 const source = {

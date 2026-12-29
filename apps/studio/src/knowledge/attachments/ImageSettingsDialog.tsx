@@ -1,7 +1,7 @@
 import { useRef, useState, type RefObject } from "react";
-import { Button, Dialog } from "@bcr/react";
+import { Button, Dialog } from "@folio/react";
 import type { MarkdownEditorHandle } from "../editor/MarkdownEditor";
-import type { AttachmentReference } from "@bcr/knowledge-core/attachmentModel";
+import type { AttachmentReference } from "@folio/knowledge-core/attachmentModel";
 import { imageReferenceMarkdown } from "./imageReference";
 
 export interface ImageSettingsTarget {

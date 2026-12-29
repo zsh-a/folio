@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { analyzeMarkdown, KnowledgeLinkIndex } from "@bcr/knowledge-core/markdownAnalysis";
-import { preserveRenamedLinks } from "@bcr/knowledge-core/renameLinks";
-import { newNote } from "@bcr/knowledge-core/model";
+import { analyzeMarkdown, KnowledgeLinkIndex } from "@folio/knowledge-core/markdownAnalysis";
+import { preserveRenamedLinks } from "@folio/knowledge-core/renameLinks";
+import { newNote } from "@folio/knowledge-core/model";
 
 const target = { ...newNote("旧标题"), id: "target" };
 function rename(body: string) {

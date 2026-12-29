@@ -1,5 +1,5 @@
 import { Component, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
-import type { AgentToolPart } from "@bcr/agent";
+import type { AgentToolPart } from "@folio/agent";
 
 export interface ResultRenderer {
   readonly kind: string;
@@ -56,7 +56,7 @@ class ResultBoundary extends Component<{ children: ReactNode }, { failed: boolea
   }
   render() {
     return this.state.failed ? (
-      <p className="bcr-chat-hint">预览不可用，完整结果仍保留在技术详情中。</p>
+      <p className="folio-chat-hint">预览不可用，完整结果仍保留在技术详情中。</p>
     ) : (
       this.props.children
     );

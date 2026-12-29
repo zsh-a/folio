@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import type { ResearchStore } from "@bcr/research-core";
+import type { ResearchStore } from "@folio/research-core";
 import type { PreparedResearchPackage } from "../package";
 import {
   clearResearchRecovery,

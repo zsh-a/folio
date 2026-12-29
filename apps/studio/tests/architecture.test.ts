@@ -42,7 +42,7 @@ const relative = (file: string) => path.relative(root, file);
 function resolve(file: string, specifier: string): string[] {
   let targets: string[] = [];
   if (specifier.startsWith(".")) targets = [path.resolve(path.dirname(file), specifier)];
-  else if (specifier.startsWith("@bcr/")) {
+  else if (specifier.startsWith("@folio/")) {
     const parts = specifier.split("/");
     const workspace = packages.get(parts.slice(0, 2).join("/"));
     const key = parts.length === 2 ? "." : `./${parts.slice(2).join("/")}`;
@@ -147,7 +147,7 @@ describe("Workspace architecture", () => {
         .filter(
           ({ specifier, targets }) =>
             specifier === "react" ||
-            specifier.startsWith("@bcr/react") ||
+            specifier.startsWith("@folio/react") ||
             targets.some((target) => target.endsWith(".tsx")),
         )
         .map(({ specifier }) => `${name} → ${specifier}`);

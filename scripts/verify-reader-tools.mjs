@@ -7,7 +7,7 @@ import { chromium } from "playwright";
 
 const browser = await chromium.launch({ headless: true });
 const base = new URL("/reader", process.env.BASE_URL ?? "http://localhost:5199").toString();
-const directory = await mkdtemp(join(tmpdir(), "bcr-reader-backup-test-"));
+const directory = await mkdtemp(join(tmpdir(), "folio-reader-backup-test-"));
 const errors = [];
 try {
   const context = await browser.newContext({

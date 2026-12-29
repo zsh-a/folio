@@ -42,8 +42,8 @@ export function AppUpdateProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState("");
   useEffect(() => {
     const announce = () => setAppUpdateState({ phase: "ready" });
-    window.addEventListener("bcr-update-ready", announce);
-    return () => window.removeEventListener("bcr-update-ready", announce);
+    window.addEventListener("folio-update-ready", announce);
+    return () => window.removeEventListener("folio-update-ready", announce);
   }, []);
   useEffect(() => {
     setCollapsed(false);
@@ -67,17 +67,17 @@ export function AppUpdateProvider({ children }: { children: ReactNode }) {
   };
   return (
     <UpdateContext.Provider value={coordinator}>
-      <div className="bcr-update-content" inert={applying}>
+      <div className="folio-update-content" inert={applying}>
         {children}
       </div>
       {update.phase === "current" && (
-        <aside className="bcr-update-notice is-current" aria-label="应用更新" role="status">
+        <aside className="folio-update-notice is-current" aria-label="应用更新" role="status">
           当前已是最新版本
         </aside>
       )}
       {update.phase !== "idle" && update.phase !== "unavailable" && update.phase !== "current" && (
         <aside
-          className={`bcr-update-notice${collapsed ? " is-collapsed" : ""}`}
+          className={`folio-update-notice${collapsed ? " is-collapsed" : ""}`}
           aria-label="应用更新"
         >
           {collapsed ? (
@@ -110,13 +110,13 @@ export function AppUpdateProvider({ children }: { children: ReactNode }) {
                 </p>
               </div>
               {update.details && (
-                <details className="bcr-update-details">
+                <details className="folio-update-details">
                   <summary>错误详情</summary>
                   <p>{update.details}</p>
                 </details>
               )}
               {error && <p role="alert">{error}</p>}
-              <div className="bcr-update-actions">
+              <div className="folio-update-actions">
                 <button
                   type="button"
                   className="ui-btn ui-btn-default"

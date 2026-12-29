@@ -9,7 +9,7 @@ import {
   ProgressBar,
   SectionLabel,
   StatusDot,
-} from "@bcr/react";
+} from "@folio/react";
 
 /** Inspector：选中任务 / 文件的细节视图。 */
 export function InspectorPanel() {

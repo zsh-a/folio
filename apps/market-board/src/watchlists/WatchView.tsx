@@ -1,5 +1,5 @@
-import type { MarketAtlasSnapshot, MarketInstrument, QuoteSnapshot } from "@bcr/market-data";
-import { Button, Input, EmptyState } from "@bcr/react";
+import type { MarketAtlasSnapshot, MarketInstrument, QuoteSnapshot } from "@folio/market-data";
+import { Button, Input, EmptyState } from "@folio/react";
 import { Plus } from "lucide-react";
 import { DataStamp } from "../components/DataStamp";
 import { WatchRows } from "./WatchRows";

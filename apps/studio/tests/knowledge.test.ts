@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createSearchIndex } from "@bcr/core";
-import { resolveEdit, suggestRange } from "@bcr/agent";
+import { createSearchIndex } from "@folio/core";
+import { resolveEdit, suggestRange } from "@folio/agent";
 import { createKnowledgeGitHub } from "../../../scripts/fixtures/knowledge-github.mjs";
 import {
   contentOf,
@@ -13,7 +13,7 @@ import {
   newNote,
   pendingCount,
   type KnowledgeNote,
-} from "@bcr/knowledge-core/model";
+} from "@folio/knowledge-core/model";
 import {
   contentFiles,
   filesContent,
@@ -21,11 +21,11 @@ import {
   MANIFEST,
   noteMarkdown,
   parseNoteMarkdown,
-} from "@bcr/knowledge-core/files";
-import { mergeContent, mergeText } from "@bcr/knowledge-core/merge";
-import { KnowledgeStore } from "@bcr/knowledge-core/store";
-import { publishKnowledge } from "@bcr/knowledge-core/search";
-import { GitHubKnowledge } from "@bcr/knowledge-core/github";
+} from "@folio/knowledge-core/files";
+import { mergeContent, mergeText } from "@folio/knowledge-core/merge";
+import { KnowledgeStore } from "@folio/knowledge-core/store";
+import { publishKnowledge } from "@folio/knowledge-core/search";
+import { GitHubKnowledge } from "@folio/knowledge-core/github";
 import { syncKnowledge } from "../src/knowledge/sync/sync";
 
 const target = { owner: "alice", repo: "notes", branch: "main" };

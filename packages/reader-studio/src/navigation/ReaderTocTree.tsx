@@ -1,7 +1,7 @@
 import { Check, ChevronRight } from "lucide-react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { ReaderBook, ReaderTocItem } from "@bcr/reader-core";
+import type { ReaderBook, ReaderTocItem } from "@folio/reader-core";
 import { currentReaderTocItem, openReaderTocItem, resolveReaderTocTarget } from "./navigation";
 import { tocAncestors, visibleTocRows } from "./tocTree";
 

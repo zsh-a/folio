@@ -1,5 +1,5 @@
 {
-  "name": "@bcr/core",
+  "name": "@folio/core",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -7,7 +7,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@bcr/storage-opfs": "workspace:*",
+    "@folio/storage-opfs": "workspace:*",
     "@noble/hashes": "^2.4.0",
     "effect": "catalog:"
   }

@@ -1,4 +1,4 @@
-import type { WorkspacePlugin } from "@bcr/shell-contract";
+import type { WorkspacePlugin } from "@folio/shell-contract";
 import { workspaceServices } from "../workspace";
 import { diagramCapability } from "./agent";
 import { diagramResultRenderers } from "./agentRenderers";

@@ -9,9 +9,9 @@ for (const app of PWA_APPS) {
   await writeFile(manifest, `${JSON.stringify(webManifest(app), null, 2)}\n`);
   if (app.key === "knowledge") continue;
   const html = template
-    .replace('content="BCR Workspace"', `content="${app.name}"`)
+    .replace('content="Folio Workspace"', `content="${app.name}"`)
     .replace(
-      "<title>BCR</title>",
+      "<title>Folio</title>",
       `<link rel="manifest" href="${app.manifestUrl}" />\n    <title>${app.name}</title>`,
     )
     .replace("/icons/workspace-icon-192.png", `/icons/${app.icon}-icon-192.png`)

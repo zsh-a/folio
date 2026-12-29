@@ -8,10 +8,10 @@ import {
   type Ref,
   type KeyboardEvent,
 } from "react";
-import { Button } from "@bcr/react";
+import { Button } from "@folio/react";
 import type { NoteDraft, DraftSnapshot } from "./draft";
-import type { KnowledgeStore } from "@bcr/knowledge-core/store";
-import type { NoteChangePlan } from "@bcr/knowledge-core/changePlan";
+import type { KnowledgeStore } from "@folio/knowledge-core/store";
+import type { NoteChangePlan } from "@folio/knowledge-core/changePlan";
 import { KnowledgeDialog } from "../workbench/KnowledgeDialog";
 import { NoteChangeReview } from "./NoteChangeReview";
 import {

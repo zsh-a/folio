@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { NoteDraft, type DraftStorage } from "../src/knowledge/editor/draft";
-import { KnowledgeStore } from "@bcr/knowledge-core/store";
-import { newNote } from "@bcr/knowledge-core/model";
+import { KnowledgeStore } from "@folio/knowledge-core/store";
+import { newNote } from "@folio/knowledge-core/model";
 import { createNoteAgent } from "../src/knowledge/agent/editorAgent";
 
 async function setup() {
@@ -107,7 +107,7 @@ describe("note draft controller", () => {
 
   it("blocks editing rather than overwriting an unreadable recovery copy", async () => {
     const s = await setup();
-    s.storage.setItem(`bcr/knowledge-draft/v1/${s.note.id}`, "broken");
+    s.storage.setItem(`folio/knowledge-draft/v1/${s.note.id}`, "broken");
     const draft = new NoteDraft(s.note, s.store, s.storage);
     expect(draft.editable).toBe(false);
     expect(() => draft.change({ body: "replacement" })).toThrow("无法读取");

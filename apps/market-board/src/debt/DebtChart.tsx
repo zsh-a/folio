@@ -9,7 +9,7 @@ import {
 } from "echarts/components";
 import { SVGRenderer } from "echarts/renderers";
 import { LabelLayout } from "echarts/features";
-import { DEBT_FREQUENCY_LABELS } from "@bcr/market-data/debt";
+import { DEBT_FREQUENCY_LABELS } from "@folio/market-data/debt";
 import type { ChartPalette } from "../macro/chartStyle";
 import type { DebtChartProps } from "./chart-types";
 import { buildDebtChartOption, DEBT_SECTORS, debtChartUnit } from "./options";

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ArtifactRef } from "@bcr/core";
+import type { ArtifactRef } from "@folio/core";
 import { createDemoBook } from "../src/state/model";
 import { documentFormatForReader, readerBookToDocumentContent } from "../src/document-adapter";
 

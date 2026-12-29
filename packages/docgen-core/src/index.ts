@@ -1,8 +1,8 @@
 /**
- * @bcr/docgen-core — 纯端侧公用事业账单生成器（纯逻辑入口）。
+ * @folio/docgen-core — 纯端侧公用事业账单生成器（纯逻辑入口）。
  * 地区 / 货币 / 品牌按真实参考件对齐；单号、用量与金额均为示例数据。
  * 本入口不引用任何 DOM API，可在 node 环境直接跑测试；
- * DOM 栅格化 / 实拍合成请从 "@bcr/docgen-core/dom" 导入。
+ * DOM 栅格化 / 实拍合成请从 "@folio/docgen-core/dom" 导入。
  */
 
 export type {

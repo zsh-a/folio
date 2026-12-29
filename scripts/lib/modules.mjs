@@ -9,5 +9,5 @@ export async function trackModuleRequests(page) {
     urls.delete(request.url());
     urls.add(request.url());
   });
-  await page.exposeFunction("__bcrTestModuleUrls", () => [...urls]);
+  await page.exposeFunction("__folioTestModuleUrls", () => [...urls]);
 }

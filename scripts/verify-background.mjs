@@ -35,7 +35,7 @@ try {
     buffer: Buffer.from(data, "base64"),
   });
   await panel.getByRole("status").filter({ hasText: "背景已保存" }).waitFor();
-  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("bcr/background")));
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("folio/background")));
   assert.ok(saved.image.startsWith("data:image/webp;base64,"));
   assert.equal(
     await page
@@ -47,7 +47,7 @@ try {
   await range.focus();
   await page.keyboard.press("ArrowRight");
   assert.equal(
-    await page.evaluate(() => JSON.parse(localStorage.getItem("bcr/background")).shade),
+    await page.evaluate(() => JSON.parse(localStorage.getItem("folio/background")).shade),
     70,
   );
   await page.keyboard.press("Escape");
@@ -69,8 +69,8 @@ try {
   const other = await context.newPage();
   await other.goto(`${origin}/icons/reader-icon-192.svg`);
   await other.evaluate(() => {
-    const value = JSON.parse(localStorage.getItem("bcr/background"));
-    localStorage.setItem("bcr/background", JSON.stringify({ ...value, shade: 75 }));
+    const value = JSON.parse(localStorage.getItem("folio/background"));
+    localStorage.setItem("folio/background", JSON.stringify({ ...value, shade: 75 }));
   });
   await page.waitForFunction(
     () => document.documentElement.style.getPropertyValue("--workspace-shade") === "75%",
@@ -83,7 +83,7 @@ try {
     .setInputFiles({ name: "broken.png", mimeType: "image/png", buffer: Buffer.from("broken") });
   await panel.getByRole("alert").filter({ hasText: "无法读取" }).waitFor();
   assert.equal(
-    await page.evaluate(() => JSON.parse(localStorage.getItem("bcr/background")).name),
+    await page.evaluate(() => JSON.parse(localStorage.getItem("folio/background")).name),
     "landscape.png",
   );
   await page.keyboard.press("Escape");
@@ -147,7 +147,7 @@ try {
   await page.evaluate(() => {
     const remove = Object.getOwnPropertyDescriptor(Storage.prototype, "removeItem").value;
     Storage.prototype.removeItem = function (key) {
-      if (key === "bcr/background") throw Error("blocked");
+      if (key === "folio/background") throw Error("blocked");
       return remove.call(this, key);
     };
   });
@@ -163,7 +163,7 @@ try {
   await openWorkspaceOptions(page);
   await trigger.click();
   await panel.getByRole("button", { name: "恢复默认背景" }).click();
-  assert.equal(await page.evaluate(() => localStorage.getItem("bcr/background")), null);
+  assert.equal(await page.evaluate(() => localStorage.getItem("folio/background")), null);
   assert.equal(
     await page.evaluate(() => document.documentElement.hasAttribute("data-background")),
     false,

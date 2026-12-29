@@ -1,4 +1,4 @@
-import { AppUpdateButton, WorkspaceTrigger } from "@bcr/react";
+import { AppUpdateButton, WorkspaceTrigger } from "@folio/react";
 import { Component, type ReactNode } from "react";
 
 /** A missing lazy chunk must not unmount other apps or their update save guards. */

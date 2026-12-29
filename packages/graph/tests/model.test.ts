@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ArtifactRef } from "@bcr/core";
+import type { ArtifactRef } from "@folio/core";
 import type { Graph, OperationDef } from "../src/model";
 import {
   addEdge,

@@ -1,6 +1,6 @@
-import { WorkspaceTrigger } from "@bcr/react";
+import { WorkspaceTrigger } from "@folio/react";
 import { useEffect, useState } from "react";
-import type { ReaderBook } from "@bcr/reader-core";
+import type { ReaderBook } from "@folio/reader-core";
 import { currentTxtChapter } from "../content/txtChapters";
 import { percent } from "./readerPresentation";
 import { useReader } from "../state/useReader";

@@ -84,7 +84,7 @@ try {
   }
   await send("创建笔记但先放弃");
   // A global update must not interrupt an Agent waiting for tool approval.
-  await page.evaluate(() => window.dispatchEvent(new Event("bcr-update-ready")));
+  await page.evaluate(() => window.dispatchEvent(new Event("folio-update-ready")));
   const update = page.getByLabel("应用更新", { exact: true });
   await update.getByRole("button", { name: "立即更新", exact: true }).click();
   await update.getByRole("alert").filter({ hasText: "Agent 正在执行任务" }).waitFor();

@@ -1,14 +1,14 @@
 /**
- * `@bcr/agent` — shared model access for every workspace.
+ * `@folio/agent` — shared model access for every workspace.
  *
- * Framework-free on purpose: it depends only on `@bcr/core` for the text
+ * Framework-free on purpose: it depends only on `@folio/core` for the text
  * primitives (`textVersion`, `TextRange`) that the suggestion protocol is built
- * on. React bindings live in `@bcr/react`; the host supplies the endpoint.
+ * on. React bindings live in `@folio/react`; the host supplies the endpoint.
  *
- * Not part of `@bcr/core`: this layer fetches, runs WebAssembly and dynamically
+ * Not part of `@folio/core`: this layer fetches, runs WebAssembly and dynamically
  * imports a ~3.5 MiB binary, which a framework-independent contract package
  * should not carry. Same reason `createBrowserRuntime` lives in
- * `@bcr/runtime-browser` rather than `@bcr/core`.
+ * `@folio/runtime-browser` rather than `@folio/core`.
  */
 
 export {

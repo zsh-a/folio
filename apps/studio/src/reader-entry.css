@@ -1,13 +1,13 @@
 /* Reader 入口基座：共享控件原语由此进入，阅读根统一正文与控件的主题色。 */
-@import "@bcr/react/tokens.css";
-@import "@bcr/react/global.css";
-@import "@bcr/react/ui.css";
+@import "@folio/react/tokens.css";
+@import "@folio/react/global.css";
+@import "@folio/react/ui.css";
 
 body {
   overflow: hidden;
 }
 
-.bcr-bootstrap-error {
+.folio-bootstrap-error {
   box-sizing: border-box;
   min-height: 100%;
   margin: 0;

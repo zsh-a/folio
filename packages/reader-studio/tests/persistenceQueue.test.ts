@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { contentHash } from "@bcr/core";
-import type { ReaderBook } from "@bcr/reader-core";
+import { contentHash } from "@folio/core";
+import type { ReaderBook } from "@folio/reader-core";
 import { createReaderRuntime, type ReaderRuntime } from "../src/runtime/readerRuntimeCore";
 import { createDemoBook, DEFAULT_READER_SETTINGS } from "../src/state/model";
 import { reader, getReaderState } from "../src/state/store";
@@ -40,7 +40,7 @@ function backup(id = "incoming"): PreparedReaderBackup {
   };
   return {
     manifest: {
-      format: "bcr-reader-backup",
+      format: "folio-reader-backup",
       version: 1,
       createdAt: 1,
       settings: DEFAULT_READER_SETTINGS,

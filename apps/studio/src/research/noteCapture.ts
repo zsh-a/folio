@@ -1,9 +1,10 @@
-import { withTextCitation } from "@bcr/core";
-import { citationRoute } from "@bcr/research-core";
-import { newNote, same, type KnowledgeNote } from "@bcr/knowledge-core/model";
-import type { KnowledgeStore } from "@bcr/knowledge-core/store";
-import { withKnowledgeHistory } from "@bcr/knowledge-core/stateTransitions";
-import type { ReaderClip, CaptureReceipt, NoteCapture } from "@bcr/react";
+import { localStore } from "@folio/browser-storage";
+import { withTextCitation } from "@folio/core";
+import { citationRoute } from "@folio/research-core";
+import { newNote, same, type KnowledgeNote } from "@folio/knowledge-core/model";
+import type { KnowledgeStore } from "@folio/knowledge-core/store";
+import { withKnowledgeHistory } from "@folio/knowledge-core/stateTransitions";
+import type { ReaderClip, CaptureReceipt, NoteCapture } from "@folio/react";
 import { draftStorageKey } from "../knowledge/editor/draft";
 
 export async function destinations(store: KnowledgeStore, bookId: string) {
@@ -73,7 +74,7 @@ export async function recordCapture(
   const id = targetId ?? entry.id;
   function guard() {
     store.assertNoteWritable(id);
-    if (localStorage.getItem(draftStorageKey(id)))
+    if (localStore.getItem(draftStorageKey(id)))
       throw new Error("目标笔记有未保存的草稿，请先处理草稿");
   }
   let before: KnowledgeNote | undefined;

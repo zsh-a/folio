@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { MarketSectorPulse as Sector } from "@bcr/market-data";
+import type { MarketSectorPulse as Sector } from "@folio/market-data";
 import { compact, signed } from "../data/marketFormat";
 import { treemap } from "./treemap";
 export const metrics = {

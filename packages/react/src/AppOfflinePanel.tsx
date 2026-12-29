@@ -57,8 +57,8 @@ export function AppOfflinePanel({
           ? "离线准备未完成"
           : "请打开独立应用以准备离线使用";
   return (
-    <section className="bcr-offline-panel" aria-label="离线与存储">
-      <div className="bcr-offline-heading">
+    <section className="folio-offline-panel" aria-label="离线与存储">
+      <div className="folio-offline-heading">
         <strong>离线与存储</strong>
         <span>{online ? "已联网" : "当前离线"}</span>
       </div>
@@ -75,20 +75,20 @@ export function AppOfflinePanel({
             type="button"
             className="ui-btn ui-btn-default"
             disabled={!online}
-            onClick={() => window.dispatchEvent(new Event("bcr-retry-offline"))}
+            onClick={() => window.dispatchEvent(new Event("folio-retry-offline"))}
           >
             重试离线准备
           </button>
         </>
       )}
-      <div className="bcr-offline-storage">
-        <div className="bcr-offline-heading">
+      <div className="folio-offline-storage">
+        <div className="folio-offline-heading">
           <strong>本机存储</strong>
           {storage?.persistent && <span>已获保护</span>}
         </div>
         {!storage && !storageError && <p role="status">正在读取空间占用…</p>}
         {storage?.usage !== undefined && (
-          <div className="bcr-offline-usage">
+          <div className="folio-offline-usage">
             <p>
               本站已用 <strong>{formatBytes(storage.usage)}</strong>
             </p>
@@ -108,7 +108,7 @@ export function AppOfflinePanel({
         )}
         {storageError && <p>暂时无法读取空间占用，可重新打开此面板查看。</p>}
         <p>Reader 与笔记共享空间。清除本站数据会删除本机内容，请保留备份。</p>
-        <div className="bcr-offline-actions">
+        <div className="folio-offline-actions">
           {backup && (
             <button
               type="button"

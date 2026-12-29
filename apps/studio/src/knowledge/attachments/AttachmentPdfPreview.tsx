@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { Button } from "@bcr/react";
+import { Button } from "@folio/react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import type { KnowledgeAttachment } from "@bcr/knowledge-core/attachmentModel";
-import type { KnowledgeAttachments } from "@bcr/knowledge-core/attachments";
-import type { createReaderPdfPreview } from "@bcr/reader-studio/adapters";
+import type { KnowledgeAttachment } from "@folio/knowledge-core/attachmentModel";
+import type { KnowledgeAttachments } from "@folio/knowledge-core/attachments";
+import type { createReaderPdfPreview } from "@folio/reader-studio/adapters";
 
 type PdfSession = Awaited<ReturnType<typeof createReaderPdfPreview>>;
 export function AttachmentPdfPreview({
@@ -23,7 +23,7 @@ export function AttachmentPdfPreview({
     void (async () => {
       const blob = await storage.require(asset);
       controller.signal.throwIfAborted();
-      const { createReaderPdfPreview } = await import("@bcr/reader-studio/adapters");
+      const { createReaderPdfPreview } = await import("@folio/reader-studio/adapters");
       opened = await createReaderPdfPreview(
         new File([blob], asset.name, { type: asset.mime }),
         asset.id,

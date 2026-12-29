@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { percentageForLocator, createLocator } from "@bcr/reader-core";
+import { percentageForLocator, createLocator } from "@folio/reader-core";
 import {
   scanTxt,
   readTxtRange,

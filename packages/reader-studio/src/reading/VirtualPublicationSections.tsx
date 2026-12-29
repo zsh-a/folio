@@ -1,6 +1,6 @@
 import { defaultRangeExtractor, useVirtualizer } from "@tanstack/react-virtual";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
-import type { ReaderBook } from "@bcr/reader-core";
+import type { ReaderBook } from "@folio/reader-core";
 import { SectionView } from "./SectionView";
 
 export const SECTION_WINDOW_THRESHOLD = 200;

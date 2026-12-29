@@ -1,11 +1,11 @@
 import { useRef, type ReactNode } from "react";
-import { IconButton, ResourceViews } from "@bcr/react";
+import { IconButton, ResourceViews } from "@folio/react";
 import { X } from "lucide-react";
-import type { KnowledgeNote } from "@bcr/knowledge-core/model";
-import { type NoteAnalysis } from "@bcr/knowledge-core/markdownAnalysis";
+import type { KnowledgeNote } from "@folio/knowledge-core/model";
+import { type NoteAnalysis } from "@folio/knowledge-core/markdownAnalysis";
 import { NoteRelations } from "../relations/NoteRelations";
 import type { Relations } from "../relations";
-import type { KnowledgeStore } from "@bcr/knowledge-core/store";
+import type { KnowledgeStore } from "@folio/knowledge-core/store";
 import { useOutlineFollow } from "./useOutlineFollow";
 
 /** One optional context panel with outline, links, and editable properties. */

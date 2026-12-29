@@ -1,5 +1,5 @@
-import { getMacroSeries, type MacroSnapshot } from "@bcr/market-data/macro";
-import { MACRO_EVENT_CATEGORIES, type MacroEvent } from "@bcr/market-data/macro/events";
+import { getMacroSeries, type MacroSnapshot } from "@folio/market-data/macro";
+import { MACRO_EVENT_CATEGORIES, type MacroEvent } from "@folio/market-data/macro/events";
 import type { MacroViewState } from "./state";
 
 export const EVENT_LANE_NAMES = ["危机", "政策", "地缘", "卫生", "贸易"];

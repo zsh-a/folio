@@ -1,4 +1,4 @@
-import { percentageForLocator } from "@bcr/reader-core";
+import { percentageForLocator } from "@folio/reader-core";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { reader } from "../state/store";
 import { useReader } from "../state/useReader";

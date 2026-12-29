@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { KnowledgeStore } from "@bcr/knowledge-core/store";
-import { newNote, pendingCount, type KnowledgeNote } from "@bcr/knowledge-core/model";
+import { KnowledgeStore } from "@folio/knowledge-core/store";
+import { newNote, pendingCount, type KnowledgeNote } from "@folio/knowledge-core/model";
 import { resolveKnowledgeConflict, mergeConflictNote } from "../src/knowledge/sync/conflicts";
 
 async function conflicted() {

@@ -17,8 +17,8 @@ export function createDemoDividendSeries(
       receivedAt: Date.now(),
       source:
         reason === undefined
-          ? "BCR dividend fixture · no curated record"
-          : `BCR dividend fixture · ${reason}`,
+          ? "Folio dividend fixture · no curated record"
+          : `Folio dividend fixture · ${reason}`,
     };
   }
   return {
@@ -65,7 +65,7 @@ export function createDemoDividendSeries(
     receivedAt: Date.now(),
     source:
       reason === undefined
-        ? "BCR deterministic dividend fixture · DEMO"
-        : `BCR deterministic dividend fixture · DEMO · ${reason}`,
+        ? "Folio deterministic dividend fixture · DEMO"
+        : `Folio deterministic dividend fixture · DEMO · ${reason}`,
   };
 }

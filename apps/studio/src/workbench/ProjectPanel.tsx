@@ -5,7 +5,7 @@ import { useFileImport } from "./useFileImport";
 import { useSelection } from "./useSelection";
 import { type FileRecord } from "../store";
 import { useStudio } from "../useStudio";
-import { formatBytes, PanelEmpty } from "@bcr/react";
+import { formatBytes, PanelEmpty } from "@folio/react";
 
 /** 项目文件列表面板：大列表虚拟化（§12 TanStack Virtual）。 */
 export function ProjectPanel() {

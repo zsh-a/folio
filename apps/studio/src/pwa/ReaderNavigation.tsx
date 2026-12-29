@@ -1,4 +1,4 @@
-import { NavigationProvider, type NavigationService } from "@bcr/react";
+import { NavigationProvider, type NavigationService } from "@folio/react";
 import { useMemo, type ReactNode } from "react";
 import { pwaAtPath } from "./apps";
 

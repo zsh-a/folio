@@ -1,9 +1,9 @@
 import type { ReaderHistoryEntry } from "../state/model";
 import { getReaderState, reader } from "../state/store";
 
-const KEY = "bcrReaderPosition";
-const REMEMBER = "bcr-reader-remember-position";
-export const READER_HISTORY_REQUEST = "bcr-reader-history-request";
+const KEY = "folioReaderPosition";
+const REMEMBER = "folio-reader-remember-position";
+export const READER_HISTORY_REQUEST = "folio-reader-history-request";
 
 /** Reader jumps share the browser stack; passive scrolling updates only its current entry. */
 export function connectReaderBrowserHistory(): () => void {

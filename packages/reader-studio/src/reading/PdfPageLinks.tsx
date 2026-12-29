@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties } from "react";
-import { createLocator, type ReaderBook, type ReaderLocator } from "@bcr/reader-core";
+import { createLocator, type ReaderBook, type ReaderLocator } from "@folio/reader-core";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import {
   resolvePdfOutlineDestination,

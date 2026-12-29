@@ -7,7 +7,7 @@ import {
   parseMessage,
   type BridgeCatalog,
   type BridgeOperation,
-} from "@bcr/agent/bridge";
+} from "@folio/agent/bridge";
 
 export interface BrowserPeer {
   send(data: string): unknown;
@@ -142,7 +142,7 @@ export class BridgeBroker {
   }
   requireConnection() {
     if (!this.peer)
-      throw new BridgeError("WORKSPACE_DISCONNECTED", "请在 BCR 的外部 Agent 面板连接工作区");
+      throw new BridgeError("WORKSPACE_DISCONNECTED", "请在 Folio 的外部 Agent 面板连接工作区");
     return this.connection;
   }
   async invoke(operation: BridgeOperation, signal?: AbortSignal): Promise<unknown> {

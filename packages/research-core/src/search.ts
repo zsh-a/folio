@@ -1,4 +1,4 @@
-import type { SearchDocument, SearchIndex } from "@bcr/core";
+import type { SearchDocument, SearchIndex } from "@folio/core";
 import type { ResearchLibrary } from "./index";
 
 export const isResearchResult = (document: SearchDocument): boolean =>
@@ -11,13 +11,13 @@ export interface ResearchTarget {
 }
 export function researchTarget(document: SearchDocument): ResearchTarget | undefined {
   if (!isResearchResult(document) || !document.route?.startsWith("/research?")) return;
-  const url = new URL(document.route, "https://bcr.invalid");
+  const url = new URL(document.route, "https://folio.invalid");
   const collection = url.searchParams.get("collection"),
     excerpt = url.searchParams.get("excerpt");
   const field = url.searchParams.get("field"),
     offset = Number(url.searchParams.get("offset"));
   if (
-    url.origin !== "https://bcr.invalid" ||
+    url.origin !== "https://folio.invalid" ||
     url.pathname !== "/research" ||
     !collection ||
     !excerpt ||

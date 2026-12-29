@@ -1,17 +1,18 @@
+import { localStore } from "@folio/browser-storage";
 import { useRef, useState } from "react";
 import { BookOpen, Upload } from "lucide-react";
-import { readerAcceptAttribute } from "@bcr/reader-core";
+import { readerAcceptAttribute } from "@folio/reader-core";
 import { useReader } from "../state/useReader";
 import "./reader-welcome.css";
 
-const WELCOME_KEY = "bcr-reader-welcome-dismissed";
+const WELCOME_KEY = "folio-reader-welcome-dismissed";
 export function ReaderWelcome({ onImport }: { onImport: (files: readonly File[]) => void }) {
   const hasBooks = useReader((state) =>
     state.library.some((book) => book.id !== "demo-reading-space"),
   );
   const [dismissed, setDismissed] = useState(() => {
     try {
-      return localStorage.getItem(WELCOME_KEY) === "true";
+      return localStore.getItem(WELCOME_KEY) === "true";
     } catch {
       return false;
     }
@@ -60,7 +61,7 @@ export function ReaderWelcome({ onImport }: { onImport: (files: readonly File[])
           onClick={() => {
             setDismissed(true);
             try {
-              localStorage.setItem(WELCOME_KEY, "true");
+              localStore.setItem(WELCOME_KEY, "true");
             } catch {
               /* Dismiss for this session. */
             }

@@ -2,8 +2,11 @@ import { StateEffect, StateField } from "@codemirror/state";
 import { syntaxTree } from "@codemirror/language";
 import { Decoration, EditorView, WidgetType, type DecorationSet } from "@codemirror/view";
 import { createRoot, type Root } from "react-dom/client";
-import type { KnowledgeStore } from "@bcr/knowledge-core/store";
-import { attachmentMarkdown, type AttachmentReference } from "@bcr/knowledge-core/attachmentModel";
+import type { KnowledgeStore } from "@folio/knowledge-core/store";
+import {
+  attachmentMarkdown,
+  type AttachmentReference,
+} from "@folio/knowledge-core/attachmentModel";
 import { AttachmentInline } from "./AttachmentView";
 import { liveComposition, touchesSyntax } from "../editor/liveSelection";
 import { liveEditorFacts } from "../editor/editorAnalysis";

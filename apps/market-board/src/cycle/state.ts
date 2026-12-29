@@ -6,12 +6,8 @@ import {
   getCycleSeries,
   type CycleIndicatorId,
   type CycleSnapshot,
-} from "@bcr/market-data/cycle";
-import {
-  legacyCountries,
-  legacyPeriodDate,
-  syncResearchFromLegacy,
-} from "../research/legacy-state";
+} from "@folio/market-data/cycle";
+import { mergeCountries, periodEndDate, syncResearchFromLayer } from "../research/workspace-url";
 
 export interface CycleViewState {
   countries: string[];
@@ -66,7 +62,7 @@ export function cycleViewUrl(state: CycleViewState, baseSearch = "") {
   params.set("layer", "cycle");
   params.set(
     "countries",
-    legacyCountries(
+    mergeCountries(
       state.countries,
       baseSearch,
       CYCLE_COUNTRIES.map((country) => country.id),
@@ -78,8 +74,8 @@ export function cycleViewUrl(state: CycleViewState, baseSearch = "") {
   if (state.asOf === "latest") params.set("cycleAsOf", "latest");
   if (state.mode === "3d") params.set("cycleMode", "3d");
   if (state.focus) params.set("cycleFocus", state.focus);
-  syncResearchFromLegacy(params, previous, "cycle", {
-    date: legacyPeriodDate(state.period) ?? `${state.period}-01`,
+  syncResearchFromLayer(params, previous, "cycle", {
+    date: periodEndDate(state.period) ?? `${state.period}-01`,
     asOf: state.asOf === "latest" ? "latest" : "date",
     focus: state.focus,
     window: state.window,

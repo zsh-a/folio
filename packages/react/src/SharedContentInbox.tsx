@@ -136,7 +136,7 @@ export function SharedContentInbox({
   return (
     <>
       {removed && !open && (
-        <div className="bcr-share-undo">
+        <div className="folio-share-undo">
           <span role={undoError ? "alert" : "status"}>{undoError || "已移除分享"}</span>
           <button
             type="button"
@@ -159,7 +159,7 @@ export function SharedContentInbox({
       {!open && items.length > 0 && (
         <button
           type="button"
-          className="ui-btn ui-btn-default bcr-share-pending"
+          className="ui-btn ui-btn-default folio-share-pending"
           onClick={() => setOpen(true)}
         >
           待接收的分享 · {items.length}
@@ -171,7 +171,7 @@ export function SharedContentInbox({
         closable={!busy}
         title={app === "reader" ? "接收到阅读文件" : "接收到分享内容"}
         placement="sheet"
-        className="bcr-share-dialog"
+        className="folio-share-dialog"
       >
         {item && (
           <>
@@ -185,13 +185,13 @@ export function SharedContentInbox({
                 ))}
               </ul>
             ) : (
-              <div className="bcr-share-preview">
+              <div className="folio-share-preview">
                 <strong>{item.title || "分享的文字与链接"}</strong>
                 <p>{item.text.slice(0, 1500)}</p>
                 <p>{item.url}</p>
               </div>
             )}
-            <p className="bcr-share-hint">
+            <p className="folio-share-hint">
               内容已暂存本机，保留 7 天。
               {items.length > 1 ? `还有 ${items.length - 1} 份待处理。` : ""}
             </p>
@@ -199,7 +199,7 @@ export function SharedContentInbox({
         )}
         {error && <p role="alert">{error}</p>}
         {removed && open && (
-          <div className="bcr-share-undo-inline">
+          <div className="folio-share-undo-inline">
             <span role={undoError ? "alert" : "status"}>{undoError || "上一份分享已移除"}</span>
             <button
               type="button"
@@ -211,7 +211,7 @@ export function SharedContentInbox({
             </button>
           </div>
         )}
-        <div className="bcr-share-actions">
+        <div className="folio-share-actions">
           {busy && onCancel && (
             <button type="button" className="ui-btn ui-btn-default" onClick={onCancel}>
               取消导入
@@ -252,7 +252,7 @@ export function SharedContentInbox({
         {item && (
           <button
             type="button"
-            className="ui-btn ui-btn-ghost bcr-share-remove"
+            className="ui-btn ui-btn-ghost folio-share-remove"
             disabled={busy}
             onClick={() => void discard()}
           >

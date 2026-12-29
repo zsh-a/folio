@@ -12,7 +12,7 @@ export function ConnectionSummary({
   children?: ReactNode;
 }) {
   return (
-    <section className="bcr-connection-summary" aria-label="连接摘要">
+    <section className="folio-connection-summary" aria-label="连接摘要">
       <span className="ui-section-label">当前连接</span>
       <strong>{title}</strong>
       <code>{detail}</code>

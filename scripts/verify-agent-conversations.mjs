@@ -56,7 +56,7 @@ async function open(target) {
 async function savedDraft(target, draft) {
   await target.waitForFunction(async (text) => {
     const db = await new Promise((resolve, reject) => {
-      const request = indexedDB.open("bcr-agent", 1);
+      const request = indexedDB.open("folio-agent", 1);
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
     });
@@ -123,7 +123,7 @@ try {
   assert.match(await panel.locator(".is-agent").innerText(), /流式完成/);
   await panel.getByLabel("切换对话").selectOption(second);
   assert.equal(await input.inputValue(), "第二个对话的草稿");
-  assert.equal(await panel.locator(".bcr-chat-turn").count(), 0);
+  assert.equal(await panel.locator(".folio-chat-turn").count(), 0);
   await panel.getByRole("button", { name: "靠右停靠助手" }).click();
   const dock = await panel.boundingBox();
   assert.equal(dock.x + dock.width, 1440 - 12);

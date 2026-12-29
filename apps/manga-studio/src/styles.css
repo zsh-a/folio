@@ -1,10 +1,10 @@
 /*
  * Manga Studio —— 安静编辑部工作站。
- * chrome 一律消费 @bcr/react 令牌；漫画页面画布是内容阅读面（见 .manga-page-art）。
+ * chrome 一律消费 @folio/react 令牌；漫画页面画布是内容阅读面（见 .manga-page-art）。
  * hover 只做颜色/边框变化；加载只用 Spinner / 状态文字；浮层进出场用 @starting-style + allow-discrete。
  */
-@import "@bcr/react/theme.css";
-@import "@bcr/react/ui.css";
+@import "@folio/react/theme.css";
+@import "@folio/react/ui.css";
 
 @import "./workbench/styles.css";
 @import "./project/styles.css";

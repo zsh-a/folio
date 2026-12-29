@@ -24,10 +24,10 @@ const { positionals, values } = parseArgs({
 const command = positionals[0] ?? "start";
 const configPath =
   values.config ??
-  join(process.env.XDG_CONFIG_HOME ?? join(homedir(), ".config"), "bcr", "bridge.json");
+  join(process.env.XDG_CONFIG_HOME ?? join(homedir(), ".config"), "folio", "bridge.json");
 if (values.help) {
   print(
-    "BCR Bridge\n  bun run bridge [start] [--origin http://localhost:5199] [--port 5209]\n  bun run bridge token browser|agent\n  bun run bridge upload ./prices.csv\n  bun run bridge download <download-url> --out ./publication.zip\nAll commands accept --config <path>. Downloads never overwrite an existing file.",
+    "Folio Bridge\n  bun run bridge [start] [--origin http://localhost:5199] [--port 5209]\n  bun run bridge token browser|agent\n  bun run bridge upload ./prices.csv\n  bun run bridge download <download-url> --out ./publication.zip\nAll commands accept --config <path>. Downloads never overwrite an existing file.",
   );
 } else {
   let config: BridgeConfig;
@@ -63,7 +63,7 @@ if (values.help) {
     await chmod(configPath, 0o600);
     const bridge = startBridge(config);
     print(
-      `BCR MCP: ${bridge.endpoint}/mcp\n浏览器来源: ${config.origin}\n凭据文件: ${configPath}\n在 BCR「工作区选项 → 外部 Agent」连接。用 token browser / token agent 分别读取密钥。`,
+      `Folio MCP: ${bridge.endpoint}/mcp\n浏览器来源: ${config.origin}\n凭据文件: ${configPath}\n在 Folio「工作区选项 → 外部 Agent」连接。用 token browser / token agent 分别读取密钥。`,
     );
     const stop = () => {
       void bridge.close().then(() => process.exit(0));

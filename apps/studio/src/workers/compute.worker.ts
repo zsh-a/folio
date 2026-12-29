@@ -1,10 +1,10 @@
-import { createDataCompute } from "@bcr/data-studio/compute";
-import { createDocumentCompute } from "@bcr/document-studio/compute";
-import { createMangaCompute } from "@bcr/manga-studio/compute";
+import { createDataCompute } from "@folio/data-studio/compute";
+import { createDocumentCompute } from "@folio/document-studio/compute";
+import { createMangaCompute } from "@folio/manga-studio/compute";
 import { createHashHandler } from "./hash";
-import type { OperationHandler } from "@bcr/runtime-worker";
-import { createArtifactIO, defineWorker } from "@bcr/runtime-worker";
-import { OpfsStore } from "@bcr/storage-opfs";
+import type { OperationHandler } from "@folio/runtime-worker";
+import { createArtifactIO, defineWorker } from "@folio/runtime-worker";
+import { OpfsStore } from "@folio/storage-opfs";
 import type { StudioOperation } from "../compute-contract";
 
 const io = createArtifactIO(new OpfsStore("studio"), "opfs");

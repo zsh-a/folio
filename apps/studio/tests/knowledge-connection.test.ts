@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { createKnowledgeGitHub } from "../../../scripts/fixtures/knowledge-github.mjs";
-import { parseRepository } from "@bcr/knowledge-core/repository";
-import { GitHubKnowledge } from "@bcr/knowledge-core/github";
-import { KnowledgeStore } from "@bcr/knowledge-core/store";
-import { emptyContent } from "@bcr/knowledge-core/model";
+import { parseRepository } from "@folio/knowledge-core/repository";
+import { GitHubKnowledge } from "@folio/knowledge-core/github";
+import { KnowledgeStore } from "@folio/knowledge-core/store";
+import { emptyContent } from "@folio/knowledge-core/model";
 
 describe("simplified GitHub connection", () => {
   it.each(["Alice/Notes", "https://github.com/Alice/Notes", "https://github.com/Alice/Notes.git/"])(

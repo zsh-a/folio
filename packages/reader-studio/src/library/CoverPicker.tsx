@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { ReaderBook } from "@bcr/reader-core";
+import type { ReaderBook } from "@folio/reader-core";
 import { reader } from "../state/store";
 import { BookCover } from "./BookCover";
 

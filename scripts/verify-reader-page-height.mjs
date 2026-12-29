@@ -22,7 +22,7 @@ try {
   await page.getByText("导入完成", { exact: true }).waitFor();
   const settings = async (patch) =>
     page.evaluate(async (patch) => {
-      const url = (await window.__bcrTestModuleUrls())
+      const url = (await window.__folioTestModuleUrls())
         .filter((url) =>
           new URL(url).pathname.endsWith("/packages/reader-studio/src/state/store.ts"),
         )

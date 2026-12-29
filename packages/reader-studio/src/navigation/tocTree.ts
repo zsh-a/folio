@@ -1,4 +1,4 @@
-import type { ReaderTocItem } from "@bcr/reader-core";
+import type { ReaderTocItem } from "@folio/reader-core";
 
 export interface TocRow {
   readonly item: ReaderTocItem;

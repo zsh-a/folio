@@ -1,5 +1,5 @@
 import { Archive, FileText, Leaf, Moon, Sun } from "lucide-react";
-import type { ReaderBook } from "@bcr/reader-core";
+import type { ReaderBook } from "@folio/reader-core";
 import type { ReaderTheme } from "../state/model";
 
 export function formatBytes(bytes: number): string {

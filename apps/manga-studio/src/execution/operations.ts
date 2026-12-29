@@ -1,5 +1,5 @@
-import type { ConfigField, Graph, OperationDef } from "@bcr/graph";
-import { addEdge, addNode, emptyGraph, updateNodeConfig } from "@bcr/graph";
+import type { ConfigField, Graph, OperationDef } from "@folio/graph";
+import { addEdge, addNode, emptyGraph, updateNodeConfig } from "@folio/graph";
 import type { MangaSettings } from "../project/model";
 
 const skipCache: ConfigField = {

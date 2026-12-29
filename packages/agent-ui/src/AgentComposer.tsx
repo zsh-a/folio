@@ -27,7 +27,7 @@ export function AgentComposer({
   }, [draft]);
   return (
     <form
-      className="bcr-chat-composer"
+      className="folio-chat-composer"
       onSubmit={(event) => {
         event.preventDefault();
         if (!disabled && !running && draft.trim()) send();
@@ -36,7 +36,7 @@ export function AgentComposer({
       <textarea
         ref={input}
         aria-label="发送给 AI 助手的消息"
-        className="bcr-chat-input"
+        className="folio-chat-input"
         placeholder="提问、整理思路，或请我处理当前内容…"
         rows={2}
         value={draft}
@@ -60,8 +60,8 @@ export function AgentComposer({
           }
         }}
       />
-      <div className="bcr-chat-composer-actions">
-        <div className="bcr-chat-composer-meta">{footer}</div>
+      <div className="folio-chat-composer-actions">
+        <div className="folio-chat-composer-meta">{footer}</div>
         {running ? (
           <button type="button" className="ui-btn ui-btn-default ui-btn-lg" onClick={cancel}>
             <Square size={13} aria-hidden="true" />

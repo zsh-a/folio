@@ -161,7 +161,7 @@ export function citationFromParams(params: URLSearchParams): TextCitation | unde
   }
 }
 export function withTextCitation(route: string, citation: TextCitation): string {
-  const url = new URL(route, "https://bcr.invalid");
+  const url = new URL(route, "https://folio.invalid");
   url.searchParams.set("cite", JSON.stringify(citation));
   return `${url.pathname}${url.search}`;
 }

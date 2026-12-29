@@ -1,7 +1,7 @@
 import { Crosshair, Expand, Pin, PinOff } from "lucide-react";
-import { IconButton } from "@bcr/react";
-import type { EconomicMetric, EconomicRepository, EconomicTrack } from "@bcr/market-data/economy";
-import type { MacroEvent } from "@bcr/market-data/macro/events";
+import { IconButton } from "@folio/react";
+import type { EconomicMetric, EconomicRepository, EconomicTrack } from "@folio/market-data/economy";
+import type { MacroEvent } from "@folio/market-data/macro/events";
 import { ResearchChart } from "./ResearchChart";
 import { FREQUENCY_NAMES, pointLabel, trackReading } from "./presentation";
 

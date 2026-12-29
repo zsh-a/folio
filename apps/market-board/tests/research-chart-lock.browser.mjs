@@ -15,12 +15,12 @@ await test(
   "controlled research references stay aligned through lock, keyboard and global clear",
   { timeout: 60_000 },
   async () => {
-    const directory = await mkdtemp(join(tmpdir(), "bcr-reference-lock-"));
+    const directory = await mkdtemp(join(tmpdir(), "folio-reference-lock-"));
     const socket = createServer();
     await new Promise((resolve) => socket.listen(0, "127.0.0.1", resolve));
     const port = socket.address().port;
     await new Promise((resolve) => socket.close(resolve));
-    const packageRoot = await realpath(join(app, "node_modules/@bcr/market-data"));
+    const packageRoot = await realpath(join(app, "node_modules/@folio/market-data"));
     await symlink(join(app, "node_modules"), join(directory, "node_modules"));
     await writeFile(
       join(directory, "vite.config.ts"),

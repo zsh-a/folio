@@ -1,5 +1,5 @@
-import type { ArtifactRef } from "@bcr/core";
-import { compile } from "@bcr/graph";
+import type { ArtifactRef } from "@folio/core";
+import { compile } from "@folio/graph";
 import { describe, expect, it } from "vitest";
 import { OCR_MODEL_MANIFESTS, TRANSLATION_MODEL_MANIFESTS } from "../src/models/catalog";
 import { decodeMangaOcrArtifact, decodeMangaTranslationArtifact } from "../src/models/protocol";

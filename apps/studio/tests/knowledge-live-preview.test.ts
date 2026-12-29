@@ -1,3 +1,4 @@
+import { ensureSyntaxTree } from "@codemirror/language";
 import { describe, expect, it } from "vitest";
 import { EditorState } from "@codemirror/state";
 import { knowledgeMarkdownLanguage } from "../src/knowledge/editor/markdownEditor";
@@ -7,7 +8,7 @@ import {
   planLiveMarks,
   type LiveMark,
 } from "../src/knowledge/editor/livePreview";
-import { newNote } from "@bcr/knowledge-core/model";
+import { newNote } from "@folio/knowledge-core/model";
 import { liveComposition } from "../src/knowledge/editor/liveSelection";
 
 function plan(text: string, focusAt?: { from: number; to?: number }) {
@@ -16,7 +17,9 @@ function plan(text: string, focusAt?: { from: number; to?: number }) {
     ...(focusAt && { selection: { anchor: focusAt.from, head: focusAt.to ?? focusAt.from } }),
     extensions: [knowledgeMarkdownLanguage],
   });
-  return planLiveMarks(state, focusAt !== undefined);
+  // Headless tests have no EditorView background parser. Complete the tree first.
+  expect(ensureSyntaxTree(state, state.doc.length, 1000)).not.toBeNull();
+  return planLiveMarks(state.update({}).state, focusAt !== undefined);
 }
 
 const only = <K extends LiveMark["kind"]>(marks: LiveMark[], kind: K) =>

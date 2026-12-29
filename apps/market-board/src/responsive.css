@@ -71,12 +71,10 @@
   .ma-section-heading .ui-btn {
     padding-inline: var(--space-2);
   }
-  .ma-sector-toolbar,
-  .ma-breadth-toolbar {
+  .ma-sector-toolbar {
     flex-wrap: wrap;
   }
-  .ma-sector-toolbar > .ui-input,
-  .ma-breadth-toolbar > .ui-select {
+  .ma-sector-toolbar > .ui-input {
     max-width: 100%;
     width: 100%;
     flex-basis: 100%;

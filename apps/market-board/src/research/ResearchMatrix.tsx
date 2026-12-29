@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { queryEconomicTracks, type EconomicRepository } from "@bcr/market-data/economy";
+import { queryEconomicTracks, type EconomicRepository } from "@folio/market-data/economy";
 import { MATRIX_METRICS } from "./presets";
 import { pointLabel, trackReading } from "./presentation";
 import type { ResearchState } from "./state";

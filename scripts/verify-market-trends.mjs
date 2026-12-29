@@ -55,8 +55,8 @@ const snapshot = {
   errors: [],
 };
 await context.addInitScript((snapshot) => {
-  if (!localStorage.getItem("bcr.market-atlas.snapshot.v1")) {
-    localStorage.setItem("bcr.market-atlas.snapshot.v1", JSON.stringify(snapshot));
+  if (!localStorage.getItem("folio.market-atlas.snapshot.v1")) {
+    localStorage.setItem("folio.market-atlas.snapshot.v1", JSON.stringify(snapshot));
   }
 }, snapshot);
 
@@ -208,7 +208,7 @@ try {
   // Expired real history remains available on failure without changing its original date.
   await page.evaluate(() => {
     for (const key of Object.keys(localStorage).filter((key) =>
-      key.startsWith("bcr.market-atlas.trend.v1:"),
+      key.startsWith("folio.market-atlas.trend.v1:"),
     )) {
       const value = JSON.parse(localStorage.getItem(key));
       value.storedAt -= 2 * 60 * 60_000;
@@ -229,7 +229,7 @@ try {
   const secondaryBefore = historyRequests;
   await page.evaluate(() => {
     for (const key of Object.keys(localStorage).filter((key) =>
-      key.startsWith("bcr.market-atlas.trend.v1:"),
+      key.startsWith("folio.market-atlas.trend.v1:"),
     )) {
       localStorage.removeItem(key);
     }

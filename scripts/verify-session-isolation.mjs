@@ -1,3 +1,4 @@
+import { verifyStorageMigration } from "./lib/storage-migration.mjs";
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { launchEphemeralBrowser } from "./lib/browser.mjs";
@@ -14,22 +15,15 @@ const create = async (path, selector) => {
   await page.locator(selector).first().waitFor();
   return page;
 };
-const quantReady = (page) =>
-  page.waitForFunction(
-    () =>
-      document.querySelector(".jsg-workspace")?.getAttribute("data-busy") === "false" &&
-      !document.querySelector(".research-run-button")?.disabled,
-  );
 const held = (page) =>
   page.evaluate(async () => (await navigator.locks.query()).held.map((lock) => lock.name));
 
 try {
-  const [market, quant, manga] = await Promise.all([
+  await verifyStorageMigration(browser, origin);
+  const [market, manga] = await Promise.all([
     create("/pwa/markets/", ".market-atlas"),
-    create("/pwa/quant/", ".quant-lab"),
     create("/pwa/manga/", ".manga-studio"),
   ]);
-  await quantReady(quant);
   await manga.getByRole("button", { name: "翻译当前页", exact: true }).waitFor();
   await manga.waitForFunction(() => !document.querySelector(".manga-runtime-alert"));
   assert.ok(
@@ -52,25 +46,6 @@ try {
   assert.equal(await market.getByRole("button", { name: /^资料集合/ }).count(), 0);
   assert.equal(await market.getByText("本地元数据不可用，无法保存资料集合").count(), 0);
   await market.keyboard.press("Escape");
-
-  await quant.getByRole("button", { name: "运行回测", exact: true }).click();
-  await quant.locator(".research-run-result").waitFor();
-  await quantReady(quant);
-  const runId = await quant.locator(".research-run-result").getAttribute("data-run-id");
-  const duplicate = await context.newPage();
-  await duplicate.goto(origin + "/pwa/quant/");
-  await duplicate
-    .getByRole("alert")
-    .filter({ hasText: 'Project "quant" is already open' })
-    .waitFor();
-  await quant.close();
-  await duplicate.reload();
-  await quantReady(duplicate);
-  assert.equal(
-    await duplicate.locator(".research-run-result").getAttribute("data-run-id"),
-    runId,
-    "isolated Quant restores its persisted run",
-  );
 
   await manga.getByRole("button", { name: "翻译当前页", exact: true }).click();
   await manga.waitForFunction(
@@ -99,7 +74,7 @@ try {
   assert.equal(await manga.getByRole("alert").count(), 0);
   assert.deepEqual(errors, []);
   console.log(
-    "session isolation PASSED: Market / Quant / Manga / Workspace coexist, domain leases and restored compute preserved",
+    "session isolation PASSED: Market / Manga / Workspace coexist, domain leases and restored compute preserved",
   );
 } catch (error) {
   for (const page of context.pages()) {

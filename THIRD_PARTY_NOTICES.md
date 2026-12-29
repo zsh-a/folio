@@ -12,13 +12,4 @@ Bundled cycle observations are attributed to OECD (including amplitude-adjusted 
 
 The bundled macroeconomic observations are from the World Bank's World Development Indicators. Dataset identity, original sources and retrieval dates are preserved in `packages/market-data/src/macro/worldbank-snapshot.json`; use follows the [World Bank dataset terms](https://data.worldbank.org/summary-terms-of-use), including attribution and indicator-specific exceptions. The application exposes the sources and indicator definitions in its data information panel and exports.
 
-Quant Lab's JSG results view uses [TradingView Lightweight Charts 5.2.0](https://github.com/tradingview/lightweight-charts/tree/v5.2.0), distributed under the Apache License 2.0.
-
-The upstream attribution notice is:
-
-> TradingView Lightweight Charts™
-> Copyright (с) 2025 TradingView, Inc. https://www.tradingview.com/
-
-The chart also displays this attribution and links to TradingView. The Apache License is included in `licenses/lightweight-charts-LICENSE.txt`; the dependency's own license applies without modification.
-
 Knowledge uses Xiaomi's [MiSans](https://hyperos.mi.com/font/zh/about/) for Chinese and Latin interface and body text, supplied as WOFF2 Unicode subsets by [misans 5.0.0](https://github.com/dsrkafuu/misans). MiSans is used under the MiSans Font Intellectual Property License Agreement, included in `apps/studio/public/fonts/MiSans-LICENSE.txt` and served at `/fonts/MiSans-LICENSE.txt`. The package's Apache License 2.0 applies to its scripts; it does not replace the font's own license.

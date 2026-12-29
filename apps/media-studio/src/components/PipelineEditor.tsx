@@ -1,5 +1,5 @@
-import { addNode, autoWire, removeNode, updateNodeConfig, type OperationDef } from "@bcr/graph";
-import { ConfigForm, GraphCanvas, OperationPalette } from "@bcr/graph/react";
+import { addNode, autoWire, removeNode, updateNodeConfig, type OperationDef } from "@folio/graph";
+import { ConfigForm, GraphCanvas, OperationPalette } from "@folio/graph/react";
 import { OPERATIONS } from "../operations";
 import { studio } from "../store";
 import { useStudio } from "../useStudio";

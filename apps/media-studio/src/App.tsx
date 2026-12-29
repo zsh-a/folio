@@ -1,4 +1,4 @@
-import { ActionMenu, AppToolbar, EmptyState } from "@bcr/react";
+import { ActionMenu, AppToolbar, EmptyState } from "@folio/react";
 import {
   Spinner,
   useLocationSnapshot,
@@ -8,7 +8,7 @@ import {
   useRuntime,
   useRuntimeActivity,
   useRuntimeSession,
-} from "@bcr/react";
+} from "@folio/react";
 import { useEffect, useRef, useState } from "react";
 import { AudioWaveform, Download, Settings2, Upload } from "lucide-react";
 import { mediaCitationTarget } from "./mediaSearchDocuments";

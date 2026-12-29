@@ -1,4 +1,4 @@
-export const BACKGROUND_KEY = "bcr/background";
+export const BACKGROUND_KEY = "folio/background";
 export const BACKGROUND_LIMIT = 1_500_000;
 export interface Background {
   image: string;

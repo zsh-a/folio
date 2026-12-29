@@ -1,10 +1,10 @@
-import { textVersion, decodeTextCitation } from "@bcr/core";
+import { textVersion, decodeTextCitation } from "@folio/core";
 import { decodeResearch, type ResearchCollection, type ResearchLibrary } from "./index";
 import { draftKey, readDraft } from "./management";
 
 export const MAX_RESEARCH_BACKUP_BYTES = 16 * 1024 * 1024;
 export interface ResearchBackup {
-  readonly format: "bcr-research-backup";
+  readonly format: "folio-research-backup";
   readonly version: 1;
   readonly createdAt: number;
   readonly includesDrafts: boolean;
@@ -63,10 +63,12 @@ function canonicalLibrary(library: ResearchLibrary): ResearchLibrary {
 export function decodeResearchBackup(raw: string): ResearchBackup {
   if (new TextEncoder().encode(raw).byteLength > MAX_RESEARCH_BACKUP_BYTES)
     throw new Error("集合备份超过 16 MiB 限制");
-  const value = JSON.parse(raw) as Partial<ResearchBackup> | null;
+  const value = JSON.parse(raw) as
+    | (Partial<Omit<ResearchBackup, "format">> & { format?: unknown })
+    | null;
   if (
     !value ||
-    value.format !== "bcr-research-backup" ||
+    (value.format !== "folio-research-backup" && value.format !== "bcr-research-backup") ||
     value.version !== 1 ||
     typeof value.includesDrafts !== "boolean" ||
     typeof value.createdAt !== "number" ||
@@ -85,7 +87,7 @@ export function decodeResearchBackup(raw: string): ResearchBackup {
     throw new Error("备份草稿声明与内容不一致");
   }
   return {
-    format: "bcr-research-backup",
+    format: "folio-research-backup",
     version: 1,
     createdAt: value.createdAt,
     includesDrafts: value.includesDrafts,
@@ -112,7 +114,7 @@ export function createResearchBackup(
   };
   return decodeResearchBackup(
     JSON.stringify({
-      format: "bcr-research-backup",
+      format: "folio-research-backup",
       version: 1,
       createdAt: now,
       includesDrafts: includeDrafts,

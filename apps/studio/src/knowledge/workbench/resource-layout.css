@@ -1,4 +1,4 @@
-@import "@bcr/react/tokens.css";
+@import "@folio/react/tokens.css";
 @import "./refinement.css";
 
 /* One app toolbar, one resource panel, and an optional context panel. */

@@ -9,8 +9,8 @@ import {
   ZipReader,
   ZipWriter,
 } from "@zip.js/zip.js";
-import { createTextCitation, hashReadableStream, textVersion } from "@bcr/core";
-import { DEFAULT_READER_SETTINGS } from "@bcr/reader-studio/model";
+import { createTextCitation, hashReadableStream, textVersion } from "@folio/core";
+import { DEFAULT_READER_SETTINGS } from "@folio/reader-studio/model";
 import {
   inspectResearchPackage,
   researchVolumeStatus,
@@ -20,11 +20,11 @@ import {
   planResearchPackage,
   createResearchPackage,
 } from "../src/research/package";
-import { boundReaderExcerpt, decodeResearch, type ResearchLibrary } from "@bcr/research-core";
-import { createResearchBackup, planResearchImport } from "@bcr/research-core/backup";
-import { createReaderRuntime } from "@bcr/reader-studio/runtime";
-import { reader, getReaderState } from "@bcr/reader-studio/store";
-import { readerTransferState, restoreReaderTransfer } from "@bcr/reader-studio/research-transfer";
+import { boundReaderExcerpt, decodeResearch, type ResearchLibrary } from "@folio/research-core";
+import { createResearchBackup, planResearchImport } from "@folio/research-core/backup";
+import { createReaderRuntime } from "@folio/reader-studio/runtime";
+import { reader, getReaderState } from "@folio/reader-studio/store";
+import { readerTransferState, restoreReaderTransfer } from "@folio/reader-studio/research-transfer";
 import { Effect } from "effect";
 afterEach(() => vi.unstubAllGlobals());
 const text = "跨浏览器引用证据。";
@@ -70,7 +70,7 @@ async function fixture(corrupt = false) {
     "reader.json",
     new TextReader(
       JSON.stringify({
-        format: "bcr-reader-backup",
+        format: "folio-reader-backup",
         version: 1,
         createdAt: 1,
         settings: DEFAULT_READER_SETTINGS,
@@ -109,7 +109,7 @@ async function fixture(corrupt = false) {
   const zip = new ZipWriter(new BlobWriter());
   await zip.add(
     "manifest.json",
-    new TextReader(JSON.stringify({ format: "bcr-research-package", version: 1, entries })),
+    new TextReader(JSON.stringify({ format: "folio-research-package", version: 1, entries })),
   );
   await zip.add("reader.zip", new BlobReader(reader));
   await zip.add("research.json", new BlobReader(research));

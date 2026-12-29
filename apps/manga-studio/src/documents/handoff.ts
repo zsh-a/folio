@@ -1,16 +1,16 @@
-import { contentHash, type ArtifactRef, type ArtifactStore } from "@bcr/core";
-import { MemoryStore } from "@bcr/storage-opfs";
+import { contentHash, type ArtifactRef, type ArtifactStore } from "@folio/core";
+import { MemoryStore } from "@folio/storage-opfs";
 import { Effect } from "effect";
 import type {
   DocumentContentPackage,
   DocumentHandoff,
   DocumentTranslationPackage,
-} from "@bcr/document-core";
+} from "@folio/document-core";
 import {
   decodeDocumentContentPackage,
   decodeDocumentExportBundle,
   decodeDocumentTranslationPackage,
-} from "@bcr/document-core";
+} from "@folio/document-core";
 import { documentContentToMangaRegions, mangaPageToDocumentPackages } from "./document-adapter";
 import { manga } from "../project/store";
 import type { MangaPage, MangaSettings, TextRegion } from "../project/model";

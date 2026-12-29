@@ -1,4 +1,4 @@
-import { contentHash, type ArtifactRef } from "@bcr/core";
+import { contentHash, type ArtifactRef } from "@folio/core";
 import {
   createDocumentContentPackage,
   createDocumentTranslationPackage,
@@ -8,8 +8,8 @@ import {
   type DocumentContentPackage,
   type DocumentJob,
   type DocumentTranslationPackage,
-} from "@bcr/document-core";
-import type { RuntimeServices } from "@bcr/react";
+} from "@folio/document-core";
+import type { RuntimeServices } from "@folio/react";
 import { Effect } from "effect";
 import { documents } from "./store";
 

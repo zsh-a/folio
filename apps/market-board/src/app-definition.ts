@@ -1,4 +1,4 @@
-import type { AppDefinition } from "@bcr/shell-contract";
+import type { AppDefinition } from "@folio/shell-contract";
 
 /** Pure application identity, shared by routes and installation/build metadata. */
 export const definition = {
@@ -9,7 +9,7 @@ export const definition = {
   description: "全球宏观、周期与债务、历史事件及行情研究",
   section: "research",
   installation: {
-    name: "BCR Market Atlas",
+    name: "Folio Market Atlas",
     shortName: "市场",
     entry: "../market-board/src/App.tsx",
     boot: "independent",

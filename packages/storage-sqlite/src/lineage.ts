@@ -1,4 +1,4 @@
-import type { LineageStore, LineageSnapshot } from "@bcr/core";
+import type { LineageStore, LineageSnapshot } from "@folio/core";
 import { Effect } from "effect";
 import type { SqliteDb } from "./db";
 

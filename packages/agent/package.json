@@ -1,5 +1,5 @@
 {
-  "name": "@bcr/agent",
+  "name": "@folio/agent",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -8,6 +8,6 @@
     "./bridge": "./src/bridge/index.ts"
   },
   "dependencies": {
-    "@bcr/core": "workspace:*"
+    "@folio/core": "workspace:*"
   }
 }

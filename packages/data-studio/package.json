@@ -1,5 +1,5 @@
 {
-  "name": "@bcr/data-studio",
+  "name": "@folio/data-studio",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -11,17 +11,17 @@
     "./app-definition": "./src/app-definition.ts"
   },
   "dependencies": {
-    "@bcr/core": "workspace:*",
-    "@bcr/data-core": "workspace:*",
-    "@bcr/react": "workspace:*",
-    "@bcr/runtime-worker": "workspace:*",
-    "@bcr/shell-contract": "workspace:*",
+    "@folio/core": "workspace:*",
+    "@folio/data-core": "workspace:*",
+    "@folio/react": "workspace:*",
+    "@folio/runtime-worker": "workspace:*",
+    "@folio/shell-contract": "workspace:*",
     "effect": "catalog:",
     "lucide-react": "catalog:",
     "react": "catalog:"
   },
   "devDependencies": {
-    "@bcr/storage-opfs": "workspace:*",
+    "@folio/storage-opfs": "workspace:*",
     "@tailwindcss/vite": "catalog:",
     "@types/react": "catalog:",
     "@vitejs/plugin-react": "catalog:",

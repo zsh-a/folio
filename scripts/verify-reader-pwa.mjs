@@ -8,7 +8,7 @@ import { chromium } from "playwright";
 const root = resolve("apps/studio/dist");
 const worker = await readFile(resolve(root, "sw.js"), "utf8");
 const buildId = worker.match(/[`"'](\d{13})[`"']/u)?.[1];
-assert(buildId, "Build BCR Studio before running the production PWA check");
+assert(buildId, "Build Folio Studio before running the production PWA check");
 let version = 0;
 const unavailable = new Set();
 const types = {
@@ -29,6 +29,12 @@ const server = createServer(async (request, response) => {
     response.setHeader("Cache-Control", "no-store");
     if (unavailable.has(pathname)) {
       response.writeHead(503).end();
+      return;
+    }
+    // The retired app's scope used to be served by the shared PWA worker.
+    if (request.url === "/pwa/sw.js?app=quant") {
+      response.setHeader("Content-Type", "text/javascript");
+      response.end("self.addEventListener('install', () => self.skipWaiting());");
       return;
     }
     if (pathname === "/probe") {
@@ -76,14 +82,42 @@ const errors = [];
 const monitor = (tab) => tab.on("pageerror", (error) => errors.push(error.message));
 monitor(page);
 const session = (tab) =>
-  tab.evaluate(() => JSON.parse(localStorage.getItem("bcr.reader.session.v1")));
+  tab.evaluate(() => JSON.parse(localStorage.getItem("folio.reader.session.v1")));
 try {
+  await page.goto(`${origin}/probe`);
+  await page.evaluate(async () => {
+    const registration = await navigator.serviceWorker.register("/pwa/sw.js?app=quant", {
+      scope: "/pwa/quant/",
+      type: "module",
+    });
+    const worker = registration.installing ?? registration.waiting ?? registration.active;
+    if (worker.state !== "activated")
+      await new Promise((resolve) =>
+        worker.addEventListener("statechange", () => {
+          if (worker.state === "activated") resolve();
+        }),
+      );
+    await caches.open("bcr-pwa-quant-shell-123");
+    await caches.open("bcr-pwa-markets-shell-123");
+    await caches.open("bcr-reader-shell-123");
+  });
   await page.goto(`${origin}/reader`);
   await page.locator(".reader-workspace").waitFor();
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
   });
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+  await page.waitForFunction(async () => !(await caches.has("bcr-pwa-quant-shell-123")));
+  const scopes = await page.evaluate(async () =>
+    (await navigator.serviceWorker.getRegistrations()).map(
+      (registration) => new URL(registration.scope).pathname,
+    ),
+  );
+  assert(!scopes.includes("/pwa/quant/"));
+  assert(scopes.includes("/"));
+  const initialCaches = await page.evaluate(() => caches.keys());
+  assert(initialCaches.includes("bcr-pwa-markets-shell-123"));
+  assert(initialCaches.includes("bcr-reader-shell-123"));
   await page.evaluate(() => caches.open("bcr-reader-shell-v3"));
   await page.getByLabel("导入阅读文件").setInputFiles({
     name: "pwa-book.html",
@@ -97,7 +131,7 @@ try {
     element.scrollTop = 1400;
   });
   await page.waitForFunction(() => {
-    const saved = JSON.parse(localStorage.getItem("bcr.reader.session.v1"));
+    const saved = JSON.parse(localStorage.getItem("folio.reader.session.v1"));
     return saved?.progressByBook[saved.activeBookId]?.percentage > 0;
   });
   const before = await session(page);
@@ -148,7 +182,7 @@ try {
   );
   assert.equal(
     await page.evaluate(
-      async (id) => (await caches.keys()).includes(`bcr-reader-shell-${id}`),
+      async (id) => (await caches.keys()).includes(`folio-reader-shell-${id}`),
       String(Number(buildId) + version),
     ),
     false,
@@ -164,7 +198,7 @@ try {
   // Navigations are served from the atomic app shell. Seed a tiny controlled
   // probe so it does not accidentally boot a second Studio and acquire its lease.
   await page.evaluate(async (id) => {
-    const cache = await caches.open(`bcr-reader-shell-${id}`);
+    const cache = await caches.open(`folio-reader-shell-${id}`);
     await cache.put(
       "/probe",
       new Response("<!doctype html><title>Old client</title>", {
@@ -203,7 +237,7 @@ try {
     const setItem = Storage.prototype.setItem;
     const createWritable = FileSystemFileHandle.prototype.createWritable;
     Storage.prototype.setItem = function (key, value) {
-      if (key.startsWith("bcr.reader.")) throw new DOMException("full", "QuotaExceededError");
+      if (key.startsWith("folio.reader.")) throw new DOMException("full", "QuotaExceededError");
       return setItem.call(this, key, value);
     };
     FileSystemFileHandle.prototype.createWritable = function (...args) {
@@ -220,7 +254,7 @@ try {
   await page.getByRole("button", { name: "立即更新", exact: true }).click();
   await page.locator(".reader-save-notice").waitFor();
   await page.waitForFunction(
-    () => document.querySelector(".bcr-update-actions .ui-btn-primary")?.disabled === false,
+    () => document.querySelector(".folio-update-actions .ui-btn-primary")?.disabled === false,
   );
   assert(await page.evaluate(() => window.updateProbe === true));
   assert(await page.evaluate(async () => (await navigator.serviceWorker.ready).waiting !== null));
@@ -258,15 +292,16 @@ try {
     "update lost the saved reading position",
   );
   const cacheNames = await page.evaluate(() => caches.keys());
+  assert(!cacheNames.includes("bcr-reader-shell-123"));
   assert(!cacheNames.includes("bcr-reader-shell-v3"), "retired cache generations are removed");
-  assert(cacheNames.includes(`bcr-reader-shell-${Number(buildId) + version}`));
+  assert(cacheNames.includes(`folio-reader-shell-${Number(buildId) + version}`));
   assert(
-    cacheNames.includes(`bcr-reader-shell-${buildId}`),
+    cacheNames.includes(`folio-reader-shell-${buildId}`),
     "previous release cache must remain available",
   );
   // Old clients may still request a hashed chunk removed from the deployment.
   const cachedAsset = await page.evaluate(async (id) => {
-    const cache = await caches.open(`bcr-reader-shell-${id}`);
+    const cache = await caches.open(`folio-reader-shell-${id}`);
     return (await cache.keys())
       .map((request) => new URL(request.url).pathname)
       .find((path) => path.endsWith(".js"));
@@ -274,7 +309,7 @@ try {
   assert(cachedAsset);
   await page.evaluate(
     async ({ id, path }) => {
-      await (await caches.open(`bcr-reader-shell-${id}`)).delete(path);
+      await (await caches.open(`folio-reader-shell-${id}`)).delete(path);
     },
     { id: Number(buildId) + version, path: cachedAsset },
   );

@@ -1,7 +1,7 @@
 import { createRoot } from "react-dom/client";
 import { createResultRegistry } from "../src/renderers";
 import { ToolExecutionCard } from "../src/ToolExecutionCard";
-import type { AgentToolPart } from "@bcr/agent";
+import type { AgentToolPart } from "@folio/agent";
 
 /** Browser-only fixture: a broken plugin must not take down the conversation. */
 export function mountResults(container: HTMLElement) {
@@ -31,7 +31,7 @@ export function mountResults(container: HTMLElement) {
   ]);
   const root = createRoot(container);
   root.render(
-    <div className="bcr-chat">
+    <div className="folio-chat">
       {["broken", "invalid", "validator", "unknown"].map((kind) => {
         const part: AgentToolPart = {
           type: "tool",

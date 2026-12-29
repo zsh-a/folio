@@ -8,10 +8,10 @@ import {
   ZipReader,
   ZipWriter,
 } from "@zip.js/zip.js";
-import { hashReadableStream, createContentHasher, type ArtifactRef } from "@bcr/core";
+import { hashReadableStream, createContentHasher, type ArtifactRef } from "@folio/core";
 import { Effect } from "effect";
-import { MemoryStore } from "@bcr/storage-opfs";
-import type { ReaderBook, ReaderTocItem } from "@bcr/reader-core";
+import { MemoryStore } from "@folio/storage-opfs";
+import type { ReaderBook, ReaderTocItem } from "@folio/reader-core";
 import {
   DEFAULT_READER_SETTINGS,
   normalizeBookSettings,
@@ -120,7 +120,7 @@ export interface BackupBook {
 export interface ReaderBackup {
   readonly navigationHistory?: ReaderState["navigationHistory"];
   readonly searchSession?: import("../state/model").ReaderSearchSession;
-  readonly format: "bcr-reader-backup";
+  readonly format: "folio-reader-backup";
   readonly version: 1;
   readonly createdAt: number;
   readonly books: ReadonlyArray<BackupBook>;
@@ -260,7 +260,11 @@ export function decodeReaderBackup(value: unknown): ReaderBackup {
         : "备份格式无效，请选择 Reader 导出的 ZIP 备份",
     );
   };
-  if (!object(value) || value["format"] !== "bcr-reader-backup") return fail();
+  if (
+    !object(value) ||
+    (value["format"] !== "folio-reader-backup" && value["format"] !== "bcr-reader-backup")
+  )
+    return fail();
   if (value["version"] !== 1) return fail(true);
   if (!finite(value["createdAt"]) || !Array.isArray(value["books"]) || value["books"].length > 5000)
     return fail();
@@ -408,7 +412,7 @@ export function decodeReaderBackup(value: unknown): ReaderBackup {
     if (!object(value[key])) return fail();
   const projected = books.map((entry) => entry.book);
   return {
-    format: "bcr-reader-backup",
+    format: "folio-reader-backup",
     version: 1,
     createdAt: value["createdAt"],
     books,
@@ -430,7 +434,7 @@ export function readerBackupManifest(
   const selectedEntries = <T>(value: Readonly<Record<string, T>>) =>
     Object.fromEntries(Object.entries(value).filter(([id]) => selectedIds.has(id)));
   return {
-    format: "bcr-reader-backup",
+    format: "folio-reader-backup",
     version: 1,
     createdAt: Date.now(),
     books,

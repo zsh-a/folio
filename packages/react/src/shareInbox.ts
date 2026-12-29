@@ -1,3 +1,4 @@
+import { openFolioDatabase } from "@folio/browser-storage/database";
 /** Durable handoff between a share-target worker and its application window. */
 export type ShareApp = "reader" | "knowledge";
 export interface SharedContent {
@@ -10,7 +11,6 @@ export interface SharedContent {
   files: File[];
   bytes: number;
 }
-const DATABASE = "bcr-share-inbox";
 const STORE = "shares";
 export const SHARE_TTL = 7 * 24 * 60 * 60 * 1000;
 export const SHARE_MAX_BYTES = 128 * 1024 * 1024;
@@ -46,24 +46,7 @@ export function parseSharedContent(app: ShareApp, form: FormData): SharedContent
 }
 
 function openInbox(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
-    let blocked = false;
-    const request = indexedDB.open(DATABASE, 1);
-    request.onupgradeneeded = () => request.result.createObjectStore(STORE, { keyPath: "id" });
-    request.onsuccess = () => {
-      if (blocked) {
-        request.result.close();
-        return;
-      }
-      request.result.onversionchange = () => request.result.close();
-      resolve(request.result);
-    };
-    request.onerror = () => reject(request.error);
-    request.onblocked = () => {
-      blocked = true;
-      reject(new Error("分享收件箱正在升级，请关闭旧窗口后重试"));
-    };
-  });
+  return openFolioDatabase({ name: "share-inbox", store: STORE, keyPath: "id" });
 }
 
 export async function saveSharedContent(content: SharedContent): Promise<void> {

@@ -1,15 +1,14 @@
 import { APP_DEFINITIONS } from "./app-definitions";
 import { lazy, type ComponentType } from "react";
 import { workspaceSearchPlugin } from "../assistant/workspace-search-plugin";
-import type { AppManifest, AppSection, PanelManifest } from "@bcr/shell-contract";
-import { manifest as data } from "@bcr/data-studio/app-manifest";
-import { manifest as documents } from "@bcr/document-studio/app-manifest";
-import { manifest as reader } from "@bcr/reader-studio/app-manifest";
-import { manifest as docgen } from "@bcr/docgen-studio/app-manifest";
-import { manifest as manga } from "@bcr/manga-studio/app-manifest";
-import { manifest as markets } from "@bcr/market-board/app-manifest";
-import { manifest as media } from "@bcr/media-studio/app-manifest";
-import { manifest as quant } from "@bcr/quant-lab/app-manifest";
+import type { AppManifest, AppSection, PanelManifest } from "@folio/shell-contract";
+import { manifest as data } from "@folio/data-studio/app-manifest";
+import { manifest as documents } from "@folio/document-studio/app-manifest";
+import { manifest as reader } from "@folio/reader-studio/app-manifest";
+import { manifest as docgen } from "@folio/docgen-studio/app-manifest";
+import { manifest as manga } from "@folio/manga-studio/app-manifest";
+import { manifest as markets } from "@folio/market-board/app-manifest";
+import { manifest as media } from "@folio/media-studio/app-manifest";
 import {
   ASSISTANT_PANEL,
   KNOWLEDGE_MANIFEST,
@@ -31,7 +30,6 @@ import {
  */
 const implementations = {
   markets,
-  quant,
   reader,
   knowledge: KNOWLEDGE_MANIFEST,
   diagram: DIAGRAM_MANIFEST,
@@ -77,7 +75,7 @@ function section(id: WorkspaceSection["id"], title: string): WorkspaceSection {
 }
 
 /** Product navigation, expressed as tasks rather than runtime capabilities. */
-export const HOME_SECTIONS = [section("research", "市场与策略"), section("reading", "阅读与创作")];
+export const HOME_SECTIONS = [section("research", "市场研究"), section("reading", "阅读与创作")];
 export const MORE_TOOL_SECTIONS = [
   section("tools", "数据与媒体"),
   section("experimental", "实验工具"),

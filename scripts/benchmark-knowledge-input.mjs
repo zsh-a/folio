@@ -6,7 +6,7 @@ import { chromium } from "playwright";
 
 // Run against a production preview for comparisons; each run uses isolated storage.
 const origin = new URL(process.env.BASE_URL ?? "http://127.0.0.1:5199").origin;
-const output = process.env.OUTPUT_JSON ?? "/tmp/bcr-knowledge-input.json";
+const output = process.env.OUTPUT_JSON ?? "/tmp/folio-knowledge-input.json";
 const sourceHash = createHash("sha256").update(execFileSync("git", ["diff", "HEAD", "--binary"]));
 for (const path of execFileSync(
   "git",

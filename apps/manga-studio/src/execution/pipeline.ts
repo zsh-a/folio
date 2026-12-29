@@ -1,4 +1,4 @@
-import { type ArtifactRef } from "@bcr/core";
+import { type ArtifactRef } from "@folio/core";
 import type { MangaComputeServices } from "./execution-context";
 import { Effect } from "effect";
 import { createImportedRegion } from "../project/fixture";

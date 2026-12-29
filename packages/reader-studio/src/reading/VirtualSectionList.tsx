@@ -1,6 +1,6 @@
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { ReaderSection } from "@bcr/reader-core";
+import type { ReaderSection } from "@folio/reader-core";
 
 export function VirtualSectionList(props: {
   sections: readonly ReaderSection[];

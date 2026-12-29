@@ -3,7 +3,7 @@ import {
   MACRO_EVENTS,
   MACRO_EVENT_CATALOG_UPDATED_AT,
   filterMacroEvents,
-} from "@bcr/market-data/macro/events";
+} from "@folio/market-data/macro/events";
 import { selectRailEvents } from "../src/research/event-selection";
 
 describe("event rail coverage and explicit filters", () => {

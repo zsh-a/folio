@@ -1,20 +1,21 @@
+import { localStore } from "@folio/browser-storage";
 import type {
   MarketInstrument,
   MarketRegion,
   MarketSearchResult,
   QuoteSnapshot,
-} from "@bcr/market-data";
-import { listKnownInstruments } from "@bcr/market-data";
-import { useLocationSearch } from "@bcr/react";
+} from "@folio/market-data";
+import { listKnownInstruments } from "@folio/market-data";
+import { useLocationSearch } from "@folio/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { marketProvider } from "../data/marketServices";
 import { useInstrumentSearch } from "./useInstrumentSearch";
 
-const INSTRUMENTS_KEY = "bcr.market-atlas.instruments.v1";
+const INSTRUMENTS_KEY = "folio.market-atlas.instruments.v1";
 
 function initialInstruments(): ReadonlyArray<MarketInstrument> {
   try {
-    const saved = localStorage.getItem(INSTRUMENTS_KEY);
+    const saved = localStore.getItem(INSTRUMENTS_KEY);
     return saved === null ? [] : (JSON.parse(saved) as ReadonlyArray<MarketInstrument>);
   } catch {
     return [];
@@ -83,7 +84,7 @@ export function useMarketDiscovery(
 
   useEffect(() => {
     try {
-      localStorage.setItem(INSTRUMENTS_KEY, JSON.stringify(savedInstruments));
+      localStore.setItem(INSTRUMENTS_KEY, JSON.stringify(savedInstruments));
     } catch {
       // Recently opened instruments remain available for this session.
     }

@@ -1,4 +1,4 @@
-import type { TextRange } from "@bcr/core";
+import type { TextRange } from "@folio/core";
 import type { AgentTool } from "./runtime";
 
 /**

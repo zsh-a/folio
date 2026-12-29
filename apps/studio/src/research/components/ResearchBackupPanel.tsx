@@ -1,12 +1,13 @@
+import { localStore } from "@folio/browser-storage";
 import { useRef, useState } from "react";
-import type { ResearchLibrary, ResearchStore } from "@bcr/research-core";
+import type { ResearchLibrary, ResearchStore } from "@folio/research-core";
 import {
   createResearchBackup,
   decodeResearchBackup,
   MAX_RESEARCH_BACKUP_BYTES,
   planResearchImport,
   type ResearchBackup,
-} from "@bcr/research-core/backup";
+} from "@folio/research-core/backup";
 
 const button = "ui-btn ui-btn-default ui-btn-sm";
 export function ResearchBackupPanel(props: {
@@ -24,14 +25,14 @@ export function ResearchBackupPanel(props: {
   const download = () => {
     try {
       const result = createResearchBackup(props.library, includeDrafts, {
-        getItem: (key) => window.localStorage.getItem(key),
+        getItem: (key) => localStore.getItem(key),
       });
       const url = URL.createObjectURL(
         new Blob([JSON.stringify(result)], { type: "application/json" }),
       );
       const anchor = document.createElement("a");
       anchor.href = url;
-      anchor.download = `bcr-research-${new Date(result.createdAt).toISOString().slice(0, 10)}.json`;
+      anchor.download = `folio-research-${new Date(result.createdAt).toISOString().slice(0, 10)}.json`;
       anchor.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       setMessage("备份已生成，请保留下载的 JSON 文件。");

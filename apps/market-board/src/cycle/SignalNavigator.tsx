@@ -1,9 +1,9 @@
-import { Button } from "@bcr/react";
+import { Button } from "@folio/react";
 import {
   CYCLE_INDICATORS,
   type CycleIndicatorId,
   type CycleSnapshot,
-} from "@bcr/market-data/cycle";
+} from "@folio/market-data/cycle";
 
 const groups: { name: string; indicators: CycleIndicatorId[] }[] = [
   {

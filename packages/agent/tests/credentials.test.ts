@@ -73,9 +73,9 @@ describe("credential persistence", () => {
   });
   it("does not overwrite corrupted records on read", () => {
     const device = memory();
-    device.setItem("bcr/credentials/v1/test", "bad-json");
+    device.setItem("folio/credentials/v1/test", "bad-json");
     expect(createCredentialStore({ device }).get("test").error).toBeTruthy();
-    expect(device.getItem("bcr/credentials/v1/test")).toBe("bad-json");
+    expect(device.getItem("folio/credentials/v1/test")).toBe("bad-json");
   });
 });
 describe("connection metadata", () => {

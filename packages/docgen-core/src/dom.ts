@@ -1,5 +1,5 @@
 /**
- * @bcr/docgen-core/dom — DOM 依赖入口（浏览器专用，node 测试请勿导入）。
+ * @folio/docgen-core/dom — DOM 依赖入口（浏览器专用，node 测试请勿导入）。
  * 提供 HTML → PNG 栅格化、「实拍」合成与一键生成 pipeline。
  */
 

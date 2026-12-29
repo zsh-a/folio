@@ -69,7 +69,7 @@ try {
   await page.getByLabel("应用更新", { exact: true }).waitFor({ state: "hidden" });
   await page.getByRole("button", { name: "工作区选项", exact: true }).click();
   const versionInfo = page.getByLabel("应用版本", { exact: true });
-  assert.match(await versionInfo.innerText(), /当前版本 \d{8}\.\d{6}/u);
+  assert.match(await versionInfo.innerText(), /当前版本 v\d+\.\d+\.\d+ · \d{8}\.\d{6}/u);
   assert.match(await versionInfo.innerText(), /上次检查/u);
   await page
     .getByRole("dialog", { name: "工作区选项", exact: true })
@@ -140,7 +140,7 @@ try {
     page.getByRole("button", { name: "立即更新", exact: true }).click(),
   ]);
   await page.locator(".diagram-app").waitFor();
-  await page.keyboard.press("Alt+4");
+  await page.keyboard.press("Alt+3");
   await page.getByLabel("笔记标题", { exact: true }).waitFor();
   assert.equal(
     await page.getByLabel("笔记标题", { exact: true }).inputValue(),

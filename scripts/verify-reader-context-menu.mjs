@@ -27,7 +27,7 @@ try {
     await page.getByText("导入完成", { exact: true }).waitFor();
     await openLibrary(page);
     await page.evaluate(async () => {
-      const urls = await window.__bcrTestModuleUrls();
+      const urls = await window.__folioTestModuleUrls();
       window.libraryAudit = await import(
         urls.find((url) =>
           new URL(url).pathname.endsWith("/packages/reader-studio/src/state/store.ts"),

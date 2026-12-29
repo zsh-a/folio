@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { findTextMatches } from "@bcr/core";
+import { findTextMatches } from "@folio/core";
 
 // Plain text only. Keep offsets in the original Markdown for editor navigation.
 export function plainPreview(source: string) {

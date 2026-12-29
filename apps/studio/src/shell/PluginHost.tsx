@@ -1,6 +1,6 @@
-import { useAgentHost, useRuntime } from "@bcr/react";
+import { useAgentHost, useRuntime } from "@folio/react";
 import { useEffect, useState } from "react";
-import type { WorkspacePlugin } from "@bcr/shell-contract";
+import type { WorkspacePlugin } from "@folio/shell-contract";
 import { PLUGINS } from "./registry";
 import { activatePlugins } from "./plugins";
 

@@ -1,5 +1,5 @@
 import { attachReaderContent, type SectionContent } from "../content/readerContent";
-import { sectionReadingWeight } from "@bcr/reader-core";
+import { sectionReadingWeight } from "@folio/reader-core";
 import {
   BlobReader,
   BlobWriter,
@@ -8,7 +8,7 @@ import {
   type Entry,
   type FileEntry,
 } from "@zip.js/zip.js";
-import type { ReaderBook, ReaderOpenInput, ReaderSection, ReaderTocItem } from "@bcr/reader-core";
+import type { ReaderBook, ReaderOpenInput, ReaderSection, ReaderTocItem } from "@folio/reader-core";
 import { makeBook } from "./readerAdapterShared";
 import { escapeHtml, sanitizeHtml } from "./readerMarkup";
 import { firstLocalElement, localName, metadataValue } from "./readerXml";

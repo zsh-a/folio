@@ -10,7 +10,7 @@ import {
   formatBytes,
   useArtifactUsage,
   useRunningApps,
-} from "@bcr/react";
+} from "@folio/react";
 import { useNavigate } from "@tanstack/react-router";
 import { Bot, Cable, ChevronUp, Command, House, RefreshCw, Search, Settings2 } from "lucide-react";
 import { useId, useRef, useState } from "react";
@@ -59,7 +59,7 @@ export function TopBar(props: {
       <div className="studio-topbar-brand">
         <span className="studio-topbar-brand-copy">
           <span className="studio-topbar-product">
-            BCR <span aria-hidden="true">/</span>{" "}
+            Folio <span aria-hidden="true">/</span>{" "}
           </span>
           {activeApp?.displayTitle ?? activeApp?.title ?? "工作区"}
         </span>

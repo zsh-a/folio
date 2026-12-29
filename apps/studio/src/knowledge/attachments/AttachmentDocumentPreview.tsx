@@ -1,6 +1,6 @@
 import { AttachmentTextPreview } from "./AttachmentTextPreview";
-import type { KnowledgeAttachment } from "@bcr/knowledge-core/attachmentModel";
-import type { KnowledgeAttachments } from "@bcr/knowledge-core/attachments";
+import type { KnowledgeAttachment } from "@folio/knowledge-core/attachmentModel";
+import type { KnowledgeAttachments } from "@folio/knowledge-core/attachments";
 
 export function AttachmentDocumentPreview({
   asset,

@@ -8,7 +8,7 @@ import {
   readerTransferState,
 } from "../src/researchTransfer";
 import { Effect } from "effect";
-import { hashReadableStream } from "@bcr/core";
+import { hashReadableStream } from "@folio/core";
 import type { PreparedReaderBackup } from "../src/persistence/readerBackup";
 async function setup() {
   await createReaderRuntime();
@@ -26,7 +26,7 @@ async function setup() {
   };
   const prepared: PreparedReaderBackup = {
     manifest: {
-      format: "bcr-reader-backup",
+      format: "folio-reader-backup",
       version: 1,
       createdAt: 1,
       settings: DEFAULT_READER_SETTINGS,

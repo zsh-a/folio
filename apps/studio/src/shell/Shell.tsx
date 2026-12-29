@@ -1,8 +1,9 @@
-import { ProjectInUseError } from "@bcr/runtime-browser/project-lease";
+import { localStore } from "@folio/browser-storage";
+import { ProjectInUseError } from "@folio/runtime-browser/project-lease";
 import { currentPwa } from "../pwa/routing";
 import { pwaForApp } from "../pwa/apps";
 import { syncInstallMetadata } from "../pwa/install";
-import type { SearchDocument } from "@bcr/core";
+import type { SearchDocument } from "@folio/core";
 import { NavigationBridge } from "./NavigationBridge";
 import {
   AgentProvider,
@@ -14,9 +15,9 @@ import {
   useRuntimeSession,
   useUpdateParticipant,
   useRunningApps,
-} from "@bcr/react";
+} from "@folio/react";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
-import { Suspense, useCallback, useEffect, useLayoutEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { CommandPalette } from "../components/CommandPalette";
 import { SearchPanel } from "../components/SearchPanel";
 import { WorkspaceNavigation } from "../components/WorkspaceNavigation";
@@ -30,9 +31,8 @@ import { PLUGINS } from "./registry";
 import { workspaceSearchPlugin } from "../assistant/workspace-search-plugin";
 import { PluginHost } from "./PluginHost";
 import { AssistantWindow, type AssistantVisibility } from "../assistant/AssistantWindow";
-import { ExternalAgentBridge } from "../assistant/ExternalAgentBridge";
-import { createAgentHost } from "@bcr/agent";
-import { createAgentStorage, createBrowserCredentials, browserSettingsStorage } from "@bcr/react";
+import { createAgentHost } from "@folio/agent";
+import { createAgentStorage, createBrowserCredentials, browserSettingsStorage } from "@folio/react";
 import { useStudio } from "../useStudio";
 import { studio } from "../store";
 import {
@@ -40,6 +40,8 @@ import {
   rememberWorkspace,
   RECENT_WORKSPACES_KEY,
 } from "./recent-workspaces";
+
+const ExternalAgentBridge = lazy(() => import("../assistant/ExternalAgentBridge"));
 
 /**
  * OS 式 Shell 根布局（§12：URL 即状态）：
@@ -108,7 +110,7 @@ function ShellContent() {
   const href = `${pathname}${location.searchStr}${location.hash ? `#${location.hash}` : ""}`;
   const [recent, setRecent] = useState(() => {
     try {
-      return readRecentWorkspaces(localStorage.getItem(RECENT_WORKSPACES_KEY), MANIFESTS);
+      return readRecentWorkspaces(localStore.getItem(RECENT_WORKSPACES_KEY), MANIFESTS);
     } catch {
       return [];
     }
@@ -119,7 +121,7 @@ function ShellContent() {
   }, [active, href]);
   useEffect(() => {
     try {
-      localStorage.setItem(RECENT_WORKSPACES_KEY, JSON.stringify(recent));
+      localStore.setItem(RECENT_WORKSPACES_KEY, JSON.stringify(recent));
     } catch {
       // Recent navigation remains available for this session when storage is unavailable.
     }
@@ -142,7 +144,8 @@ function ShellContent() {
   });
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [externalOpen, setExternalOpen] = useState(false);
+  // Closing the panel must not disconnect a paired agent.
+  const [externalPanel, setExternalPanel] = useState<"idle" | "open" | "hidden">("idle");
   const [externalConnected, setExternalConnected] = useState(false);
   const [assistantVisibility, setAssistantVisibility] = useState<AssistantVisibility>("closed");
   useLayoutEffect(() => {
@@ -234,7 +237,7 @@ function ShellContent() {
           onOpenPalette={() => setPaletteOpen(true)}
           onOpenSearch={() => setSearchOpen(true)}
           onOpenAgent={() => openPanel("assistant")}
-          onOpenExternalAgent={independent ? undefined : () => setExternalOpen(true)}
+          onOpenExternalAgent={independent ? undefined : () => setExternalPanel("open")}
           externalAgentConnected={externalConnected}
         >
           <div className={active === "home" ? "h-full min-h-0" : "hidden"}>
@@ -279,12 +282,14 @@ function ShellContent() {
             </div>
           ))}
         </WorkspaceNavigation>
-        {!independent && (
-          <ExternalAgentBridge
-            open={externalOpen}
-            onClose={() => setExternalOpen(false)}
-            onConnected={setExternalConnected}
-          />
+        {!independent && externalPanel !== "idle" && (
+          <Suspense fallback={null}>
+            <ExternalAgentBridge
+              open={externalPanel === "open"}
+              onClose={() => setExternalPanel("hidden")}
+              onConnected={setExternalConnected}
+            />
+          </Suspense>
         )}
         <AssistantWindow
           visibility={assistantVisibility}

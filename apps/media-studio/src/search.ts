@@ -1,5 +1,5 @@
 import { mediaDocuments } from "./mediaSearchDocuments";
-import { useRuntime } from "@bcr/react";
+import { useRuntime } from "@folio/react";
 import { useEffect } from "react";
 import { useStudio } from "./useStudio";
 

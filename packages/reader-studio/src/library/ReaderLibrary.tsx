@@ -16,8 +16,8 @@ import { shelfPreference, saveShelfPreference } from "./shelfPreferences";
 import { ReadingDesk } from "./ReadingDesk";
 
 import { lazy, Suspense, useRef, useState } from "react";
-import { ActionMenu, ContextMenu, ResourceSearch, type ContextMenuAction } from "@bcr/react";
-import { readerAcceptAttribute, type ReaderBook } from "@bcr/reader-core";
+import { ActionMenu, ContextMenu, ResourceSearch, type ContextMenuAction } from "@folio/react";
+import { readerAcceptAttribute, type ReaderBook } from "@folio/reader-core";
 import { readingStatus, type ReaderReadingStatus } from "../state/model";
 import type { ReaderRuntime } from "../runtime";
 import { reader } from "../state/store";

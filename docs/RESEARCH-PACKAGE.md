@@ -26,7 +26,7 @@
 
 ## 实现边界
 
-资料集合模型、校验和存储位于 `@bcr/research-core`。资料包界面与跨应用操作位于 `apps/studio/src/research/`。`components/ResearchPackagePanel` 只组装表单与展示组件；`ResearchPackageViews` 展示续传、导出、恢复及来源汇总。`useResearchPackageController` 编排业务命令，`useResearchPackageAction` 集中管理取消和过期结果隔离，`useResearchPackageRecords` 管理本地记录加载与串行保存。文件选择、下载 URL 生命周期位于 `packageFiles.ts`，其中选择器仍在点击调用栈中打开。
+资料集合模型、校验和存储位于 `@folio/research-core`。资料包界面与跨应用操作位于 `apps/studio/src/research/`。`components/ResearchPackagePanel` 只组装表单与展示组件；`ResearchPackageViews` 展示续传、导出、恢复及来源汇总。`useResearchPackageController` 编排业务命令，`useResearchPackageAction` 集中管理取消和过期结果隔离，`useResearchPackageRecords` 管理本地记录加载与串行保存。文件选择、下载 URL 生命周期位于 `packageFiles.ts`，其中选择器仍在点击调用栈中打开。
 
 引用展开、状态分类与绑定组合位于 `packageReferences.ts`，保持原始引用、历史顺序和绑定顺序；目录校验使用按书籍 ID 建立的索引，每本书只计算一次身份。任务状态、旧记录迁移与来源展示规则由独立的类型和纯函数维护。
 
@@ -41,9 +41,9 @@ research.json
 reader.zip
 ```
 
-`manifest.json` 使用 `format: "bcr-research-package"`、`version: 2`，`volume` 保存目录哈希 `set` 和从 1 开始的卷号 `index`；`entries` 为 `catalog.json`、`research.json` 与 `reader.zip` 分别记录 `path`、字节数 `size` 和 BLAKE3 `hash`。`research.json` 复用集合备份 v1，包含原始引用、笔记和全部关联记录。`reader.zip` 复用 Reader 备份 v1，内部 `reader.json` 保存书籍身份、章节快照与源文件清单，源文件位于 `sources/<hash>`，再次校验大小和哈希。
+`manifest.json` 使用 `format: "folio-research-package"`、`version: 2`，`volume` 保存目录哈希 `set` 和从 1 开始的卷号 `index`；`entries` 为 `catalog.json`、`research.json` 与 `reader.zip` 分别记录 `path`、字节数 `size` 和 BLAKE3 `hash`。`research.json` 复用集合备份 v1，包含原始引用、笔记和全部关联记录。`reader.zip` 复用 Reader 备份 v1，内部 `reader.json` 保存书籍身份、章节快照与源文件清单，源文件位于 `sources/<hash>`，再次校验大小和哈希。
 
-每卷携带相同的集合快照和完整 `catalog.json`，后者使用 `format: "bcr-research-volumes"`、`version: 1`，记录集合 JSON 的 `researchHash`、总卷数 `total`，以及每本书的原 ID、恢复目标 ID、标题、源文件哈希和所属卷号。导入会校验本卷书籍身份与目录一致；缺卷不影响本卷恢复。仍支持导入旧版三文件 v1 包。
+每卷携带相同的集合快照和完整 `catalog.json`，后者使用 `format: "folio-research-volumes"`、`version: 1`，记录集合 JSON 的 `researchHash`、总卷数 `total`，以及每本书的原 ID、恢复目标 ID、标题、源文件哈希和所属卷号。导入会校验本卷书籍身份与目录一致；缺卷不影响本卷恢复。仍支持导入旧版三文件 v1 包。
 
 集合 JSON 与分卷目录各上限 16 MiB，单卷 Reader 源文件最多 512 MiB、Reader 清单最多 64 MiB，外层有效载荷最多 600 MiB。容量预检按源文件哈希去重；共享同一源文件的不同书籍快照同卷保存，所有章节快照均计入预算。单本源文件或同源快照组超限会提前报错。预计总量包含完整集合、目录、章节快照与保守的 ZIP 开销预算。
 

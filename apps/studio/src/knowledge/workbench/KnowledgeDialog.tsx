@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
-import { IconButton } from "@bcr/react";
+import { IconButton } from "@folio/react";
 import { X } from "lucide-react";
 import "./dialog.css";
 

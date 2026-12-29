@@ -1,5 +1,5 @@
-import type { ArtifactRef } from "@bcr/core";
-import type { Graph } from "@bcr/graph";
+import type { ArtifactRef } from "@folio/core";
+import type { Graph } from "@folio/graph";
 import { defaultGraph } from "../execution/operations";
 import { fixtureRegions, fixtureSource } from "./fixture";
 import type {

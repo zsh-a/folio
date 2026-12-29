@@ -1,7 +1,7 @@
 import type { ComponentType, LazyExoticComponent } from "react";
-import type { RuntimeServices } from "@bcr/core";
-import type { AgentHost } from "@bcr/agent";
-import type { ResultRenderer } from "@bcr/agent-ui";
+import type { RuntimeServices } from "@folio/core";
+import type { AgentHost } from "@folio/agent";
+import type { ResultRenderer } from "@folio/agent-ui";
 
 export interface PluginContext {
   readonly runtime: RuntimeServices;

@@ -1,11 +1,11 @@
-import { Kbd, StatusDot, useRunningApps, useRuntime, useNavigation } from "@bcr/react";
+import { Kbd, StatusDot, useRunningApps, useRuntime, useNavigation } from "@folio/react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, ChevronDown, Clock3, Shapes } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useStudio } from "../useStudio";
 import { recentWorkspaceDocument, type RecentWorkspace } from "./recent-workspaces";
 import {
-  HOME_SECTIONS,
+  LAUNCH_PAD_APPS,
   MORE_TOOL_SECTIONS,
   MANIFESTS,
   launchShortcut,
@@ -173,14 +173,9 @@ export function Home({ active, recent }: { active: boolean; recent: readonly Rec
           </section>
         )}
 
-        <div className="home-workspaces">
-          {HOME_SECTIONS.filter((group) => group.apps.length > 0).map((group) => (
-            <section className="home-section" key={group.id} aria-labelledby={`home-${group.id}`}>
-              <h2 id={`home-${group.id}`}>{group.title}</h2>
-              <div className="home-app-grid">{group.apps.map((app) => appLink(app))}</div>
-            </section>
-          ))}
-        </div>
+        <nav className="home-workspaces" aria-label="常用应用">
+          {LAUNCH_PAD_APPS.map((app) => appLink(app))}
+        </nav>
 
         <details className="home-more-tools">
           <summary>

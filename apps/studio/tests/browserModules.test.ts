@@ -19,7 +19,7 @@ describe("browser verification module tracking", () => {
         isNavigationRequest: () => navigation,
         frame: () => frame,
       });
-    const urls = () => bindings.get("__bcrTestModuleUrls")!();
+    const urls = () => bindings.get("__folioTestModuleUrls")!();
     const module = "http://localhost/packages/reader-studio/src/state/store.ts?t=123";
     request("http://localhost/reader", true);
     request(module);

@@ -1,6 +1,6 @@
-import { textVersion } from "@bcr/core";
-import type { ResearchStore } from "@bcr/research-core";
-import { planResearchImport } from "@bcr/research-core/backup";
+import { textVersion } from "@folio/core";
+import type { ResearchStore } from "@folio/research-core";
+import { planResearchImport } from "@folio/research-core/backup";
 import { bindResearchPackage, catalogBindings, type PreparedResearchPackage } from "./package";
 
 import {
@@ -82,7 +82,7 @@ export function resumeResearchRecovery(
       recoverReaderTransfer,
       restoreReaderTransfer,
       flushReaderTransfer,
-    } = await import("@bcr/reader-studio/research-transfer");
+    } = await import("@folio/reader-studio/research-transfer");
     let snapshot: RecoverySnapshot;
     if (!record || record.phase === "complete") {
       if (!prepared) throw new Error("没有待续接的恢复任务");

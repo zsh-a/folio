@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useId, useRef, useState, type ReactNode } from "react";
-import { IconButton } from "@bcr/react";
+import { IconButton } from "@folio/react";
 import { ArrowLeft, ChevronRight, Folder, MoreHorizontal, Settings2 } from "lucide-react";
 
 export interface NoteAction {

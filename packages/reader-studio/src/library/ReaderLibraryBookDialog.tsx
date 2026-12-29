@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 import { X } from "lucide-react";
-import type { ReaderBook } from "@bcr/reader-core";
+import type { ReaderBook } from "@folio/reader-core";
 import { ReaderSheet } from "../workbench/ReaderSheet";
 import { formatBadge, formatBytes, percent } from "../reading/readerPresentation";
 import { CoverPicker } from "./CoverPicker";

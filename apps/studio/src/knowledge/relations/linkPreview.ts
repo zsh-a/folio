@@ -1,5 +1,5 @@
-import type { KnowledgeNote } from "@bcr/knowledge-core/model";
-import { notePath } from "@bcr/knowledge-core/paths";
+import type { KnowledgeNote } from "@folio/knowledge-core/model";
+import { notePath } from "@folio/knowledge-core/paths";
 import { excerpt } from "../discovery/preview";
 /** 悬浮小层的两行内容：解析后的目标 + 正文摘要或原始目标（找不到时整体退化为原文）。 */
 export interface LinkTip {

@@ -1,7 +1,7 @@
 import { definition } from "./app-definition";
 import { Globe2 } from "lucide-react";
-import type { AppManifest } from "@bcr/shell-contract";
-import { calendarDate } from "./research/legacy-state";
+import type { AppManifest } from "@folio/shell-contract";
+import { calendarDate } from "./research/workspace-url";
 
 /** Keep numeric query values numeric through the host router's JSON search serialization. */
 function macroYear(value: unknown): number | undefined {
@@ -19,16 +19,8 @@ export const manifest = {
   validateSearch: (search) => ({
     view:
       typeof search["view"] === "string" &&
-      ["overview", "macro", "sectors", "breadth", "watchlist"].includes(search["view"])
+      ["overview", "macro", "sectors", "watchlist"].includes(search["view"])
         ? search["view"]
-        : undefined,
-    snapshot:
-      typeof search["snapshot"] === "string" && /^[a-f0-9]{64}$/u.test(search["snapshot"])
-        ? search["snapshot"]
-        : undefined,
-    date:
-      typeof search["date"] === "string" && /^\d{4}-\d{2}-\d{2}$/u.test(search["date"])
-        ? search["date"]
         : undefined,
     instrument: typeof search["instrument"] === "string" ? search["instrument"] : undefined,
     countries:

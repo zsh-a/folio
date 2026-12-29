@@ -1,10 +1,11 @@
+import { localStore } from "@folio/browser-storage";
 import { BACKGROUND_KEY, createBackgroundStore } from "./background";
 
 export const backgroundStore = createBackgroundStore({
-  read: () => localStorage.getItem(BACKGROUND_KEY),
+  read: () => localStore.getItem(BACKGROUND_KEY),
   write: (raw) => {
-    if (raw === null) localStorage.removeItem(BACKGROUND_KEY);
-    else localStorage.setItem(BACKGROUND_KEY, raw);
+    if (raw === null) localStore.removeItem(BACKGROUND_KEY);
+    else localStore.setItem(BACKGROUND_KEY, raw);
   },
   apply: (value) => {
     const root = document.documentElement;

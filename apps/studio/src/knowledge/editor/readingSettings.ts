@@ -1,6 +1,6 @@
 /**
  * 阅读体验设置：字体、字号、行高与打字机模式。
- * 知识模块暂无全局设置存储，按约定落在 localStorage `bcr.knowledge.reading`（v1）。
+ * 知识模块暂无全局设置存储，按约定落在 localStorage `folio.knowledge.reading`（v1）。
  */
 
 export interface ReadingSettings {
@@ -10,7 +10,7 @@ export interface ReadingSettings {
   readonly typewriter: boolean;
 }
 
-export const READING_SETTINGS_KEY = "bcr.knowledge.reading";
+export const READING_SETTINGS_KEY = "folio.knowledge.reading";
 
 export const defaultReadingSettings: ReadingSettings = {
   font: "sans",

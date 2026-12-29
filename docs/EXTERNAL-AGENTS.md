@@ -13,7 +13,7 @@ bun run bridge token agent
 ```json
 {
   "mcpServers": {
-    "bcr-browser": {
+    "folio-browser": {
       "url": "http://127.0.0.1:5209/mcp",
       "headers": { "Authorization": "Bearer <agent-token>" }
     }

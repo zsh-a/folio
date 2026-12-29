@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import { BridgeBroker, sameToken, type BrowserPeer } from "../src/broker";
-import { decodeCatalog, type BridgeCatalog } from "@bcr/agent/bridge";
+import { decodeCatalog, type BridgeCatalog } from "@folio/agent/bridge";
 
 const token = "a".repeat(64);
 const catalog: BridgeCatalog = {
   workspace: "workspace-one",
-  label: "BCR",
+  label: "Folio",
   files: true,
   write: false,
   tools: [
@@ -148,7 +148,7 @@ describe("external agent broker", () => {
       decodeCatalog({ ...catalog, tools: [catalog.tools[0], catalog.tools[0]] }),
     ).toThrow();
     expect(() =>
-      decodeCatalog({ ...catalog, tools: [{ ...catalog.tools[0], name: "bcr_bridge_status" }] }),
+      decodeCatalog({ ...catalog, tools: [{ ...catalog.tools[0], name: "folio_bridge_status" }] }),
     ).toThrow();
   });
 });

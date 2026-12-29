@@ -4,7 +4,7 @@ import {
   latestMacroObservation,
   type MacroIndicatorId,
   type MacroSnapshot,
-} from "@bcr/market-data/macro";
+} from "@folio/market-data/macro";
 import { SERIES_TOKENS } from "./state";
 
 export function CountryCards({

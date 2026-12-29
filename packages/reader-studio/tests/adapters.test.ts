@@ -6,12 +6,15 @@ import {
   safeUrl,
   sanitizeInlineStyle,
 } from "../src/adapters/adapters";
-import { createDocumentContentPackage, createDocumentTranslationPackage } from "@bcr/document-core";
+import {
+  createDocumentContentPackage,
+  createDocumentTranslationPackage,
+} from "@folio/document-core";
 import {
   READER_FORMAT_CATALOG,
   readerAcceptAttribute,
   readerFormatDescriptor,
-} from "@bcr/reader-core";
+} from "@folio/reader-core";
 
 describe("reader format catalog", () => {
   it("keeps common extensions and MIME fallbacks in one registry", () => {

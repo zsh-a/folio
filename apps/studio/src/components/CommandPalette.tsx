@@ -1,4 +1,4 @@
-import { Dialog, Kbd, useRuntime } from "@bcr/react";
+import { Dialog, Kbd, useRuntime } from "@folio/react";
 import { useNavigate } from "@tanstack/react-router";
 import { Eraser, FilePlus2, House, LayoutGrid, Search, Trash2 } from "lucide-react";
 import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";

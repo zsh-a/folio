@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Button, Dialog, Input } from "@bcr/react";
+import { Button, Dialog, Input } from "@folio/react";
 import {
   editorLinkMarkdown,
   safeEditorLink,

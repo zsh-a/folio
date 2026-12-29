@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import type { ReaderSection } from "@bcr/reader-core";
+import type { ReaderSection } from "@folio/reader-core";
 import { loadSectionContent, subscribeSectionContent, sectionContentReady } from "./readerContent";
 
 export function useSectionContent(section: ReaderSection | undefined, enabled = true) {

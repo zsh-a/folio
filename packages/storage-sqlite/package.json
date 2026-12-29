@@ -1,5 +1,5 @@
 {
-  "name": "@bcr/storage-sqlite",
+  "name": "@folio/storage-sqlite",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -7,8 +7,8 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@bcr/core": "workspace:*",
-    "@bcr/storage-opfs": "workspace:*",
+    "@folio/core": "workspace:*",
+    "@folio/storage-opfs": "workspace:*",
     "effect": "catalog:"
   },
   "devDependencies": {

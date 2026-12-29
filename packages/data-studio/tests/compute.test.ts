@@ -1,6 +1,6 @@
-import { artifactPath, type ArtifactRef } from "@bcr/core";
-import { createArtifactIO } from "@bcr/runtime-worker";
-import { MemoryStore } from "@bcr/storage-opfs";
+import { artifactPath, type ArtifactRef } from "@folio/core";
+import { createArtifactIO } from "@folio/runtime-worker";
+import { MemoryStore } from "@folio/storage-opfs";
 import { expect, it } from "vitest";
 import { createDataCompute } from "../src/compute";
 

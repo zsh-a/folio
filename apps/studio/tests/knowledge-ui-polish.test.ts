@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { MemoryStore } from "@bcr/storage-opfs";
-import { attachmentPath, type KnowledgeAttachment } from "@bcr/knowledge-core/attachmentModel";
+import { MemoryStore } from "@folio/storage-opfs";
+import { attachmentPath, type KnowledgeAttachment } from "@folio/knowledge-core/attachmentModel";
 import {
   isPlainTextAttachment,
   readPlainTextPage,
   TEXT_PREVIEW_PAGE_BYTES,
-} from "@bcr/knowledge-core/attachmentPlainText";
-import { noteCharacterCount } from "@bcr/knowledge-core/markdownAnalysis";
+} from "@folio/knowledge-core/attachmentPlainText";
+import { noteCharacterCount } from "@folio/knowledge-core/markdownAnalysis";
 import { adjacentNoteTab, visibleNoteTabs } from "../src/knowledge/workbench/noteTabsModel";
 import { emptyWorkbench, MAX_TABS, openNote } from "../src/knowledge/workbench/workbench";
-import { newNote } from "@bcr/knowledge-core/model";
+import { newNote } from "@folio/knowledge-core/model";
 
 const asset = (size: number, extra: Partial<KnowledgeAttachment> = {}): KnowledgeAttachment => ({
   id: "text-preview",

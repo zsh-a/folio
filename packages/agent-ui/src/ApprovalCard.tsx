@@ -1,4 +1,4 @@
-import type { ApprovalRecord } from "@bcr/agent";
+import type { ApprovalRecord } from "@folio/agent";
 import { ChangePreview } from "./ChangePreview";
 
 export function ApprovalCard({
@@ -13,7 +13,7 @@ export function ApprovalCard({
   const pending = approval.decision === "pending";
   return (
     <div
-      className="bcr-chat-approval"
+      className="folio-chat-approval"
       role="group"
       aria-label={pending ? "待确认的操作" : "审批记录"}
     >
@@ -31,10 +31,10 @@ export function ApprovalCard({
           after={approval.preview?.after ?? approval.suggestion?.replacement ?? ""}
         />
       ) : (
-        <pre className="bcr-chat-diff">{JSON.stringify(approval.call.input ?? {}, null, 2)}</pre>
+        <pre className="folio-chat-diff">{JSON.stringify(approval.call.input ?? {}, null, 2)}</pre>
       )}
       {pending && (
-        <div className="bcr-chat-card-actions">
+        <div className="folio-chat-card-actions">
           <button
             type="button"
             className="ui-btn ui-btn-primary ui-btn-lg"

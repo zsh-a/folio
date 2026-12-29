@@ -4,8 +4,8 @@ import {
   textVersion,
   type CitationSource,
   type CitationResolution,
-} from "@bcr/core";
-import type { DocumentContentPackage, DocumentTranslationPackage } from "@bcr/document-core";
+} from "@folio/core";
+import type { DocumentContentPackage, DocumentTranslationPackage } from "@folio/document-core";
 
 export function documentCitationSources(
   jobId: string,

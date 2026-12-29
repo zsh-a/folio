@@ -1,6 +1,6 @@
 import { documentCitationSources } from "./documentCitation";
 import { Effect } from "effect";
-import type { SearchDocument } from "@bcr/core";
+import type { SearchDocument } from "@folio/core";
 import {
   DOCUMENT_HANDOFF_EVENT,
   decodeDocumentContentPackage,
@@ -13,8 +13,8 @@ import {
   markDocumentHandoffExpired,
   type DocumentHandoffRecord,
   type DocumentJob,
-} from "@bcr/document-core";
-import { useLocationSearch, useOptionalRuntime, type RuntimeServices } from "@bcr/react";
+} from "@folio/document-core";
+import { useLocationSearch, useOptionalRuntime, type RuntimeServices } from "@folio/react";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { importDocumentHandoff } from "./runtime";

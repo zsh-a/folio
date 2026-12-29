@@ -3,7 +3,7 @@ import type { ArtifactStore, ArtifactUsage } from "./artifact";
 import type { ResourceManager } from "./resource-manager";
 import type { Scheduler } from "./scheduler";
 import type { SearchIndex } from "./search";
-import type { BinaryStore } from "@bcr/storage-opfs";
+import type { BinaryStore } from "@folio/storage-opfs";
 
 export interface RuntimeMetadata {
   readonly get: (key: string) => Promise<string | undefined>;

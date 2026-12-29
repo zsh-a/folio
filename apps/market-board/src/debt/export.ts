@@ -3,7 +3,7 @@ import {
   DEBT_INDICATORS,
   getDebtSeries,
   type DebtSnapshot,
-} from "@bcr/market-data/debt";
+} from "@folio/market-data/debt";
 import { debtTrendEnd, debtVisibleObservations, type DebtViewState } from "./state";
 
 export function debtTableSeries(snapshot: DebtSnapshot, state: DebtViewState) {

@@ -4,7 +4,7 @@ import {
   getCycleSeries,
   shiftMonth,
   type CycleSnapshot,
-} from "@bcr/market-data/cycle";
+} from "@folio/market-data/cycle";
 import { cycleTrendEnd, type CycleViewState } from "./state";
 import { frequencyLabel } from "./CycleData";
 

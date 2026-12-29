@@ -1,4 +1,4 @@
-import type { SearchIndex, SearchDocument } from "@bcr/core";
+import type { SearchIndex, SearchDocument } from "@folio/core";
 import type { KnowledgeContent, KnowledgeNote } from "../session/model";
 
 function noteDocuments(note: KnowledgeNote, subtitle: string): SearchDocument[] {

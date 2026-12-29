@@ -1,4 +1,4 @@
-import { type ArtifactRef, type ComputeTask, type TaskHandle } from "@bcr/core";
+import { type ArtifactRef, type ComputeTask, type TaskHandle } from "@folio/core";
 import type { MangaComputeServices } from "./execution-context";
 import { Effect, Fiber, Stream } from "effect";
 import { CLEAN_MODEL_MANIFESTS, OCR_MODEL_MANIFESTS } from "../models/catalog";

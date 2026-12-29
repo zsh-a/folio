@@ -1,4 +1,4 @@
-import { parseSharedContent, saveSharedContent, type ShareApp } from "@bcr/react/share-inbox";
+import { parseSharedContent, saveSharedContent, type ShareApp } from "@folio/react/share-inbox";
 
 /** POST is handled locally, including offline; file bytes never reach the server. */
 export async function receiveShare(

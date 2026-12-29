@@ -1,16 +1,16 @@
 import { useId, useMemo, useState } from "react";
-import { Button } from "@bcr/react";
-import { textVersion } from "@bcr/core";
+import { Button } from "@folio/react";
+import { textVersion } from "@folio/core";
 import {
   type KnowledgeCollection,
   type KnowledgeConflict,
   type KnowledgeNote,
-} from "@bcr/knowledge-core/model";
-import { notePath } from "@bcr/knowledge-core/paths";
+} from "@folio/knowledge-core/model";
+import { notePath } from "@folio/knowledge-core/paths";
 import { DiffView } from "../editor/diffView";
-import type { KnowledgeStore } from "@bcr/knowledge-core/store";
-import { mergeConflictNote } from "@bcr/knowledge-core/conflictMerge";
-export { mergeConflictNote } from "@bcr/knowledge-core/conflictMerge";
+import type { KnowledgeStore } from "@folio/knowledge-core/store";
+import { mergeConflictNote } from "@folio/knowledge-core/conflictMerge";
+export { mergeConflictNote } from "@folio/knowledge-core/conflictMerge";
 
 export type ConflictChoice = "local" | "remote" | "merge" | "keep-both";
 

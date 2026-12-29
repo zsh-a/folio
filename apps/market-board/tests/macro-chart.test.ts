@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { MacroSnapshot } from "@bcr/market-data/macro";
-import { MACRO_EVENTS } from "@bcr/market-data/macro/events";
+import type { MacroSnapshot } from "@folio/market-data/macro";
+import { MACRO_EVENTS } from "@folio/market-data/macro/events";
 import { groupChartEvents, phaseBounds } from "../src/macro/chartData";
 import { createMacroChartOption } from "../src/macro/chartOptions";
 import type { MacroViewState } from "../src/macro/state";

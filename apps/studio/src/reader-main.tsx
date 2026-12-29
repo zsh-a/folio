@@ -7,8 +7,8 @@ import "@fontsource/ibm-plex-mono/latin-500.css";
 import "./reader-entry.css";
 
 import { createRoot } from "react-dom/client";
-import { App } from "@bcr/reader-studio/app";
-import { AppUpdateProvider } from "@bcr/react";
+import { App } from "@folio/reader-studio/app";
+import { AppUpdateProvider } from "@folio/react";
 
 /** Mount Reader without booting the workspace-wide Studio Runtime. */
 export function mountReader(container: HTMLElement): void {

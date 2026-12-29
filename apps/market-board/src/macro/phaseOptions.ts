@@ -1,5 +1,5 @@
 import type { EChartsOption, LineSeriesOption, ScatterSeriesOption } from "echarts";
-import { formatMacroValue, type MacroSnapshot } from "@bcr/market-data/macro";
+import { formatMacroValue, type MacroSnapshot } from "@folio/market-data/macro";
 import { phaseBounds, phaseObservation } from "./chartData";
 import {
   baseChartOption,

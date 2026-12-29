@@ -1,4 +1,4 @@
-import type { BinaryStore } from "@bcr/storage-opfs";
+import type { BinaryStore } from "@folio/storage-opfs";
 
 /** Stop late imports and drain accepted writes before releasing the project lease. */
 export function readerStorageLifetime(store: BinaryStore) {

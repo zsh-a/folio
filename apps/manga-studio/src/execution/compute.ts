@@ -1,13 +1,13 @@
-import { type ArtifactRef } from "@bcr/core";
-import { createDocumentOcrContent } from "@bcr/document-core";
-import type { WorkerContext } from "@bcr/runtime-worker";
+import { type ArtifactRef } from "@folio/core";
+import { createDocumentOcrContent } from "@folio/document-core";
+import type { WorkerContext } from "@folio/runtime-worker";
 import {
   configBoolean,
   configNumber,
   configText,
   throwIfAborted,
   type ArtifactIO,
-} from "@bcr/runtime-worker";
+} from "@folio/runtime-worker";
 import { applyGlossaryTerms } from "../project/glossary";
 import { decodeMangaOcrArtifact } from "../models/protocol";
 import {

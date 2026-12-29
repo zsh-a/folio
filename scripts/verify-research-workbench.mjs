@@ -226,7 +226,7 @@ try {
     const before = conditions();
     await page.getByRole("button", { name: "保存布局", exact: true }).click();
     const saved = await page.evaluate(() =>
-      JSON.parse(localStorage.getItem("bcr:macro-research-layout")),
+      JSON.parse(localStorage.getItem("folio:macro-research-layout")),
     );
     assert.equal(saved.version, 1);
     assert(saved.url.startsWith("/markets?"));

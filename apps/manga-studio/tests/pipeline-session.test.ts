@@ -5,8 +5,8 @@ import {
   TaskFailed,
   type ArtifactRef,
   type TaskHandle,
-} from "@bcr/core";
-import { MemoryStore } from "@bcr/storage-opfs";
+} from "@folio/core";
+import { MemoryStore } from "@folio/storage-opfs";
 import { Context, Deferred, Effect, Layer, Stream } from "effect";
 import { describe, expect, it, vi } from "vitest";
 import { createMangaPipeline } from "../src/execution/pipeline";

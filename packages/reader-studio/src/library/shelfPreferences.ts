@@ -1,8 +1,9 @@
-const keys = { layout: "bcr.reader.shelf.layout", start: "bcr.reader.start" };
+import { localStore } from "@folio/browser-storage";
+const keys = { layout: "folio.reader.shelf.layout", start: "folio.reader.start" };
 
 export function shelfPreference(name: keyof typeof keys) {
   try {
-    return localStorage.getItem(keys[name]);
+    return localStore.getItem(keys[name]);
   } catch {
     return null;
   }
@@ -10,7 +11,7 @@ export function shelfPreference(name: keyof typeof keys) {
 
 export function saveShelfPreference(name: keyof typeof keys, value: string) {
   try {
-    localStorage.setItem(keys[name], value);
+    localStore.setItem(keys[name], value);
   } catch {
     // Private browsing may only allow a session-local choice.
   }

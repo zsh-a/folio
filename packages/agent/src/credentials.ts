@@ -15,7 +15,7 @@ export function createCredentialStore(
 ) {
   const cache = new Map<string, CredentialSnapshot>();
   const listeners = new Set<() => void>();
-  const key = (id: string) => `bcr/credentials/v1/${encodeURIComponent(id)}`;
+  const key = (id: string) => `folio/credentials/v1/${encodeURIComponent(id)}`;
   function get(id: string): CredentialSnapshot {
     const existing = cache.get(id);
     if (existing) return existing;
@@ -92,7 +92,7 @@ export type CredentialStore = ReturnType<typeof createCredentialStore>;
 export function normalizeEndpointUrl(value: string): string {
   const input = value.trim();
   const relative = input.startsWith("/") && !input.startsWith("//");
-  const url = new URL(input, relative ? "https://bcr.invalid" : undefined);
+  const url = new URL(input, relative ? "https://folio.invalid" : undefined);
   if (
     !["https:", "http:"].includes(url.protocol) ||
     url.username ||

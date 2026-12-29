@@ -5,7 +5,14 @@ import { cancelTask } from "../runtime";
 import { useSelection } from "./useSelection";
 import { type TaskRecord } from "../store";
 import { useStudio } from "../useStudio";
-import { Badge, formatDuration, PanelEmpty, ProgressBar, StatusDot, useRuntime } from "@bcr/react";
+import {
+  Badge,
+  formatDuration,
+  PanelEmpty,
+  ProgressBar,
+  StatusDot,
+  useRuntime,
+} from "@folio/react";
 
 /** 任务历史面板：虚拟化列表（§12）。 */
 export function TasksPanel() {

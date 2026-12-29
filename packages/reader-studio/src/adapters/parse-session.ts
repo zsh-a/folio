@@ -1,4 +1,4 @@
-import type { ReaderBook } from "@bcr/reader-core";
+import type { ReaderBook } from "@folio/reader-core";
 
 interface ParseRequest {
   readonly type: "parse";
@@ -65,7 +65,7 @@ export function createReaderParseSession(): ReaderParseSession | undefined {
   try {
     worker = new Worker(new URL("../workers/reader-parse.worker.ts", import.meta.url), {
       type: "module",
-      name: "bcr-reader-parser",
+      name: "folio-reader-parser",
     });
   } catch {
     return undefined;

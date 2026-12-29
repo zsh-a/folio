@@ -1,6 +1,6 @@
-import { type ArtifactStore } from "@bcr/core";
-import { type BinaryStore } from "@bcr/storage-opfs";
-import { type SqliteDb } from "@bcr/storage-sqlite";
+import { type ArtifactStore } from "@folio/core";
+import { type BinaryStore } from "@folio/storage-opfs";
+import { type SqliteDb } from "@folio/storage-sqlite";
 import { MangaModelRegistry } from "../models/model-registry";
 
 export interface MangaStorageContext {

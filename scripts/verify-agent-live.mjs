@@ -6,12 +6,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
-if (process.env.BCR_AGENT_LIVE !== "1")
-  throw new Error("Set BCR_AGENT_LIVE=1 to opt in to real local model requests.");
-const dir = await mkdtemp(join(tmpdir(), "bcr-agent-live-"));
-const appUrl = process.env.BCR_APP_URL ?? "http://127.0.0.1:5201";
+if (process.env.FOLIO_AGENT_LIVE !== "1")
+  throw new Error("Set FOLIO_AGENT_LIVE=1 to opt in to real local model requests.");
+const dir = await mkdtemp(join(tmpdir(), "folio-agent-live-"));
+const appUrl = process.env.FOLIO_APP_URL ?? "http://127.0.0.1:5201";
 const endpoint = appUrl + "/api/llm/v1";
-const model = process.env.BCR_AGENT_MODEL ?? "mimo-v2.6-pro";
+const model = process.env.FOLIO_AGENT_MODEL ?? "mimo-v2.6-pro";
 const browser = await chromium.launch({ args: ["--disable-dev-shm-usage"] });
 const report = {
   endpoint,
@@ -76,7 +76,7 @@ try {
   }
   async function finish() {
     await page.waitForFunction(() => {
-      const stop = [...document.querySelectorAll(".bcr-chat-composer button")].find(
+      const stop = [...document.querySelectorAll(".folio-chat-composer button")].find(
         (b) => b.textContent === "停止",
       );
       return !stop || stop.disabled;
@@ -179,13 +179,13 @@ try {
     await approval.getByRole("button", { name: "应用修改" }).click();
     const text = await finish();
     assert.equal(await editor.textContent(), saved);
-    assert.match(await panel.locator(".bcr-chat-activity").last().innerText(), /已取消/);
+    assert.match(await panel.locator(".folio-chat-activity").last().innerText(), /已取消/);
     return text;
   });
   await check("disabled capability omitted from actual model request", async () => {
-    await panel.locator(".bcr-chat-capabilities summary").click();
+    await panel.locator(".folio-chat-capabilities summary").click();
     await panel.getByRole("checkbox", { name: "启用知识库", exact: true }).uncheck();
-    await panel.locator(".bcr-chat-capabilities summary").click();
+    await panel.locator(".folio-chat-capabilities summary").click();
     const start = report.requests.length;
     await send("只回复 CAPABILITY_OFF_OK，不调用工具。");
     const text = await finish();

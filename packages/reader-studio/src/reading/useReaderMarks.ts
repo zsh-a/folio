@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import type { ReaderBook, ReaderLocator } from "@bcr/reader-core";
+import type { ReaderBook, ReaderLocator } from "@folio/reader-core";
 import { useReader } from "../state/useReader";
 import { markRanges } from "./readingPosition";
 import { sectionContentReady } from "../content/readerContent";

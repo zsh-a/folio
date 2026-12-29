@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { AgentPart, AgentToolPart } from "@bcr/agent";
+import type { AgentPart, AgentToolPart } from "@folio/agent";
 import { timelineGroups } from "../src/timelineGroups";
 import { changeExcerpt } from "../src/changeExcerpt";
 

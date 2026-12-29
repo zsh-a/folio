@@ -1,12 +1,12 @@
-.bcr-share-dialog {
+.folio-share-dialog {
   max-width: 560px;
 }
-.bcr-share-dialog ul {
+.folio-share-dialog ul {
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.bcr-share-dialog li {
+.folio-share-dialog li {
   display: flex;
   justify-content: space-between;
   gap: 16px;
@@ -14,43 +14,43 @@
   border-bottom: 1px solid var(--color-border);
   overflow-wrap: anywhere;
 }
-.bcr-share-dialog small,
-.bcr-share-hint {
+.folio-share-dialog small,
+.folio-share-hint {
   color: var(--color-muted);
 }
-.bcr-share-preview {
+.folio-share-preview {
   max-height: 40dvh;
   overflow: auto;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.bcr-share-actions {
+.folio-share-actions {
   display: flex;
   justify-content: flex-end;
   flex-wrap: wrap;
   gap: 12px;
   padding-block: 12px;
 }
-.bcr-share-actions button {
+.folio-share-actions button {
   min-height: 48px;
 }
-.bcr-share-remove {
+.folio-share-remove {
   min-height: 48px;
   color: var(--color-danger);
 }
-.bcr-share-undo,
-.bcr-share-undo-inline {
+.folio-share-undo,
+.folio-share-undo-inline {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
   font-size: var(--text-sm);
 }
-.bcr-share-undo button,
-.bcr-share-undo-inline button {
+.folio-share-undo button,
+.folio-share-undo-inline button {
   min-height: 48px;
 }
-.bcr-share-undo {
+.folio-share-undo {
   position: fixed;
   z-index: var(--layer-toast);
   left: 50%;
@@ -65,7 +65,7 @@
   color: var(--color-text);
   box-shadow: var(--shadow-floating);
 }
-.bcr-share-pending {
+.folio-share-pending {
   position: fixed;
   z-index: 40;
   bottom: max(80px, env(safe-area-inset-bottom));

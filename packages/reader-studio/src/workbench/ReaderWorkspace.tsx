@@ -1,5 +1,5 @@
 import { currentTxtChapter } from "../content/txtChapters";
-import { WorkspaceTrigger } from "@bcr/react";
+import { WorkspaceTrigger } from "@folio/react";
 import { ChevronRight, Menu, Search, X } from "lucide-react";
 import {
   useEffect,
@@ -9,7 +9,7 @@ import {
   type RefObject,
   type CSSProperties,
 } from "react";
-import { type ReaderLocator, type SearchHit } from "@bcr/reader-core";
+import { type ReaderLocator, type SearchHit } from "@folio/reader-core";
 import { activeBook, readerUsesPagedText } from "../state/model";
 import { AnnotationComposer, ReaderToolbar } from "./ReaderControls";
 import { ReadingView } from "../reading/ReadingView";

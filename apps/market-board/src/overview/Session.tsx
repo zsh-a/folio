@@ -1,4 +1,4 @@
-import type { MarketSession } from "@bcr/market-data";
+import type { MarketSession } from "@folio/market-data";
 import { sessionLabel } from "../data/marketFormat";
 
 export function Session(props: { session: MarketSession; index: number }) {

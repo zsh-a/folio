@@ -6,7 +6,7 @@ import type {
   ReaderLocator,
   ReaderSection,
   SearchHit,
-} from "@bcr/reader-core";
+} from "@folio/reader-core";
 
 export type {
   ReaderAnnotation,
@@ -16,7 +16,7 @@ export type {
   ReaderProgress,
   ReaderSection,
   SearchHit,
-} from "@bcr/reader-core";
+} from "@folio/reader-core";
 
 export type ReaderTheme = "day" | "paper" | "night" | "sage";
 export type ReaderLayout = "scroll" | "paged";
@@ -231,7 +231,7 @@ export function createDemoBook(): ReaderBook {
   return {
     id: "demo-reading-space",
     title: "把时间还给阅读",
-    author: "BCR Reader Lab",
+    author: "Folio Reader Lab",
     language: "zh-CN",
     source: {
       name: "reading-space.md",

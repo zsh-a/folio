@@ -1,11 +1,11 @@
-import { marketInstrumentName } from "@bcr/market-data";
+import { marketInstrumentName } from "@folio/market-data";
 import { useState } from "react";
 import type {
   MarketLandscapeSnapshot,
   MarketRankingItem,
   MarketInstrument,
-} from "@bcr/market-data";
-import { Button, EmptyState } from "@bcr/react";
+} from "@folio/market-data";
+import { Button, EmptyState } from "@folio/react";
 import { ChevronRight } from "lucide-react";
 import { compact, price, signed, tone } from "../data/marketFormat";
 import { DataStamp } from "../components/DataStamp";

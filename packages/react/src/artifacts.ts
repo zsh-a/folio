@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Effect } from "effect";
-import type { ArtifactRef, ArtifactUsage } from "@bcr/core";
+import type { ArtifactRef, ArtifactUsage } from "@folio/core";
 import { useRuntime } from "./runtime";
 
 /** 读取 artifact 字节（小对象；大对象请走 getStream）。 */

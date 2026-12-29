@@ -1,13 +1,13 @@
-import type { ArtifactRef, ArtifactStore } from "@bcr/core";
-import { artifactStore, ArtifactStoreTag } from "@bcr/core";
+import type { ArtifactRef, ArtifactStore } from "@folio/core";
+import { artifactStore, ArtifactStoreTag } from "@folio/core";
 import {
   createDocumentContentPackage,
   createDocumentTranslationPackage,
   decodeDocumentContentPackage,
   decodeDocumentTranslationPackage,
   serializeDocumentExport,
-} from "@bcr/document-core";
-import { MemoryStore } from "@bcr/storage-opfs";
+} from "@folio/document-core";
+import { MemoryStore } from "@folio/storage-opfs";
 import { Context, Effect, Layer } from "effect";
 import { describe, expect, it } from "vitest";
 import {

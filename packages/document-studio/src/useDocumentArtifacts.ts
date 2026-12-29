@@ -5,8 +5,8 @@ import {
   documentTranslationStats,
   stageById,
   type DocumentJob,
-} from "@bcr/document-core";
-import { useArtifact } from "@bcr/react";
+} from "@folio/document-core";
+import { useArtifact } from "@folio/react";
 import { useEffect, useMemo, useState } from "react";
 
 function decodeArtifact<T>(

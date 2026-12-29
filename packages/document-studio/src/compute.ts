@@ -1,7 +1,13 @@
-import { artifactPath, contentHash, type ArtifactRef } from "@bcr/core";
-import { createDocumentContentPackage, type DocumentFormat } from "@bcr/document-core";
-import type { WorkerContext } from "@bcr/runtime-worker";
-import { configString, sizeOf, throwIfAborted, WINDOW, type ArtifactIO } from "@bcr/runtime-worker";
+import { artifactPath, contentHash, type ArtifactRef } from "@folio/core";
+import { createDocumentContentPackage, type DocumentFormat } from "@folio/document-core";
+import type { WorkerContext } from "@folio/runtime-worker";
+import {
+  configString,
+  sizeOf,
+  throwIfAborted,
+  WINDOW,
+  type ArtifactIO,
+} from "@folio/runtime-worker";
 
 export function createDocumentCompute(io: ArtifactIO) {
   const { store: binary } = io;

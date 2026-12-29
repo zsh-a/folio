@@ -4,7 +4,7 @@
  */
 
 /* 断点桥接：@media 条件里的 theme(--bp-*) 需要本文件编译域内有 @theme。 */
-@import "@bcr/react/tokens.css";
+@import "@folio/react/tokens.css";
 
 /* ---------- 行内链接（实时预览控件） ---------- */
 

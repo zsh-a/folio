@@ -3,7 +3,7 @@ import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
 import { startPwaServer } from "./lib/pwa-server.mjs";
 
-const server = process.env.BCR_MOBILE_PWA === "1" ? await startPwaServer() : null;
+const server = process.env.FOLIO_MOBILE_PWA === "1" ? await startPwaServer() : null;
 const origin = server?.origin ?? new URL(process.env.BASE_URL ?? "http://localhost:5199").origin;
 const browser = await chromium.launch({ headless: true });
 const context = await browser.newContext({

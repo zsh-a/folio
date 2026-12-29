@@ -171,7 +171,7 @@ export function summary(document: DiagramDocument): DiagramSummary {
 }
 export function nativeFile(document: DiagramDocument): string {
   return JSON.stringify(
-    { type: "excalidraw", version: 2, source: "BCR", ...document.scene },
+    { type: "excalidraw", version: 2, source: "Folio", ...document.scene },
     null,
     2,
   );

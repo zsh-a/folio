@@ -267,7 +267,7 @@ try {
   const download = a.page.waitForEvent("download");
   await action(a.page, "导出知识库");
   const archive = await download;
-  const backupPath = "/tmp/bcr-knowledge-attachments.zip";
+  const backupPath = "/tmp/folio-knowledge-attachments.zip";
   await archive.saveAs(backupPath);
   assert((await readFile(backupPath)).length > png.length);
   const b = await device();

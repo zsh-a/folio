@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type RefObject } from "react";
 
-import { useAppInstallation } from "@bcr/react";
+import { useAppInstallation } from "@folio/react";
 
 export interface ReaderFullscreenState {
   readonly isFullscreen: boolean;

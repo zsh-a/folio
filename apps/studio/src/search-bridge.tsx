@@ -1,5 +1,5 @@
-import type { SearchDocument } from "@bcr/core";
-import type { RuntimeServices } from "@bcr/react";
+import type { SearchDocument } from "@folio/core";
+import type { RuntimeServices } from "@folio/react";
 import { useEffect } from "react";
 import { MANIFESTS as APPS } from "./shell/registry";
 import { studio, type FileRecord, type TaskRecord } from "./store";

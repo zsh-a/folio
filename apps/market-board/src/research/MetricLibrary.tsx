@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Pin, Search } from "lucide-react";
-import { Button, Drawer, Input } from "@bcr/react";
-import type { EconomicRepository } from "@bcr/market-data/economy";
+import { Button, Drawer, Input } from "@folio/react";
+import type { EconomicRepository } from "@folio/market-data/economy";
 
 export function MetricLibrary({
   open,

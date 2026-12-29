@@ -22,8 +22,8 @@ await input.setInputFiles({
   mimeType: "application/json",
   buffer: Buffer.from(
     JSON.stringify([
-      { date: "2026-09-01", symbol: "BCR", close: 12.5, active: true },
-      { date: "2026-09-02", symbol: "BCR", close: 13.25, active: true },
+      { date: "2026-09-01", symbol: "Folio", close: 12.5, active: true },
+      { date: "2026-09-02", symbol: "Folio", close: 13.25, active: true },
       { date: "2026-09-03", symbol: "DATA", close: null, active: false },
     ]),
   ),

@@ -5,7 +5,7 @@ import {
   useNavigation,
   useUpdateParticipant,
   type ResearchCaptureService,
-} from "@bcr/react";
+} from "@folio/react";
 import { recordCapture, destinations, readerClips } from "./noteCapture";
 
 import { saveResearchCapture } from "./capture";

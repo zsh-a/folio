@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useRuntimeActivity } from "@bcr/react";
-import type { DataQuality } from "@bcr/market-data";
+import { useRuntimeActivity } from "@folio/react";
+import type { DataQuality } from "@folio/market-data";
 
 // Fixtures must never appear as a loading or offline state.
 export function useFeed<

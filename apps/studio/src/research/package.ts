@@ -1,3 +1,4 @@
+import { localStore } from "@folio/browser-storage";
 import { createPackageStaging, type PackageStaging } from "./packageStaging";
 import {
   collectPackageReferences,
@@ -13,15 +14,15 @@ import {
   ZipReader,
   ZipWriter,
 } from "@zip.js/zip.js";
-import { hashReadableStream } from "@bcr/core";
-import type { PreparedReaderBackup } from "@bcr/reader-studio/research-transfer";
-import { type ResearchLibrary, type ReaderBinding } from "@bcr/research-core";
+import { hashReadableStream } from "@folio/core";
+import type { PreparedReaderBackup } from "@folio/reader-studio/research-transfer";
+import { type ResearchLibrary, type ReaderBinding } from "@folio/research-core";
 import {
   createResearchBackup,
   decodeResearchBackup,
   planResearchImport,
   type ResearchBackup,
-} from "@bcr/research-core/backup";
+} from "@folio/research-core/backup";
 import {
   DEFAULT_VOLUME_BYTES,
   RESEARCH_LIMIT,
@@ -58,11 +59,11 @@ export async function planResearchPackage(
   signal?.throwIfAborted();
   report("正在收集原始与历史引用…");
   const { readerTransferState, checkReaderTransfer, readerTransferStamp, planReaderTransfer } =
-    await import("@bcr/reader-studio/research-transfer");
+    await import("@folio/reader-studio/research-transfer");
   signal?.throwIfAborted();
   const { state } = readerTransferState();
   const backup = createResearchBackup(library, includeDrafts, {
-    getItem: (key) => localStorage.getItem(key),
+    getItem: (key) => localStore.getItem(key),
   });
   const references = collectPackageReferences(backup.library, state.library);
   const candidateIds = [
@@ -88,7 +89,7 @@ export async function planResearchPackage(
   if (research.size > RESEARCH_LIMIT) throw new Error("集合快照超过 16 MiB 上限，请减少所选集合");
   const parts = planReaderTransfer(books, volumeBytes);
   const catalog: ResearchVolumeCatalog = {
-    format: "bcr-research-volumes",
+    format: "folio-research-volumes",
     version: 1,
     researchHash: await hashReadableStream(research.stream(), { signal }),
     total: parts.length,
@@ -140,7 +141,7 @@ export async function createResearchPackage(
   volumeIndex = 0,
 ): Promise<Blob> {
   signal?.throwIfAborted();
-  const { createReaderTransfer } = await import("@bcr/reader-studio/research-transfer");
+  const { createReaderTransfer } = await import("@folio/reader-studio/research-transfer");
   const volume = plan.volumes[volumeIndex];
   if (!volume) throw new Error("分卷编号无效");
   const reader = await createReaderTransfer(volume.books, report, volume.readerStamp, signal);
@@ -148,7 +149,7 @@ export async function createResearchPackage(
   const research = new Blob([JSON.stringify(plan.backup)], { type: "application/json" });
   if (research.size > 16 * 1024 * 1024) throw new Error("集合快照超过 16 MiB 上限，请减少所选集合");
   const manifest = {
-    format: "bcr-research-package",
+    format: "folio-research-package",
     version: 2,
     volume: { set: plan.set, index: volumeIndex + 1 },
     entries: [
@@ -275,7 +276,8 @@ async function inspectStagedPackage(
     };
     if (
       !manifest ||
-      manifest.format !== "bcr-research-package" ||
+      (manifest.format !== "folio-research-package" &&
+        manifest.format !== "bcr-research-package") ||
       (manifest.version !== 1 && manifest.version !== 2) ||
       !Array.isArray(manifest.entries) ||
       manifest.entries.length !== (manifest.version === 2 ? 3 : 2) ||
@@ -316,14 +318,14 @@ async function inspectStagedPackage(
       );
       blobs.set(item.path, blob);
     }
-    const { inspectReaderBackup } = await import("@bcr/reader-studio/research-transfer");
+    const { inspectReaderBackup } = await import("@folio/reader-studio/research-transfer");
     const backup = decodeResearchBackup(await blobs.get("research.json")!.text());
     const reader = await inspectReaderBackup(blobs.get("reader.zip")!, report, signal, staging);
     signal?.throwIfAborted();
     if (reader.manifest.books.some((entry) => !entry.source))
       throw new Error("完整资料包中的 Reader 书籍缺少源文件");
     if (manifest.version === 1) return { backup, reader };
-    const { readerTransferIdentity } = await import("@bcr/reader-studio/research-transfer");
+    const { readerTransferIdentity } = await import("@folio/reader-studio/research-transfer");
     const catalog = decodeVolumeCatalog(JSON.parse(await blobs.get("catalog.json")!.text()));
     const set = manifest.entries.find((entry) => entry.path === "catalog.json")!.hash;
     const volume = manifest.volume;
@@ -368,7 +370,7 @@ export async function restoreResearchPackage(
 ) {
   const release = prepared.acquire?.();
   try {
-    const { restoreReaderTransfer } = await import("@bcr/reader-studio/research-transfer");
+    const { restoreReaderTransfer } = await import("@folio/reader-studio/research-transfer");
     const bindings = await restoreReaderTransfer(prepared.reader, report);
     const backup = bindResearchPackage(
       prepared.backup,
@@ -391,7 +393,7 @@ export async function previewResearchPackageImport(
   current: ResearchLibrary,
 ) {
   const { readerTransferIdentity, readerTransferPreview } =
-    await import("@bcr/reader-studio/research-transfer");
+    await import("@folio/reader-studio/research-transfer");
   const bindings = prepared.reader.manifest.books.map((entry) => ({
     book: entry.book.id,
     target: readerTransferIdentity(entry),
@@ -422,7 +424,7 @@ export async function researchVolumeStatus(
 ) {
   if (!prepared.volume) return [];
   const { readerTransferState, checkReaderTransfer } =
-    await import("@bcr/reader-studio/research-transfer");
+    await import("@folio/reader-studio/research-transfer");
   const { state } = readerTransferState();
   const byId = new Map(state.library.map((book) => [book.id, book]));
   const existing = prepared.volume.catalog.books.filter((entry) => byId.has(entry.target));

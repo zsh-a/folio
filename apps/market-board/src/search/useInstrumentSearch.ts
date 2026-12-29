@@ -1,4 +1,4 @@
-import { searchKnownInstruments, type MarketSearchResult } from "@bcr/market-data";
+import { searchKnownInstruments, type MarketSearchResult } from "@folio/market-data";
 import { useEffect, useRef, useState } from "react";
 import { marketProvider } from "../data/marketServices";
 

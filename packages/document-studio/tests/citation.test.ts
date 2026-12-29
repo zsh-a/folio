@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { createDocumentContentPackage, createDocumentTranslationPackage } from "@bcr/document-core";
-import { createTextCitation, findTextMatches, withTextCitation } from "@bcr/core";
+import {
+  createDocumentContentPackage,
+  createDocumentTranslationPackage,
+} from "@folio/document-core";
+import { createTextCitation, findTextMatches, withTextCitation } from "@folio/core";
 import { documentCitationSources, resolveDocumentCitation } from "../src/documentCitation";
 
 const content = createDocumentContentPackage({

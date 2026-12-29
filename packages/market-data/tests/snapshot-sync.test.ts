@@ -32,7 +32,7 @@ const merge = (...items: Fixture[]): Fixture => ({
 });
 let directory: string;
 beforeEach(async () => {
-  directory = await mkdtemp(join(tmpdir(), "bcr-snapshot-sync-"));
+  directory = await mkdtemp(join(tmpdir(), "folio-snapshot-sync-"));
 });
 afterEach(async () => {
   await rm(directory, { recursive: true, force: true });

@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  assessExcerpt,
   citationRoute,
   decodeResearch,
   exportResearch,
   excerptFromDocument,
   ResearchStore,
   type ResearchLibrary,
-} from "@bcr/research-core";
+} from "@folio/research-core";
 
 const document = {
   id: "reader:s:1",
@@ -35,6 +36,25 @@ describe("research collections", () => {
     expect(output).toContain("&lt;script&gt;");
     expect(output).not.toContain("<script>");
   });
+  it.each(["/quant?run=1", "/markets?view=breadth&snapshot=old"])(
+    "preserves %s as a snapshot without a dead link",
+    (route) => {
+      const archived = { ...excerpt, id: "old", route, note: "历史笔记" };
+      const mixed = { ...collection, excerpts: [archived, excerpt] };
+      expect(
+        decodeResearch(JSON.stringify({ ...library, collections: [mixed] })).collections,
+      ).toEqual([mixed]);
+      expect(assessExcerpt(archived, undefined)).toEqual({
+        state: "archived",
+        label: "历史快照 · 来源功能已下线",
+      });
+      expect(citationRoute(route)).toBeUndefined();
+      const output = exportResearch(mixed, "https://example.org");
+      expect(output).not.toContain(route);
+      expect(output).toContain("历史笔记");
+      expect(output).toContain("https://example.org/reader?");
+    },
+  );
   it("rejects malformed libraries and remote or executable source routes", () => {
     for (const route of [
       "//evil.test/reader",
@@ -146,8 +166,8 @@ describe("research collections", () => {
 });
 
 it("saves the hit sentence, retains legacy excerpts, and reports honest source states", async () => {
-  const { createSearchIndex, textVersion } = await import("@bcr/core");
-  const { excerptFromResult, assessExcerpt, sameExcerpt } = await import("@bcr/research-core");
+  const { createSearchIndex, textVersion } = await import("@folio/core");
+  const { excerptFromResult, assessExcerpt, sameExcerpt } = await import("@folio/research-core");
   const index = createSearchIndex();
   const body = "前文。第一份证据。中间。第一份证据。结尾。";
   const current = {

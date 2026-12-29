@@ -6,7 +6,7 @@ import {
   getDebtSeries,
   type DebtIndicatorId,
   type DebtSnapshot,
-} from "@bcr/market-data/debt";
+} from "@folio/market-data/debt";
 import {
   debtReadingIsOld,
   debtStateUrl,

@@ -1,8 +1,8 @@
-import { MemoryStore } from "@bcr/storage-opfs";
+import { MemoryStore } from "@folio/storage-opfs";
 import { sanitizeHtml } from "./adapters/readerMarkup";
 import { DEFAULT_READER_SETTINGS } from "./state/model";
 import { Effect } from "effect";
-import { textVersion, hashReadableStream } from "@bcr/core";
+import { textVersion, hashReadableStream } from "@folio/core";
 import {
   createReaderBackup,
   writeReaderBackup,

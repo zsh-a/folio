@@ -1,10 +1,10 @@
 import { storeStructuredContent } from "../content/structuredContent";
 import { openLazyTxt, LAZY_TXT_MIN_BYTES } from "../content/lazyTxt";
 import { materializeReaderContent, releaseBookResources } from "../content/readerContent";
-import { contentHash, hashReadableStream, type ArtifactRef, type ArtifactStore } from "@bcr/core";
-import { MemoryStore } from "@bcr/storage-opfs";
+import { contentHash, hashReadableStream, type ArtifactRef, type ArtifactStore } from "@folio/core";
+import { MemoryStore } from "@folio/storage-opfs";
 import { Effect } from "effect";
-import type { ReaderBook } from "@bcr/reader-core";
+import type { ReaderBook } from "@folio/reader-core";
 import {
   decodeDocumentContentPackage,
   decodeDocumentExportBundle,
@@ -12,7 +12,7 @@ import {
   type DocumentContentPackage,
   type DocumentHandoff,
   type DocumentTranslationPackage,
-} from "@bcr/document-core";
+} from "@folio/document-core";
 import { formatForFile, openReaderContentPackage, openReaderFile } from "../adapters/adapters";
 import { readerBookToDocumentContent } from "../document-adapter";
 import { createReaderParseSession, ReaderParseWorkerError } from "../adapters/parse-session";

@@ -1,4 +1,4 @@
-import type { AppDefinition } from "@bcr/shell-contract";
+import type { AppDefinition } from "@folio/shell-contract";
 
 /** Pure application identity, shared by routes and installation/build metadata. */
 export const definition = {
@@ -9,7 +9,7 @@ export const definition = {
   description: "生成虚构账单，用于识别与阅读流程验证",
   section: "developer",
   installation: {
-    name: "BCR DocGen Lab",
+    name: "Folio DocGen Lab",
     shortName: "文档生成",
     entry: "../docgen-studio/src/App.tsx",
     boot: "independent",

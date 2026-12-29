@@ -11,8 +11,8 @@ import {
 } from "lucide-react";
 import { lazy, Suspense, useEffect, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
-import { ActionMenu, AppOfflinePanel } from "@bcr/react";
-import { readerAcceptAttribute, type ReaderBook } from "@bcr/reader-core";
+import { ActionMenu, AppOfflinePanel } from "@folio/react";
+import { readerAcceptAttribute, type ReaderBook } from "@folio/reader-core";
 import type { ReaderRestoreDiagnostics, ReaderRuntime } from "../runtime";
 import { openSearchHit } from "../search/readerSearchNavigation";
 import { getReaderState, reader } from "../state/store";
@@ -243,7 +243,7 @@ export function ReaderHeader(props: {
             role="menuitemcheckbox"
             aria-checked={comic}
             onClick={() => {
-              window.dispatchEvent(new Event("bcr-reader-capture-progress"));
+              window.dispatchEvent(new Event("folio-reader-capture-progress"));
               const books = getReaderState().settings.books ?? {};
               reader.setSettings({
                 books: { ...books, [props.book.id]: { ...books[props.book.id], comic: !comic } },
@@ -419,9 +419,9 @@ export function ReaderInstallHelp(props: {
           </button>
         )}
         {!props.installed && dedicated && (
-          <details className="bcr-install-help" open={!props.canInstall}>
+          <details className="folio-install-help" open={!props.canInstall}>
             <summary>通过 Chrome 菜单安装</summary>
-            <p>在 Android Chrome 菜单选择“添加到主屏幕”或“安装应用”，确认名称为“BCR Reader”。</p>
+            <p>在 Android Chrome 菜单选择“添加到主屏幕”或“安装应用”，确认名称为“Folio Reader”。</p>
             <p>未看到安装选项？请用 Chrome 打开此页；已安装时可从桌面图标打开。</p>
           </details>
         )}

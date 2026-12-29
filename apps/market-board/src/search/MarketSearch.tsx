@@ -1,9 +1,9 @@
-import { marketInstrumentName } from "@bcr/market-data";
+import { marketInstrumentName } from "@folio/market-data";
 import { ChevronRight, Search } from "lucide-react";
-import { Spinner } from "@bcr/react";
+import { Spinner } from "@folio/react";
 import { useState, useEffect } from "react";
-import { useNavigation } from "@bcr/react";
-import type { MarketInstrument, MarketSectorPulse } from "@bcr/market-data";
+import { useNavigation } from "@folio/react";
+import type { MarketInstrument, MarketSectorPulse } from "@folio/market-data";
 import type { useMarketDiscovery } from "./useMarketDiscovery";
 export function MarketSearch({
   discovery,

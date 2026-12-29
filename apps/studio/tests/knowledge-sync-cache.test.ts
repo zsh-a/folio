@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { MemoryStore } from "@bcr/storage-opfs";
+import { MemoryStore } from "@folio/storage-opfs";
 import { createKnowledgeGitHub } from "../../../scripts/fixtures/knowledge-github.mjs";
-import { KnowledgeStore } from "@bcr/knowledge-core/store";
-import { newNote, pendingCount } from "@bcr/knowledge-core/model";
-import { attachmentPath } from "@bcr/knowledge-core/attachmentModel";
-import { GitHubKnowledge } from "@bcr/knowledge-core/github";
+import { KnowledgeStore } from "@folio/knowledge-core/store";
+import { newNote, pendingCount } from "@folio/knowledge-core/model";
+import { attachmentPath } from "@folio/knowledge-core/attachmentModel";
+import { GitHubKnowledge } from "@folio/knowledge-core/github";
 import { syncKnowledge } from "../src/knowledge/sync/sync";
-import { noteMarkdown } from "@bcr/knowledge-core/files";
+import { noteMarkdown } from "@folio/knowledge-core/files";
 
 const target = { owner: "alice", repo: "notes", branch: "main" };
 const stores: KnowledgeStore[] = [];

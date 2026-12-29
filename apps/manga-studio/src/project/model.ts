@@ -1,5 +1,5 @@
-import type { ArtifactRef, RuntimeKind } from "@bcr/core";
-import type { Graph } from "@bcr/graph";
+import type { ArtifactRef, RuntimeKind } from "@folio/core";
+import type { Graph } from "@folio/graph";
 
 export type MangaSourceKind = "fixture" | "image";
 

@@ -151,7 +151,7 @@ export function createKnowledgeGitHub() {
           result.push({
             sha: head,
             commit: {
-              message: "BCR: sync personal knowledge",
+              message: "Folio: sync personal knowledge",
               author: { date: "2026-09-19T00:00:00Z" },
             },
           });

@@ -1,4 +1,4 @@
-import { type ReaderBook } from "@bcr/reader-core";
+import { type ReaderBook } from "@folio/reader-core";
 import { type ReaderSearchSession, type ReaderSettings, type ReaderState } from "../state/model";
 
 export interface PersistReaderOptions {

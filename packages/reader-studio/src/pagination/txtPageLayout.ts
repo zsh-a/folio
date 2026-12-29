@@ -1,4 +1,4 @@
-import type { ReaderBook, ReaderSection } from "@bcr/reader-core";
+import type { ReaderBook, ReaderSection } from "@folio/reader-core";
 
 export interface TxtPageCursor {
   readonly section: number;

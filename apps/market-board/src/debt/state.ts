@@ -9,12 +9,8 @@ import {
   type DebtIndicatorId,
   type DebtSeries,
   type DebtSnapshot,
-} from "@bcr/market-data/debt";
-import {
-  legacyCountries,
-  legacyPeriodDate,
-  syncResearchFromLegacy,
-} from "../research/legacy-state";
+} from "@folio/market-data/debt";
+import { mergeCountries, periodEndDate, syncResearchFromLayer } from "../research/workspace-url";
 
 export interface DebtViewState {
   countries: string[];
@@ -63,7 +59,7 @@ export function debtStateUrl(state: DebtViewState, baseSearch = "") {
   params.set("layer", "debt");
   params.set(
     "countries",
-    legacyCountries(
+    mergeCountries(
       state.countries,
       baseSearch,
       DEBT_COUNTRIES.map((country) => country.id),
@@ -75,8 +71,8 @@ export function debtStateUrl(state: DebtViewState, baseSearch = "") {
   params.set("debtMode", state.mode);
   params.set("debtWindow", state.window);
   params.set("debtAsOf", state.asOf);
-  syncResearchFromLegacy(params, previous, "debt", {
-    date: legacyPeriodDate(state.quarter) ?? "0001-01-01",
+  syncResearchFromLayer(params, previous, "debt", {
+    date: periodEndDate(state.quarter) ?? "0001-01-01",
     asOf: state.asOf === "latest" ? "latest" : "date",
     focus: state.focus,
     window: state.window,

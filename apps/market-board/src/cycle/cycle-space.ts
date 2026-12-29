@@ -21,7 +21,7 @@ import {
   type Object3D,
   type PerspectiveCamera,
 } from "three";
-import type { CycleSpacePoint } from "@bcr/market-data/cycle";
+import type { CycleSpacePoint } from "@folio/market-data/cycle";
 
 export interface CycleSpaceCountry {
   id: string;

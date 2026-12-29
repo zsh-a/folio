@@ -1,5 +1,5 @@
 {
-  "name": "@bcr/document-studio",
+  "name": "@folio/document-studio",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -11,18 +11,16 @@
     "./app-definition": "./src/app-definition.ts"
   },
   "dependencies": {
-    "@bcr/core": "workspace:*",
-    "@bcr/document-core": "workspace:*",
-    "@bcr/react": "workspace:*",
-    "@bcr/runtime-worker": "workspace:*",
-    "@bcr/shell-contract": "workspace:*",
-    "@fontsource/ibm-plex-mono": "catalog:",
-    "@fontsource/ibm-plex-sans": "catalog:",
+    "@folio/browser-storage": "workspace:*",
+    "@folio/core": "workspace:*",
+    "@folio/document-core": "workspace:*",
+    "@folio/react": "workspace:*",
+    "@folio/runtime-worker": "workspace:*",
+    "@folio/shell-contract": "workspace:*",
     "@tanstack/react-router": "^1.170.32",
     "effect": "catalog:",
     "lucide-react": "catalog:",
-    "react": "catalog:",
-    "react-dom": "catalog:"
+    "react": "catalog:"
   },
   "devDependencies": {
     "@tailwindcss/vite": "catalog:",

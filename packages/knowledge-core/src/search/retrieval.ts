@@ -1,4 +1,5 @@
-import { findTextMatches, textVersion } from "@bcr/core";
+import { citationRoute } from "@folio/research-core";
+import { findTextMatches, textVersion } from "@folio/core";
 import type { KnowledgeNote } from "../session/model";
 import { noteRevision } from "../notes/noteRevision";
 import { notePath } from "../notes/paths";
@@ -77,7 +78,7 @@ export function noteEvidence(note: KnowledgeNote) {
       id: citation.id,
       title: citation.title,
       source: citation.source,
-      route: citation.route,
+      route: citationRoute(citation.route),
       quote: citation.text.slice(0, 240),
     })),
     citationCount: note.citations.length,

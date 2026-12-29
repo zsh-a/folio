@@ -11,14 +11,14 @@ try {
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto(`${origin}/reader`, { waitUntil: "networkidle" });
   const metrics = await page.evaluate(async () => {
-    const urls = await window.__bcrTestModuleUrls();
+    const urls = await window.__folioTestModuleUrls();
     const loaded = (suffix) => urls.filter((url) => new URL(url).pathname.endsWith(suffix)).at(-1);
     const { createPackageStaging } = await import(loaded("/src/research/packageStaging.ts"));
     const { createContentHasher, hashReadableStream } = await import(
       loaded("/packages/core/src/index.ts")
     );
     const root = await navigator.storage.getDirectory();
-    const temp = await root.getDirectoryHandle("bcr-research-imports-v1", { create: true });
+    const temp = await root.getDirectoryHandle("folio-research-imports-v1", { create: true });
     const names = async () => {
       const entries = [];
       for await (const [name] of temp) entries.push(name);
@@ -144,7 +144,7 @@ try {
       pdfBlob.stream().pipeTo(sink),
     );
     const manifest = decodeReaderBackup({
-      format: "bcr-reader-backup",
+      format: "folio-reader-backup",
       version: 1,
       createdAt: 1,
       settings: readerTransferState().state.settings,
@@ -219,14 +219,14 @@ try {
   await trackModuleRequests(reopened);
   await reopened.goto(`${origin}/reader`, { waitUntil: "networkidle" });
   await reopened.evaluate(async () => {
-    const url = (await window.__bcrTestModuleUrls())
+    const url = (await window.__folioTestModuleUrls())
       .filter((url) => new URL(url).pathname.endsWith("/src/research/packageStaging.ts"))
       .at(-1);
     const { createPackageStaging } = await import(url);
     const staging = await createPackageStaging();
     const root = await (
       await navigator.storage.getDirectory()
-    ).getDirectoryHandle("bcr-research-imports-v1");
+    ).getDirectoryHandle("folio-research-imports-v1");
     let count = 0;
     for await (const _entry of root) count++;
     if (count !== 1) throw new Error("Orphan was not reclaimed");

@@ -1,8 +1,8 @@
 import type { EditorState, Text } from "@codemirror/state";
 import { EditorView, ViewPlugin } from "@codemirror/view";
-import { internalTarget, type EditorLink } from "@bcr/knowledge-core/markdownAnalysis";
+import { internalTarget, type EditorLink } from "@folio/knowledge-core/markdownAnalysis";
 import { editorFacts } from "./editorAnalysis";
-import { attachmentId } from "@bcr/knowledge-core/attachmentModel";
+import { attachmentId } from "@folio/knowledge-core/attachmentModel";
 
 export function editorLinkAt(state: EditorState, pos: number) {
   const index = editorFacts(state.doc).editorLinks;

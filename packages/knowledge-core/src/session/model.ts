@@ -1,6 +1,6 @@
 import { contentChanges } from "./contentChanges";
 export { same } from "./comparison";
-import { validateExcerpts, type ResearchExcerpt } from "@bcr/research-core";
+import { validateExcerpts, type ResearchExcerpt } from "@folio/research-core";
 import { normalizeFolderPath, normalizeNotePath, assertUniquePaths } from "../notes/paths";
 import { decodeAttachments, type AttachmentRecords } from "../attachments/attachmentModel";
 

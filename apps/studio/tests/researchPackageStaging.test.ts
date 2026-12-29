@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { contentHash } from "@bcr/core";
+import { contentHash } from "@folio/core";
 import { createPackageStaging, IMPORT_MEMORY_LIMIT } from "../src/research/packageStaging";
 afterEach(() => vi.unstubAllGlobals());
 const bytes = new TextEncoder().encode("staged source");

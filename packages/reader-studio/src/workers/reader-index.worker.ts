@@ -1,6 +1,6 @@
-import type { ComputeTask, ArtifactRef } from "@bcr/core";
-import { defineWorker, type WorkerContext } from "@bcr/runtime-worker";
-import { buildSearchIndex, type ReaderIndexDocument } from "@bcr/reader-core";
+import type { ComputeTask, ArtifactRef } from "@folio/core";
+import { defineWorker, type WorkerContext } from "@folio/runtime-worker";
+import { buildSearchIndex, type ReaderIndexDocument } from "@folio/reader-core";
 
 interface IndexBookPayload {
   readonly id: string;

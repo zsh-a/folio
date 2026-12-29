@@ -1,7 +1,7 @@
 import { hostDefinitions, KNOWLEDGE_PATH } from "./host-definitions";
 export { KNOWLEDGE_PATH };
 import { LayoutGrid, NotebookPen, Sparkles, Shapes } from "lucide-react";
-import type { AppManifest, PanelManifest } from "@bcr/shell-contract";
+import type { AppManifest, PanelManifest } from "@folio/shell-contract";
 import { knowledgePlugin } from "../knowledge/plugin";
 import { diagramPlugin } from "../diagram/plugin";
 

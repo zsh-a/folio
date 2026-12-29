@@ -1,5 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
-import { Dialog } from "@bcr/react";
+import { Dialog } from "@folio/react";
 import {
   DEBT_BIS_TRANSLATION_NOTE,
   DEBT_COUNTRIES,
@@ -10,7 +10,7 @@ import {
   formatDebtValue,
   type DebtSeries,
   type DebtSnapshot,
-} from "@bcr/market-data/debt";
+} from "@folio/market-data/debt";
 import { debtStatusLabel, debtTrendEnd, type DebtViewState } from "./state";
 import { debtTableSeries } from "./export";
 

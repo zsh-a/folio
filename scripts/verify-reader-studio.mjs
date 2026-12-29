@@ -142,7 +142,7 @@ const dir = ensureShots();
 
 const browser = await launchVerifyBrowser("studio");
 const page = browser.pages()[0] ?? (await browser.newPage());
-const cpuSlowdown = Number(process.env.BCR_VERIFY_CPU_SLOWDOWN ?? 1);
+const cpuSlowdown = Number(process.env.FOLIO_VERIFY_CPU_SLOWDOWN ?? 1);
 const cdp = await browser.newCDPSession(page);
 if (cpuSlowdown > 1) {
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: cpuSlowdown });
@@ -288,7 +288,7 @@ await preciseAnchor.evaluate((target) => {
 });
 await page.waitForTimeout(1_100);
 const persistedTextAnchor = await page.evaluate(() => {
-  const raw = localStorage.getItem("bcr.reader.session.v1");
+  const raw = localStorage.getItem("folio.reader.session.v1");
   if (raw === null) return null;
   const session = JSON.parse(raw);
   return session.progressByBook?.[session.activeBookId]?.locator?.textAnchor?.exact ?? null;
@@ -466,7 +466,7 @@ if (
   console.error(
     "Reader restore diagnostics:",
     await page.evaluate(() => {
-      const session = JSON.parse(localStorage.getItem("bcr.reader.session.v1") ?? "{}");
+      const session = JSON.parse(localStorage.getItem("folio.reader.session.v1") ?? "{}");
       const scroll = document.querySelector(".reader-reading-scroll");
       return {
         activeBookId: session.activeBookId,

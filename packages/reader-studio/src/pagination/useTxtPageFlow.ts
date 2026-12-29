@@ -1,5 +1,5 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
-import { createLocator, resolveTextAnchor, type ReaderBook } from "@bcr/reader-core";
+import { createLocator, resolveTextAnchor, type ReaderBook } from "@folio/reader-core";
 import type { ReaderSettings } from "../state/model";
 import { reader, getReaderState } from "../state/store";
 import { TxtPageLayout, type TxtPage, type TxtPageCursor } from "./txtPageLayout";
@@ -292,7 +292,7 @@ export function useTxtPageFlow(options: {
       window.clearTimeout(fontTimer);
       fontTimer = window.setTimeout(() => schedule(), 120);
     };
-    window.addEventListener("bcr-reader-fonts-ready", fonts);
+    window.addEventListener("folio-reader-fonts-ready", fonts);
     document.fonts.addEventListener("loadingdone", fonts);
     void document.fonts.ready.then(fonts);
     return () => {
@@ -300,7 +300,7 @@ export function useTxtPageFlow(options: {
       cancelAnimationFrame(scheduled);
       window.clearTimeout(fontTimer);
       observer.disconnect();
-      window.removeEventListener("bcr-reader-fonts-ready", fonts);
+      window.removeEventListener("folio-reader-fonts-ready", fonts);
       document.fonts.removeEventListener("loadingdone", fonts);
       disposeLayout();
     };

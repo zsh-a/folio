@@ -6,7 +6,7 @@ import {
   attachmentId,
   attachmentUrl,
   type AttachmentReference,
-} from "@bcr/knowledge-core/attachmentModel";
+} from "@folio/knowledge-core/attachmentModel";
 
 const parser = unified().use(remarkParse).use(remarkGfm);
 /** Edit a single reference; bytes, other occurrences and shared definitions stay unchanged. */

@@ -1,4 +1,4 @@
-import type { ArtifactStore, Scheduler } from "@bcr/core";
+import type { ArtifactStore, Scheduler } from "@folio/core";
 import type { MangaModelRegistry } from "../models/model-registry";
 import type { MangaStore } from "../project/store";
 

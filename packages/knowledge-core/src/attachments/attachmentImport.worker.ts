@@ -1,4 +1,4 @@
-import { hashReadableStream } from "@bcr/core";
+import { hashReadableStream } from "@folio/core";
 
 const scope = self as unknown as {
   onmessage:

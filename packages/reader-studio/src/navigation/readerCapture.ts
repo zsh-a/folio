@@ -1,7 +1,7 @@
 import { currentTxtChapter } from "../content/txtChapters";
-import { createTextCitation } from "@bcr/core";
-import type { ReaderBook, ReaderLocator } from "@bcr/reader-core";
-import type { ResearchCapture } from "@bcr/react";
+import { createTextCitation } from "@folio/core";
+import type { ReaderBook, ReaderLocator } from "@folio/reader-core";
+import type { ResearchCapture } from "@folio/react";
 import { readerCitationSource } from "../researchDocuments";
 import { sectionContentReady } from "../content/readerContent";
 

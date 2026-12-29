@@ -1,6 +1,6 @@
 import { createMangaCompute } from "../execution/compute";
-import { createArtifactIO, defineWorker, type OperationHandler } from "@bcr/runtime-worker";
-import { OpfsStore } from "@bcr/storage-opfs";
+import { createArtifactIO, defineWorker, type OperationHandler } from "@folio/runtime-worker";
+import { OpfsStore } from "@folio/storage-opfs";
 import { MANGA_COMPUTE } from "../execution/operations";
 const handlers = createMangaCompute(createArtifactIO(new OpfsStore("manga"), "opfs"));
 defineWorker({

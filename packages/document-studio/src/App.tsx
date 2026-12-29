@@ -1,8 +1,8 @@
-import { ActionMenu, Drawer, Toast, AppToolbar, useMediaQuery } from "@bcr/react";
+import { ActionMenu, Drawer, Toast, AppToolbar, useMediaQuery } from "@folio/react";
 import { ArrowUpRight, BookOpen, Download, Files, ImagePlus, Sparkles, Upload } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { useUpdateParticipant, StatusDot, useRuntime, useLocationSearch } from "@bcr/react";
+import { useUpdateParticipant, StatusDot, useRuntime, useLocationSearch } from "@folio/react";
 import {
   createDocumentJob,
   documentOcrSettings,
@@ -14,7 +14,7 @@ import {
   stageById,
   type DocumentFormat,
   type DocumentHandoffRecord,
-} from "@bcr/document-core";
+} from "@folio/document-core";
 import {
   ContentPackageCard,
   DocumentBlockContextCard,

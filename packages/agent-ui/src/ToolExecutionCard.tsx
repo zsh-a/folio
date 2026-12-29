@@ -1,5 +1,5 @@
 import { Check, ChevronRight, Circle, ShieldCheck } from "lucide-react";
-import type { AgentToolPart } from "@bcr/agent";
+import type { AgentToolPart } from "@folio/agent";
 import { ApprovalCard } from "./ApprovalCard";
 import { ToolResultView, type ResultRegistry } from "./renderers";
 
@@ -34,13 +34,13 @@ export function ToolExecutionCard({
   const Icon = pending ? ShieldCheck : part.result && !part.result.is_error ? Check : Circle;
   return (
     <section
-      className={`bcr-chat-card bcr-chat-tool${pending ? " is-pending" : ""}`}
+      className={`folio-chat-card folio-chat-tool${pending ? " is-pending" : ""}`}
       aria-label={`工具 ${part.call.name}`}
     >
-      <header className="bcr-chat-card-head">
+      <header className="folio-chat-card-head">
         <Icon size={15} aria-hidden="true" />
         <strong>{part.presentation?.label ?? part.call.name}</strong>
-        <span className="bcr-chat-activity">{status}</span>
+        <span className="folio-chat-activity">{status}</span>
       </header>
       {part.approval &&
         (pending ? (
@@ -50,19 +50,19 @@ export function ToolExecutionCard({
             actionLabel={part.presentation?.approvalLabel}
           />
         ) : (
-          <details className="bcr-chat-record">
+          <details className="folio-chat-record">
             <summary>查看变更与审批</summary>
             <ApprovalCard approval={part.approval} resolve={resolve} />
           </details>
         ))}
-      {error && <p className="bcr-chat-tool-error">{error}</p>}
+      {error && <p className="folio-chat-tool-error">{error}</p>}
       <ToolResultView part={part} registry={registry} />
-      <details className="bcr-chat-record">
+      <details className="folio-chat-record">
         <summary>
           <ChevronRight size={12} aria-hidden="true" />
           技术详情
         </summary>
-        <pre className="bcr-chat-diff">
+        <pre className="folio-chat-diff">
           {JSON.stringify(
             {
               tool: part.call.name,

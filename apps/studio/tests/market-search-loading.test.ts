@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createSearchIndex, type SearchDocument } from "@bcr/core";
+import { createSearchIndex, type SearchDocument } from "@folio/core";
 
 const catalog = vi.hoisted(() => vi.fn());
 vi.mock("../src/search/marketDocuments", () => ({ marketDocuments: catalog }));

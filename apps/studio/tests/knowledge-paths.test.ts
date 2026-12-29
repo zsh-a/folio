@@ -5,23 +5,23 @@ import {
   normalizeNotePath,
   notePath,
   relativeNotePath,
-} from "@bcr/knowledge-core/paths";
+} from "@folio/knowledge-core/paths";
 import {
   newNote,
   decodeContent,
   decodeState,
   emptyKnowledge,
   type KnowledgeNote,
-} from "@bcr/knowledge-core/model";
-import { folderMoves, planNoteMove } from "@bcr/knowledge-core/changePlan";
-import { createNoteResolver, KnowledgeLinkIndex } from "@bcr/knowledge-core/markdownAnalysis";
-import { contentFiles, filesContent, MANIFEST } from "@bcr/knowledge-core/files";
+} from "@folio/knowledge-core/model";
+import { folderMoves, planNoteMove } from "@folio/knowledge-core/changePlan";
+import { createNoteResolver, KnowledgeLinkIndex } from "@folio/knowledge-core/markdownAnalysis";
+import { contentFiles, filesContent, MANIFEST } from "@folio/knowledge-core/files";
 import {
   KnowledgeStore,
   KNOWLEDGE_KEY,
   KNOWLEDGE_PATH_BACKUP_KEY,
-} from "@bcr/knowledge-core/store";
-import { mergeContent } from "@bcr/knowledge-core/merge";
+} from "@folio/knowledge-core/store";
+import { mergeContent } from "@folio/knowledge-core/merge";
 import {
   planKnowledgeRestore,
   readKnowledgeBackup,

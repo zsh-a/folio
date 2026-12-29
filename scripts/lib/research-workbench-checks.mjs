@@ -4,7 +4,7 @@ import path from "node:path";
 import { repoRoot } from "./browser.mjs";
 
 // Independent oracle from checked-in resources; do not import production adapters or queries.
-const root = process.env.BCR_VERIFY_REPO_ROOT ?? repoRoot;
+const root = process.env.FOLIO_VERIFY_REPO_ROOT ?? repoRoot;
 const readJson = async (file) =>
   JSON.parse(await readFile(path.join(root, "packages/market-data/src", file), "utf8"));
 const number = new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 2 });

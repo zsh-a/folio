@@ -4,7 +4,7 @@
  * 焦点语言交给 global.css 的全局 :focus-visible，此处不再覆盖。
  */
 
-.bcr-chat {
+.folio-chat {
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -14,18 +14,18 @@
   font-size: var(--text-base);
   line-height: var(--text-base--line-height);
 }
-.bcr-chat * {
+.folio-chat * {
   box-sizing: border-box;
 }
-.bcr-chat button,
-.bcr-chat summary,
-.bcr-chat select {
+.folio-chat button,
+.folio-chat summary,
+.folio-chat select {
   cursor: pointer;
 }
 
 /* ---------- 头部与会话栏 ---------- */
 
-.bcr-chat-head {
+.folio-chat-head {
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -33,12 +33,12 @@
   padding: 0 var(--space-4);
   border-bottom: 1px solid var(--color-border);
 }
-.bcr-chat-target {
+.folio-chat-target {
   display: grid;
   flex: 0 1 auto;
   min-width: 0;
 }
-.bcr-chat-target strong {
+.folio-chat-target strong {
   font-size: var(--text-sm);
   font-weight: 500;
   color: var(--color-muted);
@@ -46,13 +46,13 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.bcr-chat-session-bar {
+.folio-chat-session-bar {
   display: flex;
   align-items: center;
   flex: 1;
   min-width: 0;
 }
-.bcr-chat-session-bar select {
+.folio-chat-session-bar select {
   min-width: 0;
   flex: 1;
   height: var(--h-control);
@@ -60,10 +60,10 @@
   background: transparent;
   color: inherit;
 }
-.bcr-chat-session-bar option {
+.folio-chat-session-bar option {
   background: var(--color-surface);
 }
-.bcr-chat-setup {
+.folio-chat-setup {
   display: grid;
   text-align: left;
   gap: var(--space-1);
@@ -74,92 +74,92 @@
   border-bottom: 1px solid var(--color-border);
   transition: background-color var(--duration-fast) var(--ease-standard);
 }
-.bcr-chat-setup:hover {
+.folio-chat-setup:hover {
   background: var(--color-raised);
 }
-.bcr-chat-setup span {
+.folio-chat-setup span {
   font-size: var(--text-xs);
   color: var(--color-muted);
 }
-.bcr-chat-background {
+.folio-chat-background {
   display: flex;
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-4);
   font-size: var(--text-sm);
 }
-.bcr-chat-run-status {
+.folio-chat-run-status {
   padding: 0 var(--space-5);
   font-size: var(--text-xs);
   color: var(--color-muted);
 }
-.bcr-chat-run-status:empty {
+.folio-chat-run-status:empty {
   display: none;
 }
-.bcr-chat-error,
-.bcr-chat-tool-error {
+.folio-chat-error,
+.folio-chat-tool-error {
   font-size: var(--text-sm);
   padding: var(--space-3);
   margin: var(--space-2) 0;
   border-left: 2px solid var(--color-danger);
   overflow-wrap: anywhere;
 }
-.bcr-chat-error p {
+.folio-chat-error p {
   margin: var(--space-2) 0;
 }
-.bcr-chat-error button {
+.folio-chat-error button {
   margin: var(--space-2) var(--space-2) 0 0;
 }
 
 /* ---------- 时间线——对话唯一的滚动区域 ---------- */
 
-.bcr-chat-thread {
+.folio-chat-thread {
   flex: 1;
   min-height: 0;
   position: relative;
 }
-.bcr-chat-viewport {
+.folio-chat-viewport {
   height: 100%;
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
 }
-.bcr-chat-timeline {
+.folio-chat-timeline {
   padding: var(--space-6) var(--space-5);
   overflow-wrap: anywhere;
 }
-.bcr-chat-empty {
+.folio-chat-empty {
   display: grid;
   justify-items: start;
   gap: var(--space-3);
   padding: var(--space-7) var(--space-2);
 }
-.bcr-chat-empty > svg {
+.folio-chat-empty > svg {
   color: var(--color-accent);
   margin-bottom: var(--space-2);
 }
-.bcr-chat-empty .ui-section-label {
+.folio-chat-empty .ui-section-label {
   padding: 0;
 }
-.bcr-chat-empty h2 {
+.folio-chat-empty h2 {
   margin: 0;
   font-size: var(--text-2xl);
   line-height: var(--text-2xl--line-height);
   letter-spacing: -0.04em;
   font-weight: 500;
 }
-.bcr-chat-empty p {
+.folio-chat-empty p {
   margin: 0;
   font-size: var(--text-sm);
   color: var(--color-muted);
 }
-.bcr-chat-turn + .bcr-chat-turn {
+.folio-chat-turn + .folio-chat-turn {
   margin-top: var(--space-7);
 }
-.bcr-chat-line {
+.folio-chat-line {
   min-width: 0;
 }
-.bcr-chat-line.is-user {
+.folio-chat-line.is-user {
   width: fit-content;
   max-width: 90%;
   margin-left: auto;
@@ -168,14 +168,14 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
 }
-.bcr-chat-line.is-user p {
+.folio-chat-line.is-user p {
   white-space: pre-wrap;
   margin: 0;
 }
-.bcr-chat-line.is-agent {
+.folio-chat-line.is-agent {
   margin-top: var(--space-5);
 }
-.bcr-chat-turn-meta {
+.folio-chat-turn-meta {
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -183,18 +183,18 @@
   font-size: var(--text-sm);
   margin-bottom: var(--space-3);
 }
-.bcr-chat-turn-meta span:last-child {
+.folio-chat-turn-meta span:last-child {
   margin-left: auto;
 }
-.bcr-chat-text {
+.folio-chat-text {
   white-space: pre-wrap;
 }
-.bcr-chat-wait,
-.bcr-chat-hint {
+.folio-chat-wait,
+.folio-chat-hint {
   font-size: var(--text-sm);
   color: var(--color-muted);
 }
-.bcr-chat-jump {
+.folio-chat-jump {
   position: absolute;
   bottom: var(--space-3);
   left: 50%;
@@ -206,38 +206,38 @@
 
 /* ---------- 工具卡与审批 ---------- */
 
-.bcr-chat-card {
+.folio-chat-card {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   margin: var(--space-3) 0;
   background: var(--color-raised);
   overflow: hidden;
 }
-.bcr-chat-card.is-pending {
+.folio-chat-card.is-pending {
   border-color: color-mix(in srgb, var(--color-accent) 65%, transparent);
 }
-.bcr-chat-card-head {
+.folio-chat-card-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-3);
 }
-.bcr-chat-card-head strong {
+.folio-chat-card-head strong {
   font-size: var(--text-sm);
   font-weight: 500;
 }
-.bcr-chat-activity {
+.folio-chat-activity {
   font-size: var(--text-sm);
   color: var(--color-muted);
   margin-left: auto;
   overflow-wrap: anywhere;
 }
-.bcr-chat-record {
+.folio-chat-record {
   padding: 0 var(--space-3);
   border-top: 1px solid var(--color-border);
 }
-.bcr-chat-record > summary {
+.folio-chat-record > summary {
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -246,11 +246,11 @@
   font-size: var(--text-sm);
   list-style: none;
 }
-.bcr-chat-record[open] > summary svg {
+.folio-chat-record[open] > summary svg {
   transform: rotate(90deg);
 }
 /* 回执/技术详情就地展开，不再嵌套滚动条。 */
-.bcr-chat-diff {
+.folio-chat-diff {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   margin: 0;
@@ -259,16 +259,16 @@
   font-size: var(--text-xs);
   line-height: var(--text-xs--line-height);
 }
-.bcr-chat-approval {
+.folio-chat-approval {
   display: grid;
   gap: var(--space-3);
   padding: var(--space-4);
   font-size: var(--text-sm);
 }
-.bcr-chat-approval > span {
+.folio-chat-approval > span {
   color: var(--color-muted);
 }
-.bcr-chat-card-actions {
+.folio-chat-card-actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
@@ -276,75 +276,75 @@
 
 /* ---------- 只读活动组——折叠语义不变 ---------- */
 
-.bcr-chat-activity-group {
+.folio-chat-activity-group {
   margin: var(--space-3) 0 var(--space-5);
   color: var(--color-muted);
   font-size: var(--text-sm);
 }
-.bcr-chat-activity-group > summary {
+.folio-chat-activity-group > summary {
   display: flex;
   align-items: center;
   gap: var(--space-2);
   min-height: var(--h-control);
   list-style: none;
 }
-.bcr-chat-disclosure {
+.folio-chat-disclosure {
   margin-left: auto;
 }
-.bcr-chat-activity-group[open] > summary .bcr-chat-disclosure {
+.folio-chat-activity-group[open] > summary .folio-chat-disclosure {
   transform: rotate(90deg);
 }
-.bcr-chat-activity-body {
+.folio-chat-activity-body {
   border-left: 1px solid var(--color-border);
   padding-left: var(--space-4);
 }
-.bcr-chat-activity-body .bcr-chat-card {
+.folio-chat-activity-body .folio-chat-card {
   border: 0;
   border-radius: 0;
   margin: 0 0 var(--space-2);
   background: transparent;
 }
-.bcr-chat-activity-body .bcr-chat-card-head {
+.folio-chat-activity-body .folio-chat-card-head {
   padding: var(--space-2) var(--space-3);
 }
 
 /* ---------- 变更预览 ---------- */
 
-.bcr-chat-review {
+.folio-chat-review {
   min-width: 0;
 }
-.bcr-chat-change-summary {
+.folio-chat-change-summary {
   margin-bottom: var(--space-2);
   color: var(--color-muted);
 }
-.bcr-chat-change-excerpt,
-.bcr-chat-full-content {
+.folio-chat-change-excerpt,
+.folio-chat-full-content {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   background: var(--color-surface);
 }
-.bcr-chat-change-excerpt > div,
-.bcr-chat-full-content > section {
+.folio-chat-change-excerpt > div,
+.folio-chat-full-content > section {
   padding: var(--space-3);
 }
-.bcr-chat-change-excerpt small {
+.folio-chat-change-excerpt small {
   font-size: var(--text-xs);
 }
-.bcr-chat-change-excerpt .is-removed {
+.folio-chat-change-excerpt .is-removed {
   background: color-mix(in srgb, var(--color-danger) 10%, transparent);
   border-left: 2px solid var(--color-danger);
 }
-.bcr-chat-change-excerpt .is-removed > small {
+.folio-chat-change-excerpt .is-removed > small {
   color: var(--color-danger);
 }
-.bcr-chat-change-excerpt .is-added {
+.folio-chat-change-excerpt .is-added {
   background: color-mix(in srgb, var(--color-success) 10%, transparent);
   border-left: 2px solid var(--color-success);
 }
-.bcr-chat-change-excerpt .is-added > small {
+.folio-chat-change-excerpt .is-added > small {
   color: var(--color-success);
 }
-.bcr-chat-review pre {
+.folio-chat-review pre {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   line-height: var(--text-xs--line-height);
@@ -352,15 +352,15 @@
   overflow-wrap: anywhere;
   margin: var(--space-2) 0;
 }
-.bcr-chat-review h4 {
+.folio-chat-review h4 {
   margin: 0;
 }
-.bcr-chat-full-change > summary {
+.folio-chat-full-change > summary {
   min-height: var(--h-control);
   align-content: center;
   color: var(--color-muted);
 }
-.bcr-chat-receipt {
+.folio-chat-receipt {
   margin: var(--space-3) var(--space-3) 0;
   font-size: var(--text-sm);
   color: var(--color-text);
@@ -368,37 +368,37 @@
 
 /* ---------- 上下文与领域能力（浮层菜单，进出场同 ui.css） ---------- */
 
-.bcr-chat-context {
+.folio-chat-context {
   display: flex;
   align-items: center;
   gap: var(--space-2);
   flex-wrap: wrap;
   padding: var(--space-2) var(--space-4);
 }
-.bcr-chat-context-pill {
+.folio-chat-context-pill {
   border-radius: var(--radius-full);
   color: var(--color-muted);
 }
-.bcr-chat-context-pill[aria-pressed="true"] {
+.folio-chat-context-pill[aria-pressed="true"] {
   background: var(--color-accent-dim);
   color: var(--color-accent);
 }
-.bcr-chat-capabilities {
+.folio-chat-capabilities {
   position: relative;
   margin-left: auto;
   font-size: var(--text-sm);
 }
-.bcr-chat-capabilities > summary {
+.folio-chat-capabilities > summary {
   display: flex;
   align-items: center;
   gap: var(--space-2);
   min-height: var(--h-control);
   list-style: none;
 }
-.bcr-chat-capabilities summary span {
+.folio-chat-capabilities summary span {
   color: var(--color-muted);
 }
-.bcr-chat-capability-list {
+.folio-chat-capability-list {
   position: absolute;
   bottom: 100%;
   right: 0;
@@ -416,36 +416,36 @@
     transform var(--duration-base) var(--ease-standard),
     display var(--duration-base) allow-discrete;
 }
-.bcr-chat-capabilities:not([open]) .bcr-chat-capability-list {
+.folio-chat-capabilities:not([open]) .folio-chat-capability-list {
   display: none;
 }
-.bcr-chat-capabilities[open] .bcr-chat-capability-list {
+.folio-chat-capabilities[open] .folio-chat-capability-list {
   opacity: 1;
   transform: none;
 }
 @starting-style {
-  .bcr-chat-capabilities[open] .bcr-chat-capability-list {
+  .folio-chat-capabilities[open] .folio-chat-capability-list {
     opacity: 0;
     transform: translateY(var(--space-1));
   }
 }
-.bcr-chat-capability-list label {
+.folio-chat-capability-list label {
   display: flex;
   gap: var(--space-3);
   padding: var(--space-3) 0;
   cursor: pointer;
 }
-.bcr-chat-capability-list input {
+.folio-chat-capability-list input {
   accent-color: var(--color-accent);
 }
-.bcr-chat-capability-list strong {
+.folio-chat-capability-list strong {
   display: flex;
   align-items: center;
   gap: var(--space-2);
   font-weight: 500;
 }
-.bcr-chat-capability-list small,
-.bcr-chat-capability-list em {
+.folio-chat-capability-list small,
+.folio-chat-capability-list em {
   color: var(--color-muted);
   font-size: var(--text-sm);
   font-style: normal;
@@ -453,14 +453,14 @@
 
 /* ---------- 输入区 ---------- */
 
-.bcr-chat-composer {
+.folio-chat-composer {
   margin: 0 var(--space-4) var(--space-4);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   border-radius: var(--radius-md);
   padding: var(--space-3);
 }
-.bcr-chat-input {
+.folio-chat-input {
   display: block;
   width: 100%;
   min-height: var(--h-control-lg);
@@ -470,32 +470,32 @@
   background: transparent;
   color: inherit;
 }
-.bcr-chat-input::placeholder {
+.folio-chat-input::placeholder {
   color: var(--color-muted);
   font-size: var(--text-sm);
 }
-.bcr-chat-composer-actions {
+.folio-chat-composer-actions {
   display: flex;
   align-items: end;
   justify-content: space-between;
   gap: var(--space-2);
 }
-.bcr-chat-composer-meta {
+.folio-chat-composer-meta {
   display: grid;
   min-width: 0;
   gap: var(--space-1);
   color: var(--color-muted);
   font-size: var(--text-sm);
 }
-.bcr-chat-composer-meta span {
+.folio-chat-composer-meta span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.bcr-chat-composer-meta small {
+.folio-chat-composer-meta small {
   font-size: var(--text-sm);
 }
-.bcr-chat-model {
+.folio-chat-model {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
@@ -509,26 +509,26 @@
   overflow-wrap: anywhere;
   transition: color var(--duration-fast) var(--ease-standard);
 }
-.bcr-chat-model:hover {
+.folio-chat-model:hover {
   color: var(--color-text);
 }
 
 /* ---------- 证据与回执（领域渲染器消费） ---------- */
 
-.bcr-chat-evidence {
+.folio-chat-evidence {
   padding: var(--space-3);
   display: grid;
   gap: var(--space-2);
   font-size: var(--text-sm);
 }
-.bcr-chat-evidence a {
+.folio-chat-evidence a {
   color: var(--color-accent);
   min-height: var(--h-control);
   display: flex;
   align-items: center;
   text-decoration: none;
 }
-.bcr-chat-evidence p {
+.folio-chat-evidence p {
   margin: 0;
   color: var(--color-muted);
   white-space: pre-wrap;
@@ -536,14 +536,14 @@
 
 /* ---------- 连接设置视图 ---------- */
 
-.bcr-chat-shell {
+.folio-chat-shell {
   position: relative;
   height: 100%;
   min-height: 0;
   flex: 1;
   overflow: hidden;
 }
-.bcr-chat.bcr-chat-settings {
+.folio-chat.folio-chat-settings {
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -554,11 +554,11 @@
     display var(--duration-base) allow-discrete;
 }
 @starting-style {
-  .bcr-chat.bcr-chat-settings {
+  .folio-chat.folio-chat-settings {
     opacity: 0;
   }
 }
-.bcr-chat-settings label {
+.folio-chat-settings label {
   display: grid;
   gap: var(--space-1);
 }
@@ -566,16 +566,16 @@
 /* ---------- 窄屏 ---------- */
 
 @media (max-width: 640px) {
-  .bcr-chat-timeline {
+  .folio-chat-timeline {
     padding: var(--space-5) var(--space-4);
   }
-  .bcr-chat-input {
+  .folio-chat-input {
     font-size: var(--text-lg);
   }
-  .bcr-chat-empty {
+  .folio-chat-empty {
     padding: var(--space-4) var(--space-1);
   }
-  .bcr-chat-activity {
+  .folio-chat-activity {
     width: 100%;
     padding-left: var(--space-5);
   }
@@ -584,47 +584,47 @@
 /* ---------- 低高度：整个面板一滚到底 ---------- */
 
 @media (max-height: 520px) {
-  .bcr-chat {
+  .folio-chat {
     position: relative;
     overflow: auto;
   }
-  .bcr-chat > * {
+  .folio-chat > * {
     flex-shrink: 0;
   }
-  .bcr-chat-thread {
+  .folio-chat-thread {
     flex: none;
   }
-  .bcr-chat-viewport {
+  .folio-chat-viewport {
     height: auto;
     overflow: visible;
   }
-  .bcr-chat-composer-meta small {
+  .folio-chat-composer-meta small {
     display: none;
   }
-  .bcr-chat-jump {
+  .folio-chat-jump {
     display: none;
   }
-  .bcr-chat-head {
+  .folio-chat-head {
     padding: 0 var(--space-3);
   }
-  .bcr-chat-target {
+  .folio-chat-target {
     display: none;
   }
-  .bcr-chat-session-bar {
+  .folio-chat-session-bar {
     padding: 0;
   }
-  .bcr-chat-context {
+  .folio-chat-context {
     padding: 0 var(--space-3);
   }
-  .bcr-chat-composer {
+  .folio-chat-composer {
     padding: var(--space-2) var(--space-3);
     margin: 0 var(--space-3) var(--space-2);
   }
-  .bcr-chat-input {
+  .folio-chat-input {
     min-height: var(--h-control);
     max-height: 60px;
   }
-  .bcr-chat-timeline {
+  .folio-chat-timeline {
     padding: var(--space-3);
   }
 }

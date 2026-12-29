@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from "react";
-import { useAgentHost, useRuntimeActivity } from "@bcr/react";
+import { useAgentHost, useRuntimeActivity } from "@folio/react";
 import type { NoteDraft } from "../editor/draft";
 import { createNoteAgent, type NoteSelection } from "./editorAgent";
 

@@ -58,10 +58,10 @@ describe("Reader writer ownership", () => {
     const closing = closeReaderRuntime(runtime);
     await writing;
     await expect(createReaderRuntime()).rejects.toThrow("其他页面");
-    const mirror = local.get("bcr.reader.session.v1");
+    const mirror = local.get("folio.reader.session.v1");
     reader.setSettings({ fontSize: 28 });
     await expect(persistReaderSnapshot(runtime, { strict: true })).rejects.toThrow("不可写");
-    expect(local.get("bcr.reader.session.v1")).toBe(mirror);
+    expect(local.get("folio.reader.session.v1")).toBe(mirror);
     release();
     await closing;
     expect(held).toBe(false);

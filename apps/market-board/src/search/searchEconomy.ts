@@ -1,5 +1,5 @@
-import { bundledEconomicRepository as repo } from "@bcr/market-data/economy";
-import { MACRO_EVENTS } from "@bcr/market-data/macro/events";
+import { bundledEconomicRepository as repo } from "@folio/market-data/economy";
+import { MACRO_EVENTS } from "@folio/market-data/macro/events";
 import { DEFAULT_ECONOMIES } from "../research/state";
 import { eventWindow } from "../research/presentation";
 export function searchEconomy(key: string) {

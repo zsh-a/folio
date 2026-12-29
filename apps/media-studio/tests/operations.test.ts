@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compile, removeEdge } from "@bcr/graph";
+import { compile, removeEdge } from "@folio/graph";
 import { OPERATIONS, defaultGraph, withTranslate } from "../src/operations";
 import type { StudioSettings } from "../src/store";
 

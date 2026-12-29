@@ -50,6 +50,7 @@ describe("Manga model Cache API boundary", () => {
     } as unknown as Cache;
     let opened = "";
     const storage = {
+      has: async () => false,
       open: async (name: string) => {
         opened = name;
         return cache;

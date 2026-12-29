@@ -2,8 +2,8 @@ import {
   formatEconomicValue,
   type EconomicPoint,
   type EconomicTrack,
-} from "@bcr/market-data/economy";
-import type { MacroEvent } from "@bcr/market-data/macro/events";
+} from "@folio/market-data/economy";
+import type { MacroEvent } from "@folio/market-data/macro/events";
 
 const DAY = 86_400_000;
 export const FREQUENCY_LABELS = { A: "年度", Q: "季度", M: "月度", W: "周度", D: "日度" };

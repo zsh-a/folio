@@ -1,5 +1,5 @@
-import { textVersion } from "@bcr/core";
-import type { AgentCapability, AgentTool } from "@bcr/agent";
+import { textVersion } from "@folio/core";
+import type { AgentCapability, AgentTool } from "@folio/agent";
 import {
   describeScene,
   nativeFile,
@@ -7,9 +7,9 @@ import {
   validId,
   type DiagramDocument,
   type DiagramScene,
-} from "@bcr/diagram-core/model";
-import { parseGraph } from "@bcr/diagram-core/graph";
-import type { DiagramStore } from "@bcr/diagram-core/store";
+} from "@folio/diagram-core/model";
+import { parseGraph } from "@folio/diagram-core/graph";
+import type { DiagramStore } from "@folio/diagram-core/store";
 
 const nodeSchema = {
   type: "object",

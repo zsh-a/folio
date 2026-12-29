@@ -1,5 +1,6 @@
+import { localStore } from "@folio/browser-storage";
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { AgentConversation, createResultRegistry } from "@bcr/agent-ui";
+import { AgentConversation, createResultRegistry } from "@folio/agent-ui";
 import { AGENT_RENDERERS } from "../shell/registry";
 import Markdown from "react-markdown";
 import {
@@ -22,7 +23,7 @@ import {
 import "./window.css";
 
 export type AssistantVisibility = "closed" | "open" | "minimized";
-const STORAGE_KEY = "bcr.assistant.window.v1";
+const STORAGE_KEY = "folio.assistant.window.v1";
 const resultRenderers = createResultRegistry(AGENT_RENDERERS);
 const viewportSize = (): ViewportSize => ({ width: window.innerWidth, height: window.innerHeight });
 
@@ -47,7 +48,7 @@ function AssistantMarkdown({ text }: { text: string }) {
 
 function loadGeometry(): WindowGeometry {
   try {
-    const value: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null");
+    const value: unknown = JSON.parse(localStore.getItem(STORAGE_KEY) ?? "null");
     if (validGeometry(value)) return fitWindow(value, viewportSize());
   } catch {
     /* Window placement is optional. */
@@ -101,7 +102,7 @@ export function AssistantWindow({
   };
   const persist = () => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(geometryRef.current));
+      localStore.setItem(STORAGE_KEY, JSON.stringify(geometryRef.current));
     } catch {
       /* Keep the live geometry. */
     }

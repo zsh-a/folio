@@ -1,12 +1,12 @@
 import { loadSectionContent } from "../src/content/readerContent";
-import { artifactStore, ArtifactStoreTag, type ArtifactRef, type ArtifactStore } from "@bcr/core";
-import { progressForLocator } from "@bcr/reader-core";
+import { artifactStore, ArtifactStoreTag, type ArtifactRef, type ArtifactStore } from "@folio/core";
+import { progressForLocator } from "@folio/reader-core";
 import {
   createDocumentContentPackage,
   createDocumentTranslationPackage,
   serializeDocumentExport,
-} from "@bcr/document-core";
-import { MemoryStore } from "@bcr/storage-opfs";
+} from "@folio/document-core";
+import { MemoryStore } from "@folio/storage-opfs";
 import { Context, Effect, Layer } from "effect";
 import { describe, expect, it } from "vitest";
 import {
@@ -106,6 +106,49 @@ async function withLocalStorage<T>(run: (values: Map<string, string>) => Promise
   }
 }
 
+it("restores a combined Reader record once, then only reads and writes split records", async () => {
+  await withLocalStorage(async (values) => {
+    const binary = new MemoryStore();
+    const metadata = new Map<string, string>();
+    const reads: string[] = [];
+    const runtime: ReaderRuntime = {
+      binary,
+      artifacts: await makeArtifacts(binary),
+      ftsReady: false,
+      indexSession: undefined,
+      parseSession: undefined,
+      parserMode: "main",
+      meta: {
+        kvGet: async (key: string) => {
+          reads.push(key);
+          return metadata.get(key);
+        },
+        kvSet: async (key: string, raw: string) => {
+          metadata.set(key, raw);
+        },
+      } as never,
+    };
+    const book = createDemoBook();
+    const state = readyReaderState([book]);
+    const combined = JSON.stringify({
+      version: 1,
+      books: [book],
+      activeBookId: book.id,
+      settings: state.settings,
+    });
+    metadata.set("reader/state", combined);
+    expect((await restoreReader(runtime))?.recovery.usedLegacyLibrary).toBe(true);
+    await persistReader(runtime, state);
+    expect(metadata.get("reader/state")).toBe(combined);
+    expect(values.has("bcr.reader.state.v1")).toBe(false);
+    reads.length = 0;
+    expect((await restoreReader(runtime))?.activeBookId).toBe(book.id);
+    expect(reads).not.toContain("reader/state");
+    await persistReader(runtime, readyReaderState([]));
+    expect((await restoreReader(runtime))?.books).toEqual([]);
+  });
+});
+
 describe("reader durable Document handoff", () => {
   it("restores TXT indexes without loading bodies and rebuilds an invalid index from its source", async () => {
     await withLocalStorage(async (values) => {
@@ -135,9 +178,9 @@ describe("reader durable Document handoff", () => {
       );
       await loadSectionContent(restored.sections[999]!);
       expect(restored.sections[999]!.text).toBe(text.split("\n\n")[999]);
-      const raw = JSON.parse(values.get("bcr.reader.library.v1")!);
+      const raw = JSON.parse(values.get("folio.reader.library.v1")!);
       raw.books[0].sections[0].textRange.end = text.length * 100;
-      values.set("bcr.reader.library.v1", JSON.stringify(raw));
+      values.set("folio.reader.library.v1", JSON.stringify(raw));
       const rebuilt = (await restoreReader(runtime))!.books[0]!;
       expect(rebuilt.sections.map((section) => section.textRange)).toEqual(
         book.sections.map((section) => section.textRange),
@@ -519,8 +562,8 @@ describe("reader durable Document handoff", () => {
       const pending = persistReader(runtime, readyReaderState([book]));
 
       try {
-        expect(values.get("bcr.reader.library.v1")).toContain(book.id);
-        expect(values.get("bcr.reader.session.v1")).toContain("librarySignature");
+        expect(values.get("folio.reader.library.v1")).toContain(book.id);
+        expect(values.get("folio.reader.session.v1")).toContain("librarySignature");
       } finally {
         releaseMetadataWrite?.();
       }
@@ -562,12 +605,12 @@ describe("reader durable Document handoff", () => {
       };
       await persistReader(runtime, readyReaderState([demo, imported], imported.id));
 
-      const canonical = JSON.parse(values.get("bcr.reader.library.v1") ?? "{}") as {
+      const canonical = JSON.parse(values.get("folio.reader.library.v1") ?? "{}") as {
         version: 1;
         books: ReadonlyArray<unknown>;
       };
       values.set(
-        "bcr.reader.library.v1",
+        "folio.reader.library.v1",
         JSON.stringify({ version: 1, books: canonical.books.slice(0, 1) }),
       );
       const restarted: ReaderRuntime = { ...runtime, meta: undefined };
@@ -654,7 +697,7 @@ describe("reader durable Document handoff", () => {
 
       await persistReader(runtime, state);
 
-      expect(values.has("bcr.reader.session.v1")).toBe(true);
+      expect(values.has("folio.reader.session.v1")).toBe(true);
       const restored = await restoreReader({
         ...runtime,
         meta: { kvGet: async () => undefined } as never,

@@ -1,4 +1,4 @@
-import { AppToolbar, Button, Skeleton } from "@bcr/react";
+import { AppToolbar, Button, Skeleton } from "@folio/react";
 import { RefreshCw } from "lucide-react";
 
 /** 启动失败卡：错误文案与重试时机由外壳持有，这里只负责呈现。 */

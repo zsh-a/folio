@@ -1,5 +1,5 @@
 import { useId } from "react";
-import type { CredentialScope } from "@bcr/agent";
+import type { CredentialScope } from "@folio/agent";
 
 /** Shared, explicit consent UI. This does not itself read or write credentials. */
 export function CredentialScopeField({
@@ -15,7 +15,7 @@ export function CredentialScopeField({
 }) {
   const hint = useId();
   return (
-    <div className="bcr-credential-scope">
+    <div className="folio-credential-scope">
       <label>
         {label}
         <select

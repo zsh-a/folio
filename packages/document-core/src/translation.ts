@@ -1,4 +1,4 @@
-import type { ArtifactRef } from "@bcr/core";
+import type { ArtifactRef } from "@folio/core";
 import {
   createDocumentContentPackage,
   type DocumentBlock,

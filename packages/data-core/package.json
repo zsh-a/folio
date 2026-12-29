@@ -1,5 +1,5 @@
 {
-  "name": "@bcr/data-core",
+  "name": "@folio/data-core",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -7,7 +7,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@bcr/core": "workspace:*"
+    "@folio/core": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.9.0"

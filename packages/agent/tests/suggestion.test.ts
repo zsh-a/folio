@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { textVersion } from "@bcr/core";
+import { textVersion } from "@folio/core";
 import {
   EditError,
   isCurrent,

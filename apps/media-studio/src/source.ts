@@ -1,5 +1,5 @@
-import { hashReadableStream, type ArtifactRef } from "@bcr/core";
-import type { RuntimeServices } from "@bcr/react";
+import { hashReadableStream, type ArtifactRef } from "@folio/core";
+import type { RuntimeServices } from "@folio/react";
 import { Effect } from "effect";
 import { studio } from "./store";
 

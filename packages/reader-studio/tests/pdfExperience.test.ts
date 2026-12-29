@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createLocator, normalizeLocator, sameLocator, type ReaderBook } from "@bcr/reader-core";
+import { createLocator, normalizeLocator, sameLocator, type ReaderBook } from "@folio/reader-core";
 import { fitPdfPage } from "../src/reading/usePdfViewport";
 import { safePdfLink } from "../src/reading/PdfPageLinks";
 import { normalizeReaderProgress } from "../src/state/session-contract";

@@ -371,7 +371,7 @@ export class GitHubKnowledge implements KnowledgeRemote {
     );
     const commit = object(
       await this.request("/git/commits", "POST", {
-        message: "BCR: sync personal knowledge",
+        message: "Folio: sync personal knowledge",
         tree: sha(tree.sha),
         parents: [remote.head],
       }),

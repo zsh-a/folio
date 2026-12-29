@@ -1,5 +1,5 @@
 import { complete, type AgentEndpoint, type AgentMessage } from "./runtime";
-import type { TextRange } from "@bcr/core";
+import type { TextRange } from "@folio/core";
 import { suggestRange, textInRange, type TextEditSuggestion } from "./suggestion";
 
 /**

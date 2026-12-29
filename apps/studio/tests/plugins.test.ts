@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { PluginContext } from "@bcr/shell-contract";
+import type { PluginContext } from "@folio/shell-contract";
 import { activatePlugins } from "../src/shell/plugins";
 
 describe("plugin lifecycle", () => {

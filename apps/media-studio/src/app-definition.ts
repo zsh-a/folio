@@ -1,4 +1,4 @@
-import type { AppDefinition } from "@bcr/shell-contract";
+import type { AppDefinition } from "@folio/shell-contract";
 
 /** Pure application identity, shared by routes and installation/build metadata. */
 export const definition = {
@@ -9,7 +9,7 @@ export const definition = {
   description: "音视频转字幕，校对、翻译与导出",
   section: "tools",
   installation: {
-    name: "BCR Media Studio",
+    name: "Folio Media Studio",
     shortName: "媒体",
     entry: "../media-studio/src/App.tsx",
     boot: "independent",

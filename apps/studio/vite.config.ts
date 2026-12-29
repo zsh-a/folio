@@ -18,11 +18,13 @@ const entityDecoder = createRequire(require.resolve("micromark-util-decode-strin
 // with unchanged application chunks must still produce different sw.js bytes,
 // otherwise an installed PWA has no signal that a new release is available.
 const buildId = String(Date.now());
+const { version } = require("../../package.json") as { version: string };
+const release = { version, buildId, commit: process.env.GITHUB_SHA ?? null };
 const readerWorkerAssets = new Set<string>();
 const knowledgeWorkerAssets = new Set<string>();
 
 // Explicit opt-in: never turn a static/public deployment into an open LLM proxy.
-const localGateway = process.env.BCR_LOCAL_LLM === "1";
+const localGateway = process.env.FOLIO_LOCAL_LLM === "1";
 function guardLocalGateway(req: IncomingMessage, res: ServerResponse | undefined) {
   if (!res) return false;
   const host = req.headers.host ?? "";
@@ -57,16 +59,22 @@ export default defineConfig({
     tailwindcss(),
     react(),
     pwaBuildManifest(readerWorkerAssets, knowledgeWorkerAssets),
+    {
+      name: "folio-release",
+      generateBundle() {
+        this.emitFile({ type: "asset", fileName: "version.json", source: JSON.stringify(release) });
+      },
+    },
     diagramAssets(),
   ],
   preview: { proxy: gatewayProxy },
   define: {
-    __BCR_APP_VERSION__: JSON.stringify(
-      new Date(Number(buildId)).toISOString().replace(/[-:]/gu, "").replace("T", ".").slice(0, 15),
+    __FOLIO_APP_VERSION__: JSON.stringify(
+      `v${version} · ${new Date(Number(buildId)).toISOString().replace(/[-:]/gu, "").replace("T", ".").slice(0, 15)}`,
     ),
-    "globalThis.__BCR_READER_BUILD_ID__": JSON.stringify(buildId),
-    "globalThis.__BCR_PWA_APPS__": JSON.stringify(PWA_APPS),
-    "globalThis.__BCR_NOTES_BUILD_ID__": JSON.stringify(buildId),
+    "globalThis.__FOLIO_READER_BUILD_ID__": JSON.stringify(buildId),
+    "globalThis.__FOLIO_PWA_APPS__": JSON.stringify(PWA_APPS),
+    "globalThis.__FOLIO_NOTES_BUILD_ID__": JSON.stringify(buildId),
   },
   build: {
     // The service workers read this stable manifest at install time to
@@ -109,7 +117,7 @@ export default defineConfig({
   worker: {
     plugins: () => [
       {
-        name: "bcr-reader-offline-workers",
+        name: "folio-reader-offline-workers",
         generateBundle(_options, bundle) {
           const reader = Object.values(bundle).some(
             (entry) =>

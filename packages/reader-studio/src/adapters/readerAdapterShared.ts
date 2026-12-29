@@ -4,7 +4,7 @@ import {
   type ReaderOpenInput,
   type ReaderSection,
   type ReaderTocItem,
-} from "@bcr/reader-core";
+} from "@folio/reader-core";
 import { displayFormat } from "./formats";
 
 function titleFromName(name: string): string {

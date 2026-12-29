@@ -1,5 +1,5 @@
-import { createDemoHistory } from "@bcr/market-data";
-import type { HistoryRange, MarketHistorySeries, QuoteSnapshot } from "@bcr/market-data";
+import { createDemoHistory } from "@folio/market-data";
+import type { HistoryRange, MarketHistorySeries, QuoteSnapshot } from "@folio/market-data";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { historyService } from "../data/marketServices";
 

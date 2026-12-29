@@ -6,7 +6,7 @@ import {
   type ComputeTask,
   type RuntimeExecutor,
   type RuntimeServices,
-} from "@bcr/core";
+} from "@folio/core";
 import { Effect, Stream } from "effect";
 import { ALL_FORMATS, AudioBufferSink, BlobSource, Input } from "mediabunny";
 import type { MediaInfo } from "./subtitles";

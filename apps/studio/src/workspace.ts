@@ -1,9 +1,9 @@
-import type { RuntimeMetadata, RuntimeServices } from "@bcr/core";
-import type { BinaryStore } from "@bcr/storage-opfs";
-import { KnowledgeStore } from "@bcr/knowledge-core/store";
-import { ResearchStore } from "@bcr/research-core";
-import { DiagramStore } from "@bcr/diagram-core/store";
-import { createDiagramStorage } from "@bcr/diagram-core/browserStorage";
+import type { RuntimeMetadata, RuntimeServices } from "@folio/core";
+import type { BinaryStore } from "@folio/storage-opfs";
+import { KnowledgeStore } from "@folio/knowledge-core/store";
+import { ResearchStore } from "@folio/research-core";
+import { DiagramStore } from "@folio/diagram-core/store";
+import { createDiagramStorage } from "@folio/diagram-core/browserStorage";
 
 /** The session owns lazy domain services; views and plugins borrow the same instances. */
 export function createWorkspaceServices(

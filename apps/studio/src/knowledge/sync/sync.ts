@@ -1,11 +1,11 @@
-import { contentOf, pendingCount, same } from "@bcr/knowledge-core/model";
-import { mergeContent } from "@bcr/knowledge-core/merge";
+import { contentOf, pendingCount, same } from "@folio/knowledge-core/model";
+import { mergeContent } from "@folio/knowledge-core/merge";
 import {
   GitHubError,
   type KnowledgeRemote,
   type RemoteReadOptions,
-} from "@bcr/knowledge-core/github";
-import type { KnowledgeStore } from "@bcr/knowledge-core/store";
+} from "@folio/knowledge-core/github";
+import type { KnowledgeStore } from "@folio/knowledge-core/store";
 import type { SyncPhase } from "./syncFeedback";
 
 export interface SyncSummary {

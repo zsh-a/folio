@@ -1,4 +1,4 @@
-import type { RuntimeMetadata } from "@bcr/core";
+import type { RuntimeMetadata } from "@folio/core";
 import { EMPTY_RESEARCH, RESEARCH_KEY, decodeResearch, type ResearchLibrary } from "./model";
 
 /** Writes are serialized and published only after persistence succeeds. */

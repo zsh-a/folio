@@ -1,6 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
-import { Dialog } from "@bcr/react";
-import type { MacroEvent } from "@bcr/market-data/macro/events";
+import { Dialog } from "@folio/react";
+import type { MacroEvent } from "@folio/market-data/macro/events";
 import { eventDateLabel } from "./state";
 
 export function EventClusterDialog({

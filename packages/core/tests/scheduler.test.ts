@@ -1,4 +1,4 @@
-import { MemoryStore } from "@bcr/storage-opfs";
+import { MemoryStore } from "@folio/storage-opfs";
 import { Cause, Deferred, Effect, Exit, Fiber, Layer, Schedule, Stream } from "effect";
 import { describe, expect, it } from "vitest";
 import { artifactPath, artifactStore } from "../src/artifact";

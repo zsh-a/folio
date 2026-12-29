@@ -1,4 +1,4 @@
-import { useRuntimeActivity } from "@bcr/react";
+import { useRuntimeActivity } from "@folio/react";
 import { useEffect, useRef, useState } from "react";
 import { studio } from "../store";
 import { useStudio } from "../useStudio";

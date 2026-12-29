@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import { artifactStore, ArtifactStoreTag } from "@bcr/core";
-import { MemoryStore } from "@bcr/storage-opfs";
+import { artifactStore, ArtifactStoreTag } from "@folio/core";
+import { MemoryStore } from "@folio/storage-opfs";
 import { Context, Effect, Layer } from "effect";
 import { createWorkspaceServices, workspaceServices } from "../src/workspace";
-import { newNote } from "@bcr/knowledge-core/model";
+import { newNote } from "@folio/knowledge-core/model";
 
 describe("workspace service ownership", () => {
   it("retains one unavailable service through wrappers and isolates sibling sessions", async () => {

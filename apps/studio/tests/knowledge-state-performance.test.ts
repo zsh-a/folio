@@ -6,10 +6,10 @@ import {
   newNote,
   pendingCount,
   same,
-} from "@bcr/knowledge-core/model";
-import { contentChanges } from "@bcr/knowledge-core/contentChanges";
-import { sameRecord } from "@bcr/knowledge-core/comparison";
-import { withKnowledgeHistory } from "@bcr/knowledge-core/stateTransitions";
+} from "@folio/knowledge-core/model";
+import { contentChanges } from "@folio/knowledge-core/contentChanges";
+import { sameRecord } from "@folio/knowledge-core/comparison";
+import { withKnowledgeHistory } from "@folio/knowledge-core/stateTransitions";
 import { pendingSyncItems } from "../src/knowledge/sync/syncFeedback";
 
 const note = (id: string) => ({ ...newNote(id), id, body: "正文".repeat(100_000) });

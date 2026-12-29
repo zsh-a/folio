@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { PwaInstallDialog } from "../../pwa/InstallControl";
 import { pwaForApp } from "../../pwa/apps";
-import { AppToolbar, IconButton } from "@bcr/react";
+import { AppToolbar, IconButton } from "@folio/react";
 import {
   BookOpenText,
   ChevronDown,
@@ -30,7 +30,7 @@ import { pendingSyncItems } from "../sync/syncFeedback";
 import { closeNote, openNote, setSidebar, toggleFavorite, togglePinned } from "./workbench";
 import { adjacentNoteTab, visibleNoteTabs } from "./noteTabsModel";
 import { useLocateNote } from "./useLocateNote";
-import { notePath } from "@bcr/knowledge-core/paths";
+import { notePath } from "@folio/knowledge-core/paths";
 import { NoteTabs } from "./NoteTabs";
 import { NoteActionsMenu } from "./NoteActionsMenu";
 import type { KnowledgeWorkbench } from "./useKnowledgeWorkbench";

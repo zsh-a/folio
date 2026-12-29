@@ -1,5 +1,5 @@
-import type { EconomicTrack } from "@bcr/market-data/economy";
-import type { MacroEvent } from "@bcr/market-data/macro/events";
+import type { EconomicTrack } from "@folio/market-data/economy";
+import type { MacroEvent } from "@folio/market-data/macro/events";
 
 export interface ResearchChartProps {
   tracks: EconomicTrack[];

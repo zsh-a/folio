@@ -1,5 +1,5 @@
 import { Schema } from "effect";
-import { ArtifactRef, ComputeTask } from "@bcr/core";
+import { ArtifactRef, ComputeTask } from "@folio/core";
 
 /**
  * 架构文档 §6.2：typed MessagePort 协议（不使用 Comlink）。

@@ -21,7 +21,7 @@ import {
   type DiagramGraph,
   type GraphEdge,
   type GraphNode,
-} from "@bcr/diagram-core/graph";
+} from "@folio/diagram-core/graph";
 import {
   decodeScene,
   describeScene,
@@ -30,7 +30,7 @@ import {
   MAX_ELEMENTS,
   MAX_FILE_BYTES,
   type DiagramScene,
-} from "@bcr/diagram-core/model";
+} from "@folio/diagram-core/model";
 
 const FONT = 2;
 const STROKE = "#26423f";

@@ -1,7 +1,7 @@
 import { currentTxtChapter } from "../content/txtChapters";
 import { useSectionContent } from "../content/useSectionContent";
 import { memo, useMemo, useLayoutEffect, useEffect, useRef, useState } from "react";
-import { searchTextRanges, type ReaderSection } from "@bcr/reader-core";
+import { searchTextRanges, type ReaderSection } from "@folio/reader-core";
 import { highlightHtml, highlightText, highlightPassage } from "../search/searchHighlight";
 import { useReader } from "../state/useReader";
 
@@ -65,7 +65,7 @@ export const SectionView = memo(function SectionView(props: {
   );
   useLayoutEffect(() => {
     if ((props.section.textRange || props.section.contentInfo) && content.ready)
-      root.current?.dispatchEvent(new Event("bcr-reader-content-ready", { bubbles: true }));
+      root.current?.dispatchEvent(new Event("folio-reader-content-ready", { bubbles: true }));
   }, [props.section, content.ready]);
   const html = useMemo(
     () =>

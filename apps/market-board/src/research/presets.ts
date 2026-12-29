@@ -1,4 +1,4 @@
-import type { EconomicRepository } from "@bcr/market-data/economy";
+import type { EconomicRepository } from "@folio/market-data/economy";
 import type { ResearchPreset, ResearchState } from "./state";
 
 export const RESEARCH_PRESETS: {

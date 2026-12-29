@@ -1,5 +1,5 @@
-import { type ArtifactRef } from "@bcr/core";
-import { decodeGraph, encodeGraph } from "@bcr/graph";
+import { type ArtifactRef } from "@folio/core";
+import { decodeGraph, encodeGraph } from "@folio/graph";
 import { manga } from "./store";
 import type {
   MangaBatchJob,

@@ -49,7 +49,7 @@ try {
   await fit();
   await page.setViewportSize({ width: 812, height: 375 });
   await fit();
-  await page.screenshot({ path: "/tmp/bcr-reader-pdf-landscape.png" });
+  await page.screenshot({ path: "/tmp/folio-reader-pdf-landscape.png" });
   await page.setViewportSize({ width: 375, height: 812 });
   await fit();
   await page.getByRole("button", { name: "打开阅读设置", exact: true }).click();
@@ -89,7 +89,7 @@ try {
   await page.evaluate(() =>
     Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => {}))),
   );
-  await page.screenshot({ path: "/tmp/bcr-reader-pdf-night.png" });
+  await page.screenshot({ path: "/tmp/folio-reader-pdf-night.png" });
   await zoom.selectOption("width");
   await go(1);
   const links = page.locator(".reader-pdf-page").first().locator(".reader-pdf-links a");
@@ -122,7 +122,7 @@ try {
   await waitForCurrentThumbnail();
   assert.equal(await thumbs.getByRole("button").count(), 18);
   await page.getByRole("button", { name: "下一组 PDF 页面" }).click({ trial: true });
-  await page.screenshot({ path: "/tmp/bcr-reader-pdf-pages.png" });
+  await page.screenshot({ path: "/tmp/folio-reader-pdf-pages.png" });
   await page.getByRole("button", { name: "下一组 PDF 页面" }).click();
   assert.equal(await thumbs.getByRole("button").count(), 6);
   await page.getByRole("button", { name: "定位当前 PDF 页面", exact: true }).click();

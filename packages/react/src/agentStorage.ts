@@ -1,27 +1,23 @@
-import type { ConversationStorage } from "@bcr/agent";
+import { openFolioDatabase } from "@folio/browser-storage/database";
+import type { ConversationStorage } from "@folio/agent";
 
 /** Browser persistence is an adapter, not part of the framework-free Agent. */
 export function createAgentStorage(): ConversationStorage {
   let database: Promise<IDBDatabase> | undefined;
   let revision: unknown;
   const open = () =>
-    (database ??= new Promise<IDBDatabase>((resolve, reject) => {
-      const request = indexedDB.open("bcr-agent", 1);
-      request.onupgradeneeded = () => request.result.createObjectStore("sessions");
-      request.onsuccess = () => {
-        const db = request.result;
+    (database ??= openFolioDatabase({ name: "agent", store: "sessions" })
+      .then((db) => {
         db.onversionchange = () => {
           db.close();
           database = undefined;
         };
-        resolve(db);
-      };
-      request.onerror = () => {
+        return db;
+      })
+      .catch((error) => {
         database = undefined;
-        reject(request.error);
-      };
-      request.onblocked = () => reject(new Error("Agent storage is blocked"));
-    }));
+        throw error;
+      }));
   return {
     async load() {
       const db = await open();

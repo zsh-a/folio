@@ -1,6 +1,6 @@
 import { useState } from "react";
-import type { ReaderBook } from "@bcr/reader-core";
-import type { ReaderClip } from "@bcr/react";
+import type { ReaderBook } from "@folio/reader-core";
+import type { ReaderClip } from "@folio/react";
 import { ArrowUpRight, Network, List } from "lucide-react";
 import { currentTxtChapter } from "../content/txtChapters";
 

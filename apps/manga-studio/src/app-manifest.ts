@@ -1,7 +1,7 @@
 import { MANGA_COMPUTE as backends } from "./execution/operations";
 import { definition } from "./app-definition";
 import { BookOpenText } from "lucide-react";
-import type { AppManifest } from "@bcr/shell-contract";
+import type { AppManifest } from "@folio/shell-contract";
 
 /**
  * Manga Studio — comic OCR, translation, cleaning and CJK typesetting.

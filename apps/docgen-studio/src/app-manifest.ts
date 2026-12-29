@@ -1,6 +1,6 @@
 import { definition } from "./app-definition";
 import { FileBadge } from "lucide-react";
-import type { AppManifest } from "@bcr/shell-contract";
+import type { AppManifest } from "@folio/shell-contract";
 
 /**
  * DocGen Lab — fictional utility-bill generator.

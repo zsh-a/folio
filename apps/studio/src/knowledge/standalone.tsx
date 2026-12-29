@@ -17,8 +17,8 @@ import {
   createAgentStorage,
   createBrowserCredentials,
   useRuntimeSession,
-} from "@bcr/react";
-import { createAgentHost } from "@bcr/agent";
+} from "@folio/react";
+import { createAgentHost } from "@folio/agent";
 import {
   createRoute,
   createRootRoute,
@@ -49,7 +49,7 @@ function NotesRuntime({ children }: { children: ReactNode }) {
   const { services, error } = useRuntimeSession(createRuntimeServices);
   if (error !== null) {
     return (
-      <div role="alert" className="bcr-bootstrap-error">
+      <div role="alert" className="folio-bootstrap-error">
         笔记库启动失败：{error}
       </div>
     );
@@ -93,7 +93,7 @@ function NotesRoot() {
       <NotesRuntime>
         <div className="notes-standalone-frame">
           <div className="notes-standalone-toolbar">
-            <span>BCR 笔记</span>
+            <span>Folio 笔记</span>
             <InstallControl app={pwaForApp("knowledge")!} />
           </div>
           <div className="notes-standalone-content">

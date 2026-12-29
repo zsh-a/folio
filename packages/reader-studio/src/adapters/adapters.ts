@@ -4,8 +4,8 @@ import type {
   ReaderFormat,
   ReaderOpenInput,
   ReaderSection,
-} from "@bcr/reader-core";
-import type { DocumentContentPackage, DocumentTranslationPackage } from "@bcr/document-core";
+} from "@folio/reader-core";
+import type { DocumentContentPackage, DocumentTranslationPackage } from "@folio/document-core";
 import { openCbz, openDocx, openEpub } from "./readerArchiveAdapters";
 import { formatForFile } from "./formats";
 import { makeBook } from "./readerAdapterShared";

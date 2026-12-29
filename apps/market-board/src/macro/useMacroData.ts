@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { OpfsStore } from "@bcr/storage-opfs";
-import { useRuntimeActivity } from "@bcr/react";
+import { OpfsStore } from "@folio/storage-opfs";
+import { useRuntimeActivity } from "@folio/react";
 import {
   bundledMacroSnapshot,
   fetchWorldBankSnapshot,
   mergeMacroSnapshots,
   parseMacroSnapshot,
   type MacroSnapshot,
-} from "@bcr/market-data/macro";
+} from "@folio/market-data/macro";
 
 const cache = new OpfsStore("markets");
 const path = "macro/annual.json";

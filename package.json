@@ -1,6 +1,6 @@
 {
-  "name": "bcr",
-  "version": "0.1.0",
+  "name": "folio",
+  "version": "1.0.0",
   "private": true,
   "workspaces": [
     "packages/*",
@@ -10,7 +10,7 @@
   "type": "module",
   "scripts": {
     "bridge": "bun apps/agent-bridge/src/cli.ts",
-    "build:wasm": "wasm-pack build crates/kernels --target web && bun run build:wasm:quant && bun run build:wasm:agent",
+    "build:wasm": "wasm-pack build crates/kernels --target web && bun run build:wasm:agent",
     "build:wasm:agent": "wasm-pack build crates/agent-runtime/crates/agent-wasm --target web --out-dir ../../../agent-wasm/pkg",
     "check": "vp check && bun run typecheck",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p apps/agent-bridge/tsconfig.json --noEmit",
@@ -33,7 +33,6 @@
     "dev": "cd apps/studio && vp dev",
     "studio": "cd apps/studio && vp dev",
     "media": "cd apps/media-studio && vp dev",
-    "quant": "cd apps/quant-lab && vp dev",
     "markets": "cd apps/market-board && vp dev",
     "data:macro:sync": "bun scripts/sync-macro-data.ts",
     "data:cycle:sync": "bun scripts/sync-cycle-data.ts",
@@ -52,28 +51,7 @@
     "bench:search": "node scripts/benchmark-search.mjs",
     "test:pwa:android": "node scripts/verify-android-pwa.mjs",
     "test:pwa:apps": "bun scripts/verify-pwa-apps.mjs",
-    "generate:pwa": "bun scripts/generate-pwa-entries.mjs && node scripts/generate-pwa-icons.mjs",
-    "build:wasm:quant": "wasm-pack build crates/quant --target web",
-    "test:rust:quant": "cargo test --manifest-path crates/quant/Cargo.toml",
-    "research:trend": "python3 scripts/trend/cli.py",
-    "research:trend:test": "python3 -m unittest discover -s scripts/trend -p 'test_*.py'",
-    "test:browser:quant:experiments": "node scripts/verify-quant-experiments.mjs",
-    "test:browser:quant:charts": "node scripts/verify-quant-chart-events.mjs",
-    "test:browser:quant:trend": "node scripts/verify-binance-trend.mjs",
-    "test:browser:quant:trend-review": "node scripts/verify-binance-trend-review.mjs",
-    "test:browser:quant:kdj": "node scripts/verify-binance-kdj.mjs",
-    "test:browser:quant:price-action": "node scripts/verify-binance-price-action.mjs",
-    "test:browser:quant:structured-pullback": "node scripts/verify-binance-structured-pullback.mjs",
-    "test:browser:quant:walk-forward": "node scripts/verify-quant-walk-forward.mjs",
-    "test:browser:jsg": "node scripts/verify-jsg.mjs",
-    "test:browser:jsg:grid": "node scripts/verify-jsg-grid.mjs",
-    "test:browser:jsg:evaluation": "node scripts/verify-jsg-evaluation.mjs",
-    "test:browser:jsg:features": "node scripts/verify-jsg-features.mjs",
-    "test:browser:jsg:research": "node scripts/verify-jsg-research.mjs",
-    "test:browser:jsg:layout": "node scripts/verify-jsg-layout.mjs",
-    "test:browser:jsg:storage": "node scripts/verify-jsg-storage.mjs",
-    "test:browser:jsg:fixture": "node scripts/verify-jsg-clickhouse-fixture.mjs",
-    "test:browser:jsg:clickhouse": "node scripts/verify-jsg-clickhouse.mjs"
+    "generate:pwa": "bun scripts/generate-pwa-entries.mjs && node scripts/generate-pwa-icons.mjs"
   },
   "dependencies": {
     "@sqlite.org/sqlite-wasm": "3.53.0-build1"
@@ -85,7 +63,7 @@
     "vitest": "^4.1.0",
     "wrangler": "4.128.0"
   },
-  "packageManager": "bun@1.3.14",
+  "packageManager": "bun@1.5.0",
   "catalog": {
     "effect": "^3.22.1",
     "react": "^19.2.0",

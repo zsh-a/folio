@@ -12,8 +12,8 @@ export function ReaderJumpBack() {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const remember = (event: Event) => setEntry((event as CustomEvent<ReaderHistoryEntry>).detail);
-    window.addEventListener("bcr-reader-remember-position", remember);
-    return () => window.removeEventListener("bcr-reader-remember-position", remember);
+    window.addEventListener("folio-reader-remember-position", remember);
+    return () => window.removeEventListener("folio-reader-remember-position", remember);
   }, []);
   useEffect(() => {
     if (!entry || query) return;

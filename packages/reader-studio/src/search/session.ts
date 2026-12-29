@@ -1,11 +1,11 @@
-import type { ArtifactRef, ArtifactStore, ComputeTask, TaskEvent } from "@bcr/core";
+import type { ArtifactRef, ArtifactStore, ComputeTask, TaskEvent } from "@folio/core";
 import {
   searchIndexedDocuments,
   type ReaderBook,
   type ReaderIndexDocument,
   type SearchHit,
-} from "@bcr/reader-core";
-import { workerExecutor, WorkerPool } from "@bcr/runtime-worker";
+} from "@folio/reader-core";
+import { workerExecutor, WorkerPool } from "@folio/runtime-worker";
 import { Effect, Stream } from "effect";
 
 interface ReaderIndexResult {

@@ -399,7 +399,7 @@ try {
   await second.goto(`${origin}/diagram-window-fixture`);
   await second.evaluate(async (id) => {
     const db = await new Promise((resolve, reject) => {
-      const request = indexedDB.open("bcr-diagrams", 1);
+      const request = indexedDB.open("folio-diagrams", 1);
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
     });

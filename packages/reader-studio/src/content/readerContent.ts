@@ -1,4 +1,4 @@
-import { textVersion } from "@bcr/core";
+import { textVersion } from "@folio/core";
 import {
   makeSearchSnippet,
   normalizeSearchQuery,
@@ -6,7 +6,7 @@ import {
   type ReaderBook,
   type ReaderSection,
   type SearchHit,
-} from "@bcr/reader-core";
+} from "@folio/reader-core";
 
 export interface SectionContent {
   readonly text: string;

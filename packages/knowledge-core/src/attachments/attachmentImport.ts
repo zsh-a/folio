@@ -1,4 +1,4 @@
-import { hashReadableStream } from "@bcr/core";
+import { hashReadableStream } from "@folio/core";
 export interface AttachmentImportResult {
   hash?: string;
   width?: number;

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { useModalViewport } from "@bcr/react";
+import { useModalViewport } from "@folio/react";
 
 /**
  * Native top-layer modality: inert background, focus containment and restoration.

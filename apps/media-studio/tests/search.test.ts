@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createSearchIndex } from "@bcr/core";
+import { createSearchIndex } from "@folio/core";
 import { mediaCitationTarget, mediaDocuments } from "../src/mediaSearchDocuments";
 
 describe("media evidence search", () => {
@@ -27,7 +27,7 @@ describe("media evidence search", () => {
 });
 
 it("revalidates saved subtitle citations after timeline changes, edits and duplicates", async () => {
-  const { createTextCitation, withTextCitation, findTextMatches } = await import("@bcr/core");
+  const { createTextCitation, withTextCitation, findTextMatches } = await import("@folio/core");
   const original = [
     { start: 1, end: 2, text: "前段" },
     { start: 4, end: 6, text: "关键字幕证据" },

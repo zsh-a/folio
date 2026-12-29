@@ -1,10 +1,11 @@
+import { localStore } from "@folio/browser-storage";
 import type { ReaderRuntime } from "../runtime/readerRuntimeCore";
 
 export const READER_STORAGE_KEY = "bcr.reader.state.v1";
 
-export const READER_LIBRARY_STORAGE_KEY = "bcr.reader.library.v1";
+export const READER_LIBRARY_STORAGE_KEY = "folio.reader.library.v1";
 
-export const READER_SESSION_STORAGE_KEY = "bcr.reader.session.v1";
+export const READER_SESSION_STORAGE_KEY = "folio.reader.session.v1";
 
 export const READER_META_KEY = "reader/state";
 
@@ -27,7 +28,7 @@ export async function writeReaderValue(
     check();
     try {
       if (typeof localStorage === "undefined") return;
-      localStorage.setItem(storageKey, raw);
+      localStore.setItem(storageKey, raw);
       localSaved = true;
     } catch {
       // Private browsing and large publications can exceed localStorage.
@@ -52,7 +53,7 @@ export async function writeReaderValue(
 function localStorageSnapshot(key: string): string | undefined {
   try {
     if (typeof localStorage === "undefined") return undefined;
-    return localStorage.getItem(key) ?? undefined;
+    return localStore.getItem(key) ?? undefined;
   } catch {
     return undefined;
   }

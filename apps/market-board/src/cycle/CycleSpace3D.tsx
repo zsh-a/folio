@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
-import { Button, IconButton } from "@bcr/react";
-import type { CycleSpacePoint } from "@bcr/market-data/cycle";
+import { Button, IconButton } from "@folio/react";
+import type { CycleSpacePoint } from "@folio/market-data/cycle";
 import { Box, RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
 import {
   AmbientLight,

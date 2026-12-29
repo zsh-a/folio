@@ -1,4 +1,4 @@
-import type { BinaryStore } from "@bcr/storage-opfs";
+import type { BinaryStore } from "@folio/storage-opfs";
 import { attachmentPath, isPreviewImage, type KnowledgeAttachment } from "./attachmentModel";
 
 export const TEXT_PREVIEW_PAGE_BYTES = 48 * 1024;

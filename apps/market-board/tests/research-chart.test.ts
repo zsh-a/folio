@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { EconomicPoint, EconomicTrack } from "@bcr/market-data/economy";
-import type { MacroEvent } from "@bcr/market-data/macro/events";
+import type { EconomicPoint, EconomicTrack } from "@folio/market-data/economy";
+import type { MacroEvent } from "@folio/market-data/macro/events";
 import { buildResearchChartOption, countryColor } from "../src/research/chart-options";
 import {
   chartDomain,

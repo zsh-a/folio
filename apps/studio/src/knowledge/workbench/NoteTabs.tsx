@@ -1,6 +1,6 @@
 import { ChevronDown, Pin, X } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
-import type { KnowledgeNote } from "@bcr/knowledge-core/model";
+import type { KnowledgeNote } from "@folio/knowledge-core/model";
 import { visibleNoteTabs } from "./noteTabsModel";
 import { MAX_TABS } from "./workbench";
 

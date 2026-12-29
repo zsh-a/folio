@@ -1,5 +1,5 @@
 /* Reproducible main-thread search benchmark against the actual Vite-served implementation.
- * Start bun run studio first. Optional: BCR_BENCH_SIZES=100,1000,5000 BASE_URL=... */
+ * Start bun run studio first. Optional: FOLIO_BENCH_SIZES=100,1000,5000 BASE_URL=... */
 import assert from "node:assert/strict";
 import { cpus, totalmem } from "node:os";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -7,8 +7,8 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 
 const origin = new URL(process.env.BASE_URL ?? "http://localhost:5199").origin;
-const researchCorpus = process.env.BCR_BENCH_CORPUS === "research";
-const sizes = (process.env.BCR_BENCH_SIZES ?? "100,1000,5000").split(",").map(Number);
+const researchCorpus = process.env.FOLIO_BENCH_CORPUS === "research";
+const sizes = (process.env.FOLIO_BENCH_SIZES ?? "100,1000,5000").split(",").map(Number);
 assert.ok(
   sizes.length > 0 && sizes.every((size) => Number.isInteger(size) && size > 0 && size <= 50000),
 );

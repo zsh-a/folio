@@ -22,7 +22,7 @@ import {
   shiftMonth,
   type CycleSnapshot,
   type CycleSpacePoint,
-} from "@bcr/market-data/cycle";
+} from "@folio/market-data/cycle";
 import {
   baseChartOption,
   createChartTooltip,

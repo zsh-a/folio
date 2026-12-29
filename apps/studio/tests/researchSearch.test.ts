@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { createSearchIndex } from "@bcr/core";
-import { ResearchStore, type ResearchLibrary } from "@bcr/research-core";
+import { createSearchIndex } from "@folio/core";
+import { ResearchStore, type ResearchLibrary } from "@folio/research-core";
 import {
   publishResearch,
   researchDocuments,
   researchSource,
   researchTarget,
-} from "@bcr/research-core/search";
-import { moveExcerpt, renameCollection, deleteCollection } from "@bcr/research-core/management";
+} from "@folio/research-core/search";
+import { moveExcerpt, renameCollection, deleteCollection } from "@folio/research-core/management";
 const library: ResearchLibrary = {
   version: 1,
   collections: [

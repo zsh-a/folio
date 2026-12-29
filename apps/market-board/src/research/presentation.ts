@@ -3,8 +3,8 @@ import {
   formatEconomicValue,
   type EconomicPoint,
   type EconomicTrack,
-} from "@bcr/market-data/economy";
-import type { MacroEvent } from "@bcr/market-data/macro/events";
+} from "@folio/market-data/economy";
+import type { MacroEvent } from "@folio/market-data/macro/events";
 
 export const FREQUENCY_NAMES = { A: "年度", Q: "季度", M: "月度", W: "周度", D: "日度" };
 export const ADJUSTMENT_NAMES = { SA: "季调", NSA: "未季调", notApplicable: "未单列季调标记" };

@@ -3,7 +3,7 @@ import {
   getMacroSeries,
   latestMacroObservation,
   type MacroSnapshot,
-} from "@bcr/market-data/macro";
+} from "@folio/market-data/macro";
 import { SERIES_TOKENS, type MacroViewState } from "./state";
 
 export function ChartLegend({

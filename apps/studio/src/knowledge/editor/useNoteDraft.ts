@@ -1,13 +1,14 @@
+import { localStore } from "@folio/browser-storage";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import type { KnowledgeNote } from "@bcr/knowledge-core/model";
-import type { KnowledgeStore } from "@bcr/knowledge-core/store";
+import type { KnowledgeNote } from "@folio/knowledge-core/model";
+import type { KnowledgeStore } from "@folio/knowledge-core/store";
 import { NoteDraft, type DraftStorage } from "./draft";
 
 // Access to the browser storage property itself may throw in restricted contexts.
 const browserDraftStorage: DraftStorage = {
-  getItem: (key) => localStorage.getItem(key),
-  setItem: (key, value) => localStorage.setItem(key, value),
-  removeItem: (key) => localStorage.removeItem(key),
+  getItem: (key) => localStore.getItem(key),
+  setItem: (key, value) => localStore.setItem(key, value),
+  removeItem: (key) => localStore.removeItem(key),
 };
 
 /** Browser lifecycle only; the controller owns all draft/persistence decisions. */

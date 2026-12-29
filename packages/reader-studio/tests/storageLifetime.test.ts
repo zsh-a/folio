@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MemoryStore } from "@bcr/storage-opfs";
+import { MemoryStore } from "@folio/storage-opfs";
 import { readerStorageLifetime } from "../src/runtime/readerStorage";
 
 describe("Reader storage lifetime", () => {

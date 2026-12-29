@@ -4,7 +4,7 @@ import {
   cycleDisplayObservations,
   getCycleSeries,
   type CycleSnapshot,
-} from "@bcr/market-data/cycle";
+} from "@folio/market-data/cycle";
 import { parseCycleState, cycleViewUrl, cycleWindowPeriods } from "../src/cycle/state";
 import { cycleCsv } from "../src/cycle/CycleData";
 import { manifest } from "../src/app-manifest";

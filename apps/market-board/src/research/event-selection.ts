@@ -1,4 +1,4 @@
-import type { MacroEvent } from "@bcr/market-data/macro/events";
+import type { MacroEvent } from "@folio/market-data/macro/events";
 import { eventBounds } from "./presentation";
 
 export type EventRailScope = "window" | "recent" | "all";

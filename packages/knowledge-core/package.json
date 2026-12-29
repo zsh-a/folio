@@ -1,5 +1,5 @@
 {
-  "name": "@bcr/knowledge-core",
+  "name": "@folio/knowledge-core",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -29,9 +29,9 @@
     "./store": "./src/session/store.ts"
   },
   "dependencies": {
-    "@bcr/core": "workspace:*",
-    "@bcr/research-core": "workspace:*",
-    "@bcr/storage-opfs": "workspace:*",
+    "@folio/core": "workspace:*",
+    "@folio/research-core": "workspace:*",
+    "@folio/storage-opfs": "workspace:*",
     "diff": "^9.0.0",
     "micromark-util-decode-string": "2.0.1",
     "remark-gfm": "^4.0.1",

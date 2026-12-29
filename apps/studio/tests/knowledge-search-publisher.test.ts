@@ -1,12 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
-import { createSearchIndex } from "@bcr/core";
-import { createAgentHost } from "@bcr/agent";
-import { createBrowserRuntime } from "@bcr/runtime-browser";
-import { MemoryStore } from "@bcr/storage-opfs";
+import { createSearchIndex } from "@folio/core";
+import { createAgentHost } from "@folio/agent";
+import { createBrowserRuntime } from "@folio/runtime-browser";
+import { MemoryStore } from "@folio/storage-opfs";
 import { knowledgePlugin } from "../src/knowledge/plugin";
 import { workspaceServices } from "../src/workspace";
-import { createKnowledgePublisher } from "@bcr/knowledge-core/search";
-import { newNote, type KnowledgeContent } from "@bcr/knowledge-core/model";
+import { createKnowledgePublisher } from "@folio/knowledge-core/search";
+import { newNote, type KnowledgeContent } from "@folio/knowledge-core/model";
 
 const a = { ...newNote("Alpha"), id: "a", body: "alpha text", updatedAt: 1 };
 const b = { ...newNote("Beta"), id: "b", body: "beta text", updatedAt: 1 };

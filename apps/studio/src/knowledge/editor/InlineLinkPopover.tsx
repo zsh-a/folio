@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { Button } from "@bcr/react";
+import { Button } from "@folio/react";
 import { ExternalLink, Link, Unlink } from "lucide-react";
 import { editorUnlink, safeEditorLink, targetValid, type EditorTarget } from "./editorContext";
 import { runEditorEdit } from "./editorCommands";

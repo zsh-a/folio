@@ -1,4 +1,8 @@
-import { READER_FORMAT_CATALOG, readerAcceptAttribute, type ReaderFormat } from "@bcr/reader-core";
+import {
+  READER_FORMAT_CATALOG,
+  readerAcceptAttribute,
+  type ReaderFormat,
+} from "@folio/reader-core";
 
 export function formatForFile(file: Pick<File, "name" | "type">): ReaderFormat {
   const extension = file.name.split(".").pop()?.toLocaleLowerCase() ?? "";

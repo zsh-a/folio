@@ -1,10 +1,10 @@
-import type { KnowledgeNote } from "@bcr/knowledge-core/model";
+import type { KnowledgeNote } from "@folio/knowledge-core/model";
 import {
   createNoteResolver,
   firstMention,
   type MarkdownFacts,
   type NoteLink,
-} from "@bcr/knowledge-core/markdownAnalysis";
+} from "@folio/knowledge-core/markdownAnalysis";
 import { plainPreview } from "../discovery/preview";
 
 export type IndexedBody = Pick<MarkdownFacts, "analysis" | "mentionRanges"> & { body: string };

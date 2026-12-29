@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { MarketSectorPulse as Sector } from "@bcr/market-data";
+import type { MarketSectorPulse as Sector } from "@folio/market-data";
 import { compact, signed, tone } from "../data/marketFormat";
 export function Flow({ sectors, onSelect }: { sectors: Sector[]; onSelect: (s: Sector) => void }) {
   const [focus, setFocus] = useState("");

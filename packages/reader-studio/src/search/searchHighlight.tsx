@@ -1,5 +1,5 @@
 import { textRangeProjection } from "../content/textRange";
-import { normalizeSearchQuery } from "@bcr/reader-core";
+import { normalizeSearchQuery } from "@folio/reader-core";
 import type { ReactNode } from "react";
 
 interface TextMatchRange {

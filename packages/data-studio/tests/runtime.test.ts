@@ -1,8 +1,8 @@
 import { Context, Effect, Layer } from "effect";
 import { describe, expect, it } from "vitest";
-import { createDataTablePackage } from "@bcr/data-core";
-import type { RuntimeServices } from "@bcr/react";
-import { artifactStore, ArtifactStoreTag, type ArtifactRef } from "@bcr/core";
+import { createDataTablePackage } from "@folio/data-core";
+import type { RuntimeServices } from "@folio/react";
+import { artifactStore, ArtifactStoreTag, type ArtifactRef } from "@folio/core";
 import { MemoryStore } from "../../../packages/storage-opfs/src/memory";
 import {
   activateDataAsset,

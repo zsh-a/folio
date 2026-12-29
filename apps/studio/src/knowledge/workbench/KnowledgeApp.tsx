@@ -1,5 +1,5 @@
 import { importSharedNote } from "../notes/actions";
-import { Button, Dialog, IconButton, SharedContentInbox } from "@bcr/react";
+import { Button, Dialog, IconButton, SharedContentInbox } from "@folio/react";
 import { Plus, X } from "lucide-react";
 import { type CSSProperties } from "react";
 import { KNOWLEDGE_PATH } from "../../shell/host-manifests";
@@ -19,7 +19,7 @@ import { KnowledgeBootError, KnowledgeBootShell } from "./KnowledgeBoot";
 import { NoteSwitcher } from "../discovery/NoteSwitcher";
 import { KnowledgeDialog } from "./KnowledgeDialog";
 import { TreeMenu } from "./TreeMenu";
-import { notePath, pathKey } from "@bcr/knowledge-core/paths";
+import { notePath, pathKey } from "@folio/knowledge-core/paths";
 import { NoteMove } from "./NoteMove";
 import "./paths.css";
 import "./resource-layout.css";

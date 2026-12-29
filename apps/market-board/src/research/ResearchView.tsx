@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
 import { Bookmark, History, X } from "lucide-react";
-import { Button, useLocationSearch, useNavigation, useRuntimeActivity } from "@bcr/react";
+import { Button, useLocationSearch, useNavigation, useRuntimeActivity } from "@folio/react";
 import {
   bundledEconomicRepository,
   economicCsv,
   queryEconomicTracks,
   type EconomicTrack,
-} from "@bcr/market-data/economy";
-import { MACRO_EVENTS, type MacroEvent } from "@bcr/market-data/macro/events";
+} from "@folio/market-data/economy";
+import { MACRO_EVENTS, type MacroEvent } from "@folio/market-data/macro/events";
 import { parseResearchState, researchCutoff, researchStateUrl, type ResearchState } from "./state";
 import { researchMetrics } from "./presets";
 import { countryColorSlot, downloadResearchCsv, eventWindow } from "./presentation";

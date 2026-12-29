@@ -1,4 +1,4 @@
-import { Button, IconButton } from "@bcr/react";
+import { Button, IconButton } from "@folio/react";
 import { useId, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { ImagePlus, X } from "lucide-react";
 import { backgroundStore } from "./backgroundBrowser";

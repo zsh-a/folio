@@ -1,7 +1,7 @@
-import type { AgentToolPart } from "@bcr/agent";
-import type { ResultRenderer } from "@bcr/agent-ui";
-import { useNavigation } from "@bcr/react";
-import { validId } from "@bcr/diagram-core/model";
+import type { AgentToolPart } from "@folio/agent";
+import type { ResultRenderer } from "@folio/agent-ui";
+import { useNavigation } from "@folio/react";
+import { validId } from "@folio/diagram-core/model";
 
 type Result = { id: string; title: string; status?: string; format?: string; content?: string };
 const accepts = (value: unknown): value is Result =>
@@ -17,9 +17,9 @@ function DiagramResult({ part }: { part: AgentToolPart }) {
   if (!accepts(output)) return null;
   const route = `/diagram?diagram=${encodeURIComponent(output.id)}`;
   return (
-    <div className="bcr-chat-evidence">
+    <div className="folio-chat-evidence">
       {output.status === "saved" && !part.result?.is_error && (
-        <p className="bcr-chat-receipt">已保存到本机</p>
+        <p className="folio-chat-receipt">已保存到本机</p>
       )}
       <a
         href={route}

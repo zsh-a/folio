@@ -1,9 +1,9 @@
 import { lazy, Suspense, useMemo, useState } from "react";
 import { Network } from "lucide-react";
-import { Button, Dialog } from "@bcr/react";
-import type { KnowledgeStore } from "@bcr/knowledge-core/store";
-import type { KnowledgeNote } from "@bcr/knowledge-core/model";
-import type { NoteLink } from "@bcr/knowledge-core/markdownAnalysis";
+import { Button, Dialog } from "@folio/react";
+import type { KnowledgeStore } from "@folio/knowledge-core/store";
+import type { KnowledgeNote } from "@folio/knowledge-core/model";
+import type { NoteLink } from "@folio/knowledge-core/markdownAnalysis";
 import { Highlight, excerpt } from "../discovery/preview";
 import { discover, type Relations } from "./index";
 import "./styles.css";

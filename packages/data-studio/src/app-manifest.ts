@@ -1,6 +1,6 @@
 import { definition } from "./app-definition";
 import { Table2 } from "lucide-react";
-import type { AppManifest } from "@bcr/shell-contract";
+import type { AppManifest } from "@folio/shell-contract";
 
 /** Data Studio — local tabular exploration over CSV / JSON / NDJSON. */
 /** Operations this app contributes to the host compute worker. */

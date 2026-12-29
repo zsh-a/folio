@@ -1,6 +1,6 @@
-import type { ArtifactRef, CacheStore, ComputeTask, TaskJournal } from "@bcr/core";
-import { CacheStoreTag, TaskJournalTag } from "@bcr/core";
-import { MemoryStore } from "@bcr/storage-opfs";
+import type { ArtifactRef, CacheStore, ComputeTask, TaskJournal } from "@folio/core";
+import { CacheStoreTag, TaskJournalTag } from "@folio/core";
+import { MemoryStore } from "@folio/storage-opfs";
 import initSqlite from "@sqlite.org/sqlite-wasm";
 import { Effect } from "effect";
 import { beforeEach, describe, expect, it } from "vitest";

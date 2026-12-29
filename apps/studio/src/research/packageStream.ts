@@ -1,5 +1,5 @@
 import { BlobReader, TextReader, ZipWriter } from "@zip.js/zip.js";
-import { createContentHasher, hashReadableStream } from "@bcr/core";
+import { createContentHasher, hashReadableStream } from "@folio/core";
 import { PACKAGE_LIMIT, type ResearchPackagePlan } from "./package";
 
 /** Owns the destination: close only after a complete archive; abort on any failure. */
@@ -26,7 +26,7 @@ export async function writeResearchPackage(
     task.signal.throwIfAborted();
     const volume = plan.volumes[volumeIndex];
     if (!volume) throw new Error("分卷编号无效");
-    const { writeReaderTransfer } = await import("@bcr/reader-studio/research-transfer");
+    const { writeReaderTransfer } = await import("@folio/reader-studio/research-transfer");
     const catalog = new Blob([JSON.stringify(plan.catalog)]);
     const research = new Blob([JSON.stringify(plan.backup)]);
     const options = { level: 0, signal: task.signal };
@@ -80,7 +80,7 @@ export async function writeResearchPackage(
       "manifest.json",
       new TextReader(
         JSON.stringify({
-          format: "bcr-research-package",
+          format: "folio-research-package",
           version: 2,
           volume: { set: plan.set, index: volumeIndex + 1 },
           entries,

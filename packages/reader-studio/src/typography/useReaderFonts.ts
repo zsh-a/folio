@@ -47,7 +47,7 @@ export function useReaderFonts(settings: ReaderSettings, enabled = true) {
         await document.fonts.ready;
         if (!disposed) {
           setStatus("ready");
-          window.dispatchEvent(new Event("bcr-reader-fonts-ready"));
+          window.dispatchEvent(new Event("folio-reader-fonts-ready"));
         }
       })
       .catch(() => {

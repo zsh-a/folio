@@ -35,7 +35,7 @@ export interface ResourceManager {
   readonly snapshot: Effect.Effect<ResourceSnapshot>;
 }
 
-export class ResourceManagerTag extends Context.Tag("bcr/ResourceManager")<
+export class ResourceManagerTag extends Context.Tag("folio/ResourceManager")<
   ResourceManagerTag,
   ResourceManager
 >() {}

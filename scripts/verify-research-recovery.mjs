@@ -150,7 +150,7 @@ try {
     const stagedCount = await page.evaluate(async () => {
       const root = await (
         await navigator.storage.getDirectory()
-      ).getDirectoryHandle("bcr-research-imports-v1");
+      ).getDirectoryHandle("folio-research-imports-v1");
       let count = 0;
       for await (const _entry of root) count++;
       return count;
@@ -322,7 +322,7 @@ try {
     await page.waitForFunction(async () => {
       const root = await (
         await navigator.storage.getDirectory()
-      ).getDirectoryHandle("bcr-research-imports-v1");
+      ).getDirectoryHandle("folio-research-imports-v1");
       for await (const _entry of root) return false;
       return true;
     });

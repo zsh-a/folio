@@ -1,4 +1,4 @@
-import type { ArtifactRef } from "@bcr/core";
+import type { ArtifactRef } from "@folio/core";
 
 /**
  * Studio 应用状态（§12 状态分层：不建巨型 store，

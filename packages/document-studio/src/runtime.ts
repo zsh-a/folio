@@ -1,4 +1,4 @@
-import { contentHash, type ArtifactRef, type ComputeTask, type TaskHandle } from "@bcr/core";
+import { contentHash, type ArtifactRef, type ComputeTask, type TaskHandle } from "@folio/core";
 import {
   documentExportFileName,
   documentOcrSettings,
@@ -15,8 +15,8 @@ import {
   type DocumentOcrSettings,
   type DocumentStageId,
   type DocumentTranslationPackage,
-} from "@bcr/document-core";
-import type { RuntimeServices } from "@bcr/react";
+} from "@folio/document-core";
+import type { RuntimeServices } from "@folio/react";
 import { Effect, Stream } from "effect";
 import { documents } from "./store";
 

@@ -69,7 +69,7 @@ try {
   async function run(name, buffer, query) {
     return page.evaluate(
       async ({ name, bytes, query, storeModule, modulePrefix }) => {
-        const urls = await window.__bcrTestModuleUrls();
+        const urls = await window.__folioTestModuleUrls();
         const base = urls.filter((url) => new URL(url).pathname.endsWith(storeModule)).at(-1);
         const sourceRoot = new URL(base).pathname.slice(0, -storeModule.length) + modulePrefix;
         const load = (file) =>

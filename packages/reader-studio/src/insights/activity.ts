@@ -1,9 +1,10 @@
-const key = "bcr.reader.activity";
+import { localStore } from "@folio/browser-storage";
+const key = "folio.reader.activity";
 const date = new Intl.DateTimeFormat("sv-SE");
 
 function readDays(): Record<string, number> {
   try {
-    const days = JSON.parse(localStorage.getItem(key) ?? "{}");
+    const days = JSON.parse(localStore.getItem(key) ?? "{}");
     return Object.fromEntries(
       Object.entries(days).filter(([, v]) => Number.isSafeInteger(v) && Number(v) > 0),
     ) as Record<string, number>;
@@ -24,7 +25,7 @@ export function recordReadingMinute(minute: number) {
   const min = date.format(cutoff);
   for (const d of Object.keys(days)) if (d < min) delete days[d];
   try {
-    localStorage.setItem(key, JSON.stringify(days));
+    localStore.setItem(key, JSON.stringify(days));
   } catch {
     /* Optional local statistics. */
   }

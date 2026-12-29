@@ -1,16 +1,17 @@
+import { localStore } from "@folio/browser-storage";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { Button, Dialog, useAgentHost, useUpdateParticipant } from "@bcr/react";
-import { BrowserBridge } from "@bcr/agent/bridge";
+import { Button, Dialog, useAgentHost, useUpdateParticipant } from "@folio/react";
+import { BrowserBridge } from "@folio/agent/bridge";
 import { Cable, Check, Circle } from "lucide-react";
 import "./external-agent.css";
 
 function workspaceIdentity() {
-  const key = "bcr/bridge-workspace/v1";
+  const key = "folio/bridge-workspace/v1";
   try {
-    let id = localStorage.getItem(key);
+    let id = localStore.getItem(key);
     if (!id || !/^[a-zA-Z0-9_-]{1,100}$/u.test(id)) {
       id = crypto.randomUUID();
-      localStorage.setItem(key, id);
+      localStore.setItem(key, id);
     }
     return id;
   } catch {
@@ -18,8 +19,8 @@ function workspaceIdentity() {
   }
 }
 
-/** Stays mounted with the workspace; closing the settings panel keeps its connection alive. */
-export function ExternalAgentBridge({
+/** Stays mounted after first use; closing the settings panel keeps its connection alive. */
+export default function ExternalAgentBridge({
   open,
   onClose,
   onConnected,
@@ -33,7 +34,7 @@ export function ExternalAgentBridge({
     () =>
       new BrowserBridge({
         workspace: workspaceIdentity(),
-        label: `BCR · ${location.origin}`,
+        label: `Folio · ${location.origin}`,
         capabilities: host.agentCapabilities,
         subscribe: host.subscribeAgentCapabilities,
       }),
@@ -80,7 +81,7 @@ export function ExternalAgentBridge({
       <div className="external-agent-intro">
         <Cable size={28} aria-hidden="true" />
         <div>
-          <p className="external-agent-kicker">BCR × MCP</p>
+          <p className="external-agent-kicker">Folio × MCP</p>
           <h3>让助手进入你的工作区</h3>
           <p>连接外部 Agent，检索资料、读取来源并维护知识笔记。</p>
         </div>
@@ -180,7 +181,7 @@ export function ExternalAgentBridge({
         <summary>首次连接</summary>
         <ol>
           <li>
-            在 BCR 项目目录运行 <code>bun run bridge</code>。
+            在 Folio 项目目录运行 <code>bun run bridge</code>。
           </li>
           <li>
             运行 <code>bun run bridge token browser</code>，将浏览器配对密钥填入上方。

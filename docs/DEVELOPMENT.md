@@ -17,8 +17,8 @@ Vite+ 随仓库安装，不需要全局安装 `vp`。下文用 `bunx vp` 调用�
 ## 首次启动
 
 ```sh
-git clone --recurse-submodules https://github.com/zsh-a/bcr.git
-cd bcr
+git clone --recurse-submodules https://github.com/zsh-a/folio.git
+cd folio
 bun install
 rustup target add wasm32-unknown-unknown
 (cd crates/agent-runtime && rustup target add wasm32-unknown-unknown)
@@ -26,7 +26,7 @@ bun run build:wasm
 bun run dev
 ```
 
-已有 checkout 缺少 Agent 源码时，先执行 `git submodule update --init --recursive`。`build:wasm` 依次构建 kernels、Quant 和 Agent；生成目录不入库。
+已有 checkout 缺少 Agent 源码时，先执行 `git submodule update --init --recursive`。`build:wasm` 依次构建 kernels 和 Agent；生成目录不入库。
 
 Studio 地址为 **http://localhost:5199**。`bun run dev`与`bun run studio` 指向同一入口；Reader、Documents、Data 由 Studio 加载，没有各自的开发服务器。
 
@@ -34,17 +34,17 @@ Studio 地址为 **http://localhost:5199**。`bun run dev`与`bun run studio` �
 
 ## 常用命令
 
-| 命令                                                       | 用途                              |
-| ---------------------------------------------------------- | --------------------------------- |
-| `bun run dev`                                              | 完整工作区                        |
-| `bun run media` / `quant` / `markets` / `manga` / `docgen` | 对应应用的独立开发入口            |
-| `bun run demo`                                             | 最小 Runtime 示例                 |
-| `bun run build:wasm`                                       | 重建全部 WASM                     |
-| `bun run build:wasm:quant` / `build:wasm:agent`            | 只重建对应内核                    |
-| `bun run check`                                            | 格式、Lint、TypeScript 与依赖边界 |
-| `bun run typecheck`                                        | 仅 TypeScript                     |
-| `bun run test`                                             | TypeScript 单元测试               |
-| `bun run build:cloudflare`                                 | WASM 与 Studio 生产构建           |
+| 命令                                             | 用途                              |
+| ------------------------------------------------ | --------------------------------- |
+| `bun run dev`                                    | 完整工作区                        |
+| `bun run media` / `markets` / `manga` / `docgen` | 对应应用的独立开发入口            |
+| `bun run demo`                                   | 最小 Runtime 示例                 |
+| `bun run build:wasm`                             | 重建全部 WASM                     |
+| `bun run build:wasm:agent`                       | 只重建对应内核                    |
+| `bun run check`                                  | 格式、Lint、TypeScript 与依赖边界 |
+| `bun run typecheck`                              | 仅 TypeScript                     |
+| `bun run test`                                   | TypeScript 单元测试               |
+| `bun run build:cloudflare`                       | WASM 与 Studio 生产构建           |
 
 浏览器 Bridge 使用 `bun run bridge`，连接说明见 [Bridge](AGENT-BRIDGE.md)。
 
@@ -62,9 +62,9 @@ bun run test:browser --group=reader
 bun run test:browser:full
 ```
 
-套件按 `workspace`、`quant`、`reader` 分组，流程清单与分组规则在 [browser-suites.mjs](../scripts/lib/browser-suites.mjs)。使用 `bun run test:browser --list` 查看选中的检查。
+套件按 `workspace`、`collections`、`reader` 分组，流程清单与分组规则在 [browser-suites.mjs](../scripts/lib/browser-suites.mjs)。使用 `bun run test:browser --list` 查看选中的检查。
 
-自动套件需要空闲端口，不复用已经运行的开发服务器。默认 Studio 端口从 5199 起，Media 为 5180；可用 `BCR_VERIFY_STUDIO_PORT` 和 `BCR_VERIFY_MEDIA_PORT` 改为另一组空闲端口。
+自动套件需要空闲端口，不复用已经运行的开发服务器。默认 Studio 端口从 5199 起，Media 为 5180；可用 `FOLIO_VERIFY_STUDIO_PORT` 和 `FOLIO_VERIFY_MEDIA_PORT` 改为另一组空闲端口。
 
 已有开发服务器时，直接运行对应检查：
 
@@ -76,12 +76,10 @@ BASE_URL=http://127.0.0.1:5199 node scripts/verify-mobile-knowledge-reader.mjs
 
 截图、日志和耗时记录位于 `scripts/shots/`。浏览器模拟可覆盖布局和交互，不能替代真实手机的键盘、安全区和性能验证。
 
-Rust 与研究检查独立运行：
+Rust 内核测试独立运行：
 
 ```sh
 cargo test --manifest-path crates/kernels/Cargo.toml
-bun run test:rust:quant
-bun run research:trend:test
 ```
 
 PWA 检查使用生产产物，并自行启动静态服务器：

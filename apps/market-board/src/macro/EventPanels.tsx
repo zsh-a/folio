@@ -1,13 +1,13 @@
 import { ArrowRight, ArrowUpRight, CalendarDays, Focus, History } from "lucide-react";
-import { Button } from "@bcr/react";
-import { formatMacroValue, getMacroSeries, type MacroSnapshot } from "@bcr/market-data/macro";
+import { Button } from "@folio/react";
+import { formatMacroValue, getMacroSeries, type MacroSnapshot } from "@folio/market-data/macro";
 import {
   MACRO_EVENT_CATEGORIES,
   MACRO_EVENT_CATALOG_UPDATED_AT,
   MACRO_EVENT_LATEST_DATE,
   type MacroEvent,
   type MacroEventCategory,
-} from "@bcr/market-data/macro/events";
+} from "@folio/market-data/macro/events";
 import { eventDateLabel, SERIES_TOKENS } from "./state";
 
 export function EventPanels({

@@ -8,7 +8,7 @@ import { trackModuleRequests } from "./lib/modules.mjs";
 
 const origin = new URL(process.env.BASE_URL ?? "http://127.0.0.1:5199").origin;
 const browser = await chromium.launch();
-const directory = await mkdtemp(join(tmpdir(), "bcr-reader-record-restore-"));
+const directory = await mkdtemp(join(tmpdir(), "folio-reader-record-restore-"));
 const errors = [];
 const file = {
   name: "restore-records.txt",
@@ -26,7 +26,7 @@ const file = {
 };
 async function attachStore(page) {
   await page.evaluate(async () => {
-    const urls = await window.__bcrTestModuleUrls();
+    const urls = await window.__folioTestModuleUrls();
     window.restoreAudit = await import(
       urls.find((url) =>
         new URL(url).pathname.endsWith("/packages/reader-studio/src/state/store.ts"),

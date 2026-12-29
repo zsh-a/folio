@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { CalendarDays, X } from "lucide-react";
-import { Button } from "@bcr/react";
-import { MACRO_EVENT_CATALOG_UPDATED_AT, type MacroEvent } from "@bcr/market-data/macro/events";
+import { Button } from "@folio/react";
+import { MACRO_EVENT_CATALOG_UPDATED_AT, type MacroEvent } from "@folio/market-data/macro/events";
 import { eventBounds } from "./presentation";
 import { selectRailEvents, type EventRailScope } from "./event-selection";
 

@@ -4,11 +4,11 @@ import {
   unregisterReaderPdfDocument,
 } from "../adapters/readerPdfAdapter";
 import { useSectionContent } from "../content/useSectionContent";
-import { Skeleton } from "@bcr/react";
+import { Skeleton } from "@folio/react";
 import { CircleAlert, ChevronLeft, ChevronRight, Minus, Plus } from "lucide-react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { searchTextRanges, type ReaderBook, type ReaderSection } from "@bcr/reader-core";
+import { searchTextRanges, type ReaderBook, type ReaderSection } from "@folio/reader-core";
 import { clamp, readerErrorMessage } from "./readerPresentation";
 import { getReaderState, reader } from "../state/store";
 import { useReader } from "../state/useReader";
@@ -32,7 +32,7 @@ export function PdfReaderView(props: {
   const mode = preferences?.pdfZoomMode ?? (preferences?.pdfZoom ? "custom" : "width");
   const color = preferences?.pdfColor ?? (theme === "night" ? "night" : "original");
   const setZoom = (value: number | "width" | "page") => {
-    window.dispatchEvent(new Event("bcr-reader-capture-progress"));
+    window.dispatchEvent(new Event("folio-reader-capture-progress"));
     const locator = getReaderState().progressByBook[props.book.id]?.locator;
     const books = getReaderState().settings.books ?? {};
     reader.setSettings({
@@ -83,7 +83,7 @@ export function PdfReaderView(props: {
   const changeZoom = (next: number) => setZoom(next);
   usePdfGestures(rootRef, props.book, zoom, changeZoom);
   useLayoutEffect(() => {
-    rootRef.current?.dispatchEvent(new Event("bcr-reader-content-ready", { bubbles: true }));
+    rootRef.current?.dispatchEvent(new Event("folio-reader-content-ready", { bubbles: true }));
   }, [zoom]);
   const [pdfDocument, setPdfDocument] = useState<PDFDocumentProxy | null>(null);
   const [loading, setLoading] = useState(true);

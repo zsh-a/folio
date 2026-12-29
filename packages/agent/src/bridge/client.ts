@@ -152,7 +152,7 @@ export class BrowserBridge {
       if (!/^[a-f0-9-]{36}$/u.test(id)) throw new Error("文件传输身份无效");
       const headers = new Headers(init.headers);
       headers.set("Authorization", `Bearer ${token}`);
-      headers.set("X-BCR-Connection", connection);
+      headers.set("X-Folio-Connection", connection);
       const response = await fetch(new URL(`/transfers/${id}`, base), {
         ...init,
         signal,

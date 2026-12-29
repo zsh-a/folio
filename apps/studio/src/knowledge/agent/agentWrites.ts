@@ -1,5 +1,5 @@
-import { textVersion } from "@bcr/core";
-import type { AgentTool } from "@bcr/agent";
+import { textVersion } from "@folio/core";
+import type { AgentTool } from "@folio/agent";
 import {
   decodeNote,
   newNote,
@@ -7,10 +7,10 @@ import {
   same,
   validId,
   type KnowledgeNote,
-} from "@bcr/knowledge-core/model";
-import { noteRevision } from "@bcr/knowledge-core/noteRevision";
-import { noteEvidence } from "@bcr/knowledge-core/retrieval";
-import type { KnowledgeStore } from "@bcr/knowledge-core/store";
+} from "@folio/knowledge-core/model";
+import { noteRevision } from "@folio/knowledge-core/noteRevision";
+import { noteEvidence } from "@folio/knowledge-core/retrieval";
+import type { KnowledgeStore } from "@folio/knowledge-core/store";
 
 const fields = {
   title: { type: "string", minLength: 1, maxLength: 500 },

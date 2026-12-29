@@ -26,7 +26,7 @@ export function AppUpdateInfo() {
   const update = useAppUpdateState();
   if (update.phase === "unavailable") return null;
   return (
-    <div className="bcr-update-info" aria-label="应用版本">
+    <div className="folio-update-info" aria-label="应用版本">
       {update.buildId && (
         <p>
           当前版本 <span>{update.buildId}</span>

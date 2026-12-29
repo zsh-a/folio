@@ -1,4 +1,4 @@
-import { sectionReadingWeight, type ReaderBook, type ReaderSection } from "@bcr/reader-core";
+import { sectionReadingWeight, type ReaderBook, type ReaderSection } from "@folio/reader-core";
 import type { ReaderRuntime } from "../runtime/readerRuntimeCore";
 import { attachReaderContent, hasDeferredContent } from "./readerContent";
 

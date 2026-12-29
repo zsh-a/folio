@@ -1,6 +1,6 @@
 import { definition } from "./app-definition";
 import { AudioWaveform } from "lucide-react";
-import type { AppManifest } from "@bcr/shell-contract";
+import type { AppManifest } from "@folio/shell-contract";
 
 export const manifest = {
   ...definition,

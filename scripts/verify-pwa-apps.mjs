@@ -62,7 +62,6 @@ const selectors = {
   knowledge: ".knowledge-app",
   markets: ".market-atlas",
   media: ".media-studio",
-  quant: ".quant-lab",
   manga: ".manga-studio",
   documents: ".document-workspace",
   data: ".data-studio",
@@ -115,22 +114,24 @@ try {
     );
     // The initial install must not incorrectly announce an update from another worker.
     assert.equal(await page.getByRole("button", { name: "立即更新", exact: true }).count(), 0);
+    if (app.key === "media") {
+      const cached = await page.evaluate(async () => {
+        const key = (await caches.keys()).find((name) => name.startsWith("folio-pwa-media-shell-"));
+        return (
+          key &&
+          (await (await caches.open(key)).keys()).some((req) =>
+            /\/folio_kernels_bg-.*\.wasm$/u.test(req.url),
+          )
+        );
+      });
+      assert(cached, "Media must precache the compute kernel before first offline use");
+    }
     await page.close();
     await context.setOffline(true);
     page = await context.newPage();
     monitor(page);
     await page.goto(`${origin}${app.startUrl}`);
     await page.locator(selectors[app.key]).first().waitFor({ timeout: 45_000 });
-    if (app.key === "quant") {
-      await page.locator(".research-run-button:not(:disabled)").waitFor({ timeout: 45_000 });
-      await page.getByRole("button", { name: "运行回测", exact: true }).click();
-      await page.waitForFunction(
-        () => document.querySelector(".research-status")?.textContent.includes("回测完成"),
-        null,
-        { timeout: 45_000 },
-      );
-      assert.equal(await page.locator(".research-run-result").count(), 1);
-    }
     if (app.key === "diagram") {
       await page.getByRole("button", { name: "系统架构", exact: false }).click();
       await page.locator(".excalidraw").waitFor();

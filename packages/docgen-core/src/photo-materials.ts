@@ -1,4 +1,4 @@
-import type { PixelImage } from "@bcr/scene-renderer";
+import type { PixelImage } from "@folio/scene-renderer";
 import { mulberry32 } from "./hash";
 import type { PhotoScene } from "./photo-options";
 

@@ -16,7 +16,7 @@ import {
   useState,
   type CSSProperties,
 } from "react";
-import { createLocator, type ReaderBook } from "@bcr/reader-core";
+import { createLocator, type ReaderBook } from "@folio/reader-core";
 import { ChapterRail, MobileReadingBar } from "../navigation/ReaderNavigation";
 import { SectionView } from "./SectionView";
 import { getReaderState, reader } from "../state/store";
@@ -97,8 +97,8 @@ export function PagedReadingView(props: {
         .detail;
       if (detail.bookId === props.book.id) pendingLink.current = detail.target;
     };
-    window.addEventListener("bcr-reader-internal-link", receive);
-    return () => window.removeEventListener("bcr-reader-internal-link", receive);
+    window.addEventListener("folio-reader-internal-link", receive);
+    return () => window.removeEventListener("folio-reader-internal-link", receive);
   }, [props.book.id]);
   const [pages, setPages] = useState(1);
   const [page, setPage] = useState(0);
@@ -266,8 +266,8 @@ export function PagedReadingView(props: {
     const observer = new ResizeObserver(calibrate);
     observer.observe(viewport);
     content.addEventListener("load", calibrate, true);
-    content.addEventListener("bcr-reader-content-ready", calibrate);
-    window.addEventListener("bcr-reader-fonts-ready", calibrate);
+    content.addEventListener("folio-reader-content-ready", calibrate);
+    window.addEventListener("folio-reader-fonts-ready", calibrate);
     void document.fonts.ready.then(calibrate);
     return () => {
       disposed = true;
@@ -275,8 +275,8 @@ export function PagedReadingView(props: {
       cancelRestore();
       stopMotion();
       content.removeEventListener("load", calibrate, true);
-      content.removeEventListener("bcr-reader-content-ready", calibrate);
-      window.removeEventListener("bcr-reader-fonts-ready", calibrate);
+      content.removeEventListener("folio-reader-content-ready", calibrate);
+      window.removeEventListener("folio-reader-fonts-ready", calibrate);
     };
   }, [
     navigation,

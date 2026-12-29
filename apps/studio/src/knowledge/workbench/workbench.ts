@@ -1,5 +1,5 @@
-import { validId } from "@bcr/knowledge-core/model";
-import { normalizeFolderPath, pathKey } from "@bcr/knowledge-core/paths";
+import { validId } from "@folio/knowledge-core/model";
+import { normalizeFolderPath, pathKey } from "@folio/knowledge-core/paths";
 
 /** 侧栏形态：展开（完整面板）/ 图标栏（56px）/ 全隐藏。 */
 export type SidebarForm = "expanded" | "rail" | "hidden";
@@ -37,7 +37,7 @@ export const emptyWorkbench = (): WorkbenchState => ({
   context: "hidden",
   contextWidth: null,
 });
-export const WORKBENCH_KEY = "bcr/knowledge-workbench/v1";
+export const WORKBENCH_KEY = "folio/knowledge-workbench/v1";
 export function decodeWorkbench(raw: string | null): WorkbenchState {
   try {
     const value = JSON.parse(raw ?? "null");

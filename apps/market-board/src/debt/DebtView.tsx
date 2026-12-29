@@ -14,7 +14,7 @@ import {
   useLocationSearch,
   useNavigation,
   useRuntimeActivity,
-} from "@bcr/react";
+} from "@folio/react";
 import {
   bundledDebtSnapshot as snapshot,
   DEBT_BIS_TRANSLATION_NOTE,
@@ -27,7 +27,7 @@ import {
   debtPhasePoints,
   formatDebtValue,
   getDebtSeries,
-} from "@bcr/market-data/debt";
+} from "@folio/market-data/debt";
 import { CountryRail } from "../macro/CountryRail";
 import { useCyclePalette } from "../cycle/useCyclePalette";
 import { DebtCards, DebtPillars } from "./DebtCards";

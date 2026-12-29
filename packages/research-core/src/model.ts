@@ -7,7 +7,7 @@ import {
   type SearchIndex,
   type SearchResult,
   type SearchDocument,
-} from "@bcr/core";
+} from "@folio/core";
 
 export interface ResearchLink {
   readonly documentId: string;
@@ -65,17 +65,31 @@ export interface ResearchLibrary {
 export const EMPTY_RESEARCH: ResearchLibrary = { version: 1, collections: [] };
 export const RESEARCH_KEY = "workspace/research.v1";
 
-/** Only local, known content routes may be reopened or emitted as citations. */
-export function citationRoute(value: string | undefined): string | undefined {
+/** Persisted sources include immutable snapshots of retired applications. */
+function storedRoute(value: string | undefined): string | undefined {
   if (!value || !/^\/(reader|documents|media|manga|markets|quant|diagram)(?:\?|$)/u.test(value))
     return undefined;
   // Raw C0 controls, space and backslash would let a caller smuggle a second
   // path or authority past the route allowlist above.
   // eslint-disable-next-line no-control-regex -- matching control characters is the point.
   if (/[\u0000-\u0020\\]/u.test(value)) return undefined;
-  const url = new URL(value, "https://bcr.invalid");
-  if (url.origin !== "https://bcr.invalid") return undefined;
+  const url = new URL(value, "https://folio.invalid");
+  if (url.origin !== "https://folio.invalid") return undefined;
   return `${url.pathname}${url.search}`;
+}
+
+function retiredSource(route: string): boolean {
+  if (route === "/quant" || route.startsWith("/quant?")) return true;
+  return (
+    route.startsWith("/markets?") &&
+    new URLSearchParams(route.slice(9)).getAll("view").includes("breadth")
+  );
+}
+
+/** Only active routes may be navigated to or captured as new sources. */
+export function citationRoute(value: string | undefined): string | undefined {
+  const route = storedRoute(value);
+  return route && !retiredSource(route) ? route : undefined;
 }
 
 export function excerptFromDocument(document: SearchDocument, now: number): ResearchExcerpt {
@@ -103,7 +117,7 @@ export function resultCitation(result: SearchResult): TextCitation | undefined {
 export function resultDocument(result: SearchResult): SearchDocument {
   const citation = resultCitation(result);
   if (!citation || !result.document.route) return result.document;
-  const url = new URL(withTextCitation(result.document.route, citation), "https://bcr.invalid");
+  const url = new URL(withTextCitation(result.document.route, citation), "https://folio.invalid");
   if (url.pathname === "/reader") {
     url.searchParams.set("start", String(citation.start + citation.hit.start));
     url.searchParams.set("end", String(citation.start + citation.hit.end));
@@ -146,7 +160,7 @@ export function sameExcerpt(left: ResearchExcerpt, right: ResearchExcerpt): bool
 /** Independent import mapping: original snapshots and revision routes are immutable. */
 export function boundReaderExcerpt(excerpt: ResearchExcerpt): ResearchExcerpt {
   if (!excerpt.readerBindings?.length) return excerpt;
-  const url = new URL(excerpt.route, "https://bcr.invalid");
+  const url = new URL(excerpt.route, "https://folio.invalid");
   if (url.pathname !== "/reader") return excerpt;
   const binding = excerpt.readerBindings.find((item) => item.book === url.searchParams.get("book"));
   if (!binding) return excerpt;
@@ -179,19 +193,23 @@ export function boundReaderExcerpt(excerpt: ResearchExcerpt): ResearchExcerpt {
     : `${url.pathname}${url.search}`;
   return { ...excerpt, route, ...(citation ? { citation } : {}) };
 }
-export interface ExcerptStatus {
-  readonly state: "unverified" | "exact" | "relocated" | "missing" | "changed" | "ambiguous";
-  readonly label: string;
-  readonly route: string;
-}
+export type ExcerptStatus =
+  | { readonly state: "archived"; readonly label: string; readonly route?: never }
+  | {
+      readonly state: "unverified" | "exact" | "relocated" | "missing" | "changed" | "ambiguous";
+      readonly label: string;
+      readonly route: string;
+    };
 export function assessExcerpt(
   excerpt: ResearchExcerpt,
   search: SearchIndex | undefined,
 ): ExcerptStatus {
   const latest = excerpt.links?.at(-1);
   if (latest) excerpt = { ...excerpt, ...latest };
+  if (retiredSource(excerpt.route))
+    return { state: "archived", label: "历史快照 · 来源功能已下线" };
   excerpt = boundReaderExcerpt(excerpt);
-  if (/^\/(markets|quant|diagram)\?/u.test(excerpt.route))
+  if (/^\/(markets|diagram)\?/u.test(excerpt.route))
     return { state: "unverified", label: "保存时的快照", route: excerpt.route };
   const anchor = excerpt.citation;
   const pending = !anchor || !excerpt.owner || !search?.isSourceLive(excerpt.owner);
@@ -221,7 +239,7 @@ export function assessExcerpt(
   }
   const binding = excerpt.readerBindings?.find(
     (entry) =>
-      entry.target === new URL(excerpt.route, "https://bcr.invalid").searchParams.get("book"),
+      entry.target === new URL(excerpt.route, "https://folio.invalid").searchParams.get("book"),
   );
   const label = {
     exact: "可定位 · 来源版本一致",
@@ -238,9 +256,9 @@ export function assessExcerpt(
       : excerpt.route;
   if (
     (resolved.status === "exact" || resolved.status === "relocated") &&
-    new URL(route, "https://bcr.invalid").pathname === "/reader"
+    new URL(route, "https://folio.invalid").pathname === "/reader"
   ) {
-    const url = new URL(route, "https://bcr.invalid");
+    const url = new URL(route, "https://folio.invalid");
     url.searchParams.set("start", String(resolved.hit.start));
     url.searchParams.set("end", String(resolved.hit.end));
     route = `${url.pathname}${url.search}`;
@@ -255,7 +273,7 @@ export function validResearchLink(value: unknown): value is ResearchLink {
     [item.documentId, item.title, item.source, item.owner, item.route, item.text].every(
       (field) => typeof field === "string" && field.length > 0,
     ) &&
-    !!citationRoute(item.route) &&
+    !!storedRoute(item.route) &&
     !!decodeTextCitation(item.citation) &&
     item.citation.exact === item.text &&
     typeof item.linkedAt === "number" &&
@@ -303,7 +321,7 @@ export function validateExcerpts(
       !item.id ||
       excerptIds.has(item.id) ||
       typeof item.route !== "string" ||
-      !citationRoute(item.route) ||
+      !storedRoute(item.route) ||
       typeof item.savedAt !== "number" ||
       !Number.isFinite(new Date(item.savedAt).getTime()) ||
       (item.readerBindings !== undefined &&
@@ -343,28 +361,32 @@ function markdownText(value: string): string {
 export function exportResearch(collection: ResearchCollection, origin: string): string {
   const base = new URL(origin);
   if (base.protocol !== "http:" && base.protocol !== "https:") throw new Error("来源地址无效");
-  const entries = collection.excerpts.map((item, index) => {
-    const route = citationRoute(item.route);
+  const sourceLink = (value: string, label: string) => {
+    const route = storedRoute(value);
     if (!route) throw new Error("来源定位无效");
+    if (retiredSource(route)) return "历史快照（来源功能已下线）";
     const href = new URL(route, base.origin).href.replace(/[()<>]/gu, (c) =>
       encodeURIComponent(c).replace(/\(/gu, "%28").replace(/\)/gu, "%29"),
     );
+    return `[${label}](<${href}>)`;
+  };
+  const entries = collection.excerpts.map((item, index) => {
     return (
       `## ${index + 1}. ${markdownText(item.title)}\n\n` +
       item.text
         .split(/\r?\n/u)
         .map((line) => `> ${markdownText(line)}`)
         .join("\n") +
-      `\n\n来源：${markdownText(item.source)} · [回到原文](<${href}>)\n\n` +
+      `\n\n来源：${markdownText(item.source)} · ${sourceLink(item.route, "回到原文")}\n\n` +
       `保存时间：${new Date(item.savedAt).toISOString()}\n` +
       (item.citation
         ? `来源版本：${item.citation.source.version}\n`
         : "来源版本：旧引用，未记录\n") +
       (item.note ? `\n笔记：\n\n${markdownText(item.note)}\n` : "") +
       (item.links?.length
-        ? `\n重新关联记录（最后一条为当前关联，原始快照保留）：\n\n${item.links.map((link) => `- ${new Date(link.linkedAt).toISOString()} · ${markdownText(link.source)} · [来源](<${new URL(link.route, base.origin).href.replace(/[()<>]/gu, (c) => encodeURIComponent(c).replace(/\(/gu, "%28").replace(/\)/gu, "%29"))}>) · 版本 ${markdownText(link.citation.source.version)}\n\n  ${markdownText(link.text)}\n`).join("\n")}`
+        ? `\n重新关联记录（最后一条为当前关联，原始快照保留）：\n\n${item.links.map((link) => `- ${new Date(link.linkedAt).toISOString()} · ${markdownText(link.source)} · ${sourceLink(link.route, "来源")} · 版本 ${markdownText(link.citation.source.version)}\n\n  ${markdownText(link.text)}\n`).join("\n")}`
         : "")
     );
   });
-  return `# ${markdownText(collection.name)}\n\n摘录为保存时的正文快照。来源链接需要在保留对应本地资料的 BCR 浏览器中打开。\n\n${entries.join("\n")}`;
+  return `# ${markdownText(collection.name)}\n\n摘录为保存时的正文快照。来源链接需要在保留对应本地资料的 Folio 浏览器中打开。\n\n${entries.join("\n")}`;
 }

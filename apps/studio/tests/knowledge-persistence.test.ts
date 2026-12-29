@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 import initSqlite from "@sqlite.org/sqlite-wasm";
-import { openSqliteDb } from "@bcr/storage-sqlite";
-import { MemoryStore } from "@bcr/storage-opfs";
-import { KnowledgeStore } from "@bcr/knowledge-core/store";
+import { openSqliteDb } from "@folio/storage-sqlite";
+import { MemoryStore } from "@folio/storage-opfs";
+import { KnowledgeStore } from "@folio/knowledge-core/store";
 import {
   KnowledgePersistence,
   KNOWLEDGE_KEY,
   KNOWLEDGE_RECORD_BACKUP_KEY,
-} from "@bcr/knowledge-core/persistence";
-import { contentOf, decodeState, emptyKnowledge, newNote } from "@bcr/knowledge-core/model";
+} from "@folio/knowledge-core/persistence";
+import { contentOf, decodeState, emptyKnowledge, newNote } from "@folio/knowledge-core/model";
 
 function fixture() {
   const data = new Map<string, string>();

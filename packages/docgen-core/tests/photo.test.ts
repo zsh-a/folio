@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { photoConfig } from "../src/photo-options";
 import { createDocumentScene } from "../src/photo-scene";
 import { createPaperSurface, PAPER_THICKNESS } from "../src/photo-surface";
-import { validateScene } from "@bcr/scene-renderer";
+import { validateScene } from "@folio/scene-renderer";
 
 describe("document photo recipe", () => {
   it("matches the page aspect ratio and chooses an appropriate output orientation", () => {

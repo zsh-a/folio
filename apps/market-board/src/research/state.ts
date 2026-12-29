@@ -1,10 +1,10 @@
-import { MACRO_EVENTS } from "@bcr/market-data/macro/events";
+import { MACRO_EVENTS } from "@folio/market-data/macro/events";
 import {
   calendarDate,
   migrateLegacyResearchParams,
   RESEARCH_QUERY_KEYS,
   windowStart,
-} from "./legacy-state";
+} from "./workspace-url";
 
 export type ResearchPreset =
   | "overview"

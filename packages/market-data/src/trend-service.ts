@@ -1,6 +1,7 @@
+import { localStore } from "@folio/browser-storage";
 import type { MarketHistoryProvider, MarketHistorySeries, MarketInstrument } from "./model";
 
-const CACHE_PREFIX = "bcr.market-atlas.trend.v1";
+const CACHE_PREFIX = "folio.market-atlas.trend.v1";
 const FRESH_MS = 60 * 60_000;
 const RETRY_MS = 5 * 60_000;
 const MAX_POINTS = 20;
@@ -22,7 +23,7 @@ type TrendStorage = Pick<Storage, "getItem" | "setItem">;
 
 function browserStorage(): TrendStorage | null {
   try {
-    return typeof window === "undefined" ? null : window.localStorage;
+    return typeof window === "undefined" ? null : localStore;
   } catch {
     return null;
   }

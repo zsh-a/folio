@@ -1,5 +1,5 @@
 {
-  "name": "@bcr/shell-contract",
+  "name": "@folio/shell-contract",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -7,9 +7,9 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@bcr/agent": "workspace:*",
-    "@bcr/agent-ui": "workspace:*",
-    "@bcr/core": "workspace:*",
+    "@folio/agent": "workspace:*",
+    "@folio/agent-ui": "workspace:*",
+    "@folio/core": "workspace:*",
     "react": "catalog:"
   },
   "devDependencies": {

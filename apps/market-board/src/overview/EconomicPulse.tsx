@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
-import { Button } from "@bcr/react";
+import { Button } from "@folio/react";
 import { ChevronRight } from "lucide-react";
-import { bundledEconomicRepository as repo, queryEconomicTracks } from "@bcr/market-data/economy";
+import { bundledEconomicRepository as repo, queryEconomicTracks } from "@folio/market-data/economy";
 import { SeriesChart, SeriesLegend } from "../components/SeriesChart";
 import { MATRIX_METRICS } from "../research/presets";
 import { price } from "../data/marketFormat";

@@ -5,8 +5,8 @@ import {
   type ArtifactRef,
   type ArtifactStore,
   type ComputeTask,
-} from "@bcr/core";
-import { MemoryStore } from "@bcr/storage-opfs";
+} from "@folio/core";
+import { MemoryStore } from "@folio/storage-opfs";
 import { Cause, Context, Effect, Exit, Fiber, Layer, Stream } from "effect";
 import { describe, expect, it } from "vitest";
 import { workerExecutor } from "../src/executor";

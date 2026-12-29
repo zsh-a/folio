@@ -1,5 +1,5 @@
 import { attachReaderContent } from "../content/readerContent";
-import type { ReaderBook, ReaderOpenInput, ReaderSection, ReaderTocItem } from "@bcr/reader-core";
+import type { ReaderBook, ReaderOpenInput, ReaderSection, ReaderTocItem } from "@folio/reader-core";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { baseSource, makeBook } from "./readerAdapterShared";
 
@@ -125,7 +125,7 @@ export async function mapPdfOutlineToToc(
 }
 
 const sharedDocuments = new WeakMap<ReaderSection, PDFDocumentProxy>();
-export const READER_PDF_DOCUMENT_EVENT = "bcr-reader-pdf-document-ready";
+export const READER_PDF_DOCUMENT_EVENT = "folio-reader-pdf-document-ready";
 
 export function readerPdfDocument(book: ReaderBook): PDFDocumentProxy | undefined {
   const section = book.sections[0];

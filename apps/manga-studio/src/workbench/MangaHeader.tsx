@@ -1,6 +1,6 @@
-import { ActionMenu, AppToolbar } from "@bcr/react";
+import { ActionMenu, AppToolbar } from "@folio/react";
 import { ArrowUpRight, FileText, FileUp, ListChecks, PanelRight, Play, Square } from "lucide-react";
-import { StatusDot } from "@bcr/react";
+import { StatusDot } from "@folio/react";
 import type { RefObject } from "react";
 import type { MangaState } from "../project/model";
 import { sourceLabel } from "./mangaPresentation";

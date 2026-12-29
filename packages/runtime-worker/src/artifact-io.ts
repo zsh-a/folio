@@ -1,6 +1,6 @@
-import type { ArtifactStorage } from "@bcr/core";
-import { artifactPath, contentHash, type ArtifactRef } from "@bcr/core";
-import type { BinaryStore } from "@bcr/storage-opfs";
+import type { ArtifactStorage } from "@folio/core";
+import { artifactPath, contentHash, type ArtifactRef } from "@folio/core";
+import type { BinaryStore } from "@folio/storage-opfs";
 import type { WorkerContext } from "./worker";
 
 /** Shared storage and serialization boundary for domain-specific compute tasks. */

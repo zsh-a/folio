@@ -14,7 +14,7 @@ export interface ExecutorRegistry {
   readonly get: (task: Pick<ComputeTask, "runtime" | "operation">) => RuntimeExecutor | undefined;
 }
 
-export class Executors extends Context.Tag("bcr/Executors")<Executors, ExecutorRegistry>() {}
+export class Executors extends Context.Tag("folio/Executors")<Executors, ExecutorRegistry>() {}
 
 export function executorRegistry(executors: ReadonlyArray<RuntimeExecutor>): ExecutorRegistry {
   const routes = new Map<string, RuntimeExecutor>();

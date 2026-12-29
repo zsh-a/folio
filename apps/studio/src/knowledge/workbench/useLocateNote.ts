@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { notePath, parentPath } from "@bcr/knowledge-core/paths";
+import { notePath, parentPath } from "@folio/knowledge-core/paths";
 import { revealFolder, setSidebar } from "./workbench";
 import type { KnowledgeWorkbench } from "./useKnowledgeWorkbench";
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { useLocationSearch } from "@bcr/react";
+import { useLocationSearch } from "@folio/react";
 import { resolveDocumentCitation } from "./documentCitation";
 import {
   Check,
@@ -32,7 +32,7 @@ import {
   type DocumentStageState,
   type DocumentTranslationPackage,
   type DocumentTranslationStats,
-} from "@bcr/document-core";
+} from "@folio/document-core";
 
 function formatDuration(durationMs: number | undefined): string {
   if (durationMs === undefined) return "—";

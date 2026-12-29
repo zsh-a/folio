@@ -1,7 +1,7 @@
-import { marketInstrumentName } from "@bcr/market-data";
+import { marketInstrumentName } from "@folio/market-data";
 import { useEffect, useState } from "react";
-import type { MarketRankingItem, MarketSectorPulse, MarketInstrument } from "@bcr/market-data";
-import { Button, Drawer, EmptyState, Spinner } from "@bcr/react";
+import type { MarketRankingItem, MarketSectorPulse, MarketInstrument } from "@folio/market-data";
+import { Button, Drawer, EmptyState, Spinner } from "@folio/react";
 import { ChevronRight } from "lucide-react";
 import { compact, price, signed, tone } from "../data/marketFormat";
 import { marketProvider } from "../data/marketServices";

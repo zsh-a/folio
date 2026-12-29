@@ -27,7 +27,7 @@ try {
   });
   await page.getByText("导入完成", { exact: true }).waitFor();
   await page.evaluate(async () => {
-    const url = (await window.__bcrTestModuleUrls())
+    const url = (await window.__folioTestModuleUrls())
       .filter((url) => new URL(url).pathname.endsWith("/packages/reader-studio/src/state/store.ts"))
       .at(-1);
     const { reader } = await import(url);
@@ -90,7 +90,7 @@ try {
       "keyboard turns remain available in focus mode",
     );
     if (process.env.READER_FOCUS_SHOTS)
-      await page.screenshot({ path: `/tmp/bcr-focus-${size.width}.png` });
+      await page.screenshot({ path: `/tmp/folio-focus-${size.width}.png` });
     await page.getByRole("button", { name: "显示阅读工具栏", exact: true }).click();
     await page.waitForTimeout(220);
     assert.deepEqual(

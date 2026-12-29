@@ -1,4 +1,4 @@
-import { hashReadableStream, type ArtifactRef, type TaskHandle } from "@bcr/core";
+import { hashReadableStream, type ArtifactRef, type TaskHandle } from "@folio/core";
 import {
   RuntimeProvider,
   useArtifact,
@@ -6,7 +6,7 @@ import {
   useRuntimeSession,
   useSubmitTask,
   useTask,
-} from "@bcr/react";
+} from "@folio/react";
 import { Effect } from "effect";
 import { useState } from "react";
 import { createRuntimeServices } from "./runtime";
@@ -55,9 +55,9 @@ function Demo() {
   return (
     <div className="slice-app">
       <header className="slice-header">
-        <span className="slice-mark">BCR/01</span>
+        <span className="slice-mark">Folio/01</span>
         <div>
-          <small>BROWSER COMPUTE RUNTIME</small>
+          <small>FOLIO RUNTIME</small>
           <b>Vertical Slice</b>
         </div>
         <span className="slice-runtime">
@@ -191,7 +191,7 @@ export default function App() {
     return (
       <div className="slice-boot">
         <i />
-        <span>正在组装 Browser Compute Runtime…</span>
+        <span>正在组装 Folio Runtime…</span>
       </div>
     );
   }

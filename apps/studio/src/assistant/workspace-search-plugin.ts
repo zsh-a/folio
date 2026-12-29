@@ -1,4 +1,4 @@
-import type { WorkspacePlugin } from "@bcr/shell-contract";
+import type { WorkspacePlugin } from "@folio/shell-contract";
 
 export const workspaceSearchPlugin: WorkspacePlugin = {
   id: "workspace.search",

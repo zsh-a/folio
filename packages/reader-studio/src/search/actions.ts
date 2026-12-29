@@ -1,4 +1,4 @@
-import { type SearchHit } from "@bcr/reader-core";
+import { type SearchHit } from "@folio/reader-core";
 import { type ReaderState, type ReaderSearchReveal } from "../state/model";
 import type { ReaderStatePort } from "../state/port";
 

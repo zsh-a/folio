@@ -1,4 +1,4 @@
-export type { RuntimeHost, RuntimeMetadata, RuntimeServices, RuntimeSession } from "@bcr/core";
+export type { RuntimeHost, RuntimeMetadata, RuntimeServices, RuntimeSession } from "@folio/core";
 export * from "./ui";
 export { ResourceHeader, ResourceSearch, ResourceViews } from "./ResourceControls";
 export { ContextMenu, type ContextMenuAction } from "./ContextMenu";

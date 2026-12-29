@@ -1,6 +1,6 @@
-import type { AgentToolPart } from "@bcr/agent";
-import type { ResultRenderer } from "@bcr/agent-ui";
-import { useNavigation } from "@bcr/react";
+import type { AgentToolPart } from "@folio/agent";
+import type { ResultRenderer } from "@folio/agent-ui";
+import { useNavigation } from "@folio/react";
 
 type Evidence = { id: string; title: string; preview?: string; body?: string };
 const isEvidence = (value: unknown): value is Evidence => {
@@ -23,7 +23,7 @@ const isSearch = (value: unknown): value is { notes: Evidence[] } =>
 function EvidenceList({ notes }: { notes: Evidence[] }) {
   const navigation = useNavigation();
   return (
-    <div className="bcr-chat-evidence">
+    <div className="folio-chat-evidence">
       {notes.length === 0 && <p>没有找到匹配的笔记。</p>}
       {notes.map((note) => {
         const route = `/knowledge?note=${encodeURIComponent(note.id)}`;
@@ -61,7 +61,7 @@ function NoteResult({ part }: { part: AgentToolPart }) {
   return isEvidence(output) ? (
     <>
       {!part.result?.is_error && "status" in output && output.status === "saved" && (
-        <p className="bcr-chat-receipt">已保存到本机</p>
+        <p className="folio-chat-receipt">已保存到本机</p>
       )}
       <EvidenceList notes={[output]} />
     </>

@@ -1,4 +1,4 @@
-import { ContextMenu, useNavigation } from "@bcr/react";
+import { ContextMenu, useNavigation } from "@folio/react";
 import {
   Download,
   Eye,
@@ -10,10 +10,10 @@ import {
 } from "lucide-react";
 import { useState, type RefObject } from "react";
 import { flushSync } from "react-dom";
-import { publishDocumentHandoff } from "@bcr/document-core";
+import { publishDocumentHandoff } from "@folio/document-core";
 import type { MarkdownEditorHandle } from "../editor/MarkdownEditor";
-import type { KnowledgeStore } from "@bcr/knowledge-core/store";
-import { attachmentPath } from "@bcr/knowledge-core/attachmentModel";
+import type { KnowledgeStore } from "@folio/knowledge-core/store";
+import { attachmentPath } from "@folio/knowledge-core/attachmentModel";
 import { AttachmentDialog, downloadAttachment } from "./AttachmentView";
 import { canReadAttachmentText } from "./attachmentText";
 import type { useNoteAttachments } from "./useNoteAttachments";
@@ -85,7 +85,7 @@ export function NoteAttachmentOverlays({
                   void (async () => {
                     await flushForNavigation();
                     const blob = await store.attachments.require(openedAsset);
-                    const format = (await import("@bcr/document-core")).formatForName(
+                    const format = (await import("@folio/document-core")).formatForName(
                       openedAsset.name,
                       openedAsset.mime,
                     );

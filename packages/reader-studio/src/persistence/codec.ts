@@ -5,7 +5,7 @@ import {
   type ReaderBook,
   type ReaderBookmark,
   type ReaderTextAnchor,
-} from "@bcr/reader-core";
+} from "@folio/reader-core";
 import { type ReaderSearchSession, type ReaderState } from "../state/model";
 import { normalizeReaderProgress } from "../state/session-contract";
 import { type PersistedBook } from "./model";

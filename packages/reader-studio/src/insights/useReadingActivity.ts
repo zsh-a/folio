@@ -1,6 +1,6 @@
 import { useEffect } from "react";
-import { useRuntimeActivity } from "@bcr/react";
-import type { ReaderBook } from "@bcr/reader-core";
+import { useRuntimeActivity } from "@folio/react";
+import type { ReaderBook } from "@folio/reader-core";
 import { recordReadingMinute } from "./activity";
 
 // Count distinct minutes with an actual reading gesture, never time spent in the background.

@@ -1,5 +1,5 @@
-import { createContentHasher, hashReadableStream } from "@bcr/core";
-import type { BinaryStore } from "@bcr/storage-opfs";
+import { createContentHasher, hashReadableStream } from "@folio/core";
+import type { BinaryStore } from "@folio/storage-opfs";
 import {
   ATTACHMENT_FILE_LIMIT,
   attachmentPath,

@@ -94,7 +94,7 @@ export function createDemoHistory(
     bars: normalized,
     receivedAt: endAt,
     quality: "demo",
-    source: "BCR deterministic history fixture",
+    source: "Folio deterministic history fixture",
     errors,
   };
 }

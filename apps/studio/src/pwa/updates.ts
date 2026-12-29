@@ -1,4 +1,4 @@
-import { configureAppUpdates, setAppUpdateState } from "@bcr/react";
+import { configureAppUpdates, setAppUpdateState } from "@folio/react";
 
 const CHECK_INTERVAL_MS = 5 * 60 * 1_000;
 const CHECK_THROTTLE_MS = 60 * 1_000;
@@ -131,7 +131,7 @@ export function startPwaUpdates(
       });
   };
   configureAppUpdates({
-    buildId: __BCR_APP_VERSION__,
+    buildId: __FOLIO_APP_VERSION__,
     check: () => check(true, true),
     apply: () => {
       const waiting = registration?.waiting;

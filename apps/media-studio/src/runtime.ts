@@ -1,9 +1,9 @@
-import type { RuntimeHost, RuntimeSession } from "@bcr/core";
-import { type ComputeTask } from "@bcr/core";
-import { createBrowserRuntime } from "@bcr/runtime-browser";
-import { workerExecutor, WorkerPool } from "@bcr/runtime-worker";
-import { type BinaryStore } from "@bcr/storage-opfs";
-import { openSqliteDb, type SqliteDb } from "@bcr/storage-sqlite";
+import type { RuntimeHost, RuntimeSession } from "@folio/core";
+import { type ComputeTask } from "@folio/core";
+import { createBrowserRuntime } from "@folio/runtime-browser";
+import { workerExecutor, WorkerPool } from "@folio/runtime-worker";
+import { type BinaryStore } from "@folio/storage-opfs";
+import { openSqliteDb, type SqliteDb } from "@folio/storage-sqlite";
 import initSqlite from "@sqlite.org/sqlite-wasm";
 import wasmUrl from "@sqlite.org/sqlite-wasm/sqlite3.wasm?url";
 import { createDecodeExecutor } from "./decode-executor";

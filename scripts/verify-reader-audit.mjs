@@ -8,7 +8,7 @@ const browser = await chromium.launch();
 const errors = [];
 async function attachAudit(page) {
   await page.evaluate(async () => {
-    const urls = await window.__bcrTestModuleUrls();
+    const urls = await window.__folioTestModuleUrls();
     const source = (name) =>
       urls.find((url) => new URL(url).pathname.endsWith(`/packages/reader-studio/src/${name}`));
     window.readerAudit = await import(source("state/store.ts"));
@@ -68,7 +68,7 @@ try {
     const state = window.readerAudit.getReaderState();
     return state.activeSectionId === state.library.at(-1).sections[1].id;
   });
-  const depth = await page.evaluate(() => history.state.bcrReaderPosition.depth);
+  const depth = await page.evaluate(() => history.state.folioReaderPosition.depth);
   await page.reload();
   await page.getByLabel("滚动正文", { exact: true }).waitFor();
   await attachAudit(page);
@@ -78,7 +78,7 @@ try {
     return state.activeSectionId === state.library.at(-1).sections[10].id;
   });
   assert.equal(
-    await page.evaluate(() => history.state.bcrReaderPosition.depth),
+    await page.evaluate(() => history.state.folioReaderPosition.depth),
     depth + 1,
     "forward after reload did not consume browser history",
   );

@@ -1,6 +1,6 @@
-import { manifest as data } from "@bcr/data-studio/app-manifest";
-import { manifest as documents } from "@bcr/document-studio/app-manifest";
-import { manifest as manga } from "@bcr/manga-studio/app-manifest";
+import { manifest as data } from "@folio/data-studio/app-manifest";
+import { manifest as documents } from "@folio/document-studio/app-manifest";
+import { manifest as manga } from "@folio/manga-studio/app-manifest";
 
 /** Tuple spreads retain literal operation types without maintaining a parallel routing list. */
 export const COMPUTE_OPERATIONS = {

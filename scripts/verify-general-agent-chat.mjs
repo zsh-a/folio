@@ -102,7 +102,7 @@ try {
   );
   const panel = page.getByRole("dialog", { name: "AI 助手", exact: true });
   await panel.waitFor();
-  assert.equal(await page.locator(".bcr-chat").count(), 1);
+  assert.equal(await page.locator(".folio-chat").count(), 1);
   await panel.getByRole("button", { name: "接口", exact: true }).click();
   await panel.getByLabel("AI 接口地址").fill(endpoint);
   await panel.getByLabel("AI 模型名称").fill("fake-model");
@@ -158,7 +158,7 @@ try {
   await page.keyboard.press("Control+j");
   await panel.waitFor();
   assert.equal(page.url(), knowledgeUrl);
-  await panel.locator(".bcr-chat-target strong").filter({ hasText: "个人知识库" }).waitFor();
+  await panel.locator(".folio-chat-target strong").filter({ hasText: "个人知识库" }).waitFor();
   assert.ok(!(await panel.textContent()).includes("在光标处插入"));
   await input.fill("修改当前笔记");
   await input.press("Enter");
@@ -192,14 +192,14 @@ try {
   // Switching workspaces preserves the window and history; knowledge remains callable.
   await runWorkspaceCommand(page, "打开 Data Studio");
   await page.waitForURL(/\/data(?:\?|$)/);
-  await panel.locator(".bcr-chat-target strong").filter({ hasText: "Data Studio" }).waitFor();
+  await panel.locator(".folio-chat-target strong").filter({ hasText: "Data Studio" }).waitFor();
   assert.ok(
     (await approval.textContent()).includes("跨域验证笔记"),
     "approval keeps its original target label",
   );
   await approval.getByRole("button", { name: "应用修改" }).click();
   await page.waitForFunction(() =>
-    [...document.querySelectorAll(".bcr-chat-activity")].at(-1)?.textContent?.includes("已取消"),
+    [...document.querySelectorAll(".folio-chat-activity")].at(-1)?.textContent?.includes("已取消"),
   );
   await page.waitForTimeout(350);
   assert.equal(
@@ -210,9 +210,9 @@ try {
   await input.fill("跨域查询知识库里的笔记");
   await input.press("Enter");
   const activity = panel
-    .locator(".bcr-chat-turn")
+    .locator(".folio-chat-turn")
     .filter({ hasText: "跨域查询知识库里的笔记" })
-    .locator(".bcr-chat-activity-group");
+    .locator(".folio-chat-activity-group");
   await activity.locator(":scope > summary").filter({ hasText: "已完成 1 项只读操作" }).waitFor();
   assert.equal(await activity.getAttribute("open"), null, "read-only activity starts compact");
   await activity.locator(":scope > summary").click();
@@ -236,9 +236,9 @@ try {
     "conversation survives domain changes",
   );
 
-  await panel.locator(".bcr-chat-capabilities summary").click();
+  await panel.locator(".folio-chat-capabilities summary").click();
   await panel.getByRole("checkbox", { name: "启用知识库", exact: true }).uncheck();
-  await panel.locator(".bcr-chat-capabilities summary").click();
+  await panel.locator(".folio-chat-capabilities summary").click();
   await input.fill("只做普通对话");
   await input.press("Enter");
   await panel.getByText("记得上一轮。", { exact: true }).waitFor();
@@ -268,14 +268,14 @@ try {
   await panel.getByText("记得上一轮。", { exact: true }).waitFor();
   assert.equal(new URL(page.url()).pathname, "/data", "reopening preserves the workspace route");
   assert.equal(
-    await page.locator(".bcr-chat").count(),
+    await page.locator(".folio-chat").count(),
     1,
     "reopening after reload restores one shared assistant with its saved conversation",
   );
   assert.deepEqual(errors, []);
   console.log("Global assistant verification PASSED", { requests: requests.length });
 } catch (error) {
-  const chat = page.locator(".bcr-chat");
+  const chat = page.locator(".folio-chat");
   if ((await chat.count()) > 0) console.error(await chat.first().innerText());
   console.error("Last request", JSON.stringify(requests.at(-1)));
   throw error;

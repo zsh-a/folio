@@ -1,12 +1,13 @@
-import type { MarketAtlasSnapshot, MarketLandscapeSnapshot } from "@bcr/market-data";
-import { Button, Dialog, useRuntimeActivity } from "@bcr/react";
+import { localStore } from "@folio/browser-storage";
+import type { MarketAtlasSnapshot, MarketLandscapeSnapshot } from "@folio/market-data";
+import { Button, Dialog, useRuntimeActivity } from "@folio/react";
 import { useEffect, useState } from "react";
 import { Session } from "../overview/Session";
 import { DataStamp } from "./DataStamp";
-const colorKey = "bcr.market.red";
+const colorKey = "folio.market.red";
 function initialColor() {
   try {
-    return localStorage.getItem(colorKey) === "true";
+    return localStore.getItem(colorKey) === "true";
   } catch {
     return false;
   }
@@ -44,7 +45,7 @@ export function SourceSettings({
   function choose(value: boolean) {
     setRed(value);
     try {
-      localStorage.setItem(colorKey, String(value));
+      localStore.setItem(colorKey, String(value));
     } catch {
       /* Session only. */
     }
@@ -89,7 +90,7 @@ export function SourceSettings({
           )}
         </section>
       ))}
-      <p className="ma-caption">历史宽度使用独立的冻结快照。各模块分别标注来源与数据时间。</p>
+      <p className="ma-caption">各模块分别标注来源与数据时间。</p>
     </Dialog>
   );
 }

@@ -1,4 +1,4 @@
-import type { ArtifactRef, RuntimeKind } from "@bcr/core";
+import type { ArtifactRef, RuntimeKind } from "@folio/core";
 
 export type DocumentFormat =
   | "txt"

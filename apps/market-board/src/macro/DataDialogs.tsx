@@ -1,5 +1,5 @@
 import { ArrowUpRight, Database } from "lucide-react";
-import { Dialog } from "@bcr/react";
+import { Dialog } from "@folio/react";
 import {
   formatMacroValue,
   getMacroSeries,
@@ -7,8 +7,8 @@ import {
   MACRO_LICENSE_URL,
   MACRO_SOURCE_URL,
   type MacroSnapshot,
-} from "@bcr/market-data/macro";
-import { MACRO_EVENTS } from "@bcr/market-data/macro/events";
+} from "@folio/market-data/macro";
+import { MACRO_EVENTS } from "@folio/market-data/macro/events";
 import type { MacroViewState } from "./state";
 
 export function DataDialogs({

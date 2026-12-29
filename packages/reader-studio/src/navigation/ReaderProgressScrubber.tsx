@@ -6,7 +6,7 @@ import {
   type ReaderBook,
   type ReaderLocator,
   type ReaderTocItem,
-} from "@bcr/reader-core";
+} from "@folio/reader-core";
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
 import { currentTxtChapter } from "../content/txtChapters";
 import { READER_PDF_DOCUMENT_EVENT, readerPdfDocument } from "../adapters/readerPdfAdapter";

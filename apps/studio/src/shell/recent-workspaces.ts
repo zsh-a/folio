@@ -1,7 +1,7 @@
-import type { SearchDocument } from "@bcr/core";
-import type { AppDefinition } from "@bcr/shell-contract";
+import type { SearchDocument } from "@folio/core";
+import type { AppDefinition } from "@folio/shell-contract";
 
-export const RECENT_WORKSPACES_KEY = "bcr:recent-workspaces:v1";
+export const RECENT_WORKSPACES_KEY = "folio:recent-workspaces:v1";
 
 export interface RecentWorkspace {
   readonly appId: string;
@@ -16,7 +16,6 @@ const identityParams: Record<string, string> = {
   studio: "file",
   documents: "job",
   media: "source",
-  quant: "run",
   markets: "instrument",
 };
 

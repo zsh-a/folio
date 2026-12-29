@@ -1,4 +1,4 @@
-import type { DataCell, DataTablePackage } from "@bcr/data-core";
+import type { DataCell, DataTablePackage } from "@folio/data-core";
 
 export function formatBytes(value: number): string {
   if (value < 1024) return `${value} B`;

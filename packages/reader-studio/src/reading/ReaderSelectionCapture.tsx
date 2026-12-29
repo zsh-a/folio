@@ -1,3 +1,4 @@
+import { sessionStore } from "@folio/browser-storage";
 import { useEffect, useRef, useState } from "react";
 import { BookmarkPlus, Copy, Highlighter, X } from "lucide-react";
 import {
@@ -6,8 +7,8 @@ import {
   type ResearchCapture,
   type CaptureReceipt,
   type ResearchCaptureService,
-} from "@bcr/react";
-import type { ReaderBook, ReaderLocator } from "@bcr/reader-core";
+} from "@folio/react";
+import type { ReaderBook, ReaderLocator } from "@folio/reader-core";
 import type { ReaderRuntime } from "../runtime";
 import { loadReaderSelection } from "./readingPosition";
 import { captureReaderSelection } from "../navigation/readerCapture";
@@ -17,9 +18,9 @@ import { inks, useReaderMarks } from "./useReaderMarks";
 import { useReadingNavigation } from "../navigation/ReaderNavigation";
 import { readAnnotations } from "../capture/readAnnotations";
 import { getReaderState, reader } from "../state/store";
-import { decodeTextCitation } from "@bcr/core";
+import { decodeTextCitation } from "@folio/core";
 
-const PENDING_CAPTURE_KEY = "bcr-reader-pending-capture";
+const PENDING_CAPTURE_KEY = "folio-reader-pending-capture";
 
 function selectedText({ citation }: ResearchCapture) {
   return citation.exact.slice(citation.hit.start, citation.hit.end);
@@ -105,7 +106,7 @@ export function ReaderSelectionCapture(props: {
   useEffect(() => {
     if (!service || !active) return;
     try {
-      const raw = sessionStorage.getItem(PENDING_CAPTURE_KEY);
+      const raw = sessionStore.getItem(PENDING_CAPTURE_KEY);
       if (!raw) return;
       const pending = JSON.parse(raw);
       const citation = decodeTextCitation(pending.citation);
@@ -127,7 +128,7 @@ export function ReaderSelectionCapture(props: {
             route.searchParams.get("section"),
           ])
       ) {
-        sessionStorage.removeItem(PENDING_CAPTURE_KEY);
+        sessionStore.removeItem(PENDING_CAPTURE_KEY);
         props.onNotice("待保存的摘录已失效，请回到正文重新选择。");
         return;
       }
@@ -135,11 +136,11 @@ export function ReaderSelectionCapture(props: {
       setAdditional([]);
       setCapture({ ...pending, citation, note: "" });
       setCollectionId(service.collections[0]?.id ?? "");
-      sessionStorage.removeItem(PENDING_CAPTURE_KEY);
+      sessionStore.removeItem(PENDING_CAPTURE_KEY);
     } catch {
       props.onNotice("待保存的摘录无法恢复，请回到正文重新选择。");
       try {
-        sessionStorage.removeItem(PENDING_CAPTURE_KEY);
+        sessionStore.removeItem(PENDING_CAPTURE_KEY);
       } catch {
         /* Storage access can itself be unavailable. */
       }
@@ -258,7 +259,7 @@ export function ReaderSelectionCapture(props: {
       saving.current = true;
       void persistReaderSnapshot(props.runtime, { durableLibrary: true, strict: true })
         .then(() => {
-          sessionStorage.setItem(PENDING_CAPTURE_KEY, JSON.stringify(selection));
+          sessionStore.setItem(PENDING_CAPTURE_KEY, JSON.stringify(selection));
           window.location.assign(
             selection.document.route ?? `/reader?book=${encodeURIComponent(props.book.id)}`,
           );

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ReaderBook, ReaderSection } from "@bcr/reader-core";
+import type { ReaderBook, ReaderSection } from "@folio/reader-core";
 import {
   currentReaderTocItem,
   resolveReaderInternalLink,

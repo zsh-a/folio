@@ -1,11 +1,11 @@
-import type { readerTransferState } from "@bcr/reader-studio/research-transfer";
-import { textVersion } from "@bcr/core";
+import type { readerTransferState } from "@folio/reader-studio/research-transfer";
+import { textVersion } from "@folio/core";
 import {
   boundReaderExcerpt,
   type ResearchLibrary,
   type ResearchExcerpt,
   type ReaderBinding,
-} from "@bcr/research-core";
+} from "@folio/research-core";
 export interface PackageReference {
   readonly label: string;
   readonly book?: string;
@@ -30,7 +30,7 @@ function describeReference(
   books: ReadonlyMap<string, ReferenceBook>,
 ): PackageReference {
   const active = boundReaderExcerpt(entry);
-  const url = new URL(active.route, "https://bcr.invalid");
+  const url = new URL(active.route, "https://folio.invalid");
   if (url.pathname !== "/reader") return { label, state: "unsupported" };
   const book = url.searchParams.get("book") ?? "";
   const section = url.searchParams.get("section") ?? "";
@@ -65,7 +65,7 @@ export function collectPackageReferences(
   return references;
 }
 function readerBookId(route: string): string | null {
-  const url = new URL(route, "https://bcr.invalid");
+  const url = new URL(route, "https://folio.invalid");
   return url.pathname === "/reader" ? url.searchParams.get("book") : null;
 }
 function bindExcerpt(

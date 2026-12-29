@@ -1,16 +1,16 @@
 # Agent 对话与扩展
 
-助手使用自建 `@bcr/agent-ui`，不再依赖 assistant-ui。UI 是宿主会话的投影，不拥有模型请求或工具执行的生命周期。
+助手使用自建 `@folio/agent-ui`，不再依赖 assistant-ui。UI 是宿主会话的投影，不拥有模型请求或工具执行的生命周期。
 
 ## 职责边界
 
-| 层              | 职责                                               | 不负责                           |
-| --------------- | -------------------------------------------------- | -------------------------------- |
-| `@bcr/agent`    | 会话、执行记录、原生模型历史、能力与审批、恢复校验 | React、浏览器存储、领域视图      |
-| `@bcr/react`    | 注入宿主、订阅设置、IndexedDB 存储适配             | 聊天组件、领域结果解释           |
-| `@bcr/agent-ui` | 输入区、时间线、工具卡、审批卡、结果渲染注册表     | 直接执行工具、绕过审批、领域业务 |
-| Studio Shell    | 创建和释放宿主、活动领域、浮动/停靠/展开容器       | 模型循环、知识库检索逻辑         |
-| 领域插件        | 注册工具、上下文、可选结果渲染器                   | 修改聊天主组件                   |
+| 层                | 职责                                               | 不负责                           |
+| ----------------- | -------------------------------------------------- | -------------------------------- |
+| `@folio/agent`    | 会话、执行记录、原生模型历史、能力与审批、恢复校验 | React、浏览器存储、领域视图      |
+| `@folio/react`    | 注入宿主、订阅设置、IndexedDB 存储适配             | 聊天组件、领域结果解释           |
+| `@folio/agent-ui` | 输入区、时间线、工具卡、审批卡、结果渲染注册表     | 直接执行工具、绕过审批、领域业务 |
+| Studio Shell      | 创建和释放宿主、活动领域、浮动/停靠/展开容器       | 模型循环、知识库检索逻辑         |
+| 领域插件          | 注册工具、上下文、可选结果渲染器                   | 修改聊天主组件                   |
 
 宿主只创建一次，通过 `<AgentProvider host={host}>` 注入。任意容器均可使用同一个 `<AgentConversation>`，也可单独组合 `AgentTimeline`、`AgentComposer`、`ToolExecutionCard`、`ApprovalCard`。宿主由嵌入方释放，卸载对话视图不会停止请求。
 
@@ -80,8 +80,8 @@ bun run check
 bun run test
 bun run test:browser
 # 本地模型，显式启用同源代理后执行
-BCR_LOCAL_LLM=1 bun run dev --host 127.0.0.1 --port 5201
-BCR_AGENT_LIVE=1 node scripts/verify-agent-live.mjs
+FOLIO_LOCAL_LLM=1 bun run dev --host 127.0.0.1 --port 5201
+FOLIO_AGENT_LIVE=1 node scripts/verify-agent-live.mjs
 ```
 
 `verify-agent-conversations.mjs` 覆盖 IME、流式滚动、后台会话、刷新、凭据不持久化、存储冲突及坏渲染器回退；`verify-general-agent-chat.mjs` 覆盖真实领域工具、审批、失败与窗口交互。

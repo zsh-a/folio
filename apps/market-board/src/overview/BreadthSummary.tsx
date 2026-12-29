@@ -1,4 +1,4 @@
-import type { MarketLandscapeSnapshot } from "@bcr/market-data";
+import type { MarketLandscapeSnapshot } from "@folio/market-data";
 import { compact, qualityLabel, receivedTime } from "../data/marketFormat";
 
 export function BreadthSummary({ snapshot }: { snapshot: MarketLandscapeSnapshot }) {

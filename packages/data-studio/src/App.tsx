@@ -1,6 +1,6 @@
-import { ActionMenu, Dialog, EmptyState, Toast, AppToolbar } from "@bcr/react";
+import { ActionMenu, Dialog, EmptyState, Toast, AppToolbar } from "@folio/react";
 import { Database, Download, FileJson, Search, Table2, Upload, X } from "lucide-react";
-import { StatusDot } from "@bcr/react";
+import { StatusDot } from "@folio/react";
 import { useRef, useState } from "react";
 import { DataTableView, dataColumnTypeLabel } from "./DataTableView";
 import { formatBytes } from "./dataFormat";

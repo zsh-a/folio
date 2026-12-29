@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AnalysisQueue } from "../src/knowledge/notes/analysisQueue";
-import { emptyMarkdownFacts } from "@bcr/knowledge-core/markdownAnalysis";
+import { emptyMarkdownFacts } from "@folio/knowledge-core/markdownAnalysis";
 
 const tick = () => new Promise<void>((resolve) => queueMicrotask(resolve));
 describe("off-thread Markdown analysis scheduling", () => {

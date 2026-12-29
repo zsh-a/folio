@@ -1,8 +1,8 @@
 @import "tailwindcss";
-@import "@bcr/react/theme.css";
+@import "@folio/react/theme.css";
 @import "./shell/home.css";
 
-/* BCR Studio — quiet editorial 计算工作台。
+/* Folio Studio — quiet editorial 计算工作台。
  * chrome 一律消费统一令牌；圆角/间距/字号/动效禁止字面量（hairline 边框、100%/auto 除外）。 */
 
 /* ---------- 全局导航：主页常驻，应用内浮层 ---------- */

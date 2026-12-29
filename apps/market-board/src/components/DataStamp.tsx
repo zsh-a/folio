@@ -1,4 +1,4 @@
-import type { DataQuality } from "@bcr/market-data";
+import type { DataQuality } from "@folio/market-data";
 import { qualityLabel, receivedTime } from "../data/marketFormat";
 
 export function DataStamp({

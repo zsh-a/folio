@@ -1,4 +1,4 @@
-import { contentHash, hashReadableStream, type ArtifactRef } from "@bcr/core";
+import { contentHash, hashReadableStream, type ArtifactRef } from "@folio/core";
 import {
   createDocumentJob,
   decodeDocumentContentPackage,
@@ -12,8 +12,8 @@ import {
   type DocumentHandoff,
   type DocumentJob,
   type DocumentTranslationPackage,
-} from "@bcr/document-core";
-import type { RuntimeServices } from "@bcr/react";
+} from "@folio/document-core";
+import type { RuntimeServices } from "@folio/react";
 import { Effect } from "effect";
 
 function extensionOf(file: File): string {

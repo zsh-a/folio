@@ -17,10 +17,10 @@ export function SecretField({
   const id = useId();
   const [visible, setVisible] = useState(false);
   return (
-    <div className="bcr-secret-field">
+    <div className="folio-secret-field">
       {saved && value === null ? <span>{label}</span> : <label htmlFor={id}>{label}</label>}
       {saved && value === null ? (
-        <div className="bcr-secret-row">
+        <div className="folio-secret-row">
           <span>密钥已配置</span>
           <button
             type="button"
@@ -34,7 +34,7 @@ export function SecretField({
           </button>
         </div>
       ) : (
-        <div className="bcr-secret-row">
+        <div className="folio-secret-row">
           <input
             id={id}
             className="ui-input"

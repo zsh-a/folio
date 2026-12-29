@@ -2,7 +2,7 @@
 
 [文档](README.md) → PWA
 
-BCR 的应用可分别安装到桌面。同源入口共享本地数据，但拥有独立的安装身份、启动路径和应用外壳缓存；安装不会复制书库或笔记。
+Folio 的应用可分别安装到桌面。同源入口共享本地数据，但拥有独立的安装身份、启动路径和应用外壳缓存；安装不会复制书库或笔记。
 
 ## 入口
 
@@ -19,7 +19,6 @@ BCR 的应用可分别安装到桌面。同源入口共享本地数据，但拥�
 | Manga      | `/manga`     | `/pwa/manga/`       |
 | Data       | `/data`      | `/pwa/data/`        |
 | Market     | `/markets`   | `/pwa/markets/`     |
-| Quant      | `/quant`     | `/pwa/quant/`       |
 | DocGen     | `/docgen`    | `/pwa/docgen/`      |
 | 计算工作台 | `/studio`    | `/pwa/studio/`      |
 
@@ -29,7 +28,7 @@ Reader 保留 `id: "/reader"` 与 `/manifest.webmanifest`；Notes 保留 `id: "/
 
 应用通过浏览器 origin 共享 OPFS、IndexedDB 和 localStorage；这不是权限隔离。清除整个站点数据会影响所有同源应用，更换域名或端口则进入另一份存储空间。
 
-独立 Market、Quant、Media、Manga、DocGen、Diagram 使用轻量外壳，不打开 Studio 元数据库；Reader 使用专用启动流程。Workspace、Studio、Notes、Data、Documents 仍使用共同的 Studio 工作区。项目写锁与 Reader 书库锁继续生效，独立安装不解除写入限制。
+独立 Market、Media、Manga、DocGen、Diagram 使用轻量外壳，不打开 Studio 元数据库；Reader 使用专用启动流程。Workspace、Studio、Notes、Data、Documents 仍使用共同的 Studio 工作区。项目写锁与 Reader 书库锁继续生效，独立安装不解除写入限制。
 
 专属应用跳到其他领域时进入宿主工作区；Workspace PWA 可以在自己的作用域内访问完整工作区。查询参数与 fragment 在导航时保留。
 
@@ -38,6 +37,8 @@ Reader 保留 `id: "/reader"` 与 `/manifest.webmanifest`；Notes 保留 `id: "/
 - 首次联网加载后，Service Worker 预缓存当前应用外壳。未下载的模型、实时行情与外部 AI 接口仍需要网络。
 - `/pwa/sw.js?app=<key>` 共用实现，按应用分别注册与缓存；Notes 使用 `/notes/sw.js`。
 - `/assets/sw.js` 只管理资源作用域，为 Worker 的嵌套 JS/WASM 请求提供缓存，不接管页面导航或安装身份。
+- 各应用的新外壳缓存使用 `folio-` 前缀。激活时跨新旧命名保留上一代外壳，供已打开的标签页加载旧资源。共享 Worker 资源复制成功后才删除旧缓存。
+- 打开新版时会注销已退役的 `/pwa/quant/` 专属 Worker 并删除该应用的外壳缓存，不清除同源书库、笔记或其他应用的缓存。
 - 新版本先后台下载，用户确认后保存当前内容并更新；保存失败保留原页面。详见[更新与恢复](APP-UPDATES.md)。
 
 根 `/sw.js` 为浏览器工作台提供离线外壳；`/notes/` 和 `/pwa/` 由各自的作用域接管。安装应用统一使用当前目录中声明的独立入口。

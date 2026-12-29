@@ -3,10 +3,10 @@ import type {
   DebtObservation,
   DebtPhasePoint,
   DebtUnit,
-} from "@bcr/market-data/debt";
+} from "@folio/market-data/debt";
 import type { ChartPalette } from "../macro/chartStyle";
 
-export type { DebtPhasePoint } from "@bcr/market-data/debt";
+export type { DebtPhasePoint } from "@folio/market-data/debt";
 export interface DebtChartSeries {
   id: string;
   name: string;

@@ -1,4 +1,4 @@
-import type { ArtifactRef } from "@bcr/core";
+import type { ArtifactRef } from "@folio/core";
 import type { DocumentFormat } from "./model";
 
 /** Normalized geometry shared by OCR, typesetting and future visual review. */

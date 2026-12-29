@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createTextCitation, textVersion, type RuntimeMetadata } from "@bcr/core";
+import { createTextCitation, textVersion, type RuntimeMetadata } from "@folio/core";
 import { saveResearchCapture } from "../src/research/capture";
 import { workspaceServices } from "../src/workspace";
 

@@ -1,4 +1,4 @@
-import type { RuntimeSession } from "@bcr/core";
+import type { RuntimeSession } from "@folio/core";
 import {
   createSearchIndex,
   hashReadableStream,
@@ -7,12 +7,12 @@ import {
   type Scheduler,
   type TaskHandle,
   type TaskJournalEntry,
-} from "@bcr/core";
-import type { RuntimeMetadata, RuntimeServices } from "@bcr/core";
-import { createBrowserRuntime } from "@bcr/runtime-browser";
-import { workerExecutor, WorkerPool } from "@bcr/runtime-worker";
-import { OpfsStore, MemoryStore, isOpfsSupported, type BinaryStore } from "@bcr/storage-opfs";
-import { openSqliteDb, type SqliteDb } from "@bcr/storage-sqlite";
+} from "@folio/core";
+import type { RuntimeMetadata, RuntimeServices } from "@folio/core";
+import { createBrowserRuntime } from "@folio/runtime-browser";
+import { workerExecutor, WorkerPool } from "@folio/runtime-worker";
+import { OpfsStore, MemoryStore, isOpfsSupported, type BinaryStore } from "@folio/storage-opfs";
+import { openSqliteDb, type SqliteDb } from "@folio/storage-sqlite";
 import initSqlite from "@sqlite.org/sqlite-wasm";
 import wasmUrl from "@sqlite.org/sqlite-wasm/sqlite3.wasm?url";
 import { Effect } from "effect";

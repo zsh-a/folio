@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { KnowledgeNote } from "@bcr/knowledge-core/model";
+import type { KnowledgeNote } from "@folio/knowledge-core/model";
 import { neighborhood, type Relations } from "./index";
 
 // Opposite pairs keep small neighborhoods balanced. Each label owns a third of a row.

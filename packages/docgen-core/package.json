@@ -1,5 +1,5 @@
 {
-  "name": "@bcr/docgen-core",
+  "name": "@folio/docgen-core",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -8,6 +8,6 @@
     "./dom": "./src/dom.ts"
   },
   "dependencies": {
-    "@bcr/scene-renderer": "workspace:*"
+    "@folio/scene-renderer": "workspace:*"
   }
 }

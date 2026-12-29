@@ -14,8 +14,8 @@ import { analyzedDocument } from "./liveAnalysis";
 import { CodeToolsWidget } from "./CodeToolsWidget";
 import { EmptyTableCellWidget, TableToolsWidget } from "./TableToolsWidget";
 export { planLiveMarks, listDepth, type LiveMark } from "./livePreviewPlan";
-import { createNoteResolver } from "@bcr/knowledge-core/markdownAnalysis";
-import type { KnowledgeNote } from "@bcr/knowledge-core/model";
+import { createNoteResolver } from "@folio/knowledge-core/markdownAnalysis";
+import type { KnowledgeNote } from "@folio/knowledge-core/model";
 import { hideTip, showTip, linkTip, type LinkTip } from "../relations/linkPreview";
 export { linkTip, type LinkTip } from "../relations/linkPreview";
 

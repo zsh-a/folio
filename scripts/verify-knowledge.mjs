@@ -7,7 +7,7 @@ import { extname, resolve, sep } from "node:path";
 import { chromium } from "playwright";
 import { createKnowledgeGitHub } from "./fixtures/knowledge-github.mjs";
 
-const production = process.env.BCR_KNOWLEDGE_PRODUCTION === "1";
+const production = process.env.FOLIO_KNOWLEDGE_PRODUCTION === "1";
 let server;
 let origin = new URL(process.env.BASE_URL ?? "http://localhost:5199").origin;
 if (production) {

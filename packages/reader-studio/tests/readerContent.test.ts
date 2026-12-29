@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { ReaderSection } from "@bcr/reader-core";
+import type { ReaderSection } from "@folio/reader-core";
 import { createDemoBook } from "../src/state/model";
 import { persistBook } from "../src/persistence/codec";
 import { restoreSectionSnapshots } from "../src/persistence/restore";

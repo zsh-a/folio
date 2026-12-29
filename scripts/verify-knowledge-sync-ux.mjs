@@ -106,7 +106,7 @@ async function connect(d, remember = false, enableAuto = false) {
       true,
     );
     assert.ok(
-      (await d.page.evaluate(() => localStorage.getItem("bcr/knowledge-auto-sync"))).endsWith(
+      (await d.page.evaluate(() => localStorage.getItem("folio/knowledge-auto-sync"))).endsWith(
         ":main",
       ),
     );

@@ -1,10 +1,12 @@
 # 浏览器 Bridge
 
-Bridge 是 BCR 浏览器工作区的 MCP 网关，将已经打开并授权的知识库、附件及共享能力提供给外部 Agent。浏览器需要保持连接，授权范围由面板中的能力与写入选项决定。
+Bridge 是 Folio 浏览器工作区的 MCP 网关，将已经打开并授权的知识库、附件及共享能力提供给外部 Agent。浏览器需要保持连接，授权范围由面板中的能力与写入选项决定。
 
 ## 启动和配对
 
-在 BCR 仓库或已安装 Bridge 的目录运行：
+默认配置为 `~/.config/folio/bridge.json`。从旧版本升级时，先将原配置移到此处并保留文件权限，再启动 Bridge。
+
+在 Folio 仓库或已安装 Bridge 的目录运行：
 
 ```sh
 bun run bridge start --origin http://localhost:5199 --port 5209
@@ -12,12 +14,12 @@ bun run bridge token browser
 bun run bridge token agent
 ```
 
-浏览器打开 BCR 后，在「外部 Agent」面板中填写 Bridge 地址和 browser token，选择允许的能力，再连接。外部 Agent 的 MCP 配置使用 agent token：
+浏览器打开 Folio 后，在「外部 Agent」面板中填写 Bridge 地址和 browser token，选择允许的能力，再连接。外部 Agent 的 MCP 配置使用 agent token：
 
 ```json
 {
   "mcpServers": {
-    "bcr-browser": {
+    "folio-browser": {
       "url": "http://127.0.0.1:5209/mcp",
       "headers": {
         "Authorization": "Bearer <agent-token>"
@@ -55,7 +57,7 @@ bun run bridge download http://127.0.0.1:5209/files/<file-id> --out ./research.z
 bun run bridge upload ./prices.csv
 ```
 
-文件需要当前连接明确授予文件能力；下载链接和临时文件会在连接断开或过期后失效。Agent 应把导出的文件复制到自己的项目目录，用项目自身的版本管理保存。不要把 BCR 应用目录当作工程目录，也不要把 Bridge 文件池当作工程版本库。
+文件需要当前连接明确授予文件能力；下载链接和临时文件会在连接断开或过期后失效。Agent 应把导出的文件复制到自己的项目目录，用项目自身的版本管理保存。不要把 Folio 应用目录当作工程目录，也不要把 Bridge 文件池当作工程版本库。
 
 ## 安全边界
 

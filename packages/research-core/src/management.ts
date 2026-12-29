@@ -50,7 +50,7 @@ const drafts = new Map<string, string>();
 const failed = new Set<string>();
 export const draftFailed = (item: ResearchExcerpt): boolean => failed.has(draftKey(item));
 export function draftKey(item: ResearchExcerpt): string {
-  return `bcr/research-draft/v1/${JSON.stringify([item.id, item.documentId, item.savedAt])}`;
+  return `folio/research-draft/v1/${JSON.stringify([item.id, item.documentId, item.savedAt])}`;
 }
 export function readDraft(item: ResearchExcerpt, storage: Pick<Storage, "getItem">): string {
   const key = draftKey(item);
@@ -112,7 +112,7 @@ export function pruneDrafts(
   const obsolete: string[] = [];
   for (let i = 0; i < storage.length; i++) {
     const key = storage.key(i);
-    if (key?.startsWith("bcr/research-draft/v1/") && !live.has(key)) obsolete.push(key);
+    if (key?.startsWith("folio/research-draft/v1/") && !live.has(key)) obsolete.push(key);
   }
   const errors: unknown[] = [];
   for (const key of obsolete) {
@@ -125,13 +125,4 @@ export function pruneDrafts(
   if (errors.length) throw new Error("部分已删除摘录的草稿尚未清理，请重试");
 }
 
-// Access the browser getter lazily so blocked storage still leaves in-memory edits intact.
-export const browserDraftStorage = {
-  get length() {
-    return window.localStorage.length;
-  },
-  key: (index: number) => window.localStorage.key(index),
-  getItem: (key: string) => window.localStorage.getItem(key),
-  setItem: (key: string, value: string) => window.localStorage.setItem(key, value),
-  removeItem: (key: string) => window.localStorage.removeItem(key),
-};
+export { localStore as browserDraftStorage } from "@folio/browser-storage";

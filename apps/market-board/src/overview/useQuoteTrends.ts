@@ -1,5 +1,5 @@
-import { createDemoHistory, type DataQuality, type QuoteSnapshot } from "@bcr/market-data";
-import { useRuntimeActivity } from "@bcr/react";
+import { createDemoHistory, type DataQuality, type QuoteSnapshot } from "@folio/market-data";
+import { useRuntimeActivity } from "@folio/react";
 import { useEffect, useRef, useState } from "react";
 import { trendService } from "../data/marketServices";
 

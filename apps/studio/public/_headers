@@ -11,6 +11,9 @@
   Cache-Control: no-cache, no-store, must-revalidate
   Service-Worker-Allowed: /
 
+/version.json
+  Cache-Control: no-cache, no-store, must-revalidate
+
 /build-manifest.json
   Cache-Control: no-cache, no-store, must-revalidate
 

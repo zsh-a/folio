@@ -1,4 +1,4 @@
-import type { AppDefinition } from "@bcr/shell-contract";
+import type { AppDefinition } from "@folio/shell-contract";
 
 /** Pure application identity, shared by routes and installation/build metadata. */
 export const definition = {
@@ -9,7 +9,7 @@ export const definition = {
   description: "阅读书籍与文档，整理书签和笔记",
   section: "reading",
   installation: {
-    name: "BCR Reader",
+    name: "Folio Reader",
     shortName: "Reader",
     entry: "src/reader-main.tsx",
     boot: "reader",

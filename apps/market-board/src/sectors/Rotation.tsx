@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Button, useRuntimeActivity } from "@bcr/react";
+import { Button, useRuntimeActivity } from "@folio/react";
 import { useResearchPalette } from "../research/useResearchPalette";
 import { rotationData } from "./rotationData";
 const template = "日期,基准,银行,医药,电子,能源,消费,制造";

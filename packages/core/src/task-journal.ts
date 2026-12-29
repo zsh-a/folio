@@ -160,7 +160,10 @@ export interface TaskJournal {
   ) => Effect.Effect<TaskJournalPruneResult>;
 }
 
-export class TaskJournalTag extends Context.Tag("bcr/TaskJournal")<TaskJournalTag, TaskJournal>() {}
+export class TaskJournalTag extends Context.Tag("folio/TaskJournal")<
+  TaskJournalTag,
+  TaskJournal
+>() {}
 
 function terminal(
   entries: Map<string, TaskJournalEntry>,

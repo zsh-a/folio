@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { KnowledgeStore } from "@bcr/knowledge-core/store";
-import { newNote } from "@bcr/knowledge-core/model";
+import { KnowledgeStore } from "@folio/knowledge-core/store";
+import { newNote } from "@folio/knowledge-core/model";
 import { NoteDraft } from "../src/knowledge/editor/draft";
 import { revertChangePlan } from "../src/knowledge/editor/liveRename";
 
@@ -36,7 +36,7 @@ describe("reviewed note changes", () => {
   it("upgrades old title recovery drafts into an unapproved proposal without losing body edits", async () => {
     const f = await fixture();
     f.storage.setItem(
-      "bcr/knowledge-draft/v1/alpha",
+      "folio/knowledge-draft/v1/alpha",
       JSON.stringify({
         base: f.target,
         note: { ...f.target, title: "Legacy rename", body: "legacy body" },

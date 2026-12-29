@@ -1,4 +1,4 @@
-import type { ReaderBook, ReaderSection, ReaderTocItem } from "@bcr/reader-core";
+import type { ReaderBook, ReaderSection, ReaderTocItem } from "@folio/reader-core";
 
 export interface TxtHeading {
   readonly sectionId: string;

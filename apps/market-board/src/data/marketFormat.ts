@@ -1,4 +1,4 @@
-import type { DataQuality, SessionState } from "@bcr/market-data";
+import type { DataQuality, SessionState } from "@folio/market-data";
 
 export function signed(value: number): string {
   return `${value > 0 ? "+" : ""}${value.toFixed(2)}%`;

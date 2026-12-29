@@ -139,7 +139,7 @@ export interface Scheduler {
   ) => Effect.Effect<TaskJournalPruneResult>;
 }
 
-export class SchedulerTag extends Context.Tag("bcr/Scheduler")<SchedulerTag, Scheduler>() {}
+export class SchedulerTag extends Context.Tag("folio/Scheduler")<SchedulerTag, Scheduler>() {}
 
 type TaskFiber = Fiber.RuntimeFiber<ReadonlyArray<ArtifactRef>, SchedulerError>;
 

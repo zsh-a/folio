@@ -1,4 +1,4 @@
-import type { ReaderBook, ReaderSection, ReaderTocItem } from "@bcr/reader-core";
+import type { ReaderBook, ReaderSection, ReaderTocItem } from "@folio/reader-core";
 import { reader } from "../state/store";
 
 export interface ReaderInternalLinkTarget {
@@ -73,7 +73,7 @@ export function openReaderTocItem(book: ReaderBook, item: ReaderTocItem): void {
   const target = resolveReaderTocTarget(book, item);
   if (!target) return;
   window.dispatchEvent(
-    new CustomEvent("bcr-reader-internal-link", { detail: { bookId: book.id, target } }),
+    new CustomEvent("folio-reader-internal-link", { detail: { bookId: book.id, target } }),
   );
   // The store is loaded by the UI before this action is used.
   reader.openBook(book.id, target.sectionId);

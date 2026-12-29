@@ -1,9 +1,9 @@
 /* 更新提示——浮层语言同 ui.css：细边框 + 层次底色 + 两个阴影令牌。 */
 
-.bcr-update-content {
+.folio-update-content {
   display: contents;
 }
-.bcr-update-notice {
+.folio-update-notice {
   position: fixed;
   z-index: 2000;
   bottom: max(var(--space-5), env(safe-area-inset-bottom));
@@ -27,40 +27,40 @@
     display var(--duration-base) allow-discrete;
 }
 @starting-style {
-  .bcr-update-notice {
+  .folio-update-notice {
     opacity: 0;
     transform: translateY(var(--space-1));
   }
 }
-.bcr-update-notice strong {
+.folio-update-notice strong {
   font-size: var(--text-lg);
   line-height: var(--text-lg--line-height);
   font-weight: 600;
 }
-.bcr-update-notice p {
+.folio-update-notice p {
   margin: var(--space-2) 0 0;
   color: var(--color-muted);
 }
-.bcr-update-notice [role="alert"] {
+.folio-update-notice [role="alert"] {
   color: var(--color-danger);
 }
-.bcr-update-actions {
+.folio-update-actions {
   display: flex;
   justify-content: flex-end;
   gap: var(--space-2);
   margin-top: var(--space-4);
 }
-.bcr-update-notice.is-collapsed {
+.folio-update-notice.is-collapsed {
   width: auto;
   padding: 0;
   border-radius: var(--radius-full);
 }
-.bcr-update-notice.is-collapsed button {
+.folio-update-notice.is-collapsed button {
   border: 0;
   border-radius: var(--radius-full);
 }
 
-.bcr-update-notice.is-current {
+.folio-update-notice.is-current {
   width: fit-content;
   max-width: calc(100vw - 2 * var(--space-5));
   padding: var(--space-3) var(--space-5);
@@ -68,25 +68,25 @@
   pointer-events: none;
   font-size: var(--text-sm);
 }
-.bcr-update-info {
+.folio-update-info {
   padding: var(--space-2) 0;
   color: var(--color-muted);
   font-size: var(--text-xs);
   line-height: 1.6;
 }
-.bcr-update-info p {
+.folio-update-info p {
   margin: 0;
 }
-.bcr-update-details {
+.folio-update-details {
   margin-top: var(--space-3);
   font-size: var(--text-xs);
   overflow-wrap: anywhere;
 }
-.bcr-update-details summary {
+.folio-update-details summary {
   cursor: pointer;
 }
 @media (prefers-reduced-motion: reduce) {
-  .bcr-update-notice {
+  .folio-update-notice {
     transition: none;
   }
 }

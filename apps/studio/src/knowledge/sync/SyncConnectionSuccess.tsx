@@ -1,4 +1,4 @@
-import { Button } from "@bcr/react";
+import { Button } from "@folio/react";
 import type { SyncSummary } from "./sync";
 import { syncResultText } from "./syncFeedback";
 

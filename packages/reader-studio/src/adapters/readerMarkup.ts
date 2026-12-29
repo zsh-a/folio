@@ -1,4 +1,4 @@
-import type { ReaderFormat, ReaderSection } from "@bcr/reader-core";
+import type { ReaderFormat, ReaderSection } from "@folio/reader-core";
 
 export function escapeHtml(value: string): string {
   return value

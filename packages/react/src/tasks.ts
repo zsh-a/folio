@@ -1,6 +1,6 @@
 import { useCallback, useSyncExternalStore } from "react";
 import { Effect } from "effect";
-import type { ComputeTask, SubmitOptions, TaskHandle, TaskSnapshot } from "@bcr/core";
+import type { ComputeTask, SubmitOptions, TaskHandle, TaskSnapshot } from "@folio/core";
 import { useRuntime } from "./runtime";
 
 export function useSubmitTask(): (

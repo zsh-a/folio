@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { textVersion } from "@bcr/core";
+import { textVersion } from "@folio/core";
 import { decodeVolumeCatalog } from "../volumes";
 import { decodePackageTask, type ResearchPackageTask } from "../packageTask";
 import type { VolumeTaskStates } from "../packageState";
-import type { ResearchStore } from "@bcr/research-core";
+import type { ResearchStore } from "@folio/research-core";
 import type { ResearchPackagePlan, PreparedResearchPackage } from "../package";
 export function useResearchPackageRecords(
   store: ResearchStore,

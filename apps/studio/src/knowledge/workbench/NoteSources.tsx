@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { ArrowUpRight, BookOpen } from "lucide-react";
-import { useNavigation } from "@bcr/react";
-import { assessExcerpt } from "@bcr/research-core";
-import type { KnowledgeNote } from "@bcr/knowledge-core/model";
+import { useNavigation } from "@folio/react";
+import { assessExcerpt } from "@folio/research-core";
+import type { KnowledgeNote } from "@folio/knowledge-core/model";
 
 type Sources = KnowledgeNote["citations"];
 
@@ -34,18 +34,20 @@ function Source({
         <blockquote>{quote}</blockquote>
         <small>{status.label}</small>
       </details>
-      <a
-        href={status.route}
-        onClick={(event) => {
-          if (event.button || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey)
-            return;
-          event.preventDefault();
-          navigation.navigate(status.route);
-        }}
-      >
-        回到原文
-        <ArrowUpRight size={14} />
-      </a>
+      {status.state !== "archived" && (
+        <a
+          href={status.route}
+          onClick={(event) => {
+            if (event.button || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey)
+              return;
+            event.preventDefault();
+            navigation.navigate(status.route);
+          }}
+        >
+          回到原文
+          <ArrowUpRight size={14} />
+        </a>
+      )}
     </div>
   );
 }

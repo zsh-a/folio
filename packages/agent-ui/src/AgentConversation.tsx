@@ -7,7 +7,7 @@ import {
   type ComponentType,
 } from "react";
 import { Plus } from "lucide-react";
-import { useAgent, useAgentHost } from "@bcr/react";
+import { useAgent, useAgentHost } from "@folio/react";
 import { AgentTimeline } from "./AgentTimeline";
 import { AgentComposer } from "./AgentComposer";
 import { AgentContextBar } from "./AgentContextBar";
@@ -52,18 +52,18 @@ export function AgentConversation({
       .catch((error: unknown) => setActionError(String(error)));
   };
   return (
-    <div className="bcr-chat-shell">
+    <div className="folio-chat-shell">
       <div
-        className="bcr-chat"
+        className="folio-chat"
         inert={settingsOpen}
         aria-hidden={settingsOpen || undefined}
         style={{ opacity: settingsOpen ? 0 : 1 }}
       >
-        <header className="bcr-chat-head">
-          <div className="bcr-chat-target">
+        <header className="folio-chat-head">
+          <div className="folio-chat-target">
             <strong>{state.options.workspaceLabel}</strong>
           </div>
-          <div className="bcr-chat-session-bar">
+          <div className="folio-chat-session-bar">
             <select
               aria-label="切换对话"
               value={conversation.id}
@@ -96,17 +96,17 @@ export function AgentConversation({
           </button>
         </header>
         {!agent.configured && !settingsOpen && (
-          <button type="button" className="bcr-chat-setup" onClick={openSettings}>
+          <button type="button" className="folio-chat-setup" onClick={openSettings}>
             连接模型，开始协作 <span>配置兼容接口 →</span>
           </button>
         )}
         {state.storageError && (
-          <p className="bcr-chat-error" role="alert">
+          <p className="folio-chat-error" role="alert">
             {state.storageError}
           </p>
         )}
         {state.running && !runningHere && (
-          <div className="bcr-chat-background" role="status">
+          <div className="folio-chat-background" role="status">
             另一个对话正在执行任务。
             <button
               className="ui-btn ui-btn-default"
@@ -125,7 +125,7 @@ export function AgentConversation({
           settings={openSettings}
           busy={state.running !== null}
         />
-        <div className="bcr-chat-run-status" role="status" aria-live="polite">
+        <div className="folio-chat-run-status" role="status" aria-live="polite">
           {runningHere
             ? conversation.runs.at(-1)?.status === "awaiting_approval"
               ? "等待你确认操作"
@@ -133,7 +133,7 @@ export function AgentConversation({
             : ""}
         </div>
         {actionError && (
-          <p className="bcr-chat-error" role="alert">
+          <p className="folio-chat-error" role="alert">
             {actionError}
           </p>
         )}
@@ -151,7 +151,7 @@ export function AgentConversation({
             <>
               <button
                 type="button"
-                className="bcr-chat-model"
+                className="folio-chat-model"
                 ref={settingsTrigger}
                 aria-label="接口"
                 aria-expanded={settingsOpen}

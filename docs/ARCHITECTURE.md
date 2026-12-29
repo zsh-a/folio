@@ -2,19 +2,21 @@
 
 [文档](README.md) → 架构
 
-BCR 由 Studio 宿主、领域应用、浏览器计算 Runtime 组成。本文说明当前分层；具体类型、提交顺序与关闭契约见 [Runtime 架构](RUNTIME-ARCHITECTURE.md)。
+Folio 由 Studio 宿主、领域应用、浏览器计算运行时 Folio Runtime 组成。本文说明当前分层；具体类型、提交顺序与关闭契约见 [Runtime 架构](RUNTIME-ARCHITECTURE.md)。
+
+内部包统一使用 `@folio/*`。浏览器存储由 `@folio/browser-storage` 按需迁移到 Folio 命名空间。跨版本写锁、知识库同步格式和部署地址保持不变。详见[存储迁移](RUNTIME-ARCHITECTURE.md#浏览器存储迁移)。
 
 ## 分层
 
 | 层         | 职责                                          | 主要实现                                                                                                                                          |
 | ---------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 宿主       | 路由、应用注册、导航、全局搜索、主题、AI 面板 | `apps/studio`、`@bcr/shell-contract`                                                                                                              |
+| 宿主       | 路由、应用注册、导航、全局搜索、主题、AI 面板 | `apps/studio`、`@folio/shell-contract`                                                                                                            |
 | 领域规则   | 知识库、资料引用与图表的模型、存储和校验      | [knowledge-core](../packages/knowledge-core/src/)、[research-core](../packages/research-core/src/)、[diagram-core](../packages/diagram-core/src/) |
 | 领域应用   | 阅读、写作、绘图、媒体、市场与研究工作流      | `apps/*`、`packages/*-studio`                                                                                                                     |
-| 共享交互   | 控件、模态、运行时订阅与更新协调              | `@bcr/react`、`@bcr/agent-ui`                                                                                                                     |
-| 计算与会话 | 任务、资源预算、产物、缓存、生命周期          | `@bcr/core`、`@bcr/runtime-browser`                                                                                                               |
-| 执行与存储 | Worker 协议、文件 IO、元数据持久化            | `@bcr/runtime-worker`、`@bcr/storage-opfs`、`@bcr/storage-sqlite`                                                                                 |
-| 内核       | 哈希、音频、回测与 Agent 执行                 | `crates/kernels`、`crates/quant`、`crates/agent-runtime`                                                                                          |
+| 共享交互   | 控件、模态、运行时订阅与更新协调              | `@folio/react`、`@folio/agent-ui`                                                                                                                 |
+| 计算与会话 | 任务、资源预算、产物、缓存、生命周期          | `@folio/core`、`@folio/runtime-browser`                                                                                                           |
+| 执行与存储 | Worker 协议、文件 IO、元数据持久化            | `@folio/runtime-worker`、`@folio/storage-opfs`、`@folio/storage-sqlite`                                                                           |
+| 内核       | 哈希、音频与 Agent 执行                       | `crates/kernels`、`crates/agent-runtime`                                                                                                          |
 
 TypeScript 定义契约与界面，Effect 管理任务生命周期，Rust/WASM 提供计算内核。GPU 模型由领域执行器接入，并声明资源需求。`runtime` 表示计算后端，不等同于主线程或 Worker。
 

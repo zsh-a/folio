@@ -8,7 +8,7 @@ const origin = new URL(process.env.BASE_URL ?? "http://127.0.0.1:5199").origin;
 const browser = await chromium.launch();
 async function attachStore(page) {
   await page.evaluate(async () => {
-    const urls = await window.__bcrTestModuleUrls();
+    const urls = await window.__folioTestModuleUrls();
     window.libraryAudit = await import(
       urls.find((url) =>
         new URL(url).pathname.endsWith("/packages/reader-studio/src/state/store.ts"),
@@ -135,7 +135,7 @@ try {
     .click();
   const download = await downloaded;
   const exported = JSON.parse(await readFile(await download.path(), "utf8"));
-  assert.equal(exported.format, "bcr-reader-bookmarks");
+  assert.equal(exported.format, "folio-reader-bookmarks");
   assert.equal(exported.book.title, "第一册（已改名）");
   assert.equal(exported.bookmarks.length, 1);
   assert(exported.bookmarks[0].locator.sectionId);

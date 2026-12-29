@@ -1,4 +1,4 @@
-import type { AgentPart, AgentToolPart } from "@bcr/agent";
+import type { AgentPart, AgentToolPart } from "@folio/agent";
 
 export type TimelineGroup = AgentPart | { type: "activity"; id: string; tools: AgentToolPart[] };
 

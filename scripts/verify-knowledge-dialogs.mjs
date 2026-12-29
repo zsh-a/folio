@@ -278,7 +278,7 @@ try {
     citations: [],
   });
   await page.evaluate(({ key, draft }) => localStorage.setItem(key, JSON.stringify(draft)), {
-    key: `bcr/knowledge-draft/v1/${noteId}`,
+    key: `folio/knowledge-draft/v1/${noteId}`,
     draft: {
       base: stale("第一行\n第二行"),
       note: stale("本地改写\n第二行"),

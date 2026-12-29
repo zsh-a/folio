@@ -1,4 +1,4 @@
-import type { ReaderBook } from "@bcr/reader-core";
+import type { ReaderBook } from "@folio/reader-core";
 import { useEffect, useRef, useState } from "react";
 import { PdfProgressThumbnail } from "../navigation/ReaderProgressScrubber";
 

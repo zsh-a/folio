@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { textVersion, hashReadableStream } from "@bcr/core";
-import { createReaderRuntime } from "@bcr/reader-studio/runtime";
-import { reader, getReaderState } from "@bcr/reader-studio/store";
-import { DEFAULT_READER_SETTINGS } from "@bcr/reader-studio/model";
+import { textVersion, hashReadableStream } from "@folio/core";
+import { createReaderRuntime } from "@folio/reader-studio/runtime";
+import { reader, getReaderState } from "@folio/reader-studio/store";
+import { DEFAULT_READER_SETTINGS } from "@folio/reader-studio/model";
 import { Effect } from "effect";
-import { decodeReaderBackup, readerTransferState } from "@bcr/reader-studio/research-transfer";
-import { ResearchStore } from "@bcr/research-core";
-import { createResearchBackup } from "@bcr/research-core/backup";
+import { decodeReaderBackup, readerTransferState } from "@folio/reader-studio/research-transfer";
+import { ResearchStore } from "@folio/research-core";
+import { createResearchBackup } from "@folio/research-core/backup";
 import {
   decodeResearchRecovery,
   readResearchRecovery,
@@ -34,7 +34,7 @@ async function fixture(): Promise<PreparedResearchPackage> {
     ),
     reader: {
       manifest: decodeReaderBackup({
-        format: "bcr-reader-backup",
+        format: "folio-reader-backup",
         version: 1,
         createdAt: 1,
         settings: DEFAULT_READER_SETTINGS,

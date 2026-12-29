@@ -44,7 +44,7 @@ try {
   const other = await context.newPage();
   // A same-origin document can change preferences without taking the workspace's OPFS lock.
   await other.goto(`${origin}/icons/reader-icon-192.svg`);
-  await other.evaluate(() => localStorage.setItem("bcr/theme", "dark"));
+  await other.evaluate(() => localStorage.setItem("folio/theme", "dark"));
   await theme("dark");
   await other.close();
   // On phones the sync status lives with the active note's metadata.

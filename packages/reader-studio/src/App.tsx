@@ -1,5 +1,5 @@
 import { currentTxtChapter } from "./content/txtChapters";
-import { useNavigation, SharedContentInbox, protectLocalData } from "@bcr/react";
+import { useNavigation, SharedContentInbox, protectLocalData } from "@folio/react";
 import { readerUsesPagedText } from "./state/model";
 import {
   hasDeferredContent,
@@ -7,21 +7,21 @@ import {
   loadSectionContent,
   subscribeSectionContent,
 } from "./content/readerContent";
-import { createTextLocator } from "@bcr/reader-core";
+import { createTextLocator } from "@folio/reader-core";
 import {
   readerResearchDocuments,
   resolveResearchRange,
   resolveReaderCitation,
 } from "./researchDocuments";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
-import type { SearchDocument } from "@bcr/core";
+import type { SearchDocument } from "@folio/core";
 import {
   consumeDocumentHandoff,
   getDocumentHandoffMarker,
   markDocumentHandoffExpired,
   publishDocumentHandoff,
-} from "@bcr/document-core";
-import { useLocationSnapshot, useLocationSearch, useOptionalRuntime } from "@bcr/react";
+} from "@folio/document-core";
+import { useLocationSnapshot, useLocationSearch, useOptionalRuntime } from "@folio/react";
 import {
   importReaderDocumentHandoff,
   importReaderExportBundle,
@@ -124,7 +124,7 @@ export function App(props: { workspaceCollections?: boolean } = {}) {
   }, [status, hostServices]);
 
   useEffect(() => {
-    document.title = active === undefined ? "BCR Reader" : `${active.title} · BCR Reader`;
+    document.title = active === undefined ? "Folio Reader" : `${active.title} · Folio Reader`;
   }, [active?.id, active?.title]);
 
   useEffect(() => {
@@ -305,7 +305,7 @@ export function App(props: { workspaceCollections?: boolean } = {}) {
         setShortcutHelpOpen(true);
       } else if (key === "b") {
         event.preventDefault();
-        window.dispatchEvent(new Event("bcr-reader-capture-progress"));
+        window.dispatchEvent(new Event("folio-reader-capture-progress"));
         reader.toggleBookmark();
       } else if (key === "t" || key === "s") {
         const button = document.querySelector<HTMLButtonElement>(

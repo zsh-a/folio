@@ -8,7 +8,7 @@ export function pwaBuildManifest(
   knowledgeWorkerAssets: ReadonlySet<string>,
 ): Plugin {
   return {
-    name: "bcr-pwa-entry-manifests",
+    name: "folio-pwa-entry-manifests",
     generateBundle: {
       order: "post",
       handler(_options, bundle) {

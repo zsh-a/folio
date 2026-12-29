@@ -1,5 +1,5 @@
-import type { KnowledgeNote } from "@bcr/knowledge-core/model";
-import { notePath, parentPath, pathKey } from "@bcr/knowledge-core/paths";
+import type { KnowledgeNote } from "@folio/knowledge-core/model";
+import { notePath, parentPath, pathKey } from "@folio/knowledge-core/paths";
 
 export interface FolderNode {
   name: string;

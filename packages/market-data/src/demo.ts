@@ -49,7 +49,7 @@ function quote(
     sourceTimestamp: null,
     receivedAt,
     quality: "demo",
-    source: "BCR deterministic fixture",
+    source: "Folio deterministic fixture",
     sparkline: quoteSparkline(instrument.id, price, changePercent),
   };
 }
@@ -144,7 +144,7 @@ export function createDemoSnapshot(errors: ReadonlyArray<string> = []): MarketAt
     })),
     receivedAt,
     quality: "demo",
-    provider: "BCR fixture",
+    provider: "Folio fixture",
     errors,
   };
 }
@@ -240,7 +240,7 @@ export function createDemoMarketLandscape(
     sectors,
     receivedAt,
     quality: "demo",
-    provider: "BCR market landscape fixture",
+    provider: "Folio market landscape fixture",
     errors,
   };
 }

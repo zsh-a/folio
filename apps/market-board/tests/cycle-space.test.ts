@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { CycleSpacePoint } from "@bcr/market-data/cycle";
+import type { CycleSpacePoint } from "@folio/market-data/cycle";
 import {
   cycleMonth,
   cyclePeriod,

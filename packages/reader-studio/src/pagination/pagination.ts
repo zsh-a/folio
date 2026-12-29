@@ -1,4 +1,4 @@
-import type { ReaderBook } from "@bcr/reader-core";
+import type { ReaderBook } from "@folio/reader-core";
 
 export const READER_PAGE_GUTTER = 24;
 

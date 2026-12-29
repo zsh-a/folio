@@ -1,4 +1,4 @@
-import type { ReaderBook } from "@bcr/reader-core";
+import type { ReaderBook } from "@folio/reader-core";
 import type { ReaderState } from "../state/model";
 import {
   ensureReaderMetadata,

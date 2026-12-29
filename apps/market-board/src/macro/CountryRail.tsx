@@ -1,7 +1,7 @@
 import { useDeferredValue, useMemo, useState } from "react";
 import { Check, Plus, Search } from "lucide-react";
-import { Input } from "@bcr/react";
-import type { MacroCountry } from "@bcr/market-data/macro";
+import { Input } from "@folio/react";
+import type { MacroCountry } from "@folio/market-data/macro";
 import { SERIES_TOKENS } from "./state";
 
 const recommended = [

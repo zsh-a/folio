@@ -16,13 +16,13 @@ import {
   useLocationSearch,
   useNavigation,
   useRuntimeActivity,
-} from "@bcr/react";
+} from "@folio/react";
 import {
   bundledCycleSnapshot as snapshot,
   CYCLE_COUNTRIES,
   CYCLE_INDICATORS,
   cycleSpacePoints,
-} from "@bcr/market-data/cycle";
+} from "@folio/market-data/cycle";
 import { CountryRail } from "../macro/CountryRail";
 import { CycleCards, CyclePillars } from "./CycleCards";
 import { CycleTimeline } from "./CycleTimeline";

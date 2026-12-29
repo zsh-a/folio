@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { newNote, type KnowledgeNote } from "@bcr/knowledge-core/model";
-import { firstMention, markdownFacts, noteWikiLink } from "@bcr/knowledge-core/markdownAnalysis";
-import { KnowledgeStore } from "@bcr/knowledge-core/store";
+import { newNote, type KnowledgeNote } from "@folio/knowledge-core/model";
+import { firstMention, markdownFacts, noteWikiLink } from "@folio/knowledge-core/markdownAnalysis";
+import { KnowledgeStore } from "@folio/knowledge-core/store";
 import { searchPalette } from "../src/knowledge/discovery/search";
 import { excerpt } from "../src/knowledge/discovery/preview";
 import { buildRelations, discover, neighborhood } from "../src/knowledge/relations";

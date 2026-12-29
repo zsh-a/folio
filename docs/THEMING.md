@@ -7,7 +7,7 @@
 - `theme.css`：Tailwind 桥接（`@theme inline` 把令牌映射为 `bg-bg`、`rounded-md`、`text-sm` 等工具类），并引入上面两层。
 - `ui.css` / `ui.tsx`：全产品唯一的控件套件。`Button`、`IconButton`、`Input`、`Textarea`、`Select`、`Dialog`、`Drawer`、`Toast`、`EmptyState`、`Badge`、`Kbd`、`SectionLabel`、`PanelEmpty`、`StatusDot`、`ProgressBar`、`Spinner`、`Skeleton` 及格式化函数。`.ui-*` 类名公开，原生元素可直接复用（如 `.ui-dialog`、`.ui-popover`、`.ui-btn`）。
 
-Tailwind 界面引入 `@bcr/react/theme.css`；手写 CSS 的界面引入 `@bcr/react/tokens.css` + `@bcr/react/global.css`（需要控件类时再引 `ui.css`）。
+Tailwind 界面引入 `@folio/react/theme.css`；手写 CSS 的界面引入 `@folio/react/tokens.css` + `@folio/react/global.css`（需要控件类时再引 `ui.css`）。
 
 ## 尺度
 
@@ -78,7 +78,7 @@ Tailwind 界面引入 `@bcr/react/theme.css`；手写 CSS 的界面引入 `@bcr/
 
 ## 主题与领域色
 
-Studio 顶栏的「工作区选项 → 外观」提供「跟随系统 / 浅色 / 深色」。默认跟随系统，选择保存在 `bcr/theme`，同源标签页同步；存储不可用时仍可切换但提示不能保存。主题不进入知识库导出或 Git 同步。深色为石墨灰，浅色为柔和灰白；两套色值独立校验对比度，不简单反色。`apps/studio/index.html` 在样式与模块加载前恢复外观，避免首屏闪烁。
+Studio 顶栏的「工作区选项 → 外观」提供「跟随系统 / 浅色 / 深色」。默认跟随系统，选择保存在 `folio/theme`，同源标签页同步；存储不可用时仍可切换但提示不能保存。主题不进入知识库导出或 Git 同步。深色为石墨灰，浅色为柔和灰白；两套色值独立校验对比度，不简单反色。`apps/studio/index.html` 在样式与模块加载前恢复外观，避免首屏闪烁。
 
 领域界面（市场、量化、漫画、文档、数据、DocGen、媒体）与 Studio、知识库、AI 助手使用同一套 chrome 令牌。领域个性不再来自独立色板；仅**数据语义色**保留（涨跌、图表系列），映射到 `--color-success` / `--color-danger` / `--color-info` / `--color-amber`。
 
@@ -86,7 +86,7 @@ Reader 通过根元素的 `data-read-theme` 独立设置正文、顶部工具栏
 
 ## 自定义背景
 
-「工作区选项 → 外观」中主题选择旁的图片按钮打开「工作区背景」面板（原生 Popover，`.ui-popover` 样式）。支持本地 JPG、PNG、WebP（最大 10 MB、4000 万像素），缩放到最长边 1920px 重新编码，持久化 Data URL 不超过 150 万字符，存于 `localStorage` 的 `bcr/background`，同源标签页同步。不请求远程 URL、不上传、不进入知识库同步或导出；原始文件不保留，临时 Blob URL 及时释放。
+「工作区选项 → 外观」中主题选择旁的图片按钮打开「工作区背景」面板（原生 Popover，`.ui-popover` 样式）。支持本地 JPG、PNG、WebP（最大 10 MB、4000 万像素），缩放到最长边 1920px 重新编码，持久化 Data URL 不超过 150 万字符，存于 `localStorage` 的 `folio/background`，同源标签页同步。不请求远程 URL、不上传、不进入知识库同步或导出；原始文件不保留，临时 Blob URL 及时释放。
 
 背景用于主页与知识库底层，遮罩 40%–90% 可调，松开滑块或键盘调节完成时保存。「恢复默认背景」只删除背景偏好。
 

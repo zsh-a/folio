@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-const origin = "https://bcr.example";
+const origin = "https://folio.example";
 const assets = Array.from({ length: 16 }, (_, index) => `/assets/chunk-${index}.js`);
 
 function installer(
@@ -29,9 +29,10 @@ function installer(
     "",
   );
   const worker = runInNewContext(`${source}\n;({stageShell});`, {
-    __BCR_READER_BUILD_ID__: "123",
-    __BCR_NOTES_BUILD_ID__: "123",
-    __BCR_PWA_APPS__: [
+    kernelUrl: "/assets/folio_kernels_bg-test.wasm",
+    __FOLIO_READER_BUILD_ID__: "123",
+    __FOLIO_NOTES_BUILD_ID__: "123",
+    __FOLIO_PWA_APPS__: [
       {
         key: "workspace",
         scope: "/pwa/workspace/",

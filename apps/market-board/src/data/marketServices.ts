@@ -5,7 +5,7 @@ import {
   ResilientMarketService,
   StockSdkProvider,
   MarketTrendService,
-} from "@bcr/market-data";
+} from "@folio/market-data";
 
 export const marketProvider = new StockSdkProvider();
 export const atlasService = new ResilientMarketService(marketProvider);

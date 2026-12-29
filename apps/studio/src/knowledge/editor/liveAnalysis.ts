@@ -4,7 +4,7 @@ import {
   cachedMarkdownFacts,
   emptyMarkdownFacts,
   type MarkdownFacts,
-} from "@bcr/knowledge-core/markdownAnalysis";
+} from "@folio/knowledge-core/markdownAnalysis";
 import { analyzeMarkdownAsync } from "../notes/markdownAnalysisClient";
 
 export const analyzedDocument = StateEffect.define<{ doc: Text; facts: MarkdownFacts }>();

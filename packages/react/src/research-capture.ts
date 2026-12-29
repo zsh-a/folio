@@ -1,5 +1,5 @@
 import { createContext, createElement, useContext, type ReactNode } from "react";
-import type { SearchDocument, TextCitation } from "@bcr/core";
+import type { SearchDocument, TextCitation } from "@folio/core";
 
 export interface ResearchCapture {
   readonly document: SearchDocument;

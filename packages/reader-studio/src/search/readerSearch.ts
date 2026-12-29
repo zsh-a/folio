@@ -4,7 +4,7 @@ import {
   searchLibrary,
   type ReaderBook,
   type SearchHit,
-} from "@bcr/reader-core";
+} from "@folio/reader-core";
 import type { ReaderRuntime } from "../runtime/readerRuntimeCore";
 
 export interface ReaderSearchResult {

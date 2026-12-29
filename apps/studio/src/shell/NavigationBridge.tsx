@@ -1,5 +1,5 @@
-import { citationFromParams } from "@bcr/core";
-import { NavigationProvider, type NavigationService, type NavigationSnapshot } from "@bcr/react";
+import { citationFromParams } from "@folio/core";
+import { NavigationProvider, type NavigationService, type NavigationSnapshot } from "@folio/react";
 import { useRouter } from "@tanstack/react-router";
 import { useMemo, type ReactNode } from "react";
 

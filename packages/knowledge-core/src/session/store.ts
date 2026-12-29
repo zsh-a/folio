@@ -1,5 +1,5 @@
-import type { RuntimeMetadata, RuntimeServices } from "@bcr/core";
-import type { BinaryStore } from "@bcr/storage-opfs";
+import type { RuntimeMetadata, RuntimeServices } from "@folio/core";
+import type { BinaryStore } from "@folio/storage-opfs";
 import { KnowledgeAttachments } from "../attachments/attachments";
 import { mergeAttachments } from "../attachments/attachmentModel";
 import { mergeContent } from "../sync/merge";

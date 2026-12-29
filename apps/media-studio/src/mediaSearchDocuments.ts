@@ -4,7 +4,7 @@ import {
   resolveTextCitation,
   type CitationSource,
   type SearchDocument,
-} from "@bcr/core";
+} from "@folio/core";
 import type { SubtitleCue } from "./subtitles";
 
 function clock(seconds: number): string {

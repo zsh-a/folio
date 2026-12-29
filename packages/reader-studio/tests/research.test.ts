@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createSearchIndex } from "@bcr/core";
-import type { ReaderBook } from "@bcr/reader-core";
+import { createSearchIndex } from "@folio/core";
+import type { ReaderBook } from "@folio/reader-core";
 import { readerResearchDocuments, resolveResearchRange } from "../src/researchDocuments";
 
 const text = "序文".repeat(7500) + "独特的研究证据" + "结尾".repeat(1000);

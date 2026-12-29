@@ -10,7 +10,7 @@ import {
   useState,
   type CSSProperties,
 } from "react";
-import { createLocator, locatorAtPercentage, type ReaderBook } from "@bcr/reader-core";
+import { createLocator, locatorAtPercentage, type ReaderBook } from "@folio/reader-core";
 import { PdfReaderView } from "./PdfReaderView";
 import { ChapterRail, MobileReadingBar } from "../navigation/ReaderNavigation";
 import { resolveReaderInternalLink, type ReaderInternalLinkTarget } from "../navigation/navigation";
@@ -81,10 +81,10 @@ function ContinuousReadingView(props: ReadingViewProps) {
   const pdfTapTimer = useRef<number | undefined>(undefined);
   useEffect(() => {
     const cancelTap = () => window.clearTimeout(pdfTapTimer.current);
-    window.addEventListener("bcr-reader-pdf-gesture", cancelTap);
+    window.addEventListener("folio-reader-pdf-gesture", cancelTap);
     return () => {
       cancelTap();
-      window.removeEventListener("bcr-reader-pdf-gesture", cancelTap);
+      window.removeEventListener("folio-reader-pdf-gesture", cancelTap);
     };
   }, []);
   const frameRef = useRef<number | null>(null);
@@ -110,8 +110,8 @@ function ContinuousReadingView(props: ReadingViewProps) {
           sequence: getReaderState().navigationSequence + 1,
         };
     };
-    window.addEventListener("bcr-reader-internal-link", receive);
-    return () => window.removeEventListener("bcr-reader-internal-link", receive);
+    window.addEventListener("folio-reader-internal-link", receive);
+    return () => window.removeEventListener("folio-reader-internal-link", receive);
   }, [props.book.id]);
   const handledNavigationSequenceRef = useRef(navigationSequence);
   const [contentReadyVersion, setContentReadyVersion] = useState(0);
@@ -194,18 +194,18 @@ function ContinuousReadingView(props: ReadingViewProps) {
     const contentLoaded = () => {
       if (!userScrollRef.current) scheduleCalibration();
     };
-    container.addEventListener("bcr-reader-content-ready", contentLoaded);
+    container.addEventListener("folio-reader-content-ready", contentLoaded);
     window.addEventListener("resize", scheduleCalibration);
-    window.addEventListener("bcr-reader-fonts-ready", scheduleCalibration);
+    window.addEventListener("folio-reader-fonts-ready", scheduleCalibration);
     container.addEventListener("load", scheduleCalibration, true);
     window.visualViewport?.addEventListener("resize", scheduleCalibration);
     void document.fonts?.ready.then(scheduleCalibration);
     return () => {
       cancelled = true;
       if (frame !== null) window.cancelAnimationFrame(frame);
-      container.removeEventListener("bcr-reader-content-ready", contentLoaded);
+      container.removeEventListener("folio-reader-content-ready", contentLoaded);
       window.removeEventListener("resize", scheduleCalibration);
-      window.removeEventListener("bcr-reader-fonts-ready", scheduleCalibration);
+      window.removeEventListener("folio-reader-fonts-ready", scheduleCalibration);
       container.removeEventListener("load", scheduleCalibration, true);
       window.visualViewport?.removeEventListener("resize", scheduleCalibration);
     };

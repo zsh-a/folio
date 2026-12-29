@@ -1,4 +1,4 @@
-import { Spinner, StatusDot } from "@bcr/react";
+import { Spinner, StatusDot } from "@folio/react";
 import { Check, CircleAlert } from "lucide-react";
 import type { MangaAdapterExecution, MangaSource } from "../project/model";
 

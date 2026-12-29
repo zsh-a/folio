@@ -5,11 +5,11 @@ import type {
   CachePruneResult,
   TaskJournalPrunePlan,
   TaskJournalPruneResult,
-} from "@bcr/core";
+} from "@folio/core";
 import { Effect } from "effect";
 import { useCallback, useState } from "react";
 import { CACHE_RETENTION, JOURNAL_RETENTION } from "../storage-policy";
-import { formatBytes, useRuntime } from "@bcr/react";
+import { formatBytes, useRuntime } from "@folio/react";
 import { studio } from "../store";
 
 export type CleanupState =

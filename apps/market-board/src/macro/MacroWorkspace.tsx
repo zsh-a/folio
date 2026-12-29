@@ -1,7 +1,7 @@
 import { lazy, Suspense } from "react";
 import { Activity, Globe2, Landmark, PanelsTopLeft } from "lucide-react";
-import { Button, Spinner, useLocationSearch, useNavigation } from "@bcr/react";
-import { legacyWorkspaceUrl } from "../research/legacy-state";
+import { Button, Spinner, useLocationSearch, useNavigation } from "@folio/react";
+import { workspaceUrl, workspaceLayer, type WorkspaceLayer } from "../research/workspace-url";
 import "./workspace.css";
 
 const LongTermView = lazy(() => import("./MacroView"));
@@ -11,20 +11,8 @@ const ResearchView = lazy(() => import("../research/ResearchView"));
 export default function MacroWorkspace() {
   const search = useLocationSearch(),
     navigation = useNavigation();
-  const params = new URLSearchParams(search),
-    requested = params.get("layer");
-  const layer =
-    requested === "cycle" || requested === "debt" || requested === "history"
-      ? requested
-      : requested === "research"
-        ? "research"
-        : ["indicator", "from", "to", "year", "mode", "category", "event"].some((key) =>
-              params.has(key),
-            )
-          ? "history"
-          : "research";
-  const move = (next: "history" | "cycle" | "debt" | "research") =>
-    navigation.navigate(legacyWorkspaceUrl(next, search));
+  const layer = workspaceLayer(new URLSearchParams(search));
+  const move = (next: WorkspaceLayer) => navigation.navigate(workspaceUrl(next, search));
   return (
     <div className="macro-workspace">
       <nav className="macro-layer-nav" aria-label="宏观研究视图">

@@ -3,7 +3,7 @@ import { contentHash, hashReadableStream } from "../src/content-hash";
 
 describe("contentHash", () => {
   it("分块流与一次性字节得到相同摘要", async () => {
-    const bytes = new TextEncoder().encode("browser compute runtime");
+    const bytes = new TextEncoder().encode("folio runtime stream");
     const stream = new ReadableStream<Uint8Array>({
       start(controller) {
         controller.enqueue(bytes.slice(0, 7));

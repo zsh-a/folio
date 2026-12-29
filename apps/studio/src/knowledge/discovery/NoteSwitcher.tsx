@@ -1,7 +1,7 @@
 import { useMemo, useEffect, useId, useRef, useState } from "react";
-import { IconButton, SectionLabel } from "@bcr/react";
+import { IconButton, SectionLabel } from "@folio/react";
 import { Search, X } from "lucide-react";
-import type { KnowledgeNote } from "@bcr/knowledge-core/model";
+import type { KnowledgeNote } from "@folio/knowledge-core/model";
 import { searchPalette, type Result, type PaletteAction } from "./search";
 import { Highlight, excerpt } from "./preview";
 import { noteWhen } from "../editor/format";

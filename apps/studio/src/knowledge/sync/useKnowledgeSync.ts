@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { pendingCount } from "@bcr/knowledge-core/model";
-import { GitHubKnowledge } from "@bcr/knowledge-core/github";
+import { pendingCount } from "@folio/knowledge-core/model";
+import { GitHubKnowledge } from "@folio/knowledge-core/github";
 import { syncKnowledge, type SyncSummary } from "./sync";
 import {
   completedSyncFeedback,
@@ -9,7 +9,7 @@ import {
   type SyncFeedback,
   type SyncPhase,
 } from "./syncFeedback";
-import type { KnowledgeStore } from "@bcr/knowledge-core/store";
+import type { KnowledgeStore } from "@folio/knowledge-core/store";
 
 /** Scheduling and feedback only; the store owns exclusive sync and durable receipts. */
 export function useKnowledgeSync({

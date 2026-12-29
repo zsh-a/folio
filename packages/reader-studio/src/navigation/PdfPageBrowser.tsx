@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Check, ChevronLeft, ChevronRight, LocateFixed } from "lucide-react";
-import type { ReaderBook } from "@bcr/reader-core";
+import type { ReaderBook } from "@folio/reader-core";
 import { PdfProgressThumbnail } from "./ReaderProgressScrubber";
 import { useReader } from "../state/useReader";
 

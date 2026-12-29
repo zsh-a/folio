@@ -1,6 +1,6 @@
 {
   "id": "/reader",
-  "name": "BCR Reader",
+  "name": "Folio Reader",
   "short_name": "Reader",
   "lang": "zh-CN",
   "start_url": "/pwa/reader/",

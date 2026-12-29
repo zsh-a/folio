@@ -1,14 +1,16 @@
-import quantWasmUrl from "../../../../crates/quant/pkg/bcr_quant_bg.wasm?url";
+import kernelUrl from "../../../../crates/kernels/pkg/folio_kernels_bg.wasm?url";
 import { receiveShare } from "./share-target";
 
 // One script, separate registrations and caches; scope never comes from an untrusted URL.
-const app = globalThis.__BCR_PWA_APPS__.find(
+const app = globalThis.__FOLIO_PWA_APPS__.find(
   (item) => item.key === new URL(globalThis.location.href).searchParams.get("app"),
 );
 if (!app || app.key === "knowledge" || !globalThis.registration.scope.endsWith(app.scope))
   throw new Error("Invalid PWA scope");
-const BUILD_ID = globalThis.__BCR_READER_BUILD_ID__;
-const CACHE_PREFIX = `bcr-pwa-${app.key}-shell-`;
+const BUILD_ID = globalThis.__FOLIO_READER_BUILD_ID__;
+const SHELL = `pwa-${app.key}`;
+const CACHE_PREFIX = `folio-${SHELL}-shell-`;
+const LEGACY_PREFIX = `bcr-${SHELL}-shell-`;
 const CACHE_NAME = `${CACHE_PREFIX}${BUILD_ID}`;
 const BUILD_MANIFEST = "/build-manifest.json";
 const NETWORK_TIMEOUT_MS = 2_000;
@@ -128,23 +130,17 @@ async function shellUrls() {
   }
   if (app.key === "diagram") {
     // Default native text and Mermaid text; other selectable font families cache on demand.
-    for (const font of globalThis.__BCR_DIAGRAM_FONT_ASSETS__) urls.add(font);
+    for (const font of globalThis.__FOLIO_DIAGRAM_FONT_ASSETS__) urls.add(font);
   }
   // Vite emits workers as assets, so their nested wasm imports are not edges
   // in the page's static module graph. The shared compute kernel is boot-critical.
-  if (app.key !== "reader") {
-    for (const key of Object.keys(manifest)) {
-      if (key.endsWith("/bcr_kernels_bg.wasm")) addManifestEntry(manifest, key, urls, visited);
-    }
-  }
-  if (app.key === "quant" || app.key === "markets") {
+  if (app.key !== "reader") urls.add(kernelUrl);
+  if (app.key === "markets") {
     // Analysis views are lazy; they must be ready for the first offline run.
     const views = manifest[app.entry]?.dynamicImports;
     if (Array.isArray(views)) {
       for (const view of views) addManifestEntry(manifest, view, urls, visited);
     }
-    // Worker imports are absent from the page's module graph.
-    urls.add(quantWasmUrl);
   }
   return [...urls];
 }
@@ -187,7 +183,7 @@ function refreshAllowed() {
 
 async function appCacheNames() {
   const keys = await caches.keys();
-  return keys.filter((key) => key.startsWith(CACHE_PREFIX));
+  return keys.filter((key) => key.startsWith(CACHE_PREFIX) || key.startsWith(LEGACY_PREFIX));
 }
 
 function appPath(url) {
@@ -229,15 +225,15 @@ globalThis.addEventListener("message", (event) => {
 globalThis.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
+      // Keep one previous generation across both names for already-open tabs.
       const names = await appCacheNames();
-      const generated = names
-        .filter((name) => name !== CACHE_NAME && /^\d+$/u.test(name.slice(CACHE_PREFIX.length)))
-        .sort()
-        .reverse();
-      // 保留上一个时间戳版本，让已打开的旧标签页能继续取到旧 chunk。
-      const retained = new Set([CACHE_NAME, ...generated.slice(0, 1)]);
+      const previous = names
+        .filter((key) => key !== CACHE_NAME && /-shell-\d+$/u.test(key))
+        .sort((a, b) => Number(b.split("-").at(-1)) - Number(a.split("-").at(-1)))[0];
       await Promise.all(
-        names.filter((name) => !retained.has(name)).map((name) => caches.delete(name)),
+        names
+          .filter((key) => key !== CACHE_NAME && key !== previous)
+          .map((key) => caches.delete(key)),
       );
       await globalThis.clients.claim();
     })(),

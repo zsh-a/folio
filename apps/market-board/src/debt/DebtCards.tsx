@@ -6,7 +6,7 @@ import {
   formatDebtValue,
   getDebtSeries,
   type DebtSnapshot,
-} from "@bcr/market-data/debt";
+} from "@folio/market-data/debt";
 import { SERIES_TOKENS } from "../macro/state";
 import { debtStatusLabel, type DebtViewState } from "./state";
 

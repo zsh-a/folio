@@ -6,12 +6,12 @@ import {
   ConnectionSummary,
   useAgentHost,
   useCredential,
-} from "@bcr/react";
+} from "@folio/react";
 import { knowledgeCredentialId } from "./credential";
-import { pendingCount, type KnowledgeState } from "@bcr/knowledge-core/model";
-import type { KnowledgeStore } from "@bcr/knowledge-core/store";
-import { GitHubKnowledge } from "@bcr/knowledge-core/github";
-import { parseRepository } from "@bcr/knowledge-core/repository";
+import { pendingCount, type KnowledgeState } from "@folio/knowledge-core/model";
+import type { KnowledgeStore } from "@folio/knowledge-core/store";
+import { GitHubKnowledge } from "@folio/knowledge-core/github";
+import { parseRepository } from "@folio/knowledge-core/repository";
 import { syncKnowledge, type SyncSummary } from "./sync";
 import { SyncConnectionSuccess } from "./SyncConnectionSuccess";
 import { syncPhaseText, type SyncPhase } from "./syncFeedback";
@@ -88,7 +88,7 @@ export function KnowledgeSyncPanel({
     !!identity && knowledgeCredentialId(identity) === knowledgeCredentialId(state.sync.target);
   const draftToken = replacement ?? (sameTarget ? token : "");
   const tokenUrl = new URL("https://github.com/settings/personal-access-tokens/new");
-  tokenUrl.searchParams.set("name", "BCR Knowledge Sync");
+  tokenUrl.searchParams.set("name", "Folio Knowledge Sync");
   tokenUrl.searchParams.set("contents", "write");
   if (identity) tokenUrl.searchParams.set("target_name", identity.owner);
   async function action(fn: () => Promise<void>) {

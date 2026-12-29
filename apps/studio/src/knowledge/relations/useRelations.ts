@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import type { KnowledgeNote } from "@bcr/knowledge-core/model";
+import type { KnowledgeNote } from "@folio/knowledge-core/model";
 import { buildRelations, type IndexedBody } from "./index";
 import { analyzeMarkdownAsync } from "../notes/markdownAnalysisClient";
 

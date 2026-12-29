@@ -7,14 +7,14 @@ import {
   useLocationSearch,
   useNavigation,
   useRuntimeActivity,
-} from "@bcr/react";
+} from "@folio/react";
 import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-sans/400.css";
 import "@fontsource/ibm-plex-sans/500.css";
-import type { MarketInstrument, MarketRankingItem, MarketSectorPulse } from "@bcr/market-data";
+import type { MarketInstrument, MarketRankingItem, MarketSectorPulse } from "@folio/market-data";
 import { ChevronRight, Info, RefreshCw } from "lucide-react";
 import { Focus } from "./overview/Focus";
-import { createDemoSnapshot, createDemoMarketLandscape } from "@bcr/market-data";
+import { createDemoSnapshot, createDemoMarketLandscape } from "@folio/market-data";
 import { useFeed } from "./data/useFeed";
 import { atlasService, landscapeService } from "./data/marketServices";
 import { SourceSettings } from "./components/SourceSettings";
@@ -31,7 +31,6 @@ import { useMarketDiscovery } from "./search/useMarketDiscovery";
 import { useMarketWatchlists } from "./watchlists/useMarketWatchlists";
 import "./styles.css";
 
-const BreadthView = lazy(() => import("./breadth/BreadthView"));
 const MacroView = lazy(() => import("./macro/MacroWorkspace"));
 const Pulse = lazy(() => import("./overview/EconomicPulse"));
 const Rotation = lazy(() => import("./sectors/Rotation"));
@@ -41,7 +40,7 @@ const VIEWS = [
   { id: "macro", label: "宏观研究" },
   { id: "watchlist", label: "自选" },
 ] as const;
-type MarketView = (typeof VIEWS)[number]["id"] | "breadth";
+type MarketView = (typeof VIEWS)[number]["id"];
 const empty = [] as const;
 export function App() {
   const [demo, setDemo] = useState(false);
@@ -51,12 +50,8 @@ function Workspace({ demo, onDemo }: { demo: boolean; onDemo: () => void }) {
   const active = useRuntimeActivity();
   const navigation = useNavigation(),
     params = new URLSearchParams(useLocationSearch());
-  const view: MarketView =
-    params.get("view") === "breadth"
-      ? "breadth"
-      : (VIEWS.find((v) => v.id === params.get("view"))?.id ?? "overview");
-  const layer =
-    view === "breadth" ? "breadth" : view === "sectors" ? (params.get("layer") ?? "map") : "map";
+  const view: MarketView = VIEWS.find((v) => v.id === params.get("view"))?.id ?? "overview";
+  const layer = view === "sectors" ? (params.get("layer") ?? "map") : "map";
   const needAtlas = view === "overview" || view === "watchlist";
   const needLand = view === "overview" || (view === "sectors" && layer !== "rotation");
   const atlas = useFeed(atlasService, needAtlas && !demo, 60000);
@@ -166,9 +161,7 @@ function Workspace({ demo, onDemo }: { demo: boolean; onDemo: () => void }) {
             <Button
               key={item.id}
               variant="ghost"
-              aria-current={
-                (view === "breadth" ? "sectors" : view) === item.id ? "page" : undefined
-              }
+              aria-current={view === item.id ? "page" : undefined}
               onClick={() => moveView(item.id)}
             >
               {item.label}
@@ -221,26 +214,20 @@ function Workspace({ demo, onDemo }: { demo: boolean; onDemo: () => void }) {
             <MacroView />
           </Suspense>
         )}
-        {(view === "sectors" || view === "breadth") && (
+        {view === "sectors" && (
           <nav className="ma-tabs ma-subnav" aria-label="行业分析">
             {(
               [
                 ["map", "行业全景"],
                 ["flow", "资金流向"],
                 ["rotation", "行业轮动"],
-                ["breadth", "历史宽度"],
               ] as const
             ).map(([id, title]) => (
               <Button
                 variant="ghost"
                 key={id}
                 aria-pressed={layer === id}
-                onClick={() =>
-                  moveView(
-                    id === "breadth" ? "breadth" : "sectors",
-                    id === "map" || id === "breadth" ? "" : "&layer=" + id,
-                  )
-                }
+                onClick={() => moveView("sectors", id === "map" ? "" : "&layer=" + id)}
               >
                 {title}
               </Button>
@@ -282,11 +269,7 @@ function Workspace({ demo, onDemo }: { demo: boolean; onDemo: () => void }) {
           />
         )}
         {view === "sectors" && needLand && !landscape && !refreshing && (
-          <EmptyState
-            title="尚未取得行业快照"
-            description="可刷新行情，或在历史宽度中打开本机冻结快照。"
-            action={<Button onClick={() => moveView("breadth")}>选择快照</Button>}
-          />
+          <EmptyState title="尚未取得行业快照" description="请刷新行情后重试。" />
         )}
         {view === "overview" && !snapshot && !atlas.error && (
           <div className="ma-skeleton" aria-label="正在加载主要资产">
@@ -334,21 +317,6 @@ function Workspace({ demo, onDemo }: { demo: boolean; onDemo: () => void }) {
         )}
         {view === "sectors" && layer !== "rotation" && landscape && (
           <SectorView flow={layer === "flow"} snapshot={landscape} onSelect={setSector} />
-        )}
-        {view === "breadth" && (
-          <Suspense
-            fallback={
-              <p className="ma-operation" role="status">
-                <Spinner size="sm" />
-                <span className="ma-operation-message">正在加载宽度分析…</span>
-              </p>
-            }
-          >
-            <BreadthView
-              requestedSnapshot={params.get("snapshot")}
-              requestedDate={params.get("date")}
-            />
-          </Suspense>
         )}
         {view === "watchlist" && (
           <WatchView

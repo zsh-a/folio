@@ -1,10 +1,11 @@
-import { decodeGraph, encodeGraph } from "@bcr/graph";
-import { useUpdateParticipant, type RuntimeServices } from "@bcr/react";
+import { localStore } from "@folio/browser-storage";
+import { decodeGraph, encodeGraph } from "@folio/graph";
+import { useUpdateParticipant, type RuntimeServices } from "@folio/react";
 import { Effect } from "effect";
 import { useLayoutEffect, useMemo, useState } from "react";
 import { studio, type AppState } from "./store";
 
-const DRAFT = "bcr.media.pending";
+const DRAFT = "folio.media.pending";
 function snapshot({ source, cues, engineUsed, settings, graph }: AppState) {
   return {
     source: source && { ref: source.ref, name: source.name, size: source.size },
@@ -16,7 +17,7 @@ function snapshot({ source, cues, engineUsed, settings, graph }: AppState) {
 }
 
 export async function restoreProject(services: RuntimeServices) {
-  const raw = localStorage.getItem(DRAFT) ?? (await services.metadata?.get("project"));
+  const raw = localStore.getItem(DRAFT) ?? (await services.metadata?.get("project"));
   if (!raw) return;
   const project = JSON.parse(raw) as ReturnType<typeof snapshot>;
   const graph = decodeGraph(project.graph);
@@ -38,7 +39,7 @@ interface Status {
 // Only the Media lease holder writes this draft. Acknowledging an older save
 // must not clear edits made while SQLite was exporting its snapshot.
 function projectWriter(services: RuntimeServices, report: (state: Status) => void) {
-  let pending = localStorage.getItem(DRAFT);
+  let pending = localStore.getItem(DRAFT);
   let timer: number | undefined;
   let writing: Promise<void> | undefined;
   let protectedDraft = pending !== null;
@@ -48,7 +49,7 @@ function projectWriter(services: RuntimeServices, report: (state: Status) => voi
       const raw = pending;
       await services.metadata.set("project", raw);
       if (pending === raw) {
-        localStorage.removeItem(DRAFT);
+        localStore.removeItem(DRAFT);
         pending = null;
         studio.markSaved();
         report({ pending: false });
@@ -88,7 +89,7 @@ function projectWriter(services: RuntimeServices, report: (state: Status) => voi
       pending = JSON.stringify(snapshot(state));
       report({ pending: true });
       try {
-        localStorage.setItem(DRAFT, pending);
+        localStore.setItem(DRAFT, pending);
         protectedDraft = true;
       } catch {
         protectedDraft = false;

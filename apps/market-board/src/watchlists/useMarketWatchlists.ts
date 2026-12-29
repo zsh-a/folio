@@ -1,7 +1,8 @@
-import type { MarketWatchlistGroup, MarketWatchlistState } from "@bcr/market-data";
+import { localStore } from "@folio/browser-storage";
+import type { MarketWatchlistGroup, MarketWatchlistState } from "@folio/market-data";
 import { useEffect, useState } from "react";
 
-const WATCHLIST_KEY = "bcr.market-atlas.watchlist.v2";
+const WATCHLIST_KEY = "folio.market-atlas.watchlist.v2";
 const LEGACY_WATCHLIST_KEY = "bcr.market-atlas.watchlist.v1";
 const DEFAULT_WATCHLIST = ["CN:SSE:000300", "HK:HKEX:HSI", "US:INDEX:INX"];
 
@@ -51,39 +52,47 @@ function defaultWatchlists(now: number): MarketWatchlistState {
   };
 }
 
-function initialWatchlists(): MarketWatchlistState {
-  const now = Date.now();
+interface InitialWatchlists {
+  state: MarketWatchlistState;
+  migratedFrom?: string;
+}
+
+function initialWatchlists(): InitialWatchlists {
+  const fallback = defaultWatchlists(Date.now());
   try {
-    const saved = localStorage.getItem(WATCHLIST_KEY);
+    const saved = localStore.getItem(WATCHLIST_KEY);
     if (saved !== null) {
       const parsed: unknown = JSON.parse(saved);
-      if (validWatchlistState(parsed)) {
-        const activeGroupId = parsed.groups.some((group) => group.id === parsed.activeGroupId)
-          ? parsed.activeGroupId
-          : (parsed.groups[0]?.id ?? "core");
-        return { ...parsed, activeGroupId };
+      if (!validWatchlistState(parsed)) return { state: fallback };
+      const activeGroupId = parsed.groups.some((group) => group.id === parsed.activeGroupId)
+        ? parsed.activeGroupId
+        : parsed.groups[0]!.id;
+      return { state: { ...parsed, activeGroupId } };
+    }
+    const legacy = localStore.getItem(LEGACY_WATCHLIST_KEY);
+    if (legacy !== null) {
+      const ids: unknown = JSON.parse(legacy);
+      if (Array.isArray(ids) && ids.every((id) => typeof id === "string")) {
+        return {
+          migratedFrom: legacy,
+          state: {
+            ...fallback,
+            groups: fallback.groups.map((group) =>
+              group.id === "core" ? { ...group, instrumentIds: ids } : group,
+            ),
+          },
+        };
       }
     }
-    const legacy = localStorage.getItem(LEGACY_WATCHLIST_KEY);
-    const legacyIds = legacy === null ? null : (JSON.parse(legacy) as unknown);
-    const migratedIds =
-      Array.isArray(legacyIds) && legacyIds.every((id) => typeof id === "string")
-        ? legacyIds
-        : DEFAULT_WATCHLIST;
-    const state = defaultWatchlists(now);
-    return {
-      ...state,
-      groups: state.groups.map((group, index) =>
-        index === 0 ? { ...group, instrumentIds: migratedIds } : group,
-      ),
-    };
   } catch {
-    return defaultWatchlists(now);
+    // Keep unreadable data intact until there is an explicit edit.
   }
+  return { state: fallback };
 }
 
 export function useMarketWatchlists() {
-  const [watchlists, setWatchlists] = useState<MarketWatchlistState>(initialWatchlists);
+  const [initial] = useState(initialWatchlists);
+  const [watchlists, setWatchlists] = useState(initial.state);
   const [newGroupName, setNewGroupName] = useState("");
   const [creatingGroup, setCreatingGroup] = useState(false);
   const activeGroup =
@@ -92,12 +101,23 @@ export function useMarketWatchlists() {
     FALLBACK_WATCHLIST_GROUP;
 
   useEffect(() => {
+    const migrating = watchlists === initial.state;
+    if (migrating && initial.migratedFrom === undefined) return;
     try {
-      localStorage.setItem(WATCHLIST_KEY, JSON.stringify(watchlists));
+      if (migrating && localStore.getItem(WATCHLIST_KEY) !== null) return;
+      const raw = JSON.stringify(watchlists);
+      localStore.setItem(WATCHLIST_KEY, raw);
+      if (
+        migrating &&
+        localStore.getItem(WATCHLIST_KEY) === raw &&
+        localStore.getItem(LEGACY_WATCHLIST_KEY) === initial.migratedFrom
+      ) {
+        localStore.removeItem(LEGACY_WATCHLIST_KEY);
+      }
     } catch {
       // Watchlist remains available for this session when persistent storage is blocked.
     }
-  }, [watchlists]);
+  }, [watchlists, initial]);
 
   const toggleWatch = (instrumentId: string): void => {
     setWatchlists((state) => ({

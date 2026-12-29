@@ -1,6 +1,6 @@
 import { Check, Ellipsis, Star } from "lucide-react";
 import { useEffect, useRef, type MouseEvent } from "react";
-import type { ReaderBook } from "@bcr/reader-core";
+import type { ReaderBook } from "@folio/reader-core";
 import { readingStatus } from "../state/model";
 import { BookCover } from "./BookCover";
 import { formatBadge, percent, sourceIcon } from "../reading/readerPresentation";

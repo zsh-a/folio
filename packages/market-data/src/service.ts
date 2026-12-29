@@ -1,7 +1,8 @@
+import { localStore } from "@folio/browser-storage";
 import { createDemoSnapshot } from "./demo";
 import type { MarketAtlasSnapshot, MarketDataProvider, QuoteSnapshot } from "./model";
 
-const CACHE_KEY = "bcr.market-atlas.snapshot.v1";
+const CACHE_KEY = "folio.market-atlas.snapshot.v1";
 
 function cachedQuote(quote: QuoteSnapshot): QuoteSnapshot {
   return { ...quote, quality: "cached" };
@@ -10,7 +11,7 @@ function cachedQuote(quote: QuoteSnapshot): QuoteSnapshot {
 function readCache(): MarketAtlasSnapshot | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = window.localStorage.getItem(CACHE_KEY);
+    const raw = localStore.getItem(CACHE_KEY);
     return raw === null ? null : (JSON.parse(raw) as MarketAtlasSnapshot);
   } catch {
     return null;
@@ -20,7 +21,7 @@ function readCache(): MarketAtlasSnapshot | null {
 function writeCache(snapshot: MarketAtlasSnapshot): void {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(CACHE_KEY, JSON.stringify(snapshot));
+    localStore.setItem(CACHE_KEY, JSON.stringify(snapshot));
   } catch {
     // Storage is an optimization; live data remains usable when quota/privacy blocks it.
   }

@@ -1,5 +1,5 @@
 import { searchReaderDetailed } from "../search/readerSearch";
-import type { ReaderBook } from "@bcr/reader-core";
+import type { ReaderBook } from "@folio/reader-core";
 import { useEffect, useRef, useState } from "react";
 import {
   createReaderRuntime,
@@ -11,9 +11,9 @@ import {
 } from "../runtime";
 import { getReaderState, reader } from "../state/store";
 import { useReader } from "../state/useReader";
-import { useUpdateParticipant } from "@bcr/react";
+import { useUpdateParticipant } from "@folio/react";
 
-export const READER_CAPTURE_PROGRESS_EVENT = "bcr-reader-capture-progress";
+export const READER_CAPTURE_PROGRESS_EVENT = "folio-reader-capture-progress";
 
 export { persistReaderSnapshot } from "../persistence/readerPersistenceQueue";
 import {

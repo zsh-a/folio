@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { ArrowDownToLine, Check, Link2, ListFilter, Search } from "lucide-react";
-import { Button, Dialog, Input, Select } from "@bcr/react";
-import type { EconomicRepository } from "@bcr/market-data/economy";
+import { Button, Dialog, Input, Select } from "@folio/react";
+import type { EconomicRepository } from "@folio/market-data/economy";
 import type { ResearchState } from "./state";
 import { RESEARCH_PRESETS } from "./presets";
 

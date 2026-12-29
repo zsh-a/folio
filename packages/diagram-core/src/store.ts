@@ -1,4 +1,4 @@
-import type { RuntimeMetadata } from "@bcr/core";
+import type { RuntimeMetadata } from "@folio/core";
 import {
   DIAGRAM_INDEX,
   diagramKey,

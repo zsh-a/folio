@@ -6,7 +6,7 @@ import {
   useCredential,
   useUpdateParticipant,
   protectLocalData,
-} from "@bcr/react";
+} from "@folio/react";
 import { knowledgeCredentialId } from "../sync/credential";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import {
@@ -30,10 +30,10 @@ import {
 } from "react";
 import { workspaceServices } from "../../workspace";
 import { KNOWLEDGE_PATH } from "../../shell/host-manifests";
-import { pendingCount } from "@bcr/knowledge-core/model";
-import { noteMarkdown } from "@bcr/knowledge-core/files";
+import { pendingCount } from "@folio/knowledge-core/model";
+import { noteMarkdown } from "@folio/knowledge-core/files";
 import { writeMarkdownArchive } from "../storage/backup";
-import { attachmentReferences } from "@bcr/knowledge-core/attachmentModel";
+import { attachmentReferences } from "@folio/knowledge-core/attachmentModel";
 import { createKnowledgeActions } from "../notes/actions";
 import { useKnowledgeSync } from "../sync/useKnowledgeSync";
 import { useAutoSync } from "../sync/useAutoSync";
@@ -42,14 +42,14 @@ import type { LocalSaveStatus } from "../sync/syncPopover";
 import { matchOffset } from "../discovery/search";
 import { useLibrary } from "./useLibrary";
 import { EditorSessions } from "../editor/editorSessions";
-import { resolveNoteLink, splitNoteTarget } from "@bcr/knowledge-core/markdownAnalysis";
+import { resolveNoteLink, splitNoteTarget } from "@folio/knowledge-core/markdownAnalysis";
 import { useRelations } from "../relations/useRelations";
 import { useWorkbench } from "./useWorkbench";
 import { openNote, revealFolder, setContext, setSidebar, toggleFavorite } from "./workbench";
 import { knowledgePaletteActions } from "./knowledgePalette";
 import { type TreeDrag, type TreeTarget } from "./NoteFileTree";
 import { type TreeMenuItem } from "./TreeMenu";
-import { normalizeFolderPath, notePath, parentPath, pathKey } from "@bcr/knowledge-core/paths";
+import { normalizeFolderPath, notePath, parentPath, pathKey } from "@folio/knowledge-core/paths";
 import { showUndoToast } from "./undoToast";
 import { type MoveTarget } from "./NoteMove";
 export function useKnowledgeWorkbench() {
@@ -538,7 +538,7 @@ export function useKnowledgeWorkbench() {
     setMessage(`已导入资料集合中的 ${count} 条摘录；已有条目保留原笔记`);
   }
   async function exportAll() {
-    download(await actions.exportBackup(), "bcr-knowledge.zip");
+    download(await actions.exportBackup(), "folio-knowledge.zip");
   }
   async function exportNote() {
     await flushEditor();
@@ -566,7 +566,7 @@ export function useKnowledgeWorkbench() {
     await flushEditor();
     download(
       await writeMarkdownArchive(store.getSnapshot(), store.attachments),
-      "bcr-knowledge-markdown.zip",
+      "folio-knowledge-markdown.zip",
     );
   }
 

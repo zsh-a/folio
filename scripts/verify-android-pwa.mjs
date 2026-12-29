@@ -113,7 +113,7 @@ try {
   }
   // Real Chromium install/launch tests complement the mobile viewport flows below.
   const cdp = await browser.newBrowserCDPSession();
-  for (const order of process.env.BCR_SKIP_PWA_INSTALL
+  for (const order of process.env.FOLIO_SKIP_PWA_INSTALL
     ? []
     : [
         ["reader", "knowledge"],
@@ -167,8 +167,8 @@ try {
   await page.locator('[data-offline-state="ready"]').waitFor({ timeout: 60_000 });
   const panel = page.getByRole("dialog", { name: "Reader · 安装与离线" });
   await panel.getByRole("meter", { name: "本站存储占用" }).waitFor();
-  assert.match(await panel.locator(".bcr-offline-usage").innerText(), /1.5 GB/u);
-  assert.match(await panel.locator(".bcr-offline-usage").innerText(), /64.0 GB/u);
+  assert.match(await panel.locator(".folio-offline-usage").innerText(), /1.5 GB/u);
+  assert.match(await panel.locator(".folio-offline-usage").innerText(), /64.0 GB/u);
   const protection = panel.getByRole("button", { name: "申请存储保护", exact: true });
   await protection.click({ trial: true });
   assert((await protection.boundingBox()).height >= 48);
@@ -183,7 +183,7 @@ try {
   await protection.click();
   await panel.getByText("已获保护", { exact: true }).waitFor();
   await protection.waitFor({ state: "hidden" });
-  const instructions = panel.locator(".bcr-install-help");
+  const instructions = panel.locator(".folio-install-help");
   if (await instructions.evaluate((element) => element.open))
     await instructions.locator("summary").click();
   await instructions.locator("summary").focus();
@@ -195,7 +195,7 @@ try {
   await instructions.locator("summary").click();
   const box = await panel.locator(".reader-install-card").boundingBox();
   assert(box.y >= 0 && box.y + box.height <= 844, "installation panel fits a mobile viewport");
-  await page.screenshot({ path: "/tmp/bcr-android-install.png", animations: "disabled" });
+  await page.screenshot({ path: "/tmp/folio-android-install.png", animations: "disabled" });
   await page.getByRole("button", { name: "关闭安装说明" }).click();
   await context.setOffline(true);
   await share("reader", {}, [
@@ -311,7 +311,7 @@ try {
   await page.evaluate(
     ({ id }) =>
       new Promise((resolve, reject) => {
-        const request = indexedDB.open("bcr-share-inbox", 1);
+        const request = indexedDB.open("folio-share-inbox", 1);
         request.onsuccess = () => {
           const db = request.result,
             tx = db.transaction("shares", "readwrite");
@@ -373,7 +373,7 @@ try {
   const knowledgeDownload = page.waitForEvent("download");
   await knowledgePanel.getByRole("button", { name: "导出笔记备份", exact: true }).click();
   const backup = await knowledgeDownload;
-  assert.equal(backup.suggestedFilename(), "bcr-knowledge.zip");
+  assert.equal(backup.suggestedFilename(), "folio-knowledge.zip");
   await backupContains(backup, draft);
   await knowledgePanel.getByText(/已发起备份下载/u).waitFor();
   await page.keyboard.press("Escape");
@@ -393,7 +393,7 @@ try {
       .innerText()
       .catch(() => ""),
   );
-  await page.screenshot({ path: "/tmp/bcr-android-failure.png" }).catch(() => {});
+  await page.screenshot({ path: "/tmp/folio-android-failure.png" }).catch(() => {});
   throw error;
 } finally {
   await context.close();

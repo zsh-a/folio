@@ -1,11 +1,11 @@
-import type { MacroCountry, MacroIndicatorId, MacroSnapshot } from "@bcr/market-data/macro";
+import type { MacroCountry, MacroIndicatorId, MacroSnapshot } from "@folio/market-data/macro";
 import {
   MACRO_EVENT_CATEGORIES,
   MACRO_EVENTS,
   type MacroEvent,
   type MacroEventCategory,
-} from "@bcr/market-data/macro/events";
-import { syncResearchFromLegacy } from "../research/legacy-state";
+} from "@folio/market-data/macro/events";
+import { syncResearchFromLayer } from "../research/workspace-url";
 
 export const MIN_YEAR = 1980;
 export const MAX_YEAR = 2025;
@@ -82,7 +82,7 @@ export function macroStateUrl(state: MacroViewState, baseSearch = "") {
   }
   if (state.category !== "all") params.set("category", state.category);
   if (state.event) params.set("event", state.event);
-  syncResearchFromLegacy(params, previous, "history", {
+  syncResearchFromLayer(params, previous, "history", {
     date: `${state.year}-12-31`,
     asOf: state.mode === "phase" ? "date" : "latest",
     range: state.range,

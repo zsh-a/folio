@@ -1,4 +1,4 @@
-import type { ReaderAnnotation, ReaderBook } from "@bcr/reader-core";
+import type { ReaderAnnotation, ReaderBook } from "@folio/reader-core";
 import { loadSectionContent, subscribeSectionContent } from "../content/readerContent";
 import { captureReaderSelection } from "../navigation/readerCapture";
 

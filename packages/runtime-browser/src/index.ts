@@ -14,14 +14,14 @@ import {
   type RuntimeExecutor,
   type RuntimeHost,
   type RuntimeSession,
-} from "@bcr/core";
-import { isOpfsSupported, MemoryStore, OpfsStore, type BinaryStore } from "@bcr/storage-opfs";
+} from "@folio/core";
+import { isOpfsSupported, MemoryStore, OpfsStore, type BinaryStore } from "@folio/storage-opfs";
 import {
   sqliteCacheStore,
   sqliteLineageStore,
   sqliteTaskJournal,
   type SqliteDb,
-} from "@bcr/storage-sqlite";
+} from "@folio/storage-sqlite";
 import { Context, Effect, Exit, Layer, Scope } from "effect";
 import { acquireProjectLease } from "./project-lease";
 

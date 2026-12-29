@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Context, Effect, Layer } from "effect";
-import { artifactStore, ArtifactStoreTag, contentHash } from "@bcr/core";
-import { createLocator, makeSearchSnippet } from "@bcr/reader-core";
-import { MemoryStore } from "@bcr/storage-opfs";
+import { artifactStore, ArtifactStoreTag, contentHash } from "@folio/core";
+import { createLocator, makeSearchSnippet } from "@folio/reader-core";
+import { MemoryStore } from "@folio/storage-opfs";
 import { createDemoBook, DEFAULT_READER_SETTINGS, readingStatus } from "../src/state/model";
 import { readerBookmarksDocument } from "../src/navigation/bookmarkExport";
 import { getReaderState, reader } from "../src/state/store";
@@ -51,7 +51,7 @@ describe("Reader audit regressions", () => {
     });
     expect(getReaderState().library[0]?.favorite).toBe(true);
     const manifest = decodeReaderBackup({
-      format: "bcr-reader-backup",
+      format: "folio-reader-backup",
       version: 1,
       createdAt: 1,
       books: [
@@ -159,7 +159,7 @@ describe("Reader audit regressions", () => {
       ),
     );
     expect(exported).toMatchObject({
-      format: "bcr-reader-bookmarks",
+      format: "folio-reader-bookmarks",
       version: 1,
       exportedAt: 123,
       bookmarks,
@@ -274,7 +274,7 @@ describe("Reader audit regressions", () => {
     const rt = await runtime();
     const imported = await importReaderFile(rt, new File(["原文"], "source.txt"));
     const manifest = decodeReaderBackup({
-      format: "bcr-reader-backup",
+      format: "folio-reader-backup",
       version: 1,
       createdAt: 1,
       books: [

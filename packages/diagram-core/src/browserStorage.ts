@@ -1,19 +1,9 @@
-import type { RuntimeMetadata } from "@bcr/core";
+import { openFolioDatabase } from "@folio/browser-storage/database";
+import type { RuntimeMetadata } from "@folio/core";
 
 /** Domain records use IDB transactions, so each window reads the durable current revision. */
 export function createDiagramStorage(): RuntimeMetadata & { close: () => Promise<void> } {
-  const database = new Promise<IDBDatabase>((resolve, reject) => {
-    const request = indexedDB.open("bcr-diagrams", 1);
-    request.onupgradeneeded = () => {
-      request.result.createObjectStore("records");
-    };
-    request.onsuccess = () => {
-      request.result.onversionchange = () => request.result.close();
-      resolve(request.result);
-    };
-    request.onerror = () => reject(request.error ?? new Error("无法打开本地图表存储"));
-    request.onblocked = () => reject(new Error("图表存储更新被其他窗口阻止，请关闭旧窗口"));
-  });
+  const database = openFolioDatabase({ name: "diagrams", store: "records" });
   void database.catch(() => undefined);
   async function batch(entries: ReadonlyArray<readonly [string, string | undefined]>) {
     const db = await database;

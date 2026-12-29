@@ -1,4 +1,4 @@
-import type { ImageSize, SceneImage } from "@bcr/scene-renderer";
+import type { ImageSize, SceneImage } from "@folio/scene-renderer";
 
 export type PhotoScene = "daylight" | "studio" | "warm";
 export type PaperShape = "flat" | "natural" | "folded";

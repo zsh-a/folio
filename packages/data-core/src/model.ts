@@ -1,4 +1,4 @@
-import type { ArtifactRef } from "@bcr/core";
+import type { ArtifactRef } from "@folio/core";
 
 export type DataFormat = "csv" | "json" | "ndjson";
 export type DataColumnType = "string" | "number" | "boolean" | "date" | "null";
@@ -19,7 +19,7 @@ export interface DataTableProvenance {
   readonly sampled: boolean;
 }
 
-/** Versioned, format-neutral table projection shared by Data and Quant. */
+/** Versioned, format-neutral table projection. */
 export interface DataTablePackage {
   readonly version: 1;
   readonly id: string;

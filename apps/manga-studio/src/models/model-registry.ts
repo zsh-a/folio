@@ -1,4 +1,4 @@
-import type { SqliteDb } from "@bcr/storage-sqlite";
+import type { SqliteDb } from "@folio/storage-sqlite";
 import {
   clearMangaModelCache,
   inspectMangaModelCache,

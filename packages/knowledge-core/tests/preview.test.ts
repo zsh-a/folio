@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { contentHash } from "@bcr/core";
-import { MemoryStore } from "@bcr/storage-opfs";
+import { contentHash } from "@folio/core";
+import { MemoryStore } from "@folio/storage-opfs";
 import { KnowledgeAttachments } from "../src/attachments/attachments";
 import { attachmentPath, type KnowledgeAttachment } from "../src/attachments/attachmentModel";
 import { createPreviewQueue } from "../src/attachments/previewWork";

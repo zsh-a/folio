@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { createLocator, progressForLocator, type ReaderBook } from "@bcr/reader-core";
+import { createLocator, progressForLocator, type ReaderBook } from "@folio/reader-core";
 import { classifyBackupBooks, type ReaderBackup } from "../src/persistence/readerBackup";
 import { planReaderRestoreRecords } from "../src/persistence/readerRestoreRecords";
 import { createDemoBook, DEFAULT_READER_SETTINGS } from "../src/state/model";
@@ -23,7 +23,7 @@ const local = publication("local");
 const remote = publication("remote");
 function manifest(books = [remote]): ReaderBackup {
   return {
-    format: "bcr-reader-backup",
+    format: "folio-reader-backup",
     version: 1,
     createdAt: 1,
     books: books.map((book) => ({

@@ -1,14 +1,14 @@
 import { lazy, Suspense, useState } from "react";
 import { ArrowDownToLine, Box, Pin } from "lucide-react";
-import { Button, Drawer, Spinner, CaptureNoteButton } from "@bcr/react";
+import { Button, Drawer, Spinner, CaptureNoteButton } from "@folio/react";
 import {
   economicCsv,
   formatEconomicValue,
   type EconomicMetric,
   type EconomicRepository,
   type EconomicTrack,
-} from "@bcr/market-data/economy";
-import type { MacroEvent } from "@bcr/market-data/macro/events";
+} from "@folio/market-data/economy";
+import type { MacroEvent } from "@folio/market-data/macro/events";
 import { ResearchChart } from "./ResearchChart";
 import { ADJUSTMENT_NAMES, downloadResearchCsv, FREQUENCY_NAMES } from "./presentation";
 

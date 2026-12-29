@@ -1,4 +1,4 @@
-import type { DividendSeries, MarketInstrument } from "@bcr/market-data";
+import type { DividendSeries, MarketInstrument } from "@folio/market-data";
 import { useEffect, useRef, useState } from "react";
 import { dividendService } from "../data/marketServices";
 

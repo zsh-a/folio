@@ -10,7 +10,7 @@ import {
   monthIndex,
   observationMonth,
   type CycleSnapshot,
-} from "@bcr/market-data/cycle";
+} from "@folio/market-data/cycle";
 import { SERIES_TOKENS } from "../macro/state";
 
 export function CycleCards({

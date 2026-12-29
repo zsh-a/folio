@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { bundledMacroSnapshot } from "@bcr/market-data/macro";
-import { bundledCycleSnapshot } from "@bcr/market-data/cycle";
-import { bundledDebtSnapshot } from "@bcr/market-data/debt";
+import { bundledMacroSnapshot } from "@folio/market-data/macro";
+import { bundledCycleSnapshot } from "@folio/market-data/cycle";
+import { bundledDebtSnapshot } from "@folio/market-data/debt";
 import { cycleViewUrl, parseCycleState } from "../src/cycle/state";
 import { debtStateUrl, parseDebtState } from "../src/debt/state";
 import { macroStateUrl, parseMacroState } from "../src/macro/state";
-import { legacyWorkspaceUrl } from "../src/research/legacy-state";
+import { workspaceUrl } from "../src/research/workspace-url";
 import {
   parseResearchState,
   researchCutoff,
@@ -200,13 +200,13 @@ describe("old link import and classic view compatibility", () => {
   it("preserves cycle policy-rate/10-year/June-2025 when debt changes a metric, including a history detour", () => {
     const original =
       "?view=macro&layer=cycle&countries=USA,IND&period=2025-06&cycleMetric=policyRate&cycleWindow=10y&cycleFocus=USA&custom=kept";
-    const toDebt = search(legacyWorkspaceUrl("debt", original));
+    const toDebt = search(workspaceUrl("debt", original));
     const debt = parseDebtState(toDebt, bundledDebtSnapshot);
     const editedDebt = search(debtStateUrl({ ...debt, metric: "creditGap" }, toDebt));
-    const toHistory = search(legacyWorkspaceUrl("history", editedDebt));
+    const toHistory = search(workspaceUrl("history", editedDebt));
     const history = parseMacroState(toHistory, bundledMacroSnapshot.countries);
     const editedHistory = search(macroStateUrl({ ...history, indicator: "inflation" }, toHistory));
-    const back = search(legacyWorkspaceUrl("cycle", editedHistory));
+    const back = search(workspaceUrl("cycle", editedHistory));
     expect(parseCycleState(back, bundledCycleSnapshot)).toMatchObject({
       countries: ["USA"],
       metric: "policyRate",
@@ -227,7 +227,7 @@ describe("old link import and classic view compatibility", () => {
     expect(metric.get("countries")).toBe("IND,USA,BRA,JPN");
     const removed = params(cycleViewUrl({ ...cycle, countries: ["JPN"], focus: "JPN" }, original));
     expect(removed.get("countries")).toBe("IND,BRA,JPN");
-    const debtSearch = search(legacyWorkspaceUrl("debt", `?${metric}`));
+    const debtSearch = search(workspaceUrl("debt", `?${metric}`));
     const debt = parseDebtState(debtSearch, bundledDebtSnapshot);
     expect(
       params(debtStateUrl({ ...debt, metric: "creditGap" }, debtSearch)).get("countries"),
@@ -263,18 +263,18 @@ describe("old link import and classic view compatibility", () => {
     const shared = parse(
       "?countries=IND,USA&rFocus=IND&rFrom=2010-01-01&rDate=2026-10-25&rTo=2026-10-25&rAsOf=latest&rPins=annual:growth,debt:creditGap",
     );
-    const cycleSearch = search(legacyWorkspaceUrl("cycle", search(researchStateUrl(shared))));
+    const cycleSearch = search(workspaceUrl("cycle", search(researchStateUrl(shared))));
     const cycle = parseCycleState(cycleSearch, bundledCycleSnapshot);
     expect(cycle.focus).toBe("USA");
     const edited = search(cycleViewUrl({ ...cycle, metric: "policyRate" }, cycleSearch));
-    expect(parse(search(legacyWorkspaceUrl("research", edited)))).toEqual(shared);
+    expect(parse(search(workspaceUrl("research", edited)))).toEqual(shared);
     const focused = search(cycleViewUrl({ ...cycle, focus: "USA" }, cycleSearch));
     expect(parse(focused).asOf).toBe("latest");
   });
 
   it("syncs intentional classic reference-date and focus edits to an existing shared selection", () => {
     const shared = parse("?countries=USA,JPN&rFocus=USA&rAsOf=latest&rPins=annual:growth");
-    const cycleSearch = search(legacyWorkspaceUrl("cycle", search(researchStateUrl(shared))));
+    const cycleSearch = search(workspaceUrl("cycle", search(researchStateUrl(shared))));
     const cycle = parseCycleState(cycleSearch, bundledCycleSnapshot);
     const changed = search(
       cycleViewUrl(
@@ -282,7 +282,7 @@ describe("old link import and classic view compatibility", () => {
         cycleSearch,
       ),
     );
-    expect(parse(search(legacyWorkspaceUrl("research", changed)))).toMatchObject({
+    expect(parse(search(workspaceUrl("research", changed)))).toMatchObject({
       focus: "JPN",
       date: "2025-06-30",
       asOf: "date",
@@ -294,7 +294,7 @@ describe("old link import and classic view compatibility", () => {
   it("imports the source classic layer on return and preserves all independent domain parameters", () => {
     const old =
       "?layer=debt&countries=USA,IND&debtQuarter=2025-Q3&debtAsOf=quarter&debtMetric=creditGap&debtFocus=USA&cycleMetric=policyRate&period=2025-06";
-    const back = legacyWorkspaceUrl("research", old);
+    const back = workspaceUrl("research", old);
     expect(params(back).get("layer")).toBe("research");
     expect(params(back).get("cycleMetric")).toBe("policyRate");
     expect(parse(search(back))).toMatchObject({
@@ -305,9 +305,8 @@ describe("old link import and classic view compatibility", () => {
       pins: ["debt:creditGap"],
     });
     expect(
-      parse(
-        search(legacyWorkspaceUrl("research", old.replace("debtAsOf=quarter", "debtAsOf=latest"))),
-      ).asOf,
+      parse(search(workspaceUrl("research", old.replace("debtAsOf=quarter", "debtAsOf=latest"))))
+        .asOf,
     ).toBe("latest");
   });
 });

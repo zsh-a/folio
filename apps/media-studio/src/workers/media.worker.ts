@@ -1,7 +1,7 @@
-import { artifactPath, contentHash, type ArtifactRef, type ComputeTask } from "@bcr/core";
-import { defineWorker, type WorkerContext } from "@bcr/runtime-worker";
-import { OpfsStore } from "@bcr/storage-opfs";
-import init, { peak_f32 } from "../../../../crates/kernels/pkg/bcr_kernels.js";
+import { artifactPath, contentHash, type ArtifactRef, type ComputeTask } from "@folio/core";
+import { defineWorker, type WorkerContext } from "@folio/runtime-worker";
+import { OpfsStore } from "@folio/storage-opfs";
+import init, { peak_f32 } from "../../../../crates/kernels/pkg/folio_kernels.js";
 import {
   assignWords,
   groupWordsToChunks,

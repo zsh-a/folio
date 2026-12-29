@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import { MemoryStore } from "@bcr/storage-opfs";
-import { artifactStore, ArtifactStoreTag } from "@bcr/core";
+import { MemoryStore } from "@folio/storage-opfs";
+import { artifactStore, ArtifactStoreTag } from "@folio/core";
 import { Context, Effect, Layer } from "effect";
-import { createLocator, percentageForLocator } from "@bcr/reader-core";
+import { createLocator, percentageForLocator } from "@folio/reader-core";
 import { createDemoBook } from "../src/state/model";
 import { storeStructuredContent, restoreStructuredContent } from "../src/content/structuredContent";
 import { loadSectionContent, releaseReaderContent } from "../src/content/readerContent";

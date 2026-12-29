@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { ArrowUpRight, BookOpen, ChevronRight, Clock3, Inbox, PenLine, Star } from "lucide-react";
-import { Button } from "@bcr/react";
-import type { KnowledgeNote } from "@bcr/knowledge-core/model";
+import { Button } from "@folio/react";
+import type { KnowledgeNote } from "@folio/knowledge-core/model";
 import { noteWhen } from "../editor/format";
 import { excerpt } from "../discovery/preview";
 import type { KnowledgeWorkbench } from "../workbench/useKnowledgeWorkbench";

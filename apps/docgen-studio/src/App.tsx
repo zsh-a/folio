@@ -5,7 +5,7 @@ import {
   type Notice,
   type NoticeTone,
   AppToolbar,
-} from "@bcr/react";
+} from "@folio/react";
 import {
   Camera,
   Download,
@@ -30,9 +30,9 @@ import {
   type BillViewModel,
   type RegionId,
   type PhotoScene,
-} from "@bcr/docgen-core";
-import type { GeneratedBill } from "@bcr/docgen-core/dom";
-import { Spinner } from "@bcr/react";
+} from "@folio/docgen-core";
+import type { GeneratedBill } from "@folio/docgen-core/dom";
+import { Spinner } from "@folio/react";
 import "./styles.css";
 
 interface GeneratedEntry {
@@ -61,7 +61,7 @@ async function runPipeline(
   scene: PhotoScene,
 ): Promise<GeneratedBill> {
   // 动态导入 DOM 子路径：node 测试/首屏 bundle 不会碰到栅格化代码
-  const { generateBill } = await import("@bcr/docgen-core/dom");
+  const { generateBill } = await import("@folio/docgen-core/dom");
   return await generateBill(input, { watermark }, { scene });
 }
 

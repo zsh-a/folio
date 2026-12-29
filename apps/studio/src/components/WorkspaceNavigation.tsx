@@ -1,5 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { WorkspaceNavigationProvider } from "@bcr/react";
+import { WorkspaceNavigationProvider } from "@folio/react";
 import { TopBar } from "./TopBar";
 import { WorkspaceSwitcher } from "./WorkspaceSwitcher";
 import type { RecentWorkspace } from "../shell/recent-workspaces";

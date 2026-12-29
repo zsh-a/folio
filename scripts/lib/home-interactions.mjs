@@ -40,8 +40,10 @@ export async function verifyHomeInteractions(page) {
     await page.evaluate(() => document.activeElement.getAttribute("aria-label")),
     "搜索命令",
   );
-  for (let index = 0; index < 17; index++) await page.keyboard.press("ArrowDown");
-  await selectedIsVisible(palette.locator(".max-h-64"), '[data-command-index="17"]');
+  const lastCommand = (await palette.locator("[data-command-index]").count()) - 1;
+  assert(lastCommand > 0);
+  for (let index = 0; index < lastCommand; index++) await page.keyboard.press("ArrowDown");
+  await selectedIsVisible(palette.locator(".max-h-64"), `[data-command-index="${lastCommand}"]`);
   assert.equal(await palette.locator('[data-command-id="blake3"]').count(), 0);
   await page.keyboard.insertText("no-such-command");
   await page.keyboard.press("ArrowDown");

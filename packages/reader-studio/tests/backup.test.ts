@@ -2,8 +2,8 @@ import { importReaderFile } from "../src/library/readerImports";
 import { loadSectionContent } from "../src/content/readerContent";
 import { describe, expect, it } from "vitest";
 import { Context, Effect, Layer } from "effect";
-import { artifactStore, ArtifactStoreTag, contentHash } from "@bcr/core";
-import { MemoryStore } from "@bcr/storage-opfs";
+import { artifactStore, ArtifactStoreTag, contentHash } from "@folio/core";
+import { MemoryStore } from "@folio/storage-opfs";
 import { BlobReader, BlobWriter, TextReader, ZipWriter } from "@zip.js/zip.js";
 import {
   backupNewBooks,
@@ -25,7 +25,7 @@ const book = {
   sections: createDemoBook().sections.map(({ html: _html, ...section }) => section),
 };
 const manifest = () => ({
-  format: "bcr-reader-backup",
+  format: "folio-reader-backup",
   version: 1,
   createdAt: 1,
   books: [{ book }],

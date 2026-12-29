@@ -1,6 +1,6 @@
 import { mulberry32 as randomSequence } from "./hash";
 import type { PaperShape } from "./photo-options";
-import type { ImageSize as PhotoSize } from "@bcr/scene-renderer";
+import type { ImageSize as PhotoSize } from "@folio/scene-renderer";
 
 export const PAPER_THICKNESS = 0.0001;
 

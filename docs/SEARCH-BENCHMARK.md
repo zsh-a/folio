@@ -6,7 +6,7 @@
 
 ```bash
 bun run bench:search
-BCR_BENCH_SIZES=100,1000,5000 BASE_URL=http://localhost:5199 bun run bench:search
+FOLIO_BENCH_SIZES=100,1000,5000 BASE_URL=http://localhost:5199 bun run bench:search
 ```
 
 规模可配置为 1–50,000 条文档。脚本使用独立 Chromium 上下文及同源空页面，通过 Vite 加载当前 `packages/core/src/search.ts`，不启动 Studio 的业务界面，不访问外部服务。每种规模独立创建上下文，结果写入 `scripts/shots/search-benchmark.json`；报告包括浏览器版本、CPU、平台及物理内存信息。该生成目录被 Git 忽略。
@@ -67,7 +67,7 @@ BCR_BENCH_SIZES=100,1000,5000 BASE_URL=http://localhost:5199 bun run bench:searc
 ## 已保存笔记语料
 
 ```bash
-BCR_BENCH_CORPUS=research bun run bench:search
+FOLIO_BENCH_CORPUS=research bun run bench:search
 ```
 
 该模式直接调用 Studio 的 `researchDocuments` 投影器生成已保存笔记与摘录，默认仍测量 100 / 1,000 / 5,000 条搜索投影（不是同等数量的集合或摘录卡片）。每张卡片包含正文、已保存笔记及不会进入索引的草稿；查询覆盖常见个人笔记词、稀有英文词、常见正文短语及无命中。报告独立写入 `scripts/shots/search-benchmark-research.json`，避免覆盖原 Reader 基准。

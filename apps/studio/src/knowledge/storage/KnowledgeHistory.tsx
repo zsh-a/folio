@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Button } from "@bcr/react";
-import type { KnowledgeState, KnowledgeNote } from "@bcr/knowledge-core/model";
-import { GitHubKnowledge } from "@bcr/knowledge-core/github";
+import { Button } from "@folio/react";
+import type { KnowledgeState, KnowledgeNote } from "@folio/knowledge-core/model";
+import { GitHubKnowledge } from "@folio/knowledge-core/github";
 import { DiffView } from "../editor/diffView";
 import { relativeTime } from "../editor/format";
 

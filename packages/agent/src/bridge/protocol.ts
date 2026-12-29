@@ -60,7 +60,7 @@ export function decodeCatalog(value: unknown): BridgeCatalog {
     if (
       typeof t.name !== "string" ||
       !/^[a-zA-Z][a-zA-Z0-9_]{0,99}$/u.test(t.name) ||
-      t.name.startsWith("bcr_bridge_") ||
+      t.name.startsWith("folio_bridge_") ||
       names.has(t.name) ||
       typeof t.capability !== "string" ||
       t.capability.length > 100 ||

@@ -24,7 +24,7 @@ export function createAgentSettings(
     error: null as string | null,
     needsKey: false,
   };
-  const profileKey = "bcr/agent-connection/v1";
+  const profileKey = "folio/agent-connection/v1";
   const credentialId = (url: string) => `agent:${url}`;
   try {
     const raw = storage?.getItem(profileKey);

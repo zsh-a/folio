@@ -1,6 +1,6 @@
-import { marketInstrumentName } from "@bcr/market-data";
+import { marketInstrumentName } from "@folio/market-data";
 import { Star } from "lucide-react";
-import type { QuoteSnapshot } from "@bcr/market-data";
+import type { QuoteSnapshot } from "@folio/market-data";
 import { Sparkline } from "../components/Sparkline";
 import { price, signed, tone } from "../data/marketFormat";
 import type { QuoteTrendResource } from "./useQuoteTrends";

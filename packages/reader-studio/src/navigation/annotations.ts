@@ -5,7 +5,7 @@ import {
   type ReaderAnnotation,
   type ReaderBookmark,
   type ReaderLocator,
-} from "@bcr/reader-core";
+} from "@folio/reader-core";
 import { activeBook } from "../state/model";
 import type { ReaderStatePort } from "../state/port";
 

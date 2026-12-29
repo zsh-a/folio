@@ -1,8 +1,8 @@
 [package]
-name = "bcr-kernels"
+name = "folio-kernels"
 version = "0.1.0"
 edition = "2021"
-description = "BCR 高性能 WASM kernel（架构文档 §9.1：wasm-bindgen 模型）"
+description = "Folio 高性能 WASM kernel（架构文档 §9.1：wasm-bindgen 模型）"
 
 [lib]
 crate-type = ["cdylib", "rlib"]

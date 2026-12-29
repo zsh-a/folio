@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { agentConfigured, type AgentEndpoint, type CredentialScope } from "@bcr/agent";
+import { agentConfigured, type AgentEndpoint, type CredentialScope } from "@folio/agent";
 import { useAgentHost } from "./AgentProvider";
 
 export interface AgentService {

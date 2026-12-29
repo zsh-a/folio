@@ -1,5 +1,5 @@
 {
-  "name": "@bcr/research-core",
+  "name": "@folio/research-core",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -11,6 +11,7 @@
     "./search": "./src/search.ts"
   },
   "dependencies": {
-    "@bcr/core": "workspace:*"
+    "@folio/browser-storage": "workspace:*",
+    "@folio/core": "workspace:*"
   }
 }

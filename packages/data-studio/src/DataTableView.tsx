@@ -1,4 +1,4 @@
-import { type DataCell, type DataColumnType, type DataTablePackage } from "@bcr/data-core";
+import { type DataCell, type DataColumnType, type DataTablePackage } from "@folio/data-core";
 import { ArrowDownAZ, ArrowUpAZ } from "lucide-react";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 

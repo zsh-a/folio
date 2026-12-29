@@ -1,6 +1,6 @@
 import { pwaAtPath, pwaForApp, type PwaApp } from "./apps";
 
-import { captureAppInstallPrompt, resetAppInstallPrompt } from "@bcr/react";
+import { captureAppInstallPrompt, resetAppInstallPrompt } from "@folio/react";
 
 export function captureInstallPrompt() {
   captureAppInstallPrompt(() => pwaAtPath(location.pathname)?.manifestUrl);

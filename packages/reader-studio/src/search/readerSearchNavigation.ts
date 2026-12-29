@@ -1,5 +1,5 @@
 import { loadSectionContent, subscribeSectionContent } from "../content/readerContent";
-import { createTextLocator, normalizeSearchQuery, type SearchHit } from "@bcr/reader-core";
+import { createTextLocator, normalizeSearchQuery, type SearchHit } from "@folio/reader-core";
 import { getReaderState, reader } from "../state/store";
 
 let searchNavigation = 0;

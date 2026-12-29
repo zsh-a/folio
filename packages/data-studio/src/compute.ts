@@ -1,5 +1,5 @@
-import { artifactPath, type ArtifactRef } from "@bcr/core";
-import { createDataTablePackage, type DataCell, type DataFormat } from "@bcr/data-core";
+import { artifactPath, type ArtifactRef } from "@folio/core";
+import { createDataTablePackage, type DataCell, type DataFormat } from "@folio/data-core";
 import {
   configString,
   sizeOf,
@@ -7,7 +7,7 @@ import {
   WINDOW,
   type ArtifactIO,
   type WorkerContext,
-} from "@bcr/runtime-worker";
+} from "@folio/runtime-worker";
 const DATA_MAX_BYTES = 16 * 1024 * 1024;
 
 export function createDataCompute(io: ArtifactIO) {

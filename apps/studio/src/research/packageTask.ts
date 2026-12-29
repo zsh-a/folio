@@ -1,6 +1,6 @@
 import { decodeVolumeTaskState, type VolumeTaskStates, type VolumeTaskState } from "./packageState";
-import { textVersion } from "@bcr/core";
-import { decodeResearchBackup } from "@bcr/research-core/backup";
+import { textVersion } from "@folio/core";
+import { decodeResearchBackup } from "@folio/research-core/backup";
 import { decodeVolumeCatalog, matchesVolumeBook, groupBooksByVolume } from "./volumes";
 import type { ResearchPackagePlan } from "./package";
 export interface ResearchPackageTask {
@@ -83,7 +83,7 @@ export async function verifyPackageTask(
   signal?: AbortSignal,
 ): Promise<void> {
   const { readerTransferStamp, checkReaderTransfer, planReaderTransfer } =
-    await import("@bcr/reader-studio/research-transfer");
+    await import("@folio/reader-studio/research-transfer");
   signal?.throwIfAborted();
   const verify = () => {
     if (

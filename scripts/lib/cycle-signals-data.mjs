@@ -4,7 +4,7 @@ import path from "node:path";
 import { repoRoot } from "./browser.mjs";
 
 // Independent expectations from actual resources; never import production derivation logic.
-const root = process.env.BCR_VERIFY_REPO_ROOT ?? repoRoot;
+const root = process.env.FOLIO_VERIFY_REPO_ROOT ?? repoRoot;
 const resourceDir = path.join(root, "packages/market-data/src/cycle");
 const files = (await readdir(resourceDir)).filter((name) => name.endsWith("-snapshot.json"));
 const resources = await Promise.all(

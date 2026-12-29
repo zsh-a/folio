@@ -1,11 +1,11 @@
 import { Effect } from "effect";
-import { DEFAULT_DOCUMENT_OCR_SETTINGS, decodeDocumentContentPackage } from "@bcr/document-core";
-import type { KnowledgeStore } from "@bcr/knowledge-core/store";
+import { DEFAULT_DOCUMENT_OCR_SETTINGS, decodeDocumentContentPackage } from "@folio/document-core";
+import type { KnowledgeStore } from "@folio/knowledge-core/store";
 import {
   attachmentPath,
   isPreviewImage,
   type KnowledgeAttachment,
-} from "@bcr/knowledge-core/attachmentModel";
+} from "@folio/knowledge-core/attachmentModel";
 
 export const canReadAttachmentText = (asset: KnowledgeAttachment) =>
   isPreviewImage(asset.mime) ||
@@ -150,7 +150,7 @@ export async function readAttachmentText(
         options.signal?.removeEventListener("abort", cancel);
       }
     } else {
-      const { readReaderFileTextPage } = await import("@bcr/reader-studio/adapters");
+      const { readReaderFileTextPage } = await import("@folio/reader-studio/adapters");
       result = await readReaderFileTextPage(
         new File([blob], asset.name, { type: asset.mime }),
         asset.id,

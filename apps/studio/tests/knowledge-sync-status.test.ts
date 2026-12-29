@@ -9,8 +9,8 @@ import {
   syncResultText,
   type SyncFeedback,
 } from "../src/knowledge/sync/syncFeedback";
-import { GitHubError, GitHubNetworkError } from "@bcr/knowledge-core/github";
-import { emptyKnowledge, pendingCount } from "@bcr/knowledge-core/model";
+import { GitHubError, GitHubNetworkError } from "@folio/knowledge-core/github";
+import { emptyKnowledge, pendingCount } from "@folio/knowledge-core/model";
 
 const facts = {
   error: "",

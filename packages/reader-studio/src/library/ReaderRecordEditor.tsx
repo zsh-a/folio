@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 import { Pencil, X } from "lucide-react";
-import type { ReaderAnnotation, ReaderBookmark } from "@bcr/reader-core";
+import type { ReaderAnnotation, ReaderBookmark } from "@folio/reader-core";
 import { ReaderSheet } from "../workbench/ReaderSheet";
 import { reader } from "../state/store";
 

@@ -22,17 +22,17 @@ describe("independent PWA routing", () => {
   it("round-trips canonical selections without leaking out of the installed app", () => {
     for (const app of PWA_APPS.filter((item) => item.key !== "knowledge")) {
       const rewrite = pwaRewrite(app);
-      const url = new URL(`${app.startUrl}?file=abc&note=n-1#selection`, "https://bcr.example");
+      const url = new URL(`${app.startUrl}?file=abc&note=n-1#selection`, "https://folio.example");
       rewrite.input?.({ url });
       expect(url.pathname).toBe(app.path);
       rewrite.output?.({ url });
-      expect(url.href).toBe(`https://bcr.example${app.startUrl}?file=abc&note=n-1#selection`);
+      expect(url.href).toBe(`https://folio.example${app.startUrl}?file=abc&note=n-1#selection`);
       expect(pwaAtPath(`${app.scope.slice(0, -1)}-other/`)).toBeUndefined();
     }
   });
   it("keeps workspace routes in its scope, while dedicated apps hand off other tools", () => {
     const workspace = pwaRewrite(PWA_APPS.find((app) => app.key === "workspace")!);
-    const url = new URL("https://bcr.example/knowledge?note=n-1");
+    const url = new URL("https://folio.example/knowledge?note=n-1");
     workspace.output?.({ url });
     expect(url.pathname).toBe("/pwa/workspace/knowledge");
     workspace.input?.({ url });

@@ -40,13 +40,13 @@ SQL 语句失败时整批回滚。SQL 成功后，若底层快照落盘回执失
 
 草稿和界面偏好使用 localStorage，独立于主 KV。读写时复用模块内的键名或生成函数；如需改名，须一并迁移已有数据。
 
-| 通道         | 键位                                               | 版本写法                         | 解码失败         |
-| ------------ | -------------------------------------------------- | -------------------------------- | ---------------- |
-| 草稿         | `bcr/knowledge-draft/v1/<id>`（`draftStorageKey`） | key 版本段                       | 报错并保留原数据 |
-| 工作台偏好   | `bcr/knowledge-workbench/v1`（`WORKBENCH_KEY`）    | key 版本段 + payload `version:1` | 回默认值         |
-| 阅读设置     | `bcr.knowledge.reading`（`READING_SETTINGS_KEY`）  | 仅 payload `version:1`           | 回默认值         |
-| 手机视图     | `bcr.knowledge.mobile-view`（`MOBILE_VIEW_KEY`）   | `read` 或 `edit`，源码按编辑保存 | 回编辑模式       |
-| 自动同步偏好 | `bcr/knowledge-auto-sync`                          | 无版本                           | 空值即默认       |
+| 通道         | 键位                                                 | 版本写法                         | 解码失败         |
+| ------------ | ---------------------------------------------------- | -------------------------------- | ---------------- |
+| 草稿         | `folio/knowledge-draft/v1/<id>`（`draftStorageKey`） | key 版本段                       | 报错并保留原数据 |
+| 工作台偏好   | `folio/knowledge-workbench/v1`（`WORKBENCH_KEY`）    | key 版本段 + payload `version:1` | 回默认值         |
+| 阅读设置     | `folio.knowledge.reading`（`READING_SETTINGS_KEY`）  | 仅 payload `version:1`           | 回默认值         |
+| 手机视图     | `folio.knowledge.mobile-view`（`MOBILE_VIEW_KEY`）   | `read` 或 `edit`，源码按编辑保存 | 回编辑模式       |
+| 自动同步偏好 | `folio/knowledge-auto-sync`                          | 无版本                           | 空值即默认       |
 
 三种失效策略是按数据性质分层的，改动需同步本表：**领域数据 fail-closed**——主 KV 解码失败即停止加载，不用空库顶替（见「迁移与失败恢复」）；**UI 偏好 fail-open**——布局/标签/阅读设置解码失败回默认，不阻塞启动；**草稿报错可续**——损坏草稿报错但不影响笔记本体。
 

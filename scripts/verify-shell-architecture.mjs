@@ -42,7 +42,7 @@ try {
   await open("AI 助手");
   await page.getByRole("dialog", { name: "AI 助手", exact: true }).waitFor();
   assert.equal(page.url(), before, "global panel commands must preserve the active workspace");
-  assert.equal(await page.locator(".bcr-chat").count(), 1);
+  assert.equal(await page.locator(".folio-chat").count(), 1);
   await page.keyboard.press("Control+j");
   await page.getByRole("dialog", { name: "AI 助手", exact: true }).waitFor({ state: "hidden" });
   await page.keyboard.press("Control+j");

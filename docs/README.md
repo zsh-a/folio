@@ -30,18 +30,13 @@
 
 ## 研究与设计依据
 
-| 主题     | 文档                                                                                       |
-| -------- | ------------------------------------------------------------------------------------------ |
-| 量化研究 | [趋势研究总索引](../research/trend/README.md) · [研究架构](TREND-RESEARCH-ARCHITECTURE.md) |
-| 策略定义 | [Binance 趋势](BINANCE-TREND.md) · [结构化回调](STRUCTURED-PULLBACK.md)                    |
-| TXT 排版 | [章节识别调研](TXT-CHAPTER-RESEARCH.md) · [分页高度调研](TXT-PAGINATION-RESEARCH.md)       |
-
-研究报告中的日期、参数与测量结果描述对应实验；当前应用行为以使用文档和实现为准。冻结证据的维护规则见[研究架构](TREND-RESEARCH-ARCHITECTURE.md#历史证据与维护)。
+| 主题     | 文档                                                                                 |
+| -------- | ------------------------------------------------------------------------------------ |
+| TXT 排版 | [章节识别调研](TXT-CHAPTER-RESEARCH.md) · [分页高度调研](TXT-PAGINATION-RESEARCH.md) |
 
 ## 包级文档
 
 - [场景渲染器](../packages/scene-renderer/README.md)
-- [Quant Rust 引擎](../crates/quant/README.md)、[基准](../crates/quant/BENCHMARKS.md)与[对账](../crates/quant/RECONCILIATION.md)
 - [Agent Runtime](../crates/agent-runtime/README.md)（独立 Git 子模块）
 
 维护文档时，首页保留项目定位和入口，开发命令集中到开发指南，数据契约留在领域文档。避免重复列出版本号、测试总数和逐次变更记录；链接到配置、测试清单或 Git 历史。

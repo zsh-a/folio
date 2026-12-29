@@ -1,4 +1,4 @@
-import { contentHash } from "@bcr/core";
+import { contentHash } from "@folio/core";
 import {
   normalizeLocator,
   progressForLocator,
@@ -7,7 +7,7 @@ import {
   type ReaderBook,
   type ReaderBookmark,
   type ReaderLocator,
-} from "@bcr/reader-core";
+} from "@folio/reader-core";
 import type { ReaderState } from "../state/model";
 import { classifyBackupBooks, type ReaderBackup } from "./readerBackup";
 

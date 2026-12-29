@@ -22,14 +22,14 @@ import {
   useLocationSearch,
   useNavigation,
   useRuntimeActivity,
-} from "@bcr/react";
-import { bundledMacroSnapshot, getMacroSeries, MACRO_INDICATORS } from "@bcr/market-data/macro";
+} from "@folio/react";
+import { bundledMacroSnapshot, getMacroSeries, MACRO_INDICATORS } from "@folio/market-data/macro";
 import {
   filterMacroEvents,
   MACRO_EVENTS,
   MACRO_EVENT_CATALOG_UPDATED_AT,
   type MacroEvent,
-} from "@bcr/market-data/macro/events";
+} from "@folio/market-data/macro/events";
 import { CountryRail } from "./CountryRail";
 import { CountryCards } from "./CountryCards";
 import { DataDialogs } from "./DataDialogs";

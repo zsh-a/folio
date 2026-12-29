@@ -1,5 +1,5 @@
-import type { ConfigField, Graph, OperationDef } from "@bcr/graph";
-import { addEdge, addNode, emptyGraph, removeNode, updateNodeConfig } from "@bcr/graph";
+import type { ConfigField, Graph, OperationDef } from "@folio/graph";
+import { addEdge, addNode, emptyGraph, removeNode, updateNodeConfig } from "@folio/graph";
 import type { StudioSettings } from "./store";
 
 /**

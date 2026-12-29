@@ -7,9 +7,9 @@ import {
   attachDeferredSource,
 } from "../content/readerContent";
 import { validTxtRanges } from "../content/txtIndex";
-import { artifactPath, type ArtifactRef } from "@bcr/core";
+import { artifactPath, type ArtifactRef } from "@folio/core";
 import { Effect } from "effect";
-import { type ReaderBook } from "@bcr/reader-core";
+import { type ReaderBook } from "@folio/reader-core";
 import { DEFAULT_READER_SETTINGS, normalizeBookSettings } from "../state/model";
 import { normalizeReaderProgress } from "../state/session-contract";
 import { normalizeReaderTypography } from "../typography/readerTypography";
@@ -253,31 +253,42 @@ function projectPersistedBook(persisted: PersistedBook): RestoredBookResult {
   }
 }
 
+// Read the old combined record only when a split component is missing.
+// An explicitly empty book list is authoritative, not a reason to revive old books.
+async function readLibrary(runtime: ReaderRuntime, needLegacySession = false) {
+  const library = parsePersisted<Partial<PersistedReaderLibrary>>(
+    await readerValue(runtime, READER_LIBRARY_META_KEY, READER_LIBRARY_STORAGE_KEY),
+  );
+  const hasCanonicalLibrary = library?.version === 1 && Array.isArray(library.books);
+  const legacy =
+    !hasCanonicalLibrary || needLegacySession
+      ? parsePersisted<Partial<PersistedReaderSnapshot>>(
+          await readerValue(runtime, READER_META_KEY, READER_STORAGE_KEY),
+        )
+      : undefined;
+  const booksPayload = hasCanonicalLibrary
+    ? library.books
+    : legacy?.version === 1 && Array.isArray(legacy.books)
+      ? legacy.books
+      : undefined;
+  return { booksPayload, hasCanonicalLibrary, legacy };
+}
+
 export async function restoreReader(
   runtime: ReaderRuntime,
   options: { readonly deferBinary?: boolean } = {},
 ): Promise<RestoredReaderSnapshot | undefined> {
-  const legacyRaw = await readerValue(runtime, READER_META_KEY, READER_STORAGE_KEY);
-  const libraryRaw = await readerValue(
-    runtime,
-    READER_LIBRARY_META_KEY,
-    READER_LIBRARY_STORAGE_KEY,
-  );
   const sessionRaw = await readerValue(
     runtime,
     READER_SESSION_META_KEY,
     READER_SESSION_STORAGE_KEY,
     true,
   );
-  const legacy = parsePersisted<Partial<PersistedReaderSnapshot>>(legacyRaw);
-  const library = parsePersisted<Partial<PersistedReaderLibrary>>(libraryRaw);
   const session = parsePersisted<Partial<PersistedReaderSession>>(sessionRaw);
-  const hasCanonicalLibrary = library?.version === 1 && Array.isArray(library.books);
-  const booksPayload = hasCanonicalLibrary
-    ? library.books
-    : legacy?.version === 1 && Array.isArray(legacy.books)
-      ? legacy.books
-      : undefined;
+  const { booksPayload, hasCanonicalLibrary, legacy } = await readLibrary(
+    runtime,
+    session?.version !== 1,
+  );
   if (booksPayload === undefined) return undefined;
   try {
     const source = session?.version === 1 ? session : legacy?.version === 1 ? legacy : undefined;
@@ -376,20 +387,7 @@ export async function restoreReaderBooks(
   onBook?: (book: ReaderBook) => void,
 ): Promise<ReaderBookRestoreBatch> {
   if (bookIds.length === 0) return { books: [], issues: [] };
-  const legacyRaw = await readerValue(runtime, READER_META_KEY, READER_STORAGE_KEY);
-  const libraryRaw = await readerValue(
-    runtime,
-    READER_LIBRARY_META_KEY,
-    READER_LIBRARY_STORAGE_KEY,
-  );
-  const legacy = parsePersisted<Partial<PersistedReaderSnapshot>>(legacyRaw);
-  const library = parsePersisted<Partial<PersistedReaderLibrary>>(libraryRaw);
-  const hasCanonicalLibrary = library?.version === 1 && Array.isArray(library.books);
-  const booksPayload = hasCanonicalLibrary
-    ? library.books
-    : legacy?.version === 1 && Array.isArray(legacy.books)
-      ? legacy.books
-      : undefined;
+  const { booksPayload } = await readLibrary(runtime);
   if (booksPayload === undefined) return { books: [], issues: [] };
 
   const books: ReaderBook[] = [];

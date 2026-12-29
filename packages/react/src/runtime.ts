@@ -7,7 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { RuntimeHost, RuntimeServices, RuntimeSession } from "@bcr/core";
+import type { RuntimeHost, RuntimeServices, RuntimeSession } from "@folio/core";
 import { ApplicationStatusProvider } from "./application-status";
 
 const RuntimeContext = createContext<RuntimeServices | null>(null);

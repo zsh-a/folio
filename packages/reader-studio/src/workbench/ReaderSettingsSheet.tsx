@@ -1,4 +1,4 @@
-import { ResourceViews } from "@bcr/react";
+import { ResourceViews } from "@folio/react";
 import { useEffect, useState } from "react";
 import { Check, Columns2, List, Minus, Plus, X } from "lucide-react";
 import type { ReaderSettings, ReaderTheme } from "../state/model";

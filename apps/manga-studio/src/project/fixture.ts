@@ -17,7 +17,7 @@ const fixtureSvg = `
   <path d="M86 1012C180 858 344 864 414 1000C302 960 208 986 112 1064Z" fill="#cfe1ea" stroke="#1b2424" stroke-width="4"/>
   <path d="M500 1050C588 904 744 902 802 1056C704 1018 614 1028 520 1104Z" fill="#e7ddc8" stroke="#1b2424" stroke-width="4"/>
   <g fill="#1b2424" font-family="IBM Plex Sans, Noto Sans JP, sans-serif" text-anchor="middle">
-    <text x="440" y="92" font-size="20" letter-spacing="5">BCR / DEMO PAGE 01</text>
+    <text x="440" y="92" font-size="20" letter-spacing="5">Folio / DEMO PAGE 01</text>
     <text x="220" y="222" font-size="32" font-weight="600">ここから、始めよう。</text>
     <text x="664" y="202" font-size="30" font-weight="600">もうすぐ春だね</text>
     <text x="244" y="570" font-size="34" font-weight="600">見つけた！</text>

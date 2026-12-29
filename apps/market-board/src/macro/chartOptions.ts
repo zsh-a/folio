@@ -1,6 +1,6 @@
 import type { EChartsOption, LineSeriesOption, ScatterSeriesOption } from "echarts";
-import { formatMacroValue, getMacroSeries, type MacroSnapshot } from "@bcr/market-data/macro";
-import { MACRO_EVENT_CATEGORIES, type MacroEvent } from "@bcr/market-data/macro/events";
+import { formatMacroValue, getMacroSeries, type MacroSnapshot } from "@folio/market-data/macro";
+import { MACRO_EVENT_CATEGORIES, type MacroEvent } from "@folio/market-data/macro/events";
 import { eventDateLabel, MAX_YEAR, MIN_YEAR, type MacroViewState } from "./state";
 import { EVENT_LANE_NAMES, groupChartEvents } from "./chartData";
 import {
