@@ -1,16 +1,19 @@
-import { useEffect, useRef, useState } from "react";
-import { Select } from "@folio/react";
-import { ChevronRight, Paperclip, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Button, IconButton, Input, ChoiceSelect } from "@folio/react";
+import { Clock3, Tags, Paperclip, X, Check, Plus, Undo2, Folder, Library } from "lucide-react";
 import type { KnowledgeCollection, KnowledgeNote } from "@folio/knowledge-core/model";
+import { notePath, parentPath } from "@folio/knowledge-core/paths";
 import type { NoteDraft } from "./draft";
 
 export function NoteProperties({
   controller,
+  notes,
   collections,
   disabled,
   characters,
 }: {
   controller: NoteDraft;
+  notes: readonly KnowledgeNote[];
   collections: KnowledgeCollection[];
   disabled: boolean;
   characters: number;
@@ -20,103 +23,227 @@ export function NoteProperties({
   const [tagDraft, setTagDraft] = useState("");
   const [tagEditing, setTagEditing] = useState(false);
   const tagInput = useRef<HTMLInputElement>(null);
+  const [warning, setWarning] = useState("");
+  const [removed, setRemoved] = useState<{ tag: string; index: number }>();
+  const composing = useRef(false);
+  const suggested = useMemo(() => {
+    const frequency = new Map<string, number>();
+    for (const note of notes) {
+      if (note.id !== draft.id)
+        for (const tag of note.tags) frequency.set(tag, (frequency.get(tag) ?? 0) + 1);
+    }
+    return [...frequency.keys()].sort((a, b) => frequency.get(b)! - frequency.get(a)!);
+  }, [notes, draft.id]);
+  const choices = suggested
+    .filter(
+      (tag) =>
+        !draft.tags.includes(tag) &&
+        tag.toLocaleLowerCase().includes(tagDraft.trim().toLocaleLowerCase()),
+    )
+    .slice(0, 6);
   useEffect(() => {
     if (tagEditing) tagInput.current?.focus();
   }, [tagEditing]);
+  function add(value: string, index?: number) {
+    if (disabled) return false;
+    const tags = controller.getSnapshot().note.tags;
+    const additions = [
+      ...new Set(
+        value
+          .split(/[,，]/u)
+          .map((t) => t.trim())
+          .filter((t) => t && !tags.includes(t)),
+      ),
+    ];
+    if (additions.some((t) => t.length > 100) || tags.length + additions.length > 100) {
+      setWarning("每个标签最多 100 个字符，每篇笔记最多 100 个标签。");
+      return false;
+    }
+    if (additions.length) {
+      const next = tags.slice();
+      next.splice(index ?? next.length, 0, ...additions);
+      change({ tags: next });
+      setRemoved(undefined);
+    }
+    setWarning("");
+    setTagDraft("");
+    return true;
+  }
+  function remove(tag: string) {
+    const tags = controller.getSnapshot().note.tags;
+    setRemoved({ tag, index: tags.indexOf(tag) });
+    change({ tags: tags.filter((item) => item !== tag) });
+  }
   return (
     <div className="knowledge-property-controls">
-      <div className="knowledge-tags">
-        {draft.tags.map((tag) => (
-          <button
-            type="button"
-            key={tag}
-            className="knowledge-tag-chip"
-            aria-label={`移除标签 ${tag}`}
-            disabled={disabled}
-            onClick={() => change({ tags: draft.tags.filter((item) => item !== tag) })}
-          >
-            {tag}
-            <X size={12} aria-hidden="true" />
-          </button>
-        ))}
-        {tagEditing ? (
-          <input
-            ref={tagInput}
-            className="knowledge-tag-input"
-            aria-label="笔记标签"
-            placeholder="用逗号或回车分隔"
-            value={tagDraft}
-            disabled={disabled}
-            onChange={(event) => {
-              const parts = event.target.value.split(/[,，]/u);
-              const additions = parts.map((item) => item.trim()).filter(Boolean);
-              if (parts.length > 1) {
-                if (additions.length)
-                  change({ tags: [...new Set([...draft.tags, ...additions])].slice(0, 100) });
-                setTagDraft("");
-              } else setTagDraft(event.target.value);
-            }}
-            onKeyDown={(event) => {
-              if (event.nativeEvent.isComposing) return;
-              if (event.key === "Enter") {
-                event.preventDefault();
-                const addition = tagDraft.trim();
-                if (addition)
-                  change({ tags: [...new Set([...draft.tags, addition])].slice(0, 100) });
-                setTagDraft("");
-              } else if (event.key === "Escape") {
-                event.preventDefault();
-                setTagDraft("");
-                setTagEditing(false);
-              } else if (event.key === "Backspace" && !tagDraft && draft.tags.length) {
-                change({ tags: draft.tags.slice(0, -1) });
-              }
-            }}
-            onBlur={() => {
-              const addition = tagDraft.trim();
-              if (addition && !disabled)
-                change({
-                  tags: [...new Set([...controller.getSnapshot().note.tags, addition])].slice(
-                    0,
-                    100,
-                  ),
-                });
-              setTagDraft("");
-              setTagEditing(false);
-            }}
-          />
-        ) : (
-          <button
-            type="button"
-            className="knowledge-tag-add"
-            aria-label="添加标签"
-            disabled={disabled}
-            onClick={() => setTagEditing(true)}
-          >
-            + 标签
-          </button>
-        )}
+      <div className="kn-property-collection">
+        <h3>
+          <Library size={15} />
+          所属集合
+        </h3>
+        <ChoiceSelect
+          label="笔记所属集合"
+          className="knowledge-collection-select"
+          value={draft.collectionId ?? ""}
+          disabled={disabled}
+          onValueChange={(value) => change({ collectionId: value || null })}
+          options={[
+            { value: "", label: "未归类" },
+            ...(draft.collectionId && !collections.some((c) => c.id === draft.collectionId)
+              ? [{ value: draft.collectionId, label: "集合未同步" }]
+              : []),
+            ...collections.map(({ id, name }) => ({ value: id, label: name })),
+          ]}
+        />
       </div>
-      <Select
-        aria-label="笔记所属集合"
-        className="knowledge-collection-select"
-        value={draft.collectionId ?? ""}
-        disabled={disabled}
-        onChange={(e) => change({ collectionId: e.target.value || null })}
-      >
-        <option value="">未归类</option>
-        {draft.collectionId && !collections.some((c) => c.id === draft.collectionId) && (
-          <option value={draft.collectionId}>集合未同步</option>
+      <section className="kn-property-tags">
+        <h3>
+          <Tags size={15} />
+          标签
+        </h3>
+        <div className="knowledge-tags">
+          {draft.tags.map((tag) => (
+            <Button
+              variant="ghost"
+              size="sm"
+              type="button"
+              key={tag}
+              className="knowledge-tag-chip"
+              aria-label={`移除标签 ${tag}`}
+              disabled={disabled}
+              onClick={() => remove(tag)}
+            >
+              <span>{tag}</span>
+              <X size={13} aria-hidden="true" />
+            </Button>
+          ))}
+          {!tagEditing && (
+            <Button
+              variant="ghost"
+              size="sm"
+              type="button"
+              className="knowledge-tag-add"
+              aria-label="添加标签"
+              disabled={disabled}
+              onClick={() => setTagEditing(true)}
+            >
+              <Plus size={14} />
+              添加标签
+            </Button>
+          )}
+        </div>
+        {tagEditing && (
+          <div className="kn-tag-entry">
+            <Input
+              ref={tagInput}
+              className="knowledge-tag-input"
+              aria-label="笔记标签"
+              placeholder="输入标签，回车添加"
+              value={tagDraft}
+              disabled={disabled}
+              onCompositionStart={() => {
+                composing.current = true;
+              }}
+              onCompositionEnd={() => {
+                composing.current = false;
+              }}
+              onChange={(event) => {
+                const value = event.target.value;
+                setTagDraft(value);
+                setWarning("");
+                if (!composing.current && /[,，]/u.test(value)) add(value);
+              }}
+              onKeyDown={(event) => {
+                if (composing.current || event.nativeEvent.isComposing || event.keyCode === 229)
+                  return;
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  add(tagDraft);
+                } else if (event.key === "Escape") {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  setTagDraft("");
+                  setWarning("");
+                  setTagEditing(false);
+                } else if (event.key === "Backspace" && !tagDraft && draft.tags.length) {
+                  remove(draft.tags[draft.tags.length - 1]!);
+                }
+              }}
+              onBlur={(event) => {
+                if (
+                  event.relatedTarget instanceof Element &&
+                  event.relatedTarget.closest("[data-tag-choice]")
+                )
+                  return;
+                if (add(tagDraft)) setTagEditing(false);
+              }}
+            />
+            <IconButton
+              size="sm"
+              type="button"
+              data-tag-choice=""
+              label="确认添加标签"
+              disabled={disabled || !tagDraft.trim()}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => {
+                add(tagDraft);
+                tagInput.current?.focus();
+              }}
+            >
+              <Check size={16} />
+            </IconButton>
+          </div>
         )}
-        {collections.map((c) => (
-          <option key={c.id} value={c.id}>
-            {c.name}
-          </option>
-        ))}
-      </Select>
-      <span className="knowledge-editor-count">
-        正文 {characters.toLocaleString()} 字 · 源码 {draft.body.length.toLocaleString()} 字符
-      </span>
+        {warning && <p role="alert">{warning}</p>}
+        {removed && !disabled && (
+          <Button
+            variant="ghost"
+            size="sm"
+            type="button"
+            className="kn-tag-undo"
+            onClick={() => add(removed.tag, removed.index)}
+          >
+            <Undo2 size={14} />
+            撤销移除「{removed.tag}」
+          </Button>
+        )}
+        {!disabled && choices.length > 0 && (
+          <div className="kn-tag-choices" role="group" aria-label="已有标签">
+            {choices.map((tag) => (
+              <Button
+                variant="ghost"
+                size="sm"
+                type="button"
+                key={tag}
+                data-tag-choice=""
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => {
+                  add(tag);
+                  tagInput.current?.focus();
+                }}
+              >
+                #{tag}
+              </Button>
+            ))}
+          </div>
+        )}
+      </section>
+      <dl className="kn-property-details">
+        <dt>
+          <Folder size={15} />
+          所在目录
+        </dt>
+        <dd>{parentPath(notePath(draft)) || "根目录"}</dd>
+        <dt>
+          <Clock3 size={15} />
+          最后修改
+        </dt>
+        <dd>{new Date(draft.updatedAt).toLocaleString("zh-CN")}</dd>
+        <dt>正文</dt>
+        <dd className="knowledge-editor-count">
+          {characters.toLocaleString()} 字 · 源码 {draft.body.length.toLocaleString()} 字符
+        </dd>
+      </dl>
     </div>
   );
 }
@@ -142,7 +269,8 @@ export function NoteMetadata({
         title="最后修改日期"
         dateTime={new Date(note.updatedAt).toISOString()}
       >
-        {new Date(note.updatedAt).toLocaleDateString("zh-CN")}
+        <Clock3 size={13} />{" "}
+        {new Date(note.updatedAt).toLocaleDateString("zh-CN", { month: "short", day: "numeric" })}
       </time>
       <button
         type="button"
@@ -150,6 +278,7 @@ export function NoteMetadata({
         aria-label="编辑笔记属性"
         onClick={() => onOpen("properties")}
       >
+        <Tags size={14} aria-hidden="true" />
         {collection && <span>{collection}</span>}
         {note.tags.length > 0 && (
           <span>
@@ -160,7 +289,6 @@ export function NoteMetadata({
           </span>
         )}
         {!collection && !note.tags.length && <span>添加属性</span>}
-        <ChevronRight size={14} aria-hidden="true" />
       </button>
       <span className="knowledge-document-stats">
         {characters > 0 && <span>{characters.toLocaleString()} 字</span>}

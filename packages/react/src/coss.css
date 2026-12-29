@@ -1,0 +1,49 @@
+/* Shared by Studio and standalone entries without Tailwind Preflight. */
+/* The shared chunk may load first. Keep later Preflight resets below utilities. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "./coss";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+@theme inline {
+  --color-hover: var(--color-hover);
+  --color-background: var(--color-surface);
+  --color-foreground: var(--color-text);
+  --color-popover: var(--color-surface);
+  --color-popover-foreground: var(--color-text);
+  --color-primary: var(--color-primary);
+  --color-primary-foreground: var(--color-on-primary);
+  --color-secondary: var(--color-raised);
+  --color-secondary-foreground: var(--color-text);
+  --color-raised: var(--color-raised);
+  --color-muted-foreground: var(--color-muted);
+  --color-accent-dim: var(--color-accent-dim);
+  --color-accent-foreground: var(--color-text);
+  --color-destructive: var(--color-danger);
+  --color-destructive-foreground: var(--color-danger);
+  --color-input: var(--color-border);
+  --color-border: var(--color-border);
+  --color-ring: var(--color-focus);
+}
+@layer base {
+  :where(
+    .ui-btn,
+    .ui-btn::before,
+    .ui-btn::after,
+    [data-slot],
+    [data-slot]::before,
+    [data-slot]::after,
+    [data-slot="select-popup"] > div
+  ) {
+    box-sizing: border-box;
+    border-style: solid;
+    border-width: 0;
+    border-color: var(--color-border);
+  }
+}
+
+/* Folio draws the keyboard focus outline, including in forced-colors mode. */
+[data-slot]:focus-visible {
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-shadow: 0 0 #0000;
+}

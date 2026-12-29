@@ -77,22 +77,6 @@
     height: min(86dvh, 840px);
   }
 
-  .reader-book-entry:has(.reader-book-actions) > :is(.reader-book-row, .reader-book-card) {
-    padding-right: 48px;
-  }
-
-  .reader-book-actions {
-    position: absolute;
-    top: 50%;
-    right: 4px;
-    display: inline-flex;
-    width: 44px;
-    min-width: 44px;
-    height: 44px;
-    min-height: 44px;
-    transform: translateY(-50%);
-  }
-
   .reader-mobile-sheet-heading {
     min-height: 64px;
     flex: none;

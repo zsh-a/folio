@@ -1,4 +1,4 @@
-import { ActionMenu, AppToolbar, EmptyState } from "@folio/react";
+import { Button, ActionMenu, AppToolbar, EmptyState } from "@folio/react";
 import {
   Spinner,
   useLocationSnapshot,
@@ -405,13 +405,14 @@ function Studio() {
                   title="把声音变成字幕"
                   description="导入音频或视频，在当前设备生成、编辑和下载字幕。"
                   action={
-                    <button
-                      className="ui-btn ui-btn-primary ui-btn-lg"
+                    <Button
+                      variant="primary"
+                      size="lg"
                       onClick={() => fileInputRef.current?.click()}
                     >
                       <Upload size={16} />
                       导入文件
-                    </button>
+                    </Button>
                   }
                 />
               ) : (

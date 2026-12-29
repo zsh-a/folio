@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
 import { Bookmark, History, X } from "lucide-react";
-import { Button, useLocationSearch, useNavigation, useRuntimeActivity } from "@folio/react";
+import {
+  Button,
+  ResourceViews,
+  useLocationSearch,
+  useNavigation,
+  useRuntimeActivity,
+} from "@folio/react";
 import {
   bundledEconomicRepository,
   economicCsv,
@@ -252,24 +258,15 @@ export default function ResearchView() {
       {state.countries.length ? (
         <>
           <div className="research-section-head">
-            <div className="ma-tabs">
-              <Button
-                size="sm"
-                variant="ghost"
-                aria-pressed={mode === "focus"}
-                onClick={() => setMode("focus")}
-              >
-                聚焦
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                aria-pressed={mode === "grid"}
-                onClick={() => setMode("grid")}
-              >
-                矩阵
-              </Button>
-            </div>
+            <ResourceViews
+              label="图表布局"
+              views={[
+                { id: "focus", label: "聚焦" },
+                { id: "grid", label: "矩阵" },
+              ]}
+              value={mode}
+              onValueChange={setMode}
+            />
             <div className="research-layout-actions">
               <Button
                 size="sm"
@@ -303,83 +300,85 @@ export default function ResearchView() {
               )}
             </div>
           </div>
-          <div className="research-country-legend" aria-label="研究国家图例">
-            {state.countries.map((id) => (
-              <button
-                type="button"
-                key={id}
-                aria-pressed={state.focus === id}
-                onClick={() => focus(id)}
-              >
-                <i style={{ background: colors[id] }} />
-                {repository.countries.find((country) => country.id === id)?.name ?? id}
-              </button>
-            ))}
-          </div>
-          <div className="research-cursor-bar">
-            <span aria-live="off">
-              {cursor ? `联动读数 ${cursor}` : `窗口内最新 · 截止 ${cutoff}`}
-            </span>
-            <label>
-              固定参考日
-              <input
-                type="date"
-                aria-label="固定联动参考日期"
-                min={range[0]}
-                max={range[1]}
-                value={locked ?? ""}
-                onChange={(event) => {
-                  setPlaying(false);
-                  setLocked(event.target.value || null);
+          <div className="research-readings">
+            <div className="research-country-legend" aria-label="研究国家图例">
+              {state.countries.map((id) => (
+                <button
+                  type="button"
+                  key={id}
+                  aria-pressed={state.focus === id}
+                  onClick={() => focus(id)}
+                >
+                  <i style={{ background: colors[id] }} />
+                  {repository.countries.find((country) => country.id === id)?.name ?? id}
+                </button>
+              ))}
+            </div>
+            <div className="research-cursor-bar">
+              <span aria-live="off">
+                {cursor ? `联动读数 ${cursor}` : `窗口内最新 · 截止 ${cutoff}`}
+              </span>
+              <label>
+                固定参考日
+                <input
+                  type="date"
+                  aria-label="固定联动参考日期"
+                  min={range[0]}
+                  max={range[1]}
+                  value={locked ?? ""}
+                  onChange={(event) => {
+                    setPlaying(false);
+                    setLocked(event.target.value || null);
+                  }}
+                />
+              </label>
+              {cursor && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => {
+                    setPlaying(false);
+                    setLocked(null);
+                    setHover(null);
+                  }}
+                >
+                  <X size={12} />
+                  读取最新
+                </Button>
+              )}
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={timeline.length < 2}
+                onClick={() => {
+                  if (!playing && (!locked || locked >= timeline.at(-1)!)) setLocked(timeline[0]!);
+                  setPlaying(!playing);
                 }}
-              />
-            </label>
-            {cursor && (
+              >
+                {playing ? "暂停" : "回放"}
+              </Button>
               <Button
                 size="sm"
                 variant="ghost"
-                onClick={() => {
-                  setPlaying(false);
-                  setLocked(null);
-                  setHover(null);
-                }}
+                aria-pressed={!!baseline}
+                onClick={() => setBaseline(baseline ? null : (timeline[0] ?? range[0]))}
               >
-                <X size={12} />
-                读取最新
+                双日对比
               </Button>
-            )}
-            <Button
-              variant="ghost"
-              size="sm"
-              disabled={timeline.length < 2}
-              onClick={() => {
-                if (!playing && (!locked || locked >= timeline.at(-1)!)) setLocked(timeline[0]!);
-                setPlaying(!playing);
-              }}
-            >
-              {playing ? "暂停" : "回放"}
-            </Button>
-            <Button
-              size="sm"
-              variant="ghost"
-              aria-pressed={!!baseline}
-              onClick={() => setBaseline(baseline ? null : (timeline[0] ?? range[0]))}
-            >
-              双日对比
-            </Button>
-            {baseline && (
-              <label>
-                对照日
-                <input
-                  aria-label="对照日"
-                  type="date"
-                  min={range[0]}
-                  max={range[1]}
-                  value={baseline}
-                  onChange={(e) => setBaseline(e.target.value || null)}
-                />
-              </label>
-            )}
+              {baseline && (
+                <label>
+                  对照日
+                  <input
+                    aria-label="对照日"
+                    type="date"
+                    min={range[0]}
+                    max={range[1]}
+                    value={baseline}
+                    onChange={(e) => setBaseline(e.target.value || null)}
+                  />
+                </label>
+              )}
+            </div>
           </div>
           <div className="research-panel-grid" data-mode={mode}>
             {panels.map((metric) => (

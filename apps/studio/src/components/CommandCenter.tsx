@@ -9,7 +9,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { Search, ChevronRight, AtSign, BookMarked } from "lucide-react";
+import { Search, ChevronRight, AtSign, BookMarked, X } from "lucide-react";
 import {
   citationRoute,
   excerptFromResult,
@@ -18,7 +18,7 @@ import {
   EMPTY_RESEARCH,
 } from "@folio/research-core";
 import { ResearchPanel } from "../research/components/ResearchPanel";
-import { Button, Select, useRuntime } from "@folio/react";
+import { Button, IconButton, Kbd, Select, useRuntime } from "@folio/react";
 import { workspaceServices } from "../workspace";
 import type { RecentWorkspace } from "../shell/recent-workspaces";
 import { StorageMaintenanceDialogs } from "../workbench/StorageMaintenanceDialogs";
@@ -303,13 +303,27 @@ export function CommandCenter(props: {
                 aria-autocomplete="list"
                 aria-activedescendant={open && row ? `${resultsId}-${active}` : undefined}
               />
+              {!inline && text && (
+                <IconButton
+                  label="清空搜索"
+                  size="sm"
+                  onClick={() => {
+                    changeText("");
+                    input.current?.focus();
+                  }}
+                >
+                  <X size={15} />
+                </IconButton>
+              )}
             </div>
           )
         }
       >
         <div className="command-center-modes">
           {(view === "research" || props.mode === "search") && (
-            <button
+            <Button
+              variant="ghost"
+              size="sm"
               type="button"
               aria-pressed={view === "search" && contentMode}
               onClick={() => {
@@ -320,30 +334,36 @@ export function CommandCenter(props: {
             >
               <Search size={14} />
               工作区搜索
-            </button>
+            </Button>
           )}
           {view === "search" && (
             <>
-              <button
+              <Button
+                variant="ghost"
+                size="sm"
                 type="button"
                 onClick={() => insertPrefix(">")}
                 aria-pressed={parsed.mode === "commands"}
               >
                 <ChevronRight size={15} />
                 命令
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
                 type="button"
                 onClick={() => insertPrefix("@")}
                 aria-pressed={parsed.mode === "scopes" || parsed.mode === "scoped"}
               >
                 <AtSign size={14} />
                 范围
-              </button>
+              </Button>
             </>
           )}
           {research && (
-            <button
+            <Button
+              variant="ghost"
+              size="sm"
               type="button"
               aria-pressed={view === "research"}
               onClick={() => {
@@ -352,8 +372,8 @@ export function CommandCenter(props: {
               }}
             >
               <BookMarked size={14} />
-              资料集合 · {library.collections.length}
-            </button>
+              资料集合{library.collections.length > 0 && <span>{library.collections.length}</span>}
+            </Button>
           )}
         </div>
         {message && (
@@ -437,7 +457,12 @@ export function CommandCenter(props: {
               <span role="status" aria-live="polite">
                 {rows.length} 项
               </span>
-              <span>↑↓ 选择 · Enter 打开 · Esc 关闭</span>
+              <span className="command-keymap">
+                <Kbd>↑</Kbd>
+                <Kbd>↓</Kbd> 选择
+                <Kbd>Enter</Kbd> 打开
+                <Kbd>Esc</Kbd> 关闭
+              </span>
             </div>
             {research &&
               selectedResult?.document.kind !== "app" &&

@@ -3,6 +3,22 @@ import { showTooltip, ViewPlugin, type EditorView } from "@codemirror/view";
 import { editorFormats, inlineFormat, proseContext, runEditorEdit } from "./editorCommands";
 import type { EditorTarget } from "./editorContext";
 
+const symbols = {
+  bold: "M6 12h8a4.5 4.5 0 0 0 0-9H6v18h9a4.5 4.5 0 0 0 0-9h-1",
+  italic: "M10 4h10M4 20h10M15 4 9 20",
+  strike: "M18 7c0-5-12-5-12 0 0 2 2 3 4 3m-7 2h18m-6 2c6 2 3 7-3 7-4 0-6-2-6-4",
+  "inline-code": "m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16",
+  link: "M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 1 0-7-7l-2 2m2.5 5.5a5 5 0 0 0-7.5-.5l-3 3a5 5 0 1 0 7 7l2-2",
+};
+function toolIcon(symbol: keyof typeof symbols) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  const path = document.createElementNS(svg.namespaceURI, "path");
+  path.setAttribute("d", symbols[symbol]);
+  svg.append(path);
+  return svg;
+}
 function canFormat(state: EditorState) {
   const { from, to } = state.selection.main;
   return (
@@ -19,12 +35,20 @@ export function selectionTools(openLink: (target: EditorTarget) => void) {
     dom.className = "knowledge-selection-tools";
     dom.setAttribute("role", "group");
     dom.setAttribute("aria-label", "选区格式");
-    function add(label: string, text: string, action: () => void) {
+    function add(
+      label: string,
+      symbol: keyof typeof symbols,
+      action: () => void,
+      shortcut?: string,
+    ) {
       const button = document.createElement("button");
       button.type = "button";
-      button.title = label;
+      button.title = shortcut
+        ? label + " · " + (/Mac|iPhone|iPad/u.test(navigator.platform) ? "⌘" : "Ctrl+") + shortcut
+        : label;
       button.setAttribute("aria-label", label);
-      button.textContent = text;
+      button.append(toolIcon(symbol));
+      if (symbol === "link") button.append("链接");
       button.onmousedown = (event) => event.preventDefault();
       button.onclick = () => {
         if (!view.composing && canFormat(view.state)) action();
@@ -34,11 +58,12 @@ export function selectionTools(openLink: (target: EditorTarget) => void) {
     for (const format of editorFormats) {
       add(
         format.label,
-        { bold: "B", italic: "I", strike: "S", "inline-code": "<>" }[format.id],
+        format.id,
         () => runEditorEdit(view, inlineFormat(view.state, format.marker)),
+        format.hint,
       );
     }
-    add("插入链接", "链接", () => {
+    add("插入链接", "link", () => {
       const { from, to } = view.state.selection.main;
       const { x, y } = dom.getBoundingClientRect();
       openLink({ view, doc: view.state.doc, from, to, pos: from, x, y });

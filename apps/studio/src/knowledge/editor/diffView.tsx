@@ -1,3 +1,4 @@
+import { Button } from "@folio/react";
 import { useEffect, useState } from "react";
 import { diffArrays } from "diff";
 import "./diffView.css";
@@ -153,14 +154,15 @@ export function DiffView({
         <p className="knowledge-diff-note">省略未展示的内容，以 … 标记，可展开完整正文核对。</p>
       )}
       {(excerpt.truncated || full) && (
-        <button
+        <Button
           type="button"
-          className="ui-btn ui-btn-ghost ui-btn-sm"
+          variant="ghost"
+          size="sm"
           aria-pressed={full}
           onClick={() => setFull(!full)}
         >
           {full ? "仅看变更片段" : "查看完整正文"}
-        </button>
+        </Button>
       )}
     </div>
   );

@@ -1,3 +1,4 @@
+import { Button } from "@folio/react";
 import { useSectionContent } from "../content/useSectionContent";
 import {
   loadSectionContent,
@@ -253,14 +254,16 @@ export function ComicReadingView({ book }: { book: ReaderBook }) {
         <section className="reader-mobile-sheet reader-comic-settings-sheet">
           <header className="reader-comic-sheet-heading">
             <h2 id="reader-comic-settings-title">漫画画面</h2>
-            <button
+            <Button
               type="button"
-              className="ui-btn ui-icon-btn ui-btn-ghost ui-btn-lg"
+              variant="ghost"
+              size="lg"
+              iconOnly
               aria-label="关闭漫画画面设置"
               onClick={() => setSettingsOpen(false)}
             >
               <X className="reader-icon" />
-            </button>
+            </Button>
           </header>
           {controls}
           {page && current === pages.length - 1 && (
@@ -471,14 +474,16 @@ export function ComicReadingView({ book }: { book: ReaderBook }) {
         <section className="reader-mobile-sheet reader-comic-pages-sheet">
           <header className="reader-comic-sheet-heading">
             <h2 id="reader-comic-pages-title">浏览漫画页</h2>
-            <button
+            <Button
               type="button"
-              className="ui-btn ui-icon-btn ui-btn-ghost ui-btn-lg"
+              variant="ghost"
+              size="lg"
+              iconOnly
               aria-label="关闭漫画页面"
               onClick={() => setThumbnails(false)}
             >
               <X className="reader-icon" />
-            </button>
+            </Button>
           </header>
           <form
             className="reader-comic-page-form"
@@ -504,9 +509,9 @@ export function ComicReadingView({ book }: { book: ReaderBook }) {
               />
             </label>
             <span>/ {pages.length}</span>
-            <button type="submit" className="ui-btn ui-btn-primary ui-btn-lg">
+            <Button type="submit" variant="primary" size="lg">
               跳转
-            </button>
+            </Button>
           </form>
           <div className="reader-comic-thumbnails">
             {pages.slice(Math.max(0, current - 8), current + 9).map((item, offset) => {

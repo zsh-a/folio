@@ -35,7 +35,7 @@ export function MermaidComposer({
       try {
         const scene = await importMermaid(source, { x: left ?? 80, y: 80 });
         if (!live) return;
-        const svg = await renderSvg(scene, [], true);
+        const svg = await renderSvg(scene, { skipFonts: true });
         if (!live) return;
         url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
         setPreview({ source, scene, url });

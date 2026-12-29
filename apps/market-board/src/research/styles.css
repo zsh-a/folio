@@ -1,7 +1,7 @@
 .research-workbench {
   max-width: 1800px;
   margin: 0 auto;
-  padding: 12px var(--space-6) var(--space-7);
+  padding: var(--space-4) var(--ma-gutter) var(--space-7);
   container: research / inline-size;
   color: var(--color-text);
 }
@@ -25,7 +25,7 @@
   gap: var(--space-2);
 }
 .research-workbench .ui-btn {
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 .research-controls {
   gap: var(--space-3);
@@ -80,18 +80,21 @@
   padding-block: var(--space-2);
   border-block: 1px solid var(--color-border);
 }
-.research-presets .ui-btn {
-  color: var(--color-faint);
+.research-presets .ui-resource-views {
+  max-width: 100%;
 }
-.research-presets .ui-btn[aria-pressed="true"] {
-  background: var(--color-accent-dim);
-  color: var(--color-accent);
+.research-readings {
+  display: flex;
+  gap: var(--space-2) var(--space-5);
+  align-items: center;
+  flex-wrap: wrap;
+  padding-block: var(--space-2);
 }
 .research-section-head {
   justify-content: space-between;
   gap: var(--space-3);
   float: right;
-  margin: 4px 0;
+  margin: var(--space-2) 0;
 }
 .research-layout-actions {
   gap: var(--space-2);
@@ -99,7 +102,7 @@
 .research-cursor-bar {
   gap: var(--space-3);
   clear: both;
-  margin: 6px 0 10px;
+  margin: 0;
   min-height: var(--h-control);
   font-size: var(--text-xs);
   color: var(--color-faint);
@@ -219,7 +222,7 @@
   .research-panel-grid[data-mode="focus"] .research-panel:first-child {
     grid-column: span 2;
     grid-row: span 2;
-    padding: 18px 20px 0;
+    padding: var(--space-4) var(--space-5) 0 0;
   }
   .research-panel-grid[data-mode="focus"] .research-panel:first-child .research-chart-caption {
     display: block;
@@ -237,6 +240,9 @@
   .research-heading,
   .research-heading-actions {
     gap: 4px;
+  }
+  .research-heading-actions .ui-btn span {
+    display: none;
   }
   .research-heading-actions {
     flex-wrap: nowrap;
@@ -262,7 +268,7 @@
     overflow: auto;
     padding-block: 5px;
   }
-  .research-presets button {
+  .research-presets .ui-resource-views button {
     white-space: nowrap;
     flex-shrink: 0;
   }
@@ -280,5 +286,9 @@
   }
   .research-cursor-bar span:first-child {
     flex-basis: 100%;
+  }
+  .research-readings {
+    gap: 0;
+    padding-block: var(--space-1);
   }
 }

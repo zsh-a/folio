@@ -1,4 +1,12 @@
-import { Ellipsis, FileText, Folder, FolderInput } from "lucide-react";
+import {
+  Ellipsis,
+  FileText,
+  Folder,
+  FolderInput,
+  FolderOpen,
+  Star,
+  CalendarDays,
+} from "lucide-react";
 import {
   useEffect,
   useEffectEvent,
@@ -86,6 +94,7 @@ function FolderEdit({
  */
 export function NoteFileTree({
   notes,
+  favorites,
   activeId,
   folders,
   collapsedFolders,
@@ -100,6 +109,7 @@ export function NoteFileTree({
   onDropMove,
 }: {
   notes: readonly KnowledgeNote[];
+  favorites?: ReadonlySet<string>;
   activeId?: string | undefined;
   folders?: readonly string[] | undefined;
   collapsedFolders?: readonly string[] | undefined;
@@ -311,7 +321,11 @@ export function NoteFileTree({
             {...dropProps({ kind: "folder", path: folder.path }, folder.path, folder.path)}
             {...menuProps({ kind: "folder", path: folder.path })}
           >
-            <Folder size={15} aria-hidden="true" />
+            {expanded ? (
+              <FolderOpen size={16} aria-hidden="true" />
+            ) : (
+              <Folder size={16} aria-hidden="true" />
+            )}
             <span>{folder.name}</span>
             <IconButton
               label={onMenu ? `目录操作：${folder.path}` : `移动文件夹 ${folder.path}`}
@@ -357,7 +371,13 @@ export function NoteFileTree({
           {...dropProps({ kind: "note", id: note.id }, parentPath(notePath(note)), row.key)}
           {...menuProps({ kind: "note", id: note.id })}
         >
-          <FileText size={15} aria-hidden="true" />
+          {favorites?.has(note.id) ? (
+            <Star className="kn-favorite" size={15} fill="currentColor" aria-hidden="true" />
+          ) : note.id.startsWith("daily-") ? (
+            <CalendarDays size={15} aria-hidden="true" />
+          ) : (
+            <FileText size={15} aria-hidden="true" />
+          )}
           <span>{title}</span>
           <time aria-hidden="true" dateTime={new Date(note.updatedAt).toISOString()}>
             {noteWhen(note.updatedAt)}
@@ -420,7 +440,7 @@ export function NoteFileTree({
               ref={virtual ? virtualizer.measureElement : undefined}
               data-index={item.index}
               style={{
-                paddingInlineStart: `${row.depth * 20}px`,
+                paddingInlineStart: `min(${row.depth * 16}px, 32%)`,
                 ...(virtual
                   ? {
                       position: "absolute",

@@ -1,56 +1,27 @@
-import { useClips } from "../capture/useClips";
-import { ClipsPanel } from "../capture/ClipsPanel";
-import { AnnotationPanel } from "./AnnotationPanel";
-import { useResearchCapture } from "@folio/react";
+import { Button } from "@folio/react";
+import { NavigationContent } from "./NavigationContent";
 import { currentTxtChapter } from "../content/txtChapters";
-import { VirtualSectionList } from "../reading/VirtualSectionList";
-import { SECTION_WINDOW_THRESHOLD } from "../reading/VirtualPublicationSections";
-import {
-  Bookmark,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  List,
-  Search,
-  PanelRightClose,
-  Pin,
-  PinOff,
-  X,
-} from "lucide-react";
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
-import type { ReaderAnnotation, ReaderBook, ReaderBookmark } from "@folio/reader-core";
-import { percentageForLocator, sameLocator } from "@folio/reader-core";
-import { ReaderRecordEditor } from "../library/ReaderRecordEditor";
-import { ReaderBookmarkExport } from "./ReaderBookmarkExport";
-import { percent } from "../reading/readerPresentation";
+import { ChevronLeft, ChevronRight, List } from "lucide-react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import type { ReaderAnnotation, ReaderBook } from "@folio/reader-core";
+
 import { getReaderState, reader } from "../state/store";
 import { useReader } from "../state/useReader";
 import { ReaderSheet } from "../workbench/ReaderSheet";
 import { ReaderHistoryBar } from "./ReaderHistoryBar";
 import { currentReaderTocItem } from "./navigation";
-import { ReaderTocTree } from "./ReaderTocTree";
-import { tocAncestors, tocBranches, tocMatches, visibleTocRows } from "./tocTree";
+import { tocAncestors, tocBranches, visibleTocRows } from "./tocTree";
 import { ReaderProgressScrubber } from "./ReaderProgressScrubber";
 import { useReaderMobile } from "../workbench/useReaderMobile";
 import { ReaderSearchBar } from "./ReaderSearchBar";
 import { ReaderJumpBack } from "./ReaderJumpBack";
-import { PdfPageBrowser } from "./PdfPageBrowser";
 
-type NavigationPanel = "clips" | "toc" | "pages" | "bookmarks" | "notes";
+export type NavigationPanel = "clips" | "toc" | "pages" | "bookmarks" | "notes";
 interface ReadingTools {
   onAnnotate: () => void;
   fullscreen: import("../workbench/useReaderPlatform").ReaderFullscreenState;
 }
-interface NavigationState extends ReadingTools {
+export interface NavigationState extends ReadingTools {
   excerpt: readonly ReaderAnnotation[] | null;
   setExcerpt: (value: readonly ReaderAnnotation[] | null) => void;
   panel: NavigationPanel;
@@ -143,7 +114,11 @@ export function ReaderNavigationProvider(
       if (pinned && !mobile) {
         requestAnimationFrame(() =>
           document
-            .querySelector<HTMLElement>('.reader-chapter-rail [aria-label="筛选章节"]')
+            .querySelector<HTMLElement>(
+              next === "toc"
+                ? '.reader-chapter-rail [aria-label="筛选章节"]'
+                : '.reader-chapter-rail [role="tab"][aria-selected="true"]',
+            )
             ?.focus(),
         );
       } else {
@@ -164,7 +139,7 @@ export function ReaderNavigationProvider(
         className="reader-navigation-layer"
         fallbackFocus={() => document.querySelector<HTMLElement>('[aria-label="打开阅读目录"]')}
       >
-        <NavigationContent book={props.book} pinned={false} />
+        <NavigationContent navigation={state} book={props.book} pinned={false} />
       </ReaderSheet>
     </NavigationContext.Provider>
   );
@@ -173,24 +148,22 @@ export function ReaderNavigationProvider(
 export function ReaderNavigationButton({ book: _book }: { book: ReaderBook }) {
   const navigation = useReadingNavigation();
   return (
-    <button
-      type="button"
-      className="ui-btn ui-icon-btn ui-btn-ghost ui-btn-lg"
+    <Button
+      variant="ghost"
+      className="reader-index-button"
       aria-label="打开阅读目录"
       title="目录与笔记"
-      aria-expanded={navigation.open || navigation.docked}
+      aria-expanded={(navigation.open || navigation.docked) && navigation.panel !== "notes"}
       aria-controls={
         navigation.docked ? "reader-pinned-navigation" : "reader-mobile-navigation-sheet"
       }
       onClick={() => navigation.openPanel("toc")}
     >
       <List className="reader-icon" />
-    </button>
+      <span>目录</span>
+    </Button>
   );
 }
-
-const EMPTY_BOOKMARKS: ReadonlyArray<ReaderBookmark> = [];
-const EMPTY_ANNOTATIONS: ReadonlyArray<ReaderAnnotation> = [];
 
 export function MobileReadingBar(props: {
   book: ReaderBook;
@@ -302,365 +275,8 @@ export function MobileReadingBar(props: {
   );
 }
 
-function NavigationContent(props: { book: ReaderBook; pinned: boolean }) {
-  const tabPrefix = useId();
-  const titleId = props.pinned
-    ? "reader-pinned-navigation-title"
-    : "reader-mobile-navigation-title";
-  const navigation = useReadingNavigation();
-  const { panel, setPanel, query, setQuery, collapsed, setCollapsed } = navigation;
-  const onClose = () => {
-    if (props.pinned) reader.setSettings({ tocPinned: false });
-    else navigation.close();
-  };
-  const onNavigate = () => {
-    if (!props.pinned) navigation.close();
-  };
-  const contentRef = useRef<HTMLElement>(null);
-  const tocPinned = useReader((state) => state.settings.tocPinned ?? false);
-  const activeSectionId = useReader((state) => state.activeSectionId);
-  const progress = useReader((state) => state.progressByBook[props.book.id]?.percentage ?? 0);
-  const locator = useReader((state) => state.progressByBook[props.book.id]?.locator);
-  const bookmarks = useReader((state) => state.bookmarksByBook[props.book.id] ?? EMPTY_BOOKMARKS);
-  const annotations = useReader(
-    (state) => state.annotationsByBook[props.book.id] ?? EMPTY_ANNOTATIONS,
-  );
-  const research = useResearchCapture();
-  const clips = useClips(props.book.id);
-  const chapter = currentTxtChapter(props.book, activeSectionId);
-  const current =
-    props.book.sections.find((section) => section.id === activeSectionId) ?? props.book.sections[0];
-  const normalizedQuery = query.trim().toLocaleLowerCase();
-  const hasToc = props.book.toc !== undefined && props.book.toc.length > 0;
-  const hasTocMatches = hasToc
-    ? props.book.toc!.some((item) => tocMatches(item, normalizedQuery))
-    : props.book.sections.some((section) =>
-        section.label.toLocaleLowerCase().includes(normalizedQuery),
-      );
-
-  useEffect(() => {
-    if (panel !== "toc" || activeSectionId === null) return;
-    const frame = requestAnimationFrame(() => {
-      contentRef.current
-        ?.querySelector<HTMLElement>('[aria-current="page"]')
-        ?.scrollIntoView({ block: "nearest" });
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [activeSectionId, panel]);
-
-  const navigateToSection = (sectionId: string) => {
-    reader.openBook(props.book.id, sectionId);
-    onNavigate();
-  };
-  const tocCount = useMemo(
-    () =>
-      props.book.toc?.length
-        ? visibleTocRows(props.book.toc, new Set()).length
-        : props.book.sections.length,
-    [props.book],
-  );
-  const tabs: ReadonlyArray<{
-    id: NavigationPanel;
-    label: string;
-    count: number;
-  }> = [
-    ...(props.book.source.format !== "pdf" || hasToc
-      ? [{ id: "toc" as const, label: "目录", count: tocCount }]
-      : []),
-    ...(props.book.source.format === "pdf"
-      ? [{ id: "pages" as const, label: "页面", count: props.book.sections.length }]
-      : []),
-    { id: "bookmarks", label: "书签", count: bookmarks.length },
-    { id: "notes", label: "笔记", count: annotations.length },
-    ...(research ? [{ id: "clips" as const, label: "摘录", count: clips.length }] : []),
-  ];
-  return (
-    <section
-      ref={contentRef}
-      id={props.pinned ? "reader-pinned-navigation" : "reader-mobile-navigation-sheet"}
-      className={`reader-navigation-sheet ${props.pinned ? "is-pinned" : "reader-mobile-sheet"}`}
-      aria-labelledby={titleId}
-    >
-      <div className="reader-mobile-sheet-heading">
-        <div>
-          <span className="reader-navigation-caption">阅读导航</span>
-          <strong id={titleId} title={props.book.title}>
-            {props.book.title}
-          </strong>
-        </div>
-        <button
-          type="button"
-          className="ui-btn ui-icon-btn ui-btn-ghost reader-pin-toc"
-          aria-label={tocPinned ? "取消固定目录" : "固定目录侧栏"}
-          title={tocPinned ? "取消固定目录" : "固定目录侧栏"}
-          aria-pressed={tocPinned}
-          onClick={() => {
-            reader.setSettings({ tocPinned: !tocPinned });
-            if (props.pinned) navigation.floatPanel();
-            else navigation.close();
-          }}
-        >
-          {tocPinned ? <PinOff className="reader-icon" /> : <Pin className="reader-icon" />}
-        </button>
-        <button
-          type="button"
-          className="ui-btn ui-icon-btn ui-btn-ghost"
-          onClick={onClose}
-          aria-label="关闭阅读导航"
-        >
-          {props.pinned ? (
-            <PanelRightClose className="reader-icon" />
-          ) : (
-            <X className="reader-icon" />
-          )}
-        </button>
-      </div>
-      {navigation.fullscreen.supported && (
-        <button
-          type="button"
-          className="ui-btn reader-full-mobile"
-          onClick={() => {
-            onNavigate();
-            void navigation.fullscreen.toggle();
-          }}
-        >
-          {navigation.fullscreen.isFullscreen ? "退出全屏" : "进入全屏"}
-        </button>
-      )}
-      <div className="reader-mobile-sheet-tabs" role="tablist" aria-label="阅读导航分类">
-        {tabs.map((tab) => (
-          <button
-            type="button"
-            key={tab.id}
-            id={`${tabPrefix}-tab-${tab.id}`}
-            role="tab"
-            className={panel === tab.id ? "is-active" : ""}
-            aria-selected={panel === tab.id}
-            tabIndex={panel === tab.id ? 0 : -1}
-            aria-controls={`${tabPrefix}-panel-${tab.id}`}
-            onClick={() => setPanel(tab.id)}
-            onKeyDown={(event) => {
-              const index = tabs.findIndex((entry) => entry.id === tab.id);
-              const next =
-                event.key === "ArrowRight"
-                  ? (index + 1) % tabs.length
-                  : event.key === "ArrowLeft"
-                    ? (index + tabs.length - 1) % tabs.length
-                    : event.key === "Home"
-                      ? 0
-                      : event.key === "End"
-                        ? tabs.length - 1
-                        : null;
-              if (next === null) return;
-              event.preventDefault();
-              setPanel(tabs[next]!.id);
-              contentRef.current
-                ?.querySelector<HTMLButtonElement>(`[role="tab"][id$="-${tabs[next]!.id}"]`)
-                ?.focus();
-            }}
-          >
-            <span>{tab.label}</span>
-            {tab.count > 0 && <small>{tab.count}</small>}
-          </button>
-        ))}
-      </div>
-      {panel === "pages" && (
-        <div
-          id={`${tabPrefix}-panel-pages`}
-          className="reader-mobile-sheet-content"
-          role="tabpanel"
-          aria-labelledby={`${tabPrefix}-tab-pages`}
-        >
-          <PdfPageBrowser
-            book={props.book}
-            activeSectionId={activeSectionId}
-            onNavigate={navigateToSection}
-          />
-        </div>
-      )}
-      {panel === "toc" && (
-        <div
-          id={`${tabPrefix}-panel-toc`}
-          className="reader-mobile-sheet-content"
-          role="tabpanel"
-          aria-labelledby={`${tabPrefix}-tab-toc`}
-        >
-          <div className="reader-mobile-toc-search">
-            <label>
-              <Search className="reader-icon" />
-              <span className="ui-sr-only">筛选目录</span>
-              <input
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="筛选章节…"
-                aria-label="筛选章节"
-              />
-            </label>
-            {query.length > 0 && (
-              <button type="button" onClick={() => setQuery("")} aria-label="清空目录筛选">
-                <X className="reader-icon" />
-              </button>
-            )}
-          </div>
-          <div className="reader-mobile-toc-context">
-            <span>正在阅读</span>
-            <strong>{chapter?.label ?? current?.label ?? "正文"}</strong>
-            <span>
-              {current === undefined
-                ? ""
-                : `${chapter ? props.book.toc!.indexOf(chapter) + 1 : current.order + 1} / ${chapter ? props.book.toc!.length : props.book.sections.length} · ${percent(progress)}`}
-            </span>
-          </div>
-          <div className="reader-mobile-sheet-scroll">
-            {hasToc ? (
-              <ReaderTocTree
-                book={props.book}
-                items={props.book.toc!}
-                activeSectionId={activeSectionId}
-                query={normalizedQuery}
-                onNavigate={onNavigate}
-                collapsed={collapsed}
-                onCollapsedChange={setCollapsed}
-              />
-            ) : props.book.sections.length > SECTION_WINDOW_THRESHOLD ? (
-              <VirtualSectionList
-                sections={props.book.sections}
-                activeSectionId={activeSectionId}
-                query={normalizedQuery}
-                onNavigate={navigateToSection}
-              />
-            ) : (
-              <div className="reader-mobile-section-list">
-                {props.book.sections
-                  .filter((section) => section.label.toLocaleLowerCase().includes(normalizedQuery))
-                  .map((section) => (
-                    <button
-                      type="button"
-                      key={section.id}
-                      className={section.id === activeSectionId ? "is-active" : ""}
-                      aria-current={section.id === activeSectionId ? "page" : undefined}
-                      data-reader-toc-section={section.id}
-                      onClick={() => navigateToSection(section.id)}
-                    >
-                      <span>{String(section.order + 1).padStart(2, "0")}</span>
-                      <strong>{section.label}</strong>
-                      {section.id === activeSectionId && <Check className="reader-icon" />}
-                    </button>
-                  ))}
-              </div>
-            )}
-            {!hasTocMatches && (
-              <div className="reader-mobile-sheet-empty">
-                <Search className="reader-icon" />
-                <span>没有匹配的章节</span>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-      {panel === "bookmarks" && (
-        <div
-          id={`${tabPrefix}-panel-bookmarks`}
-          className="reader-mobile-sheet-content"
-          role="tabpanel"
-          aria-labelledby={`${tabPrefix}-tab-bookmarks`}
-        >
-          <div className="reader-mobile-sheet-scroll">
-            <button className="ui-btn" onClick={() => reader.toggleBookmark()}>
-              {locator && bookmarks.some((b) => sameLocator(b.locator, locator))
-                ? "移除当前位置书签"
-                : "标记当前位置"}
-            </button>
-            <ReaderBookmarkExport book={props.book} bookmarks={bookmarks} />
-            {bookmarks.length > 0 ? (
-              <div className="reader-mobile-saved-list">
-                {[...bookmarks]
-                  .sort((a, b) => b.createdAt - a.createdAt)
-                  .map((bookmark) => (
-                    <div className="reader-mobile-saved-row" key={bookmark.id}>
-                      <button
-                        type="button"
-                        className="reader-mobile-saved-item"
-                        onClick={() => {
-                          reader.openBookmark(props.book.id, bookmark.id);
-                          onNavigate();
-                        }}
-                      >
-                        <Bookmark className="reader-icon" />
-                        <span>
-                          <strong>{bookmark.label}</strong>
-                          <small>
-                            {percent(percentageForLocator(props.book, bookmark.locator))} · 全书
-                          </small>
-                        </span>
-                        <ChevronRight className="reader-icon" />
-                      </button>
-                      <ReaderRecordEditor bookId={props.book.id} record={bookmark} />
-                      <button
-                        type="button"
-                        className="reader-mobile-saved-remove"
-                        aria-label={`移除书签 ${bookmark.label}`}
-                        onClick={() => reader.removeBookmark(props.book.id, bookmark.id)}
-                      >
-                        <X className="reader-icon" />
-                      </button>
-                    </div>
-                  ))}
-              </div>
-            ) : (
-              <MobileNavigationEmpty
-                icon={<Bookmark className="reader-icon" />}
-                message="还没有书签"
-                hint="标记当前位置，随时回到这里。"
-              />
-            )}
-          </div>
-        </div>
-      )}
-      {panel === "notes" && (
-        <div
-          id={`${tabPrefix}-panel-notes`}
-          className="reader-mobile-sheet-content"
-          role="tabpanel"
-          aria-labelledby={`${tabPrefix}-tab-notes`}
-        >
-          <AnnotationPanel
-            key={props.book.id}
-            book={props.book}
-            annotations={annotations}
-            clips={clips}
-            onNavigate={onNavigate}
-            onAnnotate={navigation.onAnnotate}
-            onCapture={navigation.setExcerpt}
-            onClips={() => setPanel("clips")}
-          />
-        </div>
-      )}
-      {panel === "clips" && (
-        <div
-          id={tabPrefix + "-panel-clips"}
-          role="tabpanel"
-          className="reader-mobile-sheet-content"
-          aria-labelledby={tabPrefix + "-tab-clips"}
-        >
-          <ClipsPanel book={props.book} clips={clips} onNavigate={onNavigate} />
-        </div>
-      )}
-    </section>
-  );
-}
-
-function MobileNavigationEmpty(props: { icon: ReactNode; message: string; hint: string }) {
-  return (
-    <div className="reader-mobile-sheet-empty reader-mobile-saved-empty">
-      <span className="reader-mobile-empty-icon">{props.icon}</span>
-      <strong>{props.message}</strong>
-      <span>{props.hint}</span>
-    </div>
-  );
-}
-
 export function ChapterRail(props: { book: ReaderBook }) {
+  const navigation = useReadingNavigation();
   const width = useReader((state) => state.settings.navigationWidth ?? 304);
   const [resizing, setResizing] = useState(false);
   const start = useRef({ x: 0, width, value: width });
@@ -718,7 +334,7 @@ export function ChapterRail(props: { book: ReaderBook }) {
           }
         }}
       />
-      <NavigationContent book={props.book} pinned />
+      <NavigationContent navigation={navigation} book={props.book} pinned />
     </aside>
   );
 }

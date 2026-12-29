@@ -1,20 +1,14 @@
 import { useMemo, useSyncExternalStore } from "react";
 import { ArrowUpRight, Check, Link2, NotebookPen, X } from "lucide-react";
 import { useRouterState } from "@tanstack/react-router";
-import {
-  Button,
-  IconButton,
-  Select,
-  useNavigation,
-  useRuntime,
-  useUpdateParticipant,
-} from "@folio/react";
+import { Button, IconButton, useNavigation, useRuntime, useUpdateParticipant } from "@folio/react";
 import { activeBook, activeSection } from "@folio/reader-studio/model";
 import { useReader } from "@folio/reader-studio/hooks";
 import { manifest as markets } from "@folio/market-board/app-manifest";
 import { NOTE_TITLE_MAX } from "@folio/knowledge-core/model";
 import { workspaceServices } from "../workspace";
 import { sideDraft, type Source, type SourceApp } from "./draft";
+import { NoteDestination } from "./NoteDestination";
 import "./side-notes.css";
 
 interface Props {
@@ -76,18 +70,6 @@ function Composer({ active, current, onClose }: Props & { current: Source | null
     controller.subscribe,
     controller.getSnapshot,
   );
-  const targets = useMemo(
-    () =>
-      Object.values(notes)
-        .sort((a, b) => b.updatedAt - a.updatedAt)
-        .map((item) => (
-          <option key={item.id} value={item.id}>
-            {item.title || "未命名笔记"} ·{" "}
-            {item.path ?? (item.body.slice(0, 24).trim() || item.id.slice(0, 8))}
-          </option>
-        )),
-    [notes],
-  );
   const note = notes[draft.target];
   const source = draft.source === undefined ? current : draft.source;
   const disabled = !!locked || busy;
@@ -124,23 +106,12 @@ function Composer({ active, current, onClose }: Props & { current: Source | null
         </IconButton>
       </header>
       <div className="side-notes-main">
-        <label className="side-notes-target">
-          写入
-          <Select
-            aria-label="写入笔记"
-            value={draft.target}
-            disabled={disabled}
-            onChange={(e) => controller.edit({ target: e.target.value }, current)}
-          >
-            <option value="">新建笔记</option>
-            {draft.target && !note && (
-              <option disabled value={draft.target}>
-                笔记已移除，请重新选择
-              </option>
-            )}
-            {targets.length > 0 && <optgroup label="追加到已有笔记">{targets}</optgroup>}
-          </Select>
-        </label>
+        <NoteDestination
+          notes={notes}
+          target={draft.target}
+          disabled={disabled}
+          onChoose={(target) => controller.edit({ target }, current)}
+        />
         {note ? (
           <div className="side-notes-preview">
             <span>{note.body.slice(-120).trim().split("\n").at(-1) || "这篇笔记还没有正文"}</span>
@@ -181,6 +152,18 @@ function Composer({ active, current, onClose }: Props & { current: Source | null
             <span>{source?.label ?? current?.label}</span>
           </label>
         )}
+        {current && source && source.route !== current.route && (
+          <Button
+            className="side-notes-relink"
+            size="sm"
+            variant="ghost"
+            disabled={disabled}
+            title={current.label}
+            onClick={() => controller.edit({ source: current }, current)}
+          >
+            改用当前位置
+          </Button>
+        )}
         {warning && (
           <p role="alert" className="side-notes-warning">
             {warning}
@@ -205,7 +188,11 @@ function Composer({ active, current, onClose }: Props & { current: Source | null
           </Button>
         ) : (
           <span role="status">
-            {busy ? "正在保存…" : !warning && (draft.title || draft.body) ? "已暂存草稿" : ""}
+            {busy
+              ? "正在保存…"
+              : !warning && (draft.title || draft.body)
+                ? "已暂存草稿"
+                : `${shortcut} + Enter 保存`}
           </span>
         )}
         <Button

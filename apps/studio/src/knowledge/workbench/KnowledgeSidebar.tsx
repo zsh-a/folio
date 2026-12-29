@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, type MouseEvent } from "react";
 import {
   Button,
   ResourceHeader,
@@ -10,7 +10,8 @@ import {
 import {
   CalendarDays,
   House,
-  ScanSearch,
+  PenLine,
+  Command,
   Tags,
   X,
   List,
@@ -36,7 +37,7 @@ import {
 } from "./workbench";
 import { PanelResizer } from "./PanelResizer";
 import { NoteResults } from "./NoteResults";
-import { NoteFileTree } from "./NoteFileTree";
+import { NoteFileTree, type TreeTarget } from "./NoteFileTree";
 import type { KnowledgeWorkbench } from "./useKnowledgeWorkbench";
 const VIEW_DEFS = [
   ["all", "全部"],
@@ -89,6 +90,19 @@ export function KnowledgeSidebar({ controller }: { controller: KnowledgeWorkbenc
       Array.from(new Set(listed.flatMap((item) => item.tags))).sort((a, b) => a.localeCompare(b)),
     [listed],
   );
+  const favorites = useMemo(() => new Set(workbench.state.favorites), [workbench.state.favorites]);
+  function openMenu(event: MouseEvent, target: TreeTarget) {
+    event.preventDefault();
+    const bounds = event.currentTarget.getBoundingClientRect();
+    setTreeMenu({
+      x: event.type === "click" ? bounds.right : event.clientX,
+      y: event.type === "click" ? bounds.bottom : event.clientY,
+      target,
+    });
+  }
+  function expand() {
+    workbench.setState((current) => setSidebar(current, "expanded"));
+  }
   return (
     <aside
       ref={sidebarElement}
@@ -98,16 +112,13 @@ export function KnowledgeSidebar({ controller }: { controller: KnowledgeWorkbenc
     >
       {/* 图标栏：桌面收起后的窄形态（>bp-md 才显示）；rail 态下其余子元素整体隐藏。 */}
       <nav className="knowledge-sidebar-rail" aria-label="知识库快捷栏">
-        <IconButton
-          label="展开侧栏"
-          onClick={() => workbench.setState((current) => setSidebar(current, "expanded"))}
-        >
+        <IconButton label="展开侧栏" onClick={expand}>
           <PanelLeftOpen size={18} />
         </IconButton>
         <IconButton
           label="筛选笔记"
           onClick={() => {
-            workbench.setState((current) => setSidebar(current, "expanded"));
+            expand();
             requestAnimationFrame(() => search.current?.focus());
           }}
         >
@@ -117,20 +128,33 @@ export function KnowledgeSidebar({ controller }: { controller: KnowledgeWorkbenc
           <Plus size={18} />
         </IconButton>
         <div className="knowledge-sidebar-rail-views" role="group" aria-label="笔记范围">
-          <IconButton label="全部笔记" aria-pressed={view === "all"} onClick={() => setView("all")}>
+          <IconButton
+            label="全部笔记"
+            aria-pressed={view === "all"}
+            onClick={() => {
+              setView("all");
+              expand();
+            }}
+          >
             <Files size={18} />
           </IconButton>
           <IconButton
             label="收藏笔记"
             aria-pressed={view === "favorites"}
-            onClick={() => setView("favorites")}
+            onClick={() => {
+              setView("favorites");
+              expand();
+            }}
           >
             <Star size={18} />
           </IconButton>
           <IconButton
             label="最近笔记"
             aria-pressed={view === "recent"}
-            onClick={() => setView("recent")}
+            onClick={() => {
+              setView("recent");
+              expand();
+            }}
           >
             <Clock size={18} />
           </IconButton>
@@ -143,29 +167,31 @@ export function KnowledgeSidebar({ controller }: { controller: KnowledgeWorkbenc
         </IconButton>
       </nav>
       <div className="kn-library-shortcuts">
-        <IconButton
-          label="知识首页"
-          title="知识首页"
-          aria-pressed={!note}
-          onClick={controller.openHome}
-        >
-          <House size={17} />
-        </IconButton>
-        <Button variant="ghost" disabled={busy} onClick={() => void run(controller.openDaily)}>
-          <CalendarDays size={16} />
-          今日日记
-        </Button>
+        {mobile && (
+          <IconButton label="知识首页" aria-pressed={!note} onClick={controller.openHome}>
+            <House size={17} />
+          </IconButton>
+        )}
         <Button
           className="knowledge-create"
           aria-label="新建笔记"
-          title="新建笔记"
           variant="primary"
-
           disabled={busy}
           onClick={() => void run(create)}
         >
-          <Plus size={16} />
-          <span>新建</span>
+          <PenLine size={16} />
+          新建笔记
+        </Button>
+        <Button
+          className="kn-daily"
+          variant="default"
+          title="今日日记"
+          aria-label="今日日记"
+          disabled={busy}
+          onClick={() => void run(controller.openDaily)}
+        >
+          <CalendarDays size={16} />
+          <span>今日日记</span>
         </Button>
       </div>
       <div className="kn-search-row">
@@ -173,7 +199,7 @@ export function KnowledgeSidebar({ controller }: { controller: KnowledgeWorkbenc
           ref={search}
           className="knowledge-search"
           aria-label="筛选笔记列表"
-          placeholder="筛选笔记…"
+          placeholder="搜索笔记"
           value={query}
           onValueChange={setQuery}
           onKeyDown={(event) => {
@@ -194,13 +220,14 @@ export function KnowledgeSidebar({ controller }: { controller: KnowledgeWorkbenc
         />
         <IconButton
           label="全库搜索与命令"
+          aria-keyshortcuts="Control+O Meta+O"
           title="全库搜索与命令 · Ctrl/⌘+O"
           onClick={() => {
             controller.setDrawer(false);
             controller.setSwitcher({ query });
           }}
         >
-          <ScanSearch size={18} />
+          <Command size={16} />
         </IconButton>
       </div>
       <ResourceViews
@@ -315,6 +342,8 @@ export function KnowledgeSidebar({ controller }: { controller: KnowledgeWorkbenc
               notes={filtered}
               activeId={note?.id}
               query={query}
+              favorites={favorites}
+              onMenu={openMenu}
               onSelect={(id) => openResult(id)}
               onOpen={(id) => openResult(id, true)}
             />
@@ -334,18 +363,18 @@ export function KnowledgeSidebar({ controller }: { controller: KnowledgeWorkbenc
             onMoveFolder={(folder) => setMoveTarget({ folder })}
             onEditCommit={(value) => void commitTreeEdit(value)}
             onEditCancel={() => setTreeEdit(null)}
-            onMenu={(event, target) => {
-              event.preventDefault();
-              const bounds = event.currentTarget.getBoundingClientRect();
-              setTreeMenu({
-                x: event.type === "click" ? bounds.right : event.clientX,
-                y: event.type === "click" ? bounds.bottom : event.clientY,
-                target,
-              });
-            }}
+            favorites={favorites}
+            onMenu={openMenu}
             onDropMove={(payload, destination) => void dropMove(payload, destination)}
           />
         ) : null}
+        {!listed.length &&
+          !query &&
+          !tag &&
+          !collection &&
+          view === "all" &&
+          !treeEdit &&
+          !state.folders.length && <p className="kn-empty-library">还没有笔记</p>}
         {!filtered.length &&
           !treeEdit &&
           Boolean(tag || query.trim() || view !== "all" || collection || listed.length) && (
@@ -408,11 +437,25 @@ export function KnowledgeSidebar({ controller }: { controller: KnowledgeWorkbenc
           )}
       </nav>
       <footer className="knowledge-library-footer">
-        <Button size="sm" variant="ghost" onClick={() => setPanel("trash")}>
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() => {
+            controller.setDrawer(false);
+            setPanel("trash");
+          }}
+        >
           <Trash2 size={15} />
           回收站
         </Button>
-        <Button size="sm" variant="ghost" onClick={() => setPanel("sync")}>
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() => {
+            controller.setDrawer(false);
+            setPanel("sync");
+          }}
+        >
           <RefreshCw size={14} />
           同步设置
         </Button>

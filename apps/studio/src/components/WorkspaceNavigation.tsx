@@ -2,14 +2,14 @@ import { WorkspaceNavigationProvider, useMediaQuery, useRunningApps } from "@fol
 import { Link } from "@tanstack/react-router";
 import {
   Command,
-  Ellipsis,
+  LayoutGrid,
   House,
   PanelLeftClose,
   PanelLeftOpen,
   PanelRightClose,
-  PanelRightOpen,
+  NotebookPen,
   Search,
-  Settings2,
+  Settings,
   X,
 } from "lucide-react";
 import {
@@ -201,13 +201,22 @@ export function WorkspaceNavigation({
                 toggle(e.currentTarget, e.detail === 0);
               }}
             >
-              <Ellipsis />
+              <LayoutGrid />
               <span>更多</span>
               {tools.some((app) => running(app.id) > 0) && (
                 <i className="rail-live" aria-label="有任务运行中" />
               )}
             </button>
             <span className="rail-space" />
+            <button
+              className="rail-action rail-desktop"
+              data-tip="命令面板  ·  Ctrl K"
+              aria-label="工作区命令面板"
+              aria-keyshortcuts="Control+k Meta+k"
+              onClick={onOpenPalette}
+            >
+              <Command />
+            </button>
             {showSide && (
               <button
                 className="rail-action rail-desktop"
@@ -216,7 +225,7 @@ export function WorkspaceNavigation({
                 data-tip="侧边笔记"
                 onClick={() => setNotes(!notes)}
               >
-                {notes ? <PanelRightClose /> : <PanelRightOpen />}
+                {notes ? <PanelRightClose /> : <NotebookPen />}
                 <span>侧记</span>
               </button>
             )}
@@ -237,7 +246,7 @@ export function WorkspaceNavigation({
               aria-label="工作区选项"
               onClick={onSettings}
             >
-              <Settings2 />
+              <Settings />
               <span>设置</span>
             </button>
           </nav>
@@ -274,7 +283,7 @@ export function WorkspaceNavigation({
             )}
             {(compact || mobile) && (
               <button aria-label="工作区选项" title="设置" onClick={() => action(onSettings)}>
-                <Settings2 />
+                <Settings />
               </button>
             )}
             <button aria-label="收起工作区导航" onClick={() => close(true)}>
@@ -289,7 +298,12 @@ export function WorkspaceNavigation({
           )}
           <nav aria-label="切换应用" className="launcher-list">
             {compact && LAUNCH_PAD_APPS.map((app) => launch(app))}
-            {tools.map((app) => launch(app))}
+            {MORE_TOOL_SECTIONS.filter(({ apps }) => apps.length).map(({ id, title, apps }) => (
+              <section className="launcher-group" key={id}>
+                <h3>{title}</h3>
+                {apps.map((app) => launch(app))}
+              </section>
+            ))}
           </nav>
         </div>
         <div className="workspace-view">{children}</div>

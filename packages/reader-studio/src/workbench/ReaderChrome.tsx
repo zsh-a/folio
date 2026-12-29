@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { lazy, Suspense, useEffect, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
-import { ActionMenu, AppOfflinePanel } from "@folio/react";
+import { Button, ResourceSearch, ActionMenu, ActionMenuItem, AppOfflinePanel } from "@folio/react";
 import { readerAcceptAttribute, type ReaderBook } from "@folio/reader-core";
 import type { ReaderRestoreDiagnostics, ReaderRuntime } from "../runtime";
 import { openSearchHit } from "../search/readerSearchNavigation";
@@ -107,62 +107,45 @@ export function ReaderSearchInput(props: { searchRef: RefObject<HTMLInputElement
     props.searchRef.current?.focus();
   }, [props.searchRef]);
   return (
-    <div className={`reader-search ${searchOpen ? "is-open" : ""}`}>
-      <Search className="reader-icon" />
-      <input
-        ref={props.searchRef}
-        value={query}
-        onChange={(event) => onSearch(event.target.value)}
-        onFocus={() => {
-          reader.setSearchOpen(true);
-        }}
-        onKeyDown={(event) => {
-          if (event.nativeEvent.isComposing) return;
-          if (event.key === "ArrowDown") {
-            event.preventDefault();
-            reader.moveSearch(1);
-          } else if (event.key === "ArrowUp") {
-            event.preventDefault();
-            reader.moveSearch(-1);
-          } else if (event.key === "Enter") {
-            const hit = searchHits[searchActiveIndex];
-            if (hit !== undefined) {
-              event.preventDefault();
-              void openSearchHit(hit);
-            }
-          }
-        }}
-        placeholder={scope === "book" ? "搜索当前读物…" : "搜索整个书库…"}
-        aria-label="在书库中搜索"
-        role="combobox"
-        aria-expanded={searchOpen}
-        aria-controls={searchOpen ? "reader-search-results" : undefined}
-        aria-activedescendant={
-          searchOpen && searchActiveIndex >= 0
-            ? `reader-search-hit-${searchActiveIndex}`
-            : undefined
+    <ResourceSearch
+      className="reader-search"
+      clearLabel="清空搜索"
+      ref={props.searchRef}
+      value={query}
+      onValueChange={onSearch}
+      onFocus={() => {
+        reader.setSearchOpen(true);
+      }}
+      onKeyDown={(event) => {
+        if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+        if (event.key === "Escape") {
+          event.preventDefault();
+          reader.setSearchOpen(false);
+          return;
         }
-      />
-      {query && (
-        <button
-          type="button"
-          className="ui-btn ui-icon-btn ui-btn-ghost ui-btn-lg reader-search-clear"
-          onClick={() => onSearch("")}
-          aria-label="清空搜索"
-        >
-          <X className="reader-icon" />
-        </button>
-      )}
-      <kbd className="ui-kbd">{/Mac|iPhone|iPad/u.test(navigator.platform) ? "⌘F" : "Ctrl+F"}</kbd>
-      <button
-        type="button"
-        className="ui-btn ui-icon-btn ui-btn-ghost ui-btn-lg reader-mobile-search-close"
-        aria-label="退出搜索"
-        onClick={() => reader.setSearchOpen(false)}
-      >
-        <X className="reader-icon" />
-      </button>
-    </div>
+        if (event.key === "ArrowDown") {
+          event.preventDefault();
+          reader.moveSearch(1);
+        } else if (event.key === "ArrowUp") {
+          event.preventDefault();
+          reader.moveSearch(-1);
+        } else if (event.key === "Enter") {
+          const hit = searchHits[searchActiveIndex];
+          if (hit !== undefined) {
+            event.preventDefault();
+            void openSearchHit(hit);
+          }
+        }
+      }}
+      placeholder={scope === "book" ? "搜索当前读物…" : "搜索整个书库…"}
+      aria-label="在书库中搜索"
+      role="combobox"
+      aria-expanded={searchOpen}
+      aria-controls={searchOpen ? "reader-search-results" : undefined}
+      aria-activedescendant={
+        searchOpen && searchActiveIndex >= 0 ? `reader-search-hit-${searchActiveIndex}` : undefined
+      }
+    />
   );
 }
 
@@ -192,21 +175,19 @@ export function ReaderHeader(props: {
   const controls = (
     <>
       {demo && !mobile && (
-        <button
-          type="button"
-          className="ui-btn ui-btn-ghost reader-import-button"
+        <Button
+          variant="ghost"
+          className="reader-import-button"
           aria-label="导入读物"
           title="导入读物"
           onClick={() => fileInput.current?.click()}
         >
           <Upload className="reader-icon" />
           <span>导入</span>
-        </button>
+        </Button>
       )}
       <ActionMenu label="更多阅读操作" className="reader-library-menu" variant="menu">
-        <button
-          type="button"
-          role="menuitem"
+        <ActionMenuItem
           onClick={() => {
             if (getReaderState().searchScope !== "library") reader.setSearchScope("library");
             reader.setSearchOpen(true);
@@ -219,29 +200,22 @@ export function ReaderHeader(props: {
               {/Mac|iPhone|iPad/u.test(navigator.platform) ? "⌘F" : "Ctrl+F"}
             </kbd>
           )}
-        </button>
+        </ActionMenuItem>
         {(!demo || mobile) && (
-          <button type="button" role="menuitem" onClick={() => fileInput.current?.click()}>
+          <ActionMenuItem onClick={() => fileInput.current?.click()}>
             <Upload className="reader-icon" />
             <span>导入读物</span>
-          </button>
+          </ActionMenuItem>
         )}
         {!demo && (
-          <button
-            role="menuitem"
-            type="button"
-            disabled={props.documentHandoffBusy}
-            onClick={props.onOpenDocument}
-          >
+          <ActionMenuItem disabled={props.documentHandoffBusy} onClick={props.onOpenDocument}>
             <BookOpen className="reader-icon" />
             交给 Document Studio
-          </button>
+          </ActionMenuItem>
         )}
         {props.book.source.format !== "pdf" && (
-          <button
-            type="button"
-            role="menuitemcheckbox"
-            aria-checked={comic}
+          <ActionMenuItem
+            checked={comic}
             onClick={() => {
               window.dispatchEvent(new Event("folio-reader-capture-progress"));
               const books = getReaderState().settings.books ?? {};
@@ -252,12 +226,10 @@ export function ReaderHeader(props: {
           >
             <Columns2 className="reader-icon" />
             <span>漫画模式</span>
-          </button>
+          </ActionMenuItem>
         )}
         {!mobile && (
-          <button
-            type="button"
-            role="menuitem"
+          <ActionMenuItem
             aria-label="阅读快捷键帮助"
             title="快捷键 (?)"
             onClick={props.onShortcuts}
@@ -265,23 +237,21 @@ export function ReaderHeader(props: {
             <Keyboard className="reader-icon" />
             <span>快捷键帮助</span>
             <kbd aria-hidden="true">?</kbd>
-          </button>
+          </ActionMenuItem>
         )}
-        <button
-          type="button"
-          role="menuitem"
+        <ActionMenuItem
           onClick={props.onInstall}
           aria-label="Reader 安装与离线"
           title="安装与离线存储"
         >
           <Download className="reader-icon" />
           <span>安装与离线</span>
-        </button>
+        </ActionMenuItem>
         <div role="separator" className="ui-menu-separator" />
-        <button type="button" role="menuitem" onClick={props.onExit} aria-label="返回工作区主页">
+        <ActionMenuItem onClick={props.onExit} aria-label="返回工作区主页">
           <ArrowLeft className="reader-icon" />
           <span>返回工作区</span>
-        </button>
+        </ActionMenuItem>
       </ActionMenu>
       <input
         ref={fileInput}
@@ -395,14 +365,16 @@ export function ReaderInstallHelp(props: {
             <span className="ui-section-label">READ ON THE GO</span>
             <strong id="reader-install-title">Reader · 安装与离线</strong>
           </div>
-          <button
+          <Button
             type="button"
-            className="ui-btn ui-icon-btn ui-btn-ghost ui-btn-lg"
+            variant="ghost"
+            size="lg"
+            iconOnly
             onClick={props.onClose}
             aria-label="关闭安装说明"
           >
             <X className="reader-icon" />
-          </button>
+          </Button>
         </div>
         <p>
           {props.installed
@@ -410,13 +382,9 @@ export function ReaderInstallHelp(props: {
             : "把书库放到手机桌面，随时继续阅读。"}
         </p>
         {!props.installed && (!dedicated || props.canInstall) && (
-          <button
-            type="button"
-            className="ui-btn ui-btn-lg ui-btn-primary"
-            onClick={props.onInstall}
-          >
+          <Button type="button" variant="primary" size="lg" onClick={props.onInstall}>
             {dedicated ? "安装 Reader" : "前往 Reader 安装页"}
-          </button>
+          </Button>
         )}
         {!props.installed && dedicated && (
           <details className="folio-install-help" open={!props.canInstall}>

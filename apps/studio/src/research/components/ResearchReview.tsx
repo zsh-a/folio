@@ -6,9 +6,9 @@ import {
   type ResearchExcerpt,
   type ResearchStore,
 } from "@folio/research-core";
-import { SectionLabel } from "@folio/react";
+import { buttonStyles, SectionLabel } from "@folio/react";
 import { linkPreview, relinkExcerpt } from "@folio/research-core/review";
-const button = "ui-btn ui-btn-default ui-btn-sm";
+const button = buttonStyles({ size: "sm" });
 export function ResearchReview(props: {
   readonly item: ResearchExcerpt;
   readonly collection: string;

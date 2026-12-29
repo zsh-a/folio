@@ -319,6 +319,8 @@ export function MarkdownEditor({
       <div className="knowledge-body" ref={host} />
       {selectionLink && (
         <EditorLinkDialog
+          notes={notes}
+          currentId={sessionId}
           target={selectionLink}
           onClose={() => {
             setSelectionLink(null);
@@ -330,6 +332,7 @@ export function MarkdownEditor({
         key={`inline-${sessionId}`}
         target={inlineTarget}
         onClose={closeInline}
+        onEditLink={setSelectionLink}
         onOpenLink={onOpenLink}
       />
       <EditorContextMenu
@@ -337,6 +340,7 @@ export function MarkdownEditor({
         target={contextTarget}
         readOnly={readOnly}
         onClose={() => setContextTarget(null)}
+        onEditLink={setSelectionLink}
         onOpenLink={onOpenLink}
         onPick={
           attachmentStore

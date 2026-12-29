@@ -1,7 +1,7 @@
 /* Keep the query anchored while the result set changes. The collections view
    has its own document layout and uses the width of the reading column. */
 dialog.studio-command-center {
-  max-width: min(660px, calc(100vw - var(--space-6)));
+  max-width: min(690px, calc(100vw - var(--space-6)));
   border-color: var(--color-border);
   overflow: hidden;
 }
@@ -14,7 +14,7 @@ dialog.studio-command-center.is-research {
   max-width: min(var(--content-max), calc(100vw - var(--space-6)));
 }
 dialog.studio-command-center::backdrop {
-  backdrop-filter: blur(2px);
+  backdrop-filter: blur(5px);
   background: color-mix(in srgb, var(--color-scrim) 85%, transparent);
 }
 .studio-command-center > .ui-dialog-frame {
@@ -89,12 +89,13 @@ dialog.studio-command-center::backdrop {
 .is-research .command-center-modes {
   padding: var(--space-3) calc(var(--h-hit-target) + var(--space-2)) var(--space-3) var(--space-3);
 }
-.command-center-modes button {
+.command-center-modes button.ui-btn {
   display: flex;
   align-items: center;
   gap: var(--space-1);
-  padding-inline: var(--space-2);
+  padding-inline: var(--space-3);
   min-height: var(--h-menu-row);
+  background: var(--color-sidebar);
   flex-shrink: 0;
   font-size: var(--text-sm);
   color: var(--color-muted);
@@ -104,10 +105,10 @@ dialog.studio-command-center::backdrop {
 .command-center-field:focus-within + .command-center-modes {
   border-color: var(--color-accent-edge);
 }
-.command-center-modes button:hover {
+.command-center-modes button.ui-btn:hover {
   background: var(--color-hover);
 }
-.command-center-modes button[aria-pressed="true"] {
+.command-center-modes button.ui-btn[aria-pressed="true"] {
   background: var(--color-accent-dim);
   color: var(--color-accent);
 }
@@ -210,7 +211,9 @@ dialog.studio-command-center::backdrop {
 }
 .command-center-group {
   padding: var(--space-4) var(--space-3) var(--space-2);
-  font-weight: 500;
+  letter-spacing: 0.025em;
+  font-weight: 550;
+  color: var(--color-faint);
 }
 .command-center-list > div:first-child .command-center-group {
   padding-top: var(--space-1);
@@ -222,6 +225,27 @@ dialog.studio-command-center::backdrop {
   gap: var(--space-2);
   justify-content: space-between;
   padding: var(--space-2) var(--space-5);
+}
+.command-keymap {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.command-keymap .ui-kbd {
+  font-size: var(--text-xs);
+  min-height: var(--space-5);
+  padding-inline: var(--space-1);
+  border-radius: var(--space-1);
+}
+.command-keymap .ui-kbd:nth-child(n + 3) {
+  margin-left: var(--space-2);
+}
+.command-center-status {
+  align-items: center;
+}
+.command-center-modes button span {
+  font-variant-numeric: tabular-nums;
+  color: var(--color-faint);
 }
 .command-center-empty {
   padding: var(--space-8) var(--space-4);

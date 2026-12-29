@@ -1,15 +1,7 @@
 import { useMemo, useState } from "react";
-import {
-  FileUp,
-  ArrowUpRight,
-  BookOpen,
-  ChevronRight,
-  Clock3,
-  Inbox,
-  PenLine,
-  Star,
-} from "lucide-react";
-import { Button } from "@folio/react";
+import { FileText, ArrowUpRight, ChevronRight, PenLine } from "lucide-react";
+import { KnowledgeStart } from "./KnowledgeStart";
+import { Button, ResourceViews } from "@folio/react";
 import type { KnowledgeNote } from "@folio/knowledge-core/model";
 import { noteWhen } from "../editor/format";
 import { excerpt } from "../discovery/preview";
@@ -18,7 +10,7 @@ import "./home.css";
 
 const scopeNames = { recent: "最近访问", favorites: "收藏", quotes: "最近摘录", inbox: "待整理" };
 type Scope = keyof typeof scopeNames;
-const icons = { recent: Clock3, favorites: Star, quotes: BookOpen, inbox: Inbox };
+
 const localDate = new Intl.DateTimeFormat("sv-SE");
 const dayKey = (date: Date) => localDate.format(date);
 
@@ -75,7 +67,7 @@ function LibraryOverview({ controller: c }: { controller: KnowledgeWorkbench }) 
   return (
     <section className="kn-home">
       <header>
-        <h1>知识库</h1>
+        <h1>我的笔记</h1>
         <Button variant="primary" disabled={c.busy} onClick={() => void c.run(c.create)}>
           <PenLine size={16} />
           写笔记
@@ -121,25 +113,21 @@ function LibraryOverview({ controller: c }: { controller: KnowledgeWorkbench }) 
         </section>
       </div>
       <nav aria-label="笔记分组">
-        {(Object.keys(scopeNames) as Scope[]).map((key) => {
-          const Icon = icons[key];
-          return (
-            <button
-              type="button"
-              key={key}
-              aria-pressed={!day && scope === key}
-              onClick={() => {
-                setScope(key);
-                setDay("");
-                setLimit(8);
-              }}
-            >
-              <Icon size={15} />
-              {scopeNames[key]}
-              <small>{groups[key].length}</small>
-            </button>
-          );
-        })}
+        <ResourceViews
+          label="浏览分组"
+          views={(Object.keys(scopeNames) as Scope[]).map((id) => ({
+            id,
+            label: scopeNames[id],
+            count: groups[id].length,
+          }))}
+          value={day ? "day" : scope}
+          onValueChange={(key) => {
+            if (key === "day") return;
+            setScope(key);
+            setDay("");
+            setLimit(8);
+          }}
+        />
       </nav>
       {day && (
         <Button variant="ghost" onClick={() => setDay("")}>
@@ -156,6 +144,7 @@ function LibraryOverview({ controller: c }: { controller: KnowledgeWorkbench }) 
             : null;
         return (
           <button type="button" className="kn-home-row" key={note.id} onClick={() => open(note)}>
+            <FileText size={17} aria-hidden="true" />
             <span>
               <strong>{note.title || "未命名笔记"}</strong>
               <small>
@@ -186,50 +175,6 @@ function LibraryOverview({ controller: c }: { controller: KnowledgeWorkbench }) 
           查看更多
         </Button>
       )}
-    </section>
-  );
-}
-
-function KnowledgeStart({ controller }: { controller: KnowledgeWorkbench }) {
-  const { busy, run, create, input } = controller;
-  return (
-    <section className="knowledge-empty">
-      <svg
-        className="knowledge-empty-art"
-        aria-hidden="true"
-        viewBox="0 0 160 112"
-        fill="none"
-        strokeLinejoin="round"
-        strokeLinecap="round"
-      >
-        <ellipse cx="81" cy="97" rx="69" ry="4" fill="currentColor" opacity=".07" />
-        <g transform="rotate(-10 75 55)">
-          <rect x="37" y="13" width="71" height="84" rx="7" fill="#ae5d37" />
-          <rect x="40" y="13" width="67" height="81" rx="6" fill="#fff2d5" />
-          <rect x="36" y="9" width="72" height="82" rx="6" fill="#e89b62" />
-          <path d="M46 10v80" stroke="#b86234" strokeWidth="4" />
-          <rect x="57" y="22" width="39" height="23" rx="3" fill="#fff2d5" />
-          <path d="M64 30h24m-24 7h16" stroke="#c68455" strokeWidth="2" />
-          <path d="M84 83h11v18l-6-4-5 4z" fill="#94422d" />
-        </g>
-        <path d="M100 82l30-59 9 5-30 58-11 10z" fill="#335776" />
-        <path d="M100 82l9 4-11 10z" fill="#eac297" />
-        <path d="M98 96l2-7 4 2z" fill="currentColor" />
-        <path d="M130 23l3-6q3-5 8-2 4 2 2 7l-4 6z" fill="#dd8961" />
-        <path d="M128 27l9 5" stroke="#f1d6a4" strokeWidth="3" />
-      </svg>
-      <h2>记下此刻的想法</h2>
-      <p>笔记会自动保存在这台设备上。</p>
-      <div className="knowledge-empty-actions">
-        <Button variant="primary" disabled={busy} onClick={() => void run(create)}>
-          <PenLine size={16} />
-          写第一篇笔记
-        </Button>
-        <Button variant="default" onClick={() => input.current?.click()}>
-          <FileUp size={16} />
-          导入 Markdown
-        </Button>
-      </div>
     </section>
   );
 }

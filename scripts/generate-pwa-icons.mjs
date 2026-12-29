@@ -42,7 +42,7 @@ for (const [name, icon] of Object.entries(icons)) {
 for (const [key, drawing] of drawings) {
   await writeFile(
     `${directory}/${key}-icon.svg`,
-    `<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192"><rect width="192" height="192" rx="42" fill="#2456aa"/><g transform="translate(48 48)">${drawing}</g></svg>\n`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192"><rect width="192" height="192" rx="42" fill="#08745d"/><g transform="translate(48 48)">${drawing}</g></svg>\n`,
   );
 }
 const browser = await chromium.launch();
@@ -53,6 +53,16 @@ try {
       `${directory}/${key}-icon${["reader", "knowledge"].includes(key) ? "-192" : ""}.svg`,
       "utf8",
     );
+    // Reader and Knowledge keep SVGs for both manifest sizes as well as the PNGs.
+    if (key === "reader" || key === "knowledge") {
+      await writeFile(
+        `${directory}/${key}-icon-512.svg`,
+        svg.replace(
+          '<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192"',
+          '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"',
+        ),
+      );
+    }
     for (const size of [192, 512]) {
       await page.setViewportSize({ width: size, height: size });
       await page.setContent(

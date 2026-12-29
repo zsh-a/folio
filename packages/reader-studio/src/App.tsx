@@ -620,6 +620,7 @@ export function App(props: { workspaceCollections?: boolean } = {}) {
       onKeyDown={(e) => {
         if (e.key === "Escape" && !e.defaultPrevented) setMobileChromeVisible(true);
       }}
+      data-ui-overlay-host=""
       data-read-theme={settings.theme}
       className={`reader-studio ${readerUsesPagedText(active, settings) ? "reader-paged-session" : ""} ${mobileChromeVisible ? "mobile-chrome-visible" : "mobile-chrome-hidden"}`}
     >

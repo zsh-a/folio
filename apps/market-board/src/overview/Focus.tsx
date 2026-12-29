@@ -4,15 +4,17 @@ import {
   type MarketInstrument,
   type QuoteSnapshot,
   type MarketRegion,
+  type MarketLandscapeSnapshot,
   type HistoryRange,
 } from "@folio/market-data";
-import { Button, Dialog } from "@folio/react";
-import { ChevronLeft, Maximize2, ChevronRight, X } from "lucide-react";
+import { Button, Dialog, ChoiceSelect, ResourceViews, IconButton } from "@folio/react";
+import { ChevronLeft, Maximize2, ChevronRight, X, ChartCandlestick, Star } from "lucide-react";
 import { SeriesChart, SeriesLegend } from "../components/SeriesChart";
 import { alignPrices } from "../components/chartData";
 import { DataStamp } from "../components/DataStamp";
 import { price, signed, tone } from "../data/marketFormat";
 import { useMarketHistory } from "../instrument/useMarketHistory";
+import { BreadthSummary } from "./BreadthSummary";
 import { QuoteCard } from "./QuoteCard";
 import { useQuoteTrends, type QuoteTrendResource } from "./useQuoteTrends";
 
@@ -34,7 +36,9 @@ function useSeries(
   };
 }
 export function Focus({
-  quotes,
+  quotes: feed,
+  landscape,
+  groupName,
   region,
   setRegion,
   watched,
@@ -42,6 +46,8 @@ export function Focus({
   open,
 }: {
   quotes: QuoteSnapshot[];
+  landscape: MarketLandscapeSnapshot | null;
+  groupName: string;
   region: Region;
   setRegion: (r: Region) => void;
   watched: readonly string[];
@@ -53,7 +59,12 @@ export function Focus({
     [relative, setRelative] = useState(false),
     [range, setRange] = useState<Range>("1M"),
     [full, setFull] = useState(false);
-  const trends = useQuoteTrends(quotes, true);
+  const [order, setOrder] = useState("default");
+  const trends = useQuoteTrends(feed, true);
+  const quotes =
+    order === "default"
+      ? feed
+      : feed.toSorted((a, b) => (order === "rise" ? 1 : -1) * (b.changePercent - a.changePercent));
   const q = quotes.find((v) => v.instrument.id === focus) ?? quotes[0];
   const other = quotes.find((v) => v.instrument.id === compare && q !== v);
   const main = useSeries(q, q && trends.get(q.instrument.id), range);
@@ -87,94 +98,107 @@ export function Focus({
       item = target.getBoundingClientRect();
     if (item.top < bounds.top) viewport.scrollTop += item.top - bounds.top;
     else if (item.bottom > bounds.bottom) viewport.scrollTop += item.bottom - bounds.bottom;
-  }, [q?.instrument.id, region]);
+  }, [q?.instrument.id, region, order]);
   const move = (step: number) => {
     if (!q || quotes.length < 2) return;
     const index = (quotes.indexOf(q) + step + quotes.length) % quotes.length;
     choose(quotes[index]!.instrument.id);
   };
+  const values = chart.lines[0]?.values ?? [];
+  const first = values[0],
+    last = values.at(-1);
+  const periodChange =
+    values.length < 2 || first == null || last == null
+      ? null
+      : percent
+        ? last
+        : first
+          ? (last / first - 1) * 100
+          : null;
+  const starred = !!q && watched.includes(q.instrument.id);
   const panel = q ? (
     <section className="ma-focus">
-      <div className="ma-between">
-        <div>
-          <div className="ma-asset-name">
-            <h2 aria-live="polite">
-              {marketInstrumentName(q.instrument)}{" "}
-              <small>
-                {q.instrument.symbol} · {q.instrument.currency}
-              </small>
-            </h2>
-            {quotes.length > 1 && (
-              <div className="ma-stepper">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="ui-icon-btn"
-                  aria-label="上一个标的"
-                  title="上一个标的"
-                  onClick={() => move(-1)}
-                >
-                  <ChevronLeft size={15} />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="ui-icon-btn"
-                  aria-label="下一个标的"
-                  title="下一个标的"
-                  onClick={() => move(1)}
-                >
-                  <ChevronRight size={15} />
-                </Button>
-              </div>
-            )}
-          </div>
-          <div className="ma-price">
-            <strong>{price(q.price)}</strong>
-            <span className={tone(q.changePercent)}>{signed(q.changePercent)}</span>
-          </div>
-        </div>
-        {!full && (
-          <div className="ma-tabs">
+      <div className="ma-asset-name">
+        <h2 aria-live="polite">
+          {marketInstrumentName(q.instrument)}
+          <small>
+            {q.instrument.symbol} · {q.instrument.currency}
+          </small>
+        </h2>
+        {quotes.length > 1 && (
+          <div className="ma-stepper">
             <Button
               variant="ghost"
-              className="ma-open-detail"
-              aria-label="查看详情"
-              title="查看详情"
               size="sm"
-              onClick={() => open(q.instrument)}
+              className="ui-icon-btn"
+              aria-label="上一个标的"
+              title="上一个标的"
+              onClick={() => move(-1)}
             >
-              <span>
-                <span>查看</span>详情
-              </span>
-              <ChevronRight size={14} />
+              <ChevronLeft size={15} />
             </Button>
             <Button
               variant="ghost"
+              size="sm"
               className="ui-icon-btn"
-              aria-label="全屏走势"
-              title="全屏走势"
-              onClick={() => setFull(true)}
+              aria-label="下一个标的"
+              title="下一个标的"
+              onClick={() => move(1)}
             >
-              <Maximize2 size={16} />
+              <ChevronRight size={15} />
             </Button>
+          </div>
+        )}
+        <div className="ma-focus-actions">
+          <IconButton
+            label={starred ? "移出当前自选分组" : "加入当前自选分组"}
+            title={(starred ? "移出" : "加入") + groupName}
+            aria-pressed={starred}
+            onClick={() => toggle(q.instrument.id)}
+          >
+            <Star size={17} fill={starred ? "currentColor" : "none"} />
+          </IconButton>
+          {!full && (
+            <>
+              <IconButton label="全屏走势" title="全屏走势" onClick={() => setFull(true)}>
+                <Maximize2 size={16} />
+              </IconButton>
+              <Button
+                variant="primary"
+                className="ma-open-detail"
+                aria-label="查看详情"
+                title="查看详情"
+                onClick={() => open(q.instrument)}
+              >
+                <ChartCandlestick size={16} />
+                <span>查看详情</span>
+              </Button>
+            </>
+          )}
+        </div>
+      </div>
+      <div className="ma-price">
+        <strong>{price(q.price)}</strong>
+        <span className={tone(q.changePercent)}>{signed(q.changePercent)}</span>
+        <small>当日</small>
+        {periodChange !== null && (
+          <div>
+            <small>{chart.dates.length} 个交易日</small>
+            <b className={tone(periodChange)}>{signed(periodChange)}</b>
           </div>
         )}
       </div>
       <div className="ma-between ma-chart-options">
-        <nav className="ma-tabs" aria-label="走势区间">
-          {(["5D", "1M", "3M", "6M", "1Y", "3Y"] as const).map((r) => (
-            <Button
-              key={r}
-              variant="ghost"
-              size="sm"
-              aria-pressed={range === r}
-              onClick={() => setRange(r)}
-            >
-              {r === "1M" ? "20日" : r === "5D" ? "5日" : r}
-            </Button>
-          ))}
-        </nav>
+        <ResourceViews
+          label="走势区间"
+          className="ma-range"
+          views={(["5D", "1M", "3M", "6M", "1Y", "3Y"] as const).map((id) => ({
+            id,
+            label: id === "1M" ? "20日" : id === "5D" ? "5日" : id,
+          }))}
+          value={range}
+          onValueChange={setRange}
+        />
         <div className="ma-tabs">
           <Button
             size="sm"
@@ -186,20 +210,20 @@ export function Focus({
           >
             {percent ? "收益率" : "价格"}
           </Button>
-          <select
-            aria-label="添加对比"
+          <ChoiceSelect
+            label="添加对比"
             value={other?.instrument.id ?? ""}
-            onChange={(e) => setCompare(e.target.value)}
-          >
-            <option value="">{other ? "移除对比" : "＋ 对比"}</option>
-            {quotes
-              .filter((v) => v !== q)
-              .map((v) => (
-                <option key={v.instrument.id} value={v.instrument.id}>
-                  {marketInstrumentName(v.instrument)}
-                </option>
-              ))}
-          </select>
+            onValueChange={setCompare}
+            options={[
+              { value: "", label: other ? "移除对比" : "＋ 对比" },
+              ...quotes
+                .filter((v) => v !== q)
+                .map((v) => ({
+                  value: v.instrument.id,
+                  label: marketInstrumentName(v.instrument),
+                })),
+            ]}
+          />
           {other && (
             <Button
               variant="ghost"
@@ -215,7 +239,12 @@ export function Focus({
       </div>
       {chart.dates.length >= 2 ? (
         <>
-          <SeriesChart {...chart} label="收盘价走势" unit={percent ? "%" : ""} />
+          <SeriesChart
+            {...chart}
+            change={periodChange}
+            label="收盘价走势"
+            unit={percent ? "%" : ""}
+          />
           {other && <SeriesLegend lines={chart.lines} unit="%" />}
         </>
       ) : (
@@ -246,23 +275,35 @@ export function Focus({
         panel
       )}
       <aside className="ma-assets" aria-label="全球主要资产">
-        <nav className="ma-tabs" aria-label="市场区域">
-          {(Object.keys(regions) as Region[]).map((r) => (
-            <Button
-              key={r}
-              variant="ghost"
-              size="sm"
-              aria-pressed={r === region}
-              onClick={() => {
-                setRegion(r);
-                setFocus("");
-                setCompare("");
-              }}
-            >
-              {regions[r]}
-            </Button>
-          ))}
-        </nav>
+        <header className="ma-between">
+          <h2>
+            主要资产 <small>{quotes.length}</small>
+          </h2>
+          <ChoiceSelect
+            label="资产排序"
+            value={order}
+            options={[
+              { value: "default", label: "默认排序" },
+              { value: "rise", label: "涨幅优先" },
+              { value: "fall", label: "跌幅优先" },
+            ]}
+            onValueChange={(next) => {
+              if (q) setFocus(q.instrument.id);
+              setOrder(next);
+            }}
+          />
+        </header>
+        <ResourceViews
+          label="市场区域"
+          className="ma-regions"
+          views={(Object.keys(regions) as Region[]).map((id) => ({ id, label: regions[id] }))}
+          value={region}
+          onValueChange={(next) => {
+            setRegion(next);
+            setFocus("");
+            setCompare("");
+          }}
+        />
         <div
           ref={list}
           className="ma-quote-grid"
@@ -294,6 +335,7 @@ export function Focus({
                 trend={trends.get(id)}
                 selected={quote === q}
                 watched={watched.includes(id)}
+                groupName={groupName}
                 onSelect={() => choose(id)}
                 onWatch={() => toggle(id)}
               />
@@ -301,6 +343,7 @@ export function Focus({
           })}
         </div>
       </aside>
+      {landscape && <BreadthSummary snapshot={landscape} />}
     </div>
   );
 }

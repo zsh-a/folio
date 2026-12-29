@@ -1,4 +1,4 @@
-import { Button } from "@folio/react";
+import { buttonStyles, Button } from "@folio/react";
 import { useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { ImagePlus } from "lucide-react";
 import { backgroundStore } from "./backgroundBrowser";
@@ -14,6 +14,7 @@ export function BackgroundSettings() {
     [failure, setFailure] = useState("");
   const [shade, setShade] = useState<number | null>(null);
   const locked = useRef(false);
+  const [dragging, setDragging] = useState(false);
   const [message, setMessage] = useState("");
 
   async function upload(file: File) {
@@ -57,6 +58,30 @@ export function BackgroundSettings() {
       <fieldset disabled={busy} aria-busy={busy}>
         <label
           className="studio-background-upload"
+          data-dragging={dragging || undefined}
+          onDragOver={(event) => {
+            if (!event.dataTransfer.types.includes("Files")) return;
+            event.preventDefault();
+            event.stopPropagation();
+            event.dataTransfer.dropEffect = busy ? "none" : "copy";
+            if (!busy) setDragging(true);
+          }}
+          onDragLeave={(event) => {
+            if (
+              !(
+                event.relatedTarget instanceof Node &&
+                event.currentTarget.contains(event.relatedTarget)
+              )
+            )
+              setDragging(false);
+          }}
+          onDrop={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            setDragging(false);
+            const [file] = event.dataTransfer.files;
+            if (file) void upload(file);
+          }}
           style={
             {
               backgroundImage: value ? `url("${value.image}")` : undefined,
@@ -64,10 +89,17 @@ export function BackgroundSettings() {
             } as CSSProperties
           }
         >
-          <span className="ui-btn ui-btn-default">
+          <span className={buttonStyles({ size: "sm" })}>
             <ImagePlus size={16} aria-hidden="true" />
-            {busy ? "正在处理图片…" : value ? "更换图片" : "选择本地图片"}
+            {dragging
+              ? "松开以设置背景"
+              : busy
+                ? "正在处理图片…"
+                : value
+                  ? "更换图片"
+                  : "选择本地图片"}
           </span>
+          {!value && !dragging && <span className="background-drop-hint">或将图片拖到这里</span>}
           <input
             type="file"
             accept="image/jpeg,image/png,image/webp"

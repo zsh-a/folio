@@ -1,35 +1,37 @@
 /*
  * 统一工作站令牌——视觉的唯一事实来源。
- * 色彩：夜蓝深色（默认）/ 纸白浅色，墨蓝强调色。
+ * 色彩：石墨深色（默认）/ 雾白浅色，翡翠强调色。
  * 其余尺度：间距、圆角、字号、动效、层级、布局高度。
  * 领域数据色（涨跌等）可在领域根另行声明，但 chrome 一律消费这里的名称。
  */
 
+/* Give embedded book chrome the palette of its own paper, independently of Studio. */
+.studio-shell-frame[data-app="reader"]:has(.reader-studio[data-read-theme="night"]),
 :root {
   color-scheme: dark;
 
   /* 色彩（深色默认） */
-  --color-bg: #12151c;
-  --color-sidebar: #161b25;
-  --color-surface: #1b202b;
-  --color-raised: #232b39;
-  --color-overlay: #2b3445;
-  --color-border: #323c4f;
-  --color-border-strong: #687993;
-  --color-text: #eff3fa;
-  --color-muted: #b9c5d9;
-  --color-faint: #a1b1c9;
-  --color-accent: #94b9ff;
-  --color-accent-dim: #263b5c;
+  --color-bg: #161819;
+  --color-sidebar: #1b1e1f;
+  --color-surface: #202324;
+  --color-raised: #292d2e;
+  --color-overlay: #343839;
+  --color-border: #363b3b;
+  --color-border-strong: #6f7c79;
+  --color-text: #f3f5f4;
+  --color-muted: #b8c1be;
+  --color-faint: #97a39f;
+  --color-accent: #75dfbe;
+  --color-accent-dim: #1c4339;
   --color-amber: #f2b36e;
   --color-danger: #ff918e;
   --color-info: #b2b0ff;
   --color-success: #80d5b2;
-  --color-primary: var(--color-accent);
-  --color-on-primary: #101e38;
-  --color-selection: #294976;
+  --color-primary: var(--color-text);
+  --color-on-primary: #161819;
+  --color-selection: #225747;
   --color-focus: var(--color-accent);
-  --color-scrim: #050912a3;
+  --color-scrim: #080c0b99;
 
   /* Light comes from above; use the same edge and press depth across controls. */
   --edge-light: #ffffff12;
@@ -46,7 +48,9 @@
   --shadow-menu: 0 1px 3px #03071250, 0 8px 24px #03071260;
   --shadow-floating: 0 3px 8px #03071250, 0 14px 40px #03071270;
   --shadow-dialog: 0 4px 12px #03071250, 0 24px 80px #03071280;
+}
 
+:root {
   /* 间距——4px 基数 */
   --space-1: 4px;
   --space-2: 8px;
@@ -58,9 +62,9 @@
   --space-8: 40px;
 
   /* 圆角——控件 / 卡片 / 浮层三档 + 胶囊 */
-  --radius-sm: 6px;
+  --radius-sm: 8px;
   --radius-md: 10px;
-  --radius-lg: 12px;
+  --radius-lg: 14px;
   --radius-full: 999px;
 
   /* 字体与字号 */
@@ -70,7 +74,7 @@
   --font-display: "Newsreader Variable", Georgia, serif;
   --text-xs: 12px;
   --text-xs--line-height: 1.45;
-  --text-sm: 13px;
+  --text-sm: 13.5px;
   --text-sm--line-height: 1.5;
   --text-base: 14px;
   --text-base--line-height: 1.5;
@@ -84,13 +88,13 @@
 
   /* 布局高度 */
   --h-topbar: 56px;
-  --h-toolbar: 48px;
+  --h-toolbar: 52px;
   --h-control: 36px;
   --h-control-lg: 44px;
   /* Touch and workspace navigation targets stay reachable even in dense apps. */
   --h-hit-target: 44px;
   /* 桌面菜单行高；触屏媒体下使用独立的 --h-hit-target。 */
-  --h-menu-row: 32px;
+  --h-menu-row: 34px;
   /* 浮层高度预算：dvh 计量并扣安全区，弹层/对话框的最大高度一律取它。 */
   --h-overlay-max: calc(
     100dvh - 2 * var(--space-8) - env(safe-area-inset-top) - env(safe-area-inset-bottom)
@@ -125,38 +129,42 @@
   --layer-toast: 60;
 }
 
+.studio-shell-frame[data-app="reader"]:has(.reader-studio:not([data-read-theme="night"])),
 :root[data-theme="light"] {
   color-scheme: light;
-  --color-bg: #f9f9f7;
-  --color-sidebar: #f3f4f3;
+  --color-bg: #f3f5f4;
+  --color-sidebar: #f7f8f8;
   --color-surface: #ffffff;
-  --color-raised: #f1f2f2;
-  --color-overlay: #e9ebec;
-  --color-border: #e1e4e6;
-  --color-border-strong: #8292ac;
-  --color-text: #20252b;
-  --color-muted: #505963;
-  --color-faint: #606974;
-  --color-accent: #2456aa;
-  --color-accent-dim: #e8eff9;
-  --color-primary: var(--color-accent);
+  --color-raised: #eff2f1;
+  --color-overlay: #e7ebea;
+  --color-border: #e1e6e4;
+  --color-border-strong: #98a6a2;
+  --color-text: #191f1e;
+  --color-muted: #53605d;
+  --color-faint: #5d6b67;
+  --color-accent: #08745d;
+  --color-accent-dim: #e1f3ec;
+  --color-primary: var(--color-text);
   --color-on-primary: #ffffff;
-  --color-selection: #cddfff;
+  --color-selection: #b9e9d7;
   --color-focus: var(--color-accent);
+  --color-hover: color-mix(in srgb, var(--color-text) 6%, transparent);
+  --color-pressed: color-mix(in srgb, var(--color-accent) 15%, var(--color-surface));
+  --color-accent-edge: color-mix(in srgb, var(--color-accent) 32%, var(--color-border));
   --color-success: #17674e;
   --color-amber: #8d4b0c;
   --color-danger: #b12b40;
   --color-info: #514fa5;
-  --color-scrim: #13191f45;
+  --color-scrim: #111c193d;
   --edge-light: #ffffffcf;
-  --shadow-control: 0 1px 2px #132d5312, inset 0 1px 0 var(--edge-light);
-  --shadow-field: 0 1px 3px #1227450a, 0 6px 18px #12274508;
-  --shadow-pressed: inset 0 1px 3px #0f234c1c;
-  --color-sun: #eb7046;
+  --shadow-control: 0 1px 2px #13251f12, inset 0 1px 0 var(--edge-light);
+  --shadow-field: 0 1px 3px #12251d0a, 0 6px 18px #12251d08;
+  --shadow-pressed: inset 0 1px 3px #182a241c;
+  --color-sun: #ed7549;
   --surface-menu: color-mix(in srgb, var(--color-surface) 96%, transparent);
-  --shadow-menu: 0 1px 3px #1227450c, 0 8px 26px #12274518;
-  --shadow-floating: 0 2px 8px #1227450c, 0 16px 44px #1227451c;
-  --shadow-dialog: 0 4px 12px #1227450e, 0 24px 72px #12274526;
+  --shadow-menu: 0 1px 3px #12251d0c, 0 8px 26px #12251d18;
+  --shadow-floating: 0 2px 8px #12251d0c, 0 16px 44px #12251d1c;
+  --shadow-dialog: 0 4px 12px #12251d0e, 0 24px 72px #12251d26;
 }
 
 :root[data-theme="dark"] {

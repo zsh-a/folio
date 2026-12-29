@@ -1,4 +1,5 @@
 import {
+  Button,
   ActionMenu,
   EmptyState,
   Toast,
@@ -365,19 +366,20 @@ export function App() {
           </div>
 
           <div className="docgen-form-actions">
-            <button type="button" className="ui-btn ui-btn-default" onClick={fillRandomAddress}>
+            <Button type="button" onClick={fillRandomAddress}>
               <Shuffle size={15} />
               随机地址
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
-              className="ui-btn ui-btn-primary flex-1"
+              variant="primary"
+              className="flex-1"
               disabled={generating}
               onClick={() => void generate()}
             >
               {generating ? <Spinner size="sm" label="生成中" /> : <FileBadge size={15} />}
               {generating ? "生成中…" : "生成预览"}
-            </button>
+            </Button>
           </div>
 
           {entries.length > 0 && (
@@ -434,9 +436,10 @@ export function App() {
               实拍 JPG
             </button>
             {active !== null && (
-              <button
+              <Button
                 type="button"
-                className="ui-btn ui-btn-primary docgen-download"
+                variant="primary"
+                className="docgen-download"
                 disabled={urls === null || generating}
                 onClick={() => {
                   if (activeUrl && active)
@@ -448,7 +451,7 @@ export function App() {
               >
                 <Download size={16} />
                 下载
-              </button>
+              </Button>
             )}
             <ActionMenu
               label="更多预览操作"
@@ -465,9 +468,9 @@ export function App() {
                 水印：{(active?.watermark ?? true) ? "开" : "关"}
               </button>
 
-              <button
+              <Button
                 type="button"
-                className="ui-btn ui-btn-default"
+
                 disabled={urls === null || active === null}
                 onClick={() => {
                   if (urls !== null && active !== null) {
@@ -477,10 +480,10 @@ export function App() {
               >
                 <Download size={15} />
                 下载 PNG
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
-                className="ui-btn ui-btn-default"
+
                 disabled={urls === null || active === null}
                 onClick={() => {
                   if (urls !== null && active !== null) {
@@ -490,7 +493,7 @@ export function App() {
               >
                 <Download size={15} />
                 下载实拍 JPG
-              </button>
+              </Button>
             </ActionMenu>
           </div>
 
@@ -515,9 +518,9 @@ export function App() {
                 title="预览你的文档"
                 description="选择模板并填写信息，生成后即可查看和下载。"
                 action={
-                  <button
+                  <Button
                     type="button"
-                    className="ui-btn ui-btn-default docgen-empty-action"
+                    className="docgen-empty-action"
                     onClick={() => {
                       setWorkspaceTab("edit");
                       requestAnimationFrame(() =>
@@ -526,7 +529,7 @@ export function App() {
                     }}
                   >
                     填写信息
-                  </button>
+                  </Button>
                 }
               />
             )}

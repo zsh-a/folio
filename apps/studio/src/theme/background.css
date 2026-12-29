@@ -32,13 +32,28 @@
   overflow: hidden;
   display: grid;
   place-items: center;
-  min-height: calc(2 * var(--h-toolbar));
+  min-height: calc(2 * var(--h-toolbar) + var(--space-6));
+  align-content: center;
+  gap: var(--space-2);
   padding: var(--space-2);
-  border: 1px solid transparent;
+  border: 1px dashed var(--color-border-strong);
   border-radius: var(--radius-md);
   transition: border-color var(--duration-fast);
   background: var(--color-bg) center / cover;
   cursor: pointer;
+}
+.background-drop-hint {
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+@media (pointer: coarse) {
+  .background-drop-hint {
+    display: none;
+  }
+}
+.studio-background-settings .studio-background-upload[data-dragging] {
+  background-color: var(--color-accent-dim);
+  outline: 2px solid var(--color-accent);
 }
 .studio-background-upload::before {
   content: "";

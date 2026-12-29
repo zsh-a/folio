@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
+import { openActionMenu } from "./lib/app-controls.mjs";
 import { trackModuleRequests } from "./lib/modules.mjs";
 import { libraryTool, openShelf, openBookMenu, openLibrary } from "./lib/reader-library.mjs";
 
@@ -50,8 +51,9 @@ try {
     await page.keyboard.press("Escape");
     assert.equal(await menu.count(), 0);
     assert(await row.evaluate((element) => element === document.activeElement));
-    await page.getByRole("button", { name: "书库操作", exact: true }).click();
+    const commands = await openActionMenu(page, "书库操作");
     await page.keyboard.press("Escape");
+    await commands.waitFor({ state: "hidden" });
     assert(await row.isVisible(), "Escape closes the toolbar menu before the library");
     await row.press("Shift+F10");
     await menu.waitFor();

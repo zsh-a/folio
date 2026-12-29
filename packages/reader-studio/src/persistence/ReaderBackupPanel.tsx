@@ -1,3 +1,4 @@
+import { Button } from "@folio/react";
 import { useEffect, useRef, useState } from "react";
 import { Archive, Download, Upload, X } from "lucide-react";
 import { indexBook, type ReaderRuntime } from "../runtime";
@@ -133,15 +134,17 @@ export function ReaderBackupPanel(props: {
             <span className="ui-section-label">YOUR READING, KEPT SAFE</span>
             <h2 id="reader-backup-title">备份与恢复</h2>
           </div>
-          <button
+          <Button
             type="button"
-            className="ui-btn ui-icon-btn ui-btn-ghost ui-btn-lg"
+            variant="ghost"
+            size="lg"
+            iconOnly
             disabled={busy}
             aria-label="关闭备份与恢复"
             onClick={props.onClose}
           >
             <X className="reader-icon" />
-          </button>
+          </Button>
         </header>
         <p>
           书籍原文件、进度、书签、笔记与排版设置，一起保存在你的 ZIP

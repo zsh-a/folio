@@ -40,7 +40,6 @@ import {
 import { editorUnlink, safeEditorLink, targetValid, type EditorTarget } from "./editorContext";
 import type { EditorView } from "@codemirror/view";
 import "./editorContext.css";
-import { EditorLinkDialog } from "./EditorLinkDialog";
 
 type MenuPage = "root" | "format" | "insert";
 const formatIcons = { bold: Bold, italic: Italic, strike: Strikethrough, "inline-code": Code };
@@ -52,12 +51,14 @@ export function EditorContextMenu({
   readOnly,
   onClose,
   onOpenLink,
+  onEditLink,
   onPick,
   onFiles,
 }: {
   target: EditorTarget | null;
   readOnly: boolean;
   onClose: () => void;
+  onEditLink: (target: EditorTarget) => void;
   onOpenLink?: ((target: string) => void) | undefined;
   onPick?: ((view: EditorView, image: boolean) => void) | undefined;
   onFiles?: ((view: EditorView, files: File[]) => void) | undefined;
@@ -69,7 +70,7 @@ export function EditorContextMenu({
   const page = navigation.target === target ? navigation.page : "root";
   const setPage = (page: MenuPage) => setNavigation({ target, page });
   const [notice, setNotice] = useState("");
-  const [editingLink, setEditingLink] = useState<EditorTarget | null>(null);
+
   const alive = useRef(true);
   useEffect(() => {
     alive.current = true;
@@ -142,7 +143,7 @@ export function EditorContextMenu({
   }
   function linkDialog(current: EditorTarget) {
     if (!valid(current)) return;
-    setEditingLink(current);
+    onEditLink(current);
   }
 
   let actions: ContextMenuAction[] = [];
@@ -400,9 +401,6 @@ export function EditorContextMenu({
           actions={actions}
           onClose={onClose}
         />
-      )}
-      {editingLink && (
-        <EditorLinkDialog target={editingLink} onClose={() => setEditingLink(null)} />
       )}
       <Toast
         notice={notice ? { message: notice, tone: "warning" } : null}

@@ -11,7 +11,7 @@ import {
 } from "@folio/research-core/management";
 import type { SearchIndex } from "@folio/core";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { SectionLabel } from "@folio/react";
+import { buttonStyles, SectionLabel } from "@folio/react";
 import { ResearchPackagePanel } from "./ResearchPackagePanel";
 import { ResearchReview } from "./ResearchReview";
 import { ResearchBackupPanel } from "./ResearchBackupPanel";
@@ -23,7 +23,7 @@ import type {
 } from "@folio/research-core";
 import { exportResearch, assessExcerpt, type ExcerptStatus } from "@folio/research-core";
 
-const button = "ui-btn ui-btn-default ui-btn-sm";
+const button = buttonStyles({ size: "sm" });
 export function ResearchPanel(props: {
   readonly focus?:
     | { excerpt: string; field: "note" | "text"; start?: number; end?: number; exact?: string }

@@ -1,3 +1,4 @@
+import { IconButton } from "@folio/react";
 import { ArrowUpRight, Ellipsis, Quote } from "lucide-react";
 import type { ReaderBook, ReaderProgress } from "@folio/reader-core";
 import { useMemo } from "react";
@@ -54,13 +55,13 @@ export function ReadingDesk({
             </span>
           </span>
         </button>
-        <button
+        <IconButton
           className="rd-resume-menu"
-          aria-label={"读物操作：" + book.title}
+          label={"读物操作：" + book.title}
           onClick={(e) => onMenu(e.currentTarget)}
         >
           <Ellipsis size={18} />
-        </button>
+        </IconButton>
       </section>
       {activeDays > 0 && (
         <aside className="rd-footprint" aria-label="阅读足迹">

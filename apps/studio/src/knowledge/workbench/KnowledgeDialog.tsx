@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
-import { IconButton } from "@folio/react";
+import { cycleDialogFocus, IconButton } from "@folio/react";
 import { X } from "lucide-react";
 import "./dialog.css";
 
@@ -73,29 +73,7 @@ export function KnowledgeDialog({
       ref={ref}
       className="ui-dialog ui-dialog-sheet knowledge-dialog"
       aria-labelledby={id}
-      onKeyDown={(event) => {
-        if (event.key !== "Tab" || event.altKey || event.ctrlKey || event.metaKey) return;
-        const controls = [
-          ...event.currentTarget.querySelectorAll<HTMLElement>(
-            "button, input, select, textarea, a[href], summary, [tabindex]",
-          ),
-        ].filter(
-          (element) =>
-            element.tabIndex >= 0 &&
-            !element.matches(":disabled") &&
-            element.checkVisibility() &&
-            element.getClientRects().length > 0,
-        );
-        const first = controls[0],
-          last = controls.at(-1);
-        if (event.shiftKey && document.activeElement === first) {
-          event.preventDefault();
-          last?.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
-          event.preventDefault();
-          first?.focus();
-        }
-      }}
+      onKeyDown={cycleDialogFocus}
       onCancel={(event) => {
         event.preventDefault();
         dismiss();

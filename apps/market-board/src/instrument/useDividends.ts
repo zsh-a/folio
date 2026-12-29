@@ -6,12 +6,14 @@ export interface DividendResource {
   readonly series: DividendSeries | null;
   readonly loading: boolean;
   readonly error: string | null;
+  readonly retry: () => void;
 }
 
 export function useDividends(instrument: MarketInstrument | undefined): DividendResource {
   const [series, setSeries] = useState<DividendSeries | null>(null);
   const [loading, setLoading] = useState(instrument !== undefined);
   const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const request = useRef(0);
 
   useEffect(() => {
@@ -43,7 +45,7 @@ export function useDividends(instrument: MarketInstrument | undefined): Dividend
       request.current += 1;
       abort.abort();
     };
-  }, [instrument?.id]);
+  }, [instrument?.id, attempt]);
 
-  return { series, loading, error };
+  return { series, loading, error, retry: () => setAttempt((v) => v + 1) };
 }

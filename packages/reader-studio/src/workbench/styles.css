@@ -7,7 +7,7 @@
   --read-paper: #ffffff;
   --read-mark: #ffcb4280;
   --read-mark-current: #ef8a348f;
-  --read-select: #327dd969;
+  --read-select: color-mix(in srgb, var(--read-accent) 24%, transparent);
 }
 
 .reader-studio,
@@ -50,16 +50,17 @@
   transform: translateY(0);
 }
 
-/* 控件基线重置降到 0 权重，任何类都能盖过它。 */
-:where(.reader-studio button, .reader-studio input, .reader-studio select) {
-  color: inherit;
-  font: inherit;
-}
-
-:where(.reader-studio button) {
-  border: 0;
-  cursor: pointer;
-  touch-action: manipulation;
+/* Keep browser defaults below coss utilities even in the standalone Reader. */
+@layer base {
+  :where(.reader-studio button, .reader-studio input, .reader-studio select) {
+    color: inherit;
+    font: inherit;
+  }
+  :where(.reader-studio button) {
+    border: 0;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
 }
 
 .reader-icon {
@@ -377,54 +378,6 @@
   font-weight: 650;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.reader-mobile-sheet-tabs {
-  display: flex;
-  gap: var(--space-1);
-  border-top: 1px solid var(--color-border);
-  border-bottom: 1px solid var(--color-border);
-  padding: var(--space-2);
-}
-
-.reader-mobile-sheet-tabs button {
-  display: inline-flex;
-  min-height: 42px;
-  flex: 1;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-1);
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--color-muted);
-  font-size: var(--text-base);
-  transition:
-    background var(--duration-fast) var(--ease-standard),
-    border-color var(--duration-fast) var(--ease-standard),
-    color var(--duration-fast) var(--ease-standard);
-}
-
-.reader-mobile-sheet-tabs button.is-active {
-  border-color: var(--color-border);
-  background: color-mix(in srgb, var(--color-accent-dim) 74%, var(--color-raised));
-  color: var(--color-text);
-  font-weight: 650;
-}
-
-.reader-mobile-sheet-tabs button:hover {
-  color: var(--color-accent);
-}
-
-.reader-mobile-sheet-tabs small {
-  min-width: 19px;
-  border-radius: var(--radius-full);
-  background: color-mix(in srgb, var(--color-border) 56%, transparent);
-  padding: var(--space-1);
-  color: var(--color-faint);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  line-height: 1.2;
 }
 
 .reader-mobile-sheet-content {

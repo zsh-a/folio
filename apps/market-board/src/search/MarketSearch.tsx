@@ -1,6 +1,6 @@
 import { marketInstrumentName } from "@folio/market-data";
 import { ChevronRight, Search, X } from "lucide-react";
-import { Spinner } from "@folio/react";
+import { Button, Kbd, Spinner } from "@folio/react";
 import { useState, useEffect } from "react";
 import { useNavigation } from "@folio/react";
 import type { MarketInstrument, MarketSectorPulse } from "@folio/market-data";
@@ -146,7 +146,7 @@ export function MarketSearch({
             <X size={16} />
           </button>
         ) : (
-          <kbd className="ui-kbd">/</kbd>
+          <Kbd>/</Kbd>
         )}
       </div>
       <div
@@ -168,14 +168,15 @@ export function MarketSearch({
           </small>
         </div>
         {results.map((result, index) => (
-          <button
+          <Button
+            variant="ghost"
             type="button"
             role="option"
             id={"ma-match-" + index}
             tabIndex={-1}
             aria-selected={index === searchCursor}
             key={index}
-            className={`ui-btn ui-btn-ghost ${index === searchCursor ? "active" : ""}`}
+            className={index === searchCursor ? "active" : ""}
             onMouseDown={(event) => event.preventDefault()}
             onPointerMove={(event) => {
               if (event.pointerType === "mouse" && (event.movementX || event.movementY))
@@ -190,7 +191,7 @@ export function MarketSearch({
               <small>{result.code}</small>
             </span>
             <ChevronRight />
-          </button>
+          </Button>
         ))}
         {!search.loading && results.length === 0 && (
           <div className="ma-search-state">

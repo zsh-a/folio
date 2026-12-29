@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import {
   AppToolbar,
   ActionMenu,
+  ActionMenuItem,
   Button,
   Dialog,
   IconButton,
@@ -14,7 +15,6 @@ import {
 } from "@folio/react";
 import {
   ArrowLeft,
-  Ellipsis,
   NotebookPen,
   Code2,
   Download,
@@ -32,18 +32,11 @@ import {
 import { themeStore } from "../theme/browser";
 import { describeScene, nativeFile, type DiagramScene } from "@folio/diagram-core/model";
 import type { DiagramDraft, DiagramStore } from "@folio/diagram-core/store";
-import { layoutScene, renderPng, renderSvg } from "./scene";
+import { layoutScene } from "./scene";
 import { DrawingTitle } from "./DrawingTitle";
 import { MermaidComposer } from "./MermaidComposer";
 
-function download(blob: Blob, filename: string) {
-  const url = URL.createObjectURL(blob),
-    anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = filename;
-  anchor.click();
-  setTimeout(() => URL.revokeObjectURL(url), 30000);
-}
+import { ImageExport, download, imageFile } from "./ImageExport";
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 export function DrawingEditor({
@@ -167,10 +160,8 @@ export function DrawingEditor({
     const content =
       format === "excalidraw"
         ? new Blob([nativeFile(document)], { type: "application/json" })
-        : format === "svg"
-          ? new Blob([await renderSvg(document.scene)], { type: "image/svg+xml" })
-          : await renderPng(document.scene);
-    download(content, `${document.title.replace(/[\\/:*?"<>|]/g, "_")}.${format}`);
+        : await imageFile(document.scene, format);
+    download(content, document.title, format);
     setNotice("已导出图表");
   }
   async function copyReference() {
@@ -253,114 +244,76 @@ export function DrawingEditor({
         >
           <Code2 size={17} /> Mermaid
         </Button>
-        <IconButton label="适应画布" title="适应画布" disabled={!apiReady} onClick={fitCanvas}>
+        <IconButton
+          className="diagram-fit"
+          label="适应画布"
+          title="适应画布"
+          disabled={!apiReady}
+          onClick={fitCanvas}
+        >
           <Scan size={17} />
         </IconButton>
-        <ActionMenu
-          label="图表操作"
-          variant="menu"
-          className="diagram-actions"
-          icon={
-            <>
-              <span>导出与更多</span>
-              <Ellipsis size={18} />
-            </>
-          }
-        >
-          <button
-            type="button"
-            role="menuitem"
-            className="diagram-mobile-action"
-            onClick={onOverview}
-          >
-            <ArrowLeft size={16} />
-            返回图表首页
-          </button>
-          <button type="button" role="menuitem" disabled={processing} onClick={onCreate}>
+        <ImageExport draft={draft} selection={selection} disabled={processing} notify={setNotice} />
+        <ActionMenu label="图表操作" variant="menu" className="diagram-actions">
+          {narrow && (
+            <ActionMenuItem onClick={onOverview}>
+              <ArrowLeft size={16} />
+              返回图表首页
+            </ActionMenuItem>
+          )}
+          <ActionMenuItem disabled={processing} onClick={onCreate}>
             <Plus size={16} />
             新建图表
-          </button>
-          <button type="button" role="menuitem" disabled={processing} onClick={onImport}>
+          </ActionMenuItem>
+          <ActionMenuItem disabled={processing} onClick={onImport}>
             <Upload size={16} />
             导入图表
-          </button>
+          </ActionMenuItem>
           <div className="ui-menu-separator" role="separator" />
-          <button
-            type="button"
-            role="menuitem"
-            className="diagram-mobile-action"
-            disabled={processing || !apiReady}
-            onClick={() => void run(layout)}
-          >
-            <LayoutTemplate size={16} />
-            整理布局
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            className="diagram-mobile-action"
-            disabled={processing}
-            onClick={openMermaid}
-          >
-            <Code2 size={16} />
-            从 Mermaid 插入
-          </button>
-          <button type="button" role="menuitem" disabled={!apiReady} onClick={fitCanvas}>
+          {narrow && (
+            <ActionMenuItem disabled={processing || !apiReady} onClick={() => void run(layout)}>
+              <LayoutTemplate size={16} />
+              整理布局
+            </ActionMenuItem>
+          )}
+          {narrow && (
+            <ActionMenuItem disabled={processing} onClick={openMermaid}>
+              <Code2 size={16} />
+              从 Mermaid 插入
+            </ActionMenuItem>
+          )}
+          <ActionMenuItem disabled={!apiReady} onClick={fitCanvas}>
             <Scan size={16} />
             适应画布
-          </button>
+          </ActionMenuItem>
           <div className="ui-menu-separator" role="separator" />
-          <button
-            type="button"
-            role="menuitem"
+          <ActionMenuItem
             disabled={processing}
             onClick={() => void run(() => exportFile("excalidraw"))}
           >
             <Download size={16} />
             下载可编辑文件
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            disabled={processing}
-            onClick={() => void run(() => exportFile("svg"))}
-          >
+          </ActionMenuItem>
+          <ActionMenuItem disabled={processing} onClick={() => void run(() => exportFile("svg"))}>
             <FileCode2 size={16} />
             导出 SVG
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            disabled={processing}
-            onClick={() => void run(() => exportFile("png"))}
-          >
+          </ActionMenuItem>
+          <ActionMenuItem disabled={processing} onClick={() => void run(() => exportFile("png"))}>
             <FileImage size={16} />
             导出 PNG
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            disabled={processing}
-            onClick={() => void run(copyReference)}
-          >
+          </ActionMenuItem>
+          <ActionMenuItem disabled={processing} onClick={() => void run(copyReference)}>
             <Link size={16} />
             复制笔记引用
-          </button>
+          </ActionMenuItem>
           {research && (
-            <button
-              type="button"
-              role="menuitem"
-              disabled={processing}
-              onClick={() => void run(saveToKnowledge)}
-            >
+            <ActionMenuItem disabled={processing} onClick={() => void run(saveToKnowledge)}>
               <NotebookPen size={16} />
               保存到知识库
-            </button>
+            </ActionMenuItem>
           )}
           <div className="ui-menu-separator" role="separator" />
-          <button
-            type="button"
-            role="menuitem"
+          <ActionMenuItem
             className="is-danger"
             disabled={processing}
             onClick={() => {
@@ -370,7 +323,7 @@ export function DrawingEditor({
           >
             <Trash2 size={16} />
             删除图表
-          </button>
+          </ActionMenuItem>
         </ActionMenu>
       </AppToolbar>
       {(error || state.error) && (

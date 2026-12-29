@@ -71,6 +71,8 @@ try {
         "返回工作区主页",
       );
       await page.keyboard.press("ArrowDown");
+      // Base UI schedules roving focus on the next frame after a wrap.
+      await menu.locator('[role="menuitem"]:first-child:focus').waitFor({ timeout: 1500 });
       assert.equal(
         await page.evaluate(() =>
           document.activeElement.textContent.replace(/Ctrl\+F|⌘F/gu, "").trim(),
@@ -84,6 +86,9 @@ try {
       );
     }
     await trigger.press("ArrowUp");
+    await page
+      .locator('[role="menuitem"][aria-label="返回工作区主页"]:focus')
+      .waitFor({ timeout: 1500 });
     assert.equal(
       await page.evaluate(() => document.activeElement.getAttribute("aria-label")),
       "返回工作区主页",
@@ -127,6 +132,14 @@ try {
       "true",
       "comic mode remains available from the command menu",
     );
+    assert(
+      await selectedMode.evaluate((item) => {
+        const icon = item.querySelector(".reader-icon").getBoundingClientRect();
+        const row = item.getBoundingClientRect();
+        return Math.abs(icon.y + icon.height / 2 - (row.y + row.height / 2)) < 2;
+      }),
+      "the selected mode icon and label share a single row",
+    );
     await selectedMode.click();
     await (
       await openActionMenu(page, "更多阅读操作")
@@ -151,7 +164,7 @@ try {
     await menu.getByRole("menuitem", { name: "导入读物", exact: true }).click();
     await chooserPromise;
     assert(
-      !(await menu.evaluate((element) => element.matches(":popover-open"))),
+      !(await menu.isVisible()) && (await trigger.getAttribute("aria-expanded")) === "false",
       "import closes the command menu",
     );
     assert(

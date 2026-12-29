@@ -1,4 +1,4 @@
-import { ResourceViews } from "@folio/react";
+import { Button, IconButton, ChoiceSelect, ResourceViews } from "@folio/react";
 import { useEffect, useState } from "react";
 import { Check, Columns2, List, Minus, Plus, X } from "lucide-react";
 import type { ReaderSettings, ReaderTheme } from "../state/model";
@@ -46,14 +46,9 @@ export function ReaderSettingsSheet(props: {
           <div>
             <strong id="reader-mobile-settings-title">阅读设置</strong>
           </div>
-          <button
-            type="button"
-            className="ui-btn ui-icon-btn ui-btn-ghost ui-btn-lg"
-            onClick={props.onClose}
-            aria-label="关闭阅读设置"
-          >
+          <IconButton label="关闭阅读设置" onClick={props.onClose}>
             <X className="reader-icon" />
-          </button>
+          </IconButton>
         </div>
         {!fixed && (
           <ResourceViews
@@ -75,8 +70,8 @@ export function ReaderSettingsSheet(props: {
               </span>
               <div className="reader-mobile-setting-options" role="group" aria-label="阅读主题">
                 {themes.map((theme) => (
-                  <button
-                    type="button"
+                  <Button
+                    variant="ghost"
                     key={theme}
                     className={`reader-mobile-setting-option ${props.settings.theme === theme ? "is-active" : ""}`}
                     onClick={() => reader.setSettings({ theme })}
@@ -86,7 +81,7 @@ export function ReaderSettingsSheet(props: {
                       Aa
                     </i>
                     <span>{themeLabel(theme)}</span>
-                  </button>
+                  </Button>
                 ))}
               </div>
             </section>
@@ -100,18 +95,17 @@ export function ReaderSettingsSheet(props: {
                     正文字号
                   </span>
                   <div className="reader-mobile-font-stepper">
-                    <button
-                      type="button"
+                    <IconButton
                       onClick={() =>
                         reader.setSettings({
                           fontSize: clamp(props.settings.fontSize - 1, 15, 26),
                         })
                       }
                       disabled={props.settings.fontSize <= 15}
-                      aria-label="减小字号"
+                      label="减小字号"
                     >
                       <Minus className="reader-icon" />
-                    </button>
+                    </IconButton>
                     <span
                       aria-live="polite"
                       style={{
@@ -121,38 +115,32 @@ export function ReaderSettingsSheet(props: {
                     >
                       字 Aa · {props.settings.fontSize}px
                     </span>
-                    <button
-                      type="button"
+                    <IconButton
                       onClick={() =>
                         reader.setSettings({
                           fontSize: clamp(props.settings.fontSize + 1, 15, 26),
                         })
                       }
                       disabled={props.settings.fontSize >= 26}
-                      aria-label="增大字号"
+                      label="增大字号"
                     >
                       <Plus className="reader-icon" />
-                    </button>
+                    </IconButton>
                   </div>
                 </section>
                 <section className="reader-mobile-setting-group reader-quick-type">
-                  <label>
+                  <div className="reader-typeface">
                     正文字体
-                    <select
+                    <ChoiceSelect<ReaderSettings["fontFamily"]>
+                      label="正文字体"
                       value={props.settings.fontFamily}
-                      onChange={(event) =>
-                        reader.setSettings({
-                          fontFamily: event.target.value as ReaderSettings["fontFamily"],
-                        })
-                      }
-                    >
-                      {READER_CJK_FONT_OPTIONS.map((f) => (
-                        <option key={f.id} value={f.id}>
-                          {f.label}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                      options={READER_CJK_FONT_OPTIONS.map((font) => ({
+                        value: font.id,
+                        label: font.label,
+                      }))}
+                      onValueChange={(fontFamily) => reader.setSettings({ fontFamily })}
+                    />
+                  </div>
                   <label>
                     行距
                     <input
@@ -180,8 +168,8 @@ export function ReaderSettingsSheet(props: {
                     aria-label="阅读方式"
                   >
                     {layouts.map((layout) => (
-                      <button
-                        type="button"
+                      <Button
+                        variant="ghost"
                         key={layout}
                         disabled={props.fixedLayout && layout === "paged"}
                         title={
@@ -200,7 +188,7 @@ export function ReaderSettingsSheet(props: {
                         )}
                         <span>{layout === "scroll" ? "连续滚动" : "分页阅读"}</span>
                         {props.settings.layout === layout && <Check className="reader-icon" />}
-                      </button>
+                      </Button>
                     ))}
                   </div>
                 </section>
@@ -211,26 +199,18 @@ export function ReaderSettingsSheet(props: {
                   <span id="reader-width-label" className="reader-mobile-setting-label">
                     正文宽度
                   </span>
-                  <div
-                    className="reader-mobile-setting-options reader-mobile-setting-options-two"
-                    role="group"
-                    aria-label="正文宽度"
-                  >
-                    {(["narrow", "wide"] as const).map((contentWidth) => (
-                      <button
-                        type="button"
-                        key={contentWidth}
-                        className={`reader-mobile-setting-option ${props.settings.contentWidth === contentWidth ? "is-active" : ""}`}
-                        onClick={() => reader.setSettings({ contentWidth })}
-                        aria-pressed={props.settings.contentWidth === contentWidth}
-                      >
-                        <span>{contentWidth === "narrow" ? "舒适" : "宽屏"}</span>
-                        {props.settings.contentWidth === contentWidth && (
-                          <Check className="reader-icon" />
-                        )}
-                      </button>
-                    ))}
-                  </div>
+                  <ResourceViews
+                    className="reader-width-switch"
+                    label="正文宽度"
+                    value={props.settings.contentWidth}
+                    views={[
+                      { id: "narrow", label: "舒适" },
+                      { id: "wide", label: "宽屏" },
+                    ]}
+                    onValueChange={(contentWidth: ReaderSettings["contentWidth"]) =>
+                      reader.setSettings({ contentWidth })
+                    }
+                  />
                 </section>
               </>
             )}
@@ -297,8 +277,8 @@ export function ReaderSettingsSheet(props: {
                   aria-label="英文字体"
                 >
                   {READER_LATIN_FONT_OPTIONS.map((font) => (
-                    <button
-                      type="button"
+                    <Button
+                      variant="ghost"
                       key={font.id}
                       className={`reader-mobile-setting-option reader-mobile-font-option ${props.settings.latinFontFamily === font.id ? "is-active" : ""}`}
                       onClick={() => reader.setSettings({ latinFontFamily: font.id })}
@@ -310,7 +290,7 @@ export function ReaderSettingsSheet(props: {
                       {props.settings.latinFontFamily === font.id && (
                         <Check className="reader-icon" />
                       )}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </section>

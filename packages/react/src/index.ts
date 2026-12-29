@@ -1,5 +1,9 @@
 export type { RuntimeHost, RuntimeMetadata, RuntimeServices, RuntimeSession } from "@folio/core";
 export * from "./ui";
+export { Tabs, TabsList, TabsTrigger, TabsContent } from "./Tabs";
+export { SearchChoices, SearchPopover } from "./SearchChoices";
+export { Switch } from "./coss/switch";
+export { ChoiceSelect, type ChoiceOption } from "./ChoiceSelect";
 export { ResourceHeader, ResourceSearch, ResourceViews } from "./ResourceControls";
 export { ContextMenu, type ContextMenuAction } from "./ContextMenu";
 export { Heatmap, type HeatmapProps, type HeatmapAxis, type HeatmapCell } from "./Heatmap";
@@ -11,6 +15,7 @@ export {
   WorkspaceTrigger,
   WorkspaceNavigationProvider,
   ActionMenu,
+  ActionMenuItem,
 } from "./AppControls";
 export { usePublishRunningCount, useRunningApps } from "./application-status";
 export { AppUpdateProvider, useUpdateParticipant } from "./AppUpdate";

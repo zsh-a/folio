@@ -103,7 +103,8 @@ for (const [theme, block] of [
       });
     }
     it("has a readable primary button label", () => {
-      const a = luminance(colors["primary"] ?? colors["accent"]!),
+      const primary = block!.match(/--color-primary: var\(--color-([\w-]+)\);/u)?.[1];
+      const a = luminance(colors[primary ?? "primary"]!),
         b = luminance(colors["on-primary"]!);
       expect((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)).toBeGreaterThanOrEqual(4.5);
     });

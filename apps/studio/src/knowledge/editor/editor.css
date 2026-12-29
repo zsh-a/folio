@@ -64,153 +64,15 @@
   flex-basis: 100%;
 }
 
-.knowledge-segmented {
-  display: inline-flex;
-  align-items: stretch;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-}
-
-.knowledge-segmented button {
-  min-height: 26px;
-  padding: 0 var(--space-3);
-  border: 0;
-  border-right: 1px solid var(--color-border);
-  background: transparent;
-  color: var(--color-muted);
-  font-family: var(--font-sans);
-  font-size: var(--text-xs);
-  line-height: 1;
-  cursor: pointer;
-  transition: color var(--duration-fast) var(--ease-standard);
-}
-
-.knowledge-segmented button:last-child {
-  border-right: 0;
-}
-
-.knowledge-segmented button:hover {
-  color: var(--color-text);
-}
-
-.knowledge-segmented button[aria-pressed="true"] {
-  background: var(--color-raised);
-  color: var(--color-text);
-}
-
-/* quiet 文字开关（源码 / ⋯）：无边框无底色，hover 仅变色。 */
-.knowledge-quiet-toggle {
-  min-height: 26px;
-  padding: 0 var(--space-2);
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--color-muted);
-  font-family: var(--font-sans);
-  font-size: var(--text-xs);
-  line-height: 1;
-  cursor: pointer;
-  transition: color var(--duration-fast) var(--ease-standard);
-}
-
-.knowledge-quiet-toggle:hover {
-  color: var(--color-text);
-}
-
-.knowledge-quiet-toggle[aria-pressed="true"],
-.knowledge-quiet-toggle[aria-expanded="true"] {
-  color: var(--color-accent);
-}
-
 /* 标题下显示属性摘要与字数，移动端同时显示保存状态。 */
 .knowledge-editor-meta {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: var(--space-2) var(--space-3);
-  margin: var(--space-3) 0 var(--space-5);
+  margin: var(--space-2) 0 var(--space-5);
   color: var(--color-faint);
   font-size: var(--text-xs);
-}
-
-/* 字符数是文档元信息，跟标签/集合同列；等宽数字随打字不跳宽。 */
-.knowledge-editor-count {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  color: var(--color-muted);
-  white-space: nowrap;
-}
-
-.knowledge-collection-select {
-  padding-block: 0;
-  background: transparent;
-  color: var(--color-muted);
-  font-family: var(--font-sans);
-  font-size: var(--text-xs);
-}
-
-.knowledge-collection-select:hover {
-  border-color: transparent;
-  color: var(--color-text);
-}
-
-.knowledge-collection-select option {
-  background: var(--color-surface);
-}
-
-/* 属性面板中的标签随可用宽度换行。 */
-.knowledge-tags {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-2);
-  font-family: var(--font-sans);
-  font-size: var(--text-xs);
-  color: var(--color-muted);
-}
-
-.knowledge-tag-add {
-  padding: 0 var(--space-2);
-  border: 0;
-  background: transparent;
-  color: var(--color-muted);
-  font: inherit;
-  cursor: pointer;
-  transition: color var(--duration-fast) var(--ease-standard);
-}
-
-.knowledge-tag-add:hover,
-.knowledge-tag-add:focus-visible {
-  color: var(--color-text);
-}
-
-.knowledge-tag-chip {
-  padding: 0 var(--space-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
-  background: transparent;
-  color: var(--color-muted);
-  font: inherit;
-  cursor: pointer;
-  transition: border-color var(--duration-fast) var(--ease-standard);
-}
-
-.knowledge-tag-chip:hover {
-  border-color: var(--color-border-strong);
-  color: var(--color-text);
-}
-
-.knowledge-tag-input {
-  flex: 1 1 10em;
-  min-width: var(--space-8);
-  border: 0;
-  background: transparent;
-  color: var(--color-muted);
-  font: inherit;
-}
-
-.knowledge-tag-input::placeholder {
-  color: var(--color-faint);
 }
 
 /* 正文书写排版由 CSS 持有，CodeMirror 主题继承；小屏放大便于触控输入。
@@ -553,7 +415,7 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   padding: var(--space-1);
-  box-shadow: 0 6px 24px color-mix(in srgb, var(--color-text) 10%, transparent);
+  box-shadow: var(--shadow-menu);
 }
 .knowledge-editor .cm-editor:not(:focus-within) .knowledge-selection-tools.cm-tooltip {
   visibility: hidden;
@@ -573,17 +435,33 @@
   background: var(--color-accent-dim);
   color: var(--color-accent);
 }
-.knowledge-selection-tools button:first-child {
-  font-weight: 800;
+.knowledge-selection-tools button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  transition:
+    background-color var(--duration-fast),
+    color var(--duration-fast);
 }
-.knowledge-selection-tools button:nth-child(2) {
-  font-style: italic;
+.knowledge-selection-tools button:last-child {
+  margin-inline-start: var(--space-1);
+  color: var(--color-accent);
 }
-.knowledge-selection-tools button:nth-child(3) {
-  text-decoration: line-through;
+.knowledge-selection-tools button:active {
+  background: var(--color-pressed);
 }
-.knowledge-selection-tools button:nth-child(4) {
-  font-family: var(--font-mono);
+.knowledge-selection-tools svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.knowledge-selection-tools button:first-child svg {
+  stroke-width: 2.8;
 }
 @media (pointer: coarse) {
   .knowledge-selection-tools button {

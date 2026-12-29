@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import {
   WorkspaceTrigger,
+  ResourceViews,
   Button,
   EmptyState,
   Spinner,
@@ -12,14 +13,7 @@ import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-sans/400.css";
 import "@fontsource/ibm-plex-sans/500.css";
 import type { MarketInstrument, MarketRankingItem, MarketSectorPulse } from "@folio/market-data";
-import {
-  ChevronRight,
-  ChartNoAxesCombined,
-  CloudOff,
-  FlaskConical,
-  Info,
-  RefreshCw,
-} from "lucide-react";
+import { ChevronRight, CloudOff, FlaskConical, Settings2, RefreshCw } from "lucide-react";
 import { Focus } from "./overview/Focus";
 import { createDemoSnapshot, createDemoMarketLandscape } from "@folio/market-data";
 import { useFeed } from "./data/useFeed";
@@ -161,23 +155,15 @@ function Workspace({ demo, onDemo }: { demo: boolean; onDemo: () => void }) {
       <header className="ma-header">
         <div className="ma-wordmark">
           <WorkspaceTrigger />
-          <b>
-            <ChartNoAxesCombined size={20} aria-hidden="true" />
-            行情
-          </b>
+          <b>行情</b>
         </div>
-        <nav className="ma-view-nav" aria-label="Market 视图">
-          {VIEWS.map((item) => (
-            <Button
-              key={item.id}
-              variant="ghost"
-              aria-current={view === item.id ? "page" : undefined}
-              onClick={() => moveView(item.id)}
-            >
-              {item.label}
-            </Button>
-          ))}
-        </nav>
+        <ResourceViews
+          className="ma-view-nav"
+          label="Market 视图"
+          views={VIEWS}
+          value={view}
+          onValueChange={(next) => moveView(next)}
+        />
         <MarketSearch
           macro={view === "macro"}
           discovery={discovery}
@@ -194,7 +180,7 @@ function Workspace({ demo, onDemo }: { demo: boolean; onDemo: () => void }) {
             title="数据来源与市场时段"
             onClick={() => setSourceOpen(true)}
           >
-            <Info size={16} />
+            <Settings2 size={17} />
           </Button>
           {(needLand || needAtlas) && !demo && (
             <Button
@@ -214,6 +200,14 @@ function Workspace({ demo, onDemo }: { demo: boolean; onDemo: () => void }) {
         key={view + layer}
         className={`ma-content${view === "macro" ? " ma-content-macro" : ""}`}
       >
+        {lists.storageError && view !== "macro" && (
+          <p role="alert" className="ma-error">
+            自选更改仅在当前页面有效，未写入本机。
+            <Button size="sm" onClick={lists.save}>
+              重试保存
+            </Button>
+          </p>
+        )}
         {view === "macro" && (
           <Suspense
             fallback={
@@ -225,26 +219,6 @@ function Workspace({ demo, onDemo }: { demo: boolean; onDemo: () => void }) {
           >
             <MacroView />
           </Suspense>
-        )}
-        {view === "sectors" && (
-          <nav className="ma-tabs ma-subnav" aria-label="行业分析">
-            {(
-              [
-                ["map", "行业全景"],
-                ["flow", "资金流向"],
-                ["rotation", "行业轮动"],
-              ] as const
-            ).map(([id, title]) => (
-              <Button
-                variant="ghost"
-                key={id}
-                aria-pressed={layer === id}
-                onClick={() => moveView("sectors", id === "map" ? "" : "&layer=" + id)}
-              >
-                {title}
-              </Button>
-            ))}
-          </nav>
         )}
         {demo && (needLand || needAtlas || view === "sectors") ? (
           <div className="ma-notice demo">
@@ -268,16 +242,38 @@ function Workspace({ demo, onDemo }: { demo: boolean; onDemo: () => void }) {
                   <span>{missing}暂不可用</span>
                 </>
               )}
-              <Button size="sm" variant="ghost" onClick={switchMode}>
+              <Button size="sm" variant="primary" onClick={switchMode}>
                 查看演示
                 <ChevronRight size={14} />
               </Button>
             </div>
           )
         )}
+        {view === "sectors" && (
+          <nav className="ma-tabs ma-subnav" aria-label="行业分析">
+            {(
+              [
+                ["map", "行业全景"],
+                ["flow", "资金流向"],
+                ["rotation", "行业轮动"],
+              ] as const
+            ).map(([id, title]) => (
+              <Button
+                variant="ghost"
+                key={id}
+                aria-pressed={layer === id}
+                onClick={() => moveView("sectors", id === "map" ? "" : "&layer=" + id)}
+              >
+                {title}
+              </Button>
+            ))}
+          </nav>
+        )}
         {view === "overview" && snapshot && (
           <Focus
             quotes={visibleQuotes}
+            landscape={landscape}
+            groupName={activeGroup.name}
             region={region}
             setRegion={setRegion}
             watched={activeGroup.instrumentIds}
@@ -300,7 +296,7 @@ function Workspace({ demo, onDemo }: { demo: boolean; onDemo: () => void }) {
         )}
         {view === "overview" && landscape && (
           <>
-            <BreadthSummary snapshot={landscape} />
+            {!snapshot && <BreadthSummary snapshot={landscape} />}
             <div className="ma-overview-grid">
               <section>
                 <div className="ma-section-heading">
@@ -358,9 +354,10 @@ function Workspace({ demo, onDemo }: { demo: boolean; onDemo: () => void }) {
         loading={searchingQuote !== null || (!demo && !stockQuote && !quoteError)}
         error={stockQuote ? null : demo ? "此证券不在演示行情中" : quoteError}
         onClose={closeStock}
-        watched={stockQuote ? activeGroup.instrumentIds.includes(stockQuote.instrument.id) : false}
-        onWatch={() => {
-          if (stockQuote) toggleWatch(stockQuote.instrument.id);
+        model={lists}
+        onSearch={() => {
+          closeStock();
+          requestAnimationFrame(() => searchRef.current?.focus());
         }}
       />
       <SourceSettings

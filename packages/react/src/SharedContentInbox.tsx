@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Dialog } from "./ui";
+import { Button, Dialog } from "./ui";
 import { useUpdateParticipant } from "./AppUpdate";
 import {
   listSharedContent,
@@ -138,32 +138,18 @@ export function SharedContentInbox({
       {removed && !open && (
         <div className="folio-share-undo">
           <span role={undoError ? "alert" : "status"}>{undoError || "已移除分享"}</span>
-          <button
-            type="button"
-            className="ui-btn ui-btn-ghost"
-            disabled={busy}
-            onClick={() => void undo()}
-          >
+          <Button type="button" variant="ghost" disabled={busy} onClick={() => void undo()}>
             撤销移除
-          </button>
-          <button
-            type="button"
-            className="ui-btn ui-btn-ghost"
-            disabled={busy}
-            onClick={() => setRemoved(null)}
-          >
+          </Button>
+          <Button type="button" variant="ghost" disabled={busy} onClick={() => setRemoved(null)}>
             关闭提示
-          </button>
+          </Button>
         </div>
       )}
       {!open && items.length > 0 && (
-        <button
-          type="button"
-          className="ui-btn ui-btn-default folio-share-pending"
-          onClick={() => setOpen(true)}
-        >
+        <Button type="button" className="folio-share-pending" onClick={() => setOpen(true)}>
           待接收的分享 · {items.length}
-        </button>
+        </Button>
       )}
       <Dialog
         open={open}
@@ -201,41 +187,36 @@ export function SharedContentInbox({
         {removed && open && (
           <div className="folio-share-undo-inline">
             <span role={undoError ? "alert" : "status"}>{undoError || "上一份分享已移除"}</span>
-            <button
-              type="button"
-              className="ui-btn ui-btn-ghost"
-              disabled={busy}
-              onClick={() => void undo()}
-            >
+            <Button type="button" variant="ghost" disabled={busy} onClick={() => void undo()}>
               撤销移除
-            </button>
+            </Button>
           </div>
         )}
         <div className="folio-share-actions">
           {busy && onCancel && (
-            <button type="button" className="ui-btn ui-btn-default" onClick={onCancel}>
+            <Button type="button" onClick={onCancel}>
               取消导入
-            </button>
+            </Button>
           )}
           {item && (
-            <button type="button" className="ui-btn ui-btn-default" disabled={busy} onClick={defer}>
+            <Button type="button" disabled={busy} onClick={defer}>
               稍后处理
-            </button>
+            </Button>
           )}
           {!item && (
-            <button
+            <Button
               type="button"
-              className="ui-btn ui-btn-default"
+
               disabled={busy}
               onClick={() => void discard()}
             >
               关闭
-            </button>
+            </Button>
           )}
           {item && (
-            <button
+            <Button
               type="button"
-              className="ui-btn ui-btn-primary"
+              variant="primary"
               disabled={!ready || busy}
               onClick={() => void accept()}
             >
@@ -246,18 +227,19 @@ export function SharedContentInbox({
                   : app === "reader"
                     ? "导入书库"
                     : "保存为笔记"}
-            </button>
+            </Button>
           )}
         </div>
         {item && (
-          <button
+          <Button
             type="button"
-            className="ui-btn ui-btn-ghost folio-share-remove"
+            variant="ghost"
+            className="folio-share-remove"
             disabled={busy}
             onClick={() => void discard()}
           >
             移除这份分享
-          </button>
+          </Button>
         )}
       </Dialog>
     </>

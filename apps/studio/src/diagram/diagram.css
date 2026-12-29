@@ -53,9 +53,6 @@
 .diagram-save-state[data-error="true"] {
   color: var(--color-danger);
 }
-.diagram-actions .ui-menu > .diagram-mobile-action {
-  display: none;
-}
 .diagram-canvas {
   flex: 1;
   min-height: 0;
@@ -155,9 +152,6 @@
   .diagram-toolbar > .diagram-desktop-action {
     display: none;
   }
-  .diagram-actions .ui-menu > .diagram-mobile-action {
-    display: flex;
-  }
   .diagram-actions .ui-menu > button {
     min-height: var(--h-hit-target);
   }
@@ -214,13 +208,14 @@
 }
 .diagram-welcome {
   flex: 1;
+  background: var(--color-surface);
   overflow: auto;
   overscroll-behavior: contain;
 }
 .diagram-index {
   margin-inline: auto;
   max-width: var(--content-max);
-  padding: clamp(var(--space-7), 9vh, 104px) var(--space-7) var(--space-8);
+  padding: clamp(var(--space-7), 8vh, 96px) var(--space-7) var(--space-8);
 }
 .diagram-list-header {
   display: flex;
@@ -237,7 +232,7 @@
   flex: none;
 }
 .diagram-list-header h1 {
-  font-size: var(--text-xl);
+  font-size: var(--text-2xl);
 }
 .diagram-list-header h2 {
   font-size: var(--text-lg);
@@ -263,8 +258,10 @@
   width: 100%;
   aspect-ratio: 1.55;
   padding: 14% 12%;
-  stroke: #354864;
-  background: var(--color-surface);
+  stroke: #3c5450;
+  background-color: var(--color-sidebar);
+  background-image: radial-gradient(var(--color-border) 0.8px, transparent 0.9px);
+  background-size: var(--space-3) var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-control);
@@ -273,11 +270,12 @@
     background var(--duration-fast);
 }
 :root[data-theme="dark"] .diagram-starters svg {
-  stroke: #7894b5;
+  stroke: #72968e;
 }
 .diagram-starters button:first-child svg {
-  background: var(--color-accent-dim);
-  border-color: transparent;
+  background-color: var(--color-accent-dim);
+  background-image: radial-gradient(var(--color-accent-edge) 0.8px, transparent 0.9px);
+  border-color: var(--color-accent-edge);
   stroke: var(--color-accent);
   box-shadow: none;
 }
@@ -285,6 +283,7 @@
   color: var(--color-accent);
 }
 .diagram-starters button:is(:hover, :focus-visible) svg {
+  box-shadow: var(--shadow-field);
   border-color: var(--color-accent);
 }
 .diagram-starters button:active svg {
@@ -432,23 +431,5 @@
   .diagram-list button:not(.ui-btn) {
     gap: var(--space-2);
     padding-inline: var(--space-1);
-  }
-}
-
-.diagram-actions > .ui-icon-btn span {
-  display: none;
-}
-@media (width > 60em) {
-  .diagram-actions > .ui-icon-btn {
-    flex: none;
-    width: auto;
-    min-height: var(--h-control);
-    height: var(--h-control);
-    padding-inline: var(--space-3);
-    gap: var(--space-2);
-  }
-  .diagram-actions > .ui-icon-btn span {
-    display: inline;
-    font-size: var(--text-sm);
   }
 }

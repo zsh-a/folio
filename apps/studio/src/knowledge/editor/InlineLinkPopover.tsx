@@ -1,22 +1,24 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { Button } from "@folio/react";
 import { ExternalLink, Link, Unlink } from "lucide-react";
 import { editorUnlink, safeEditorLink, targetValid, type EditorTarget } from "./editorContext";
 import { runEditorEdit } from "./editorCommands";
-import { EditorLinkDialog } from "./EditorLinkDialog";
+
 import "./editorContext.css";
 
 export function InlineLinkPopover({
   target,
   onClose,
   onOpenLink,
+  onEditLink,
 }: {
   target: EditorTarget | null;
   onClose: () => void;
+  onEditLink: (target: EditorTarget) => void;
   onOpenLink?: ((target: string) => void) | undefined;
 }) {
   const panel = useRef<HTMLDivElement>(null);
-  const [editing, setEditing] = useState<EditorTarget | null>(null);
+
   useLayoutEffect(() => {
     const element = panel.current;
     if (!target || !element) return;
@@ -82,7 +84,7 @@ export function InlineLinkPopover({
               disabled={target.view.state.readOnly}
               onClick={() => {
                 if (targetValid(target)) {
-                  setEditing(target);
+                  onEditLink(target);
                   onClose();
                 }
               }}
@@ -112,7 +114,6 @@ export function InlineLinkPopover({
           </div>
         </div>
       )}
-      {editing && <EditorLinkDialog target={editing} onClose={() => setEditing(null)} />}
     </>
   );
 }

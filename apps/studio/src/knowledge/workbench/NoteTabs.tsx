@@ -1,4 +1,4 @@
-import { ChevronDown, Pin, X } from "lucide-react";
+import { ChevronDown, FileText, Pin, X } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { KnowledgeNote } from "@folio/knowledge-core/model";
 import { visibleNoteTabs } from "./noteTabsModel";
@@ -95,7 +95,8 @@ export function NoteTabs({
                 onDoubleClick={() => onOpen(id)}
                 title={preview ? `${name} · 预览，双击固定到标签栏` : name}
               >
-                {name}
+                <FileText size={14} aria-hidden="true" />
+                <span>{name}</span>
               </button>
               <button
                 type="button"

@@ -1,5 +1,5 @@
 import { currentTxtChapter } from "../content/txtChapters";
-import { WorkspaceTrigger } from "@folio/react";
+import { Button, IconButton, ResourceViews, WorkspaceTrigger } from "@folio/react";
 import { ChevronRight, Menu, Search, X } from "lucide-react";
 import {
   useEffect,
@@ -240,32 +240,23 @@ function SearchPanel(props: {
     <section className="reader-search-panel" aria-label="搜索结果">
       <div className="reader-search-panel-heading">
         <strong id="reader-search-title">搜索原文</strong>
-        <button
-          type="button"
-          className="ui-btn ui-icon-btn ui-btn-ghost ui-btn-lg"
-          onClick={() => reader.setSearchOpen(false)}
-          aria-label="关闭搜索结果"
-        >
+        <IconButton label="关闭搜索结果" onClick={() => reader.setSearchOpen(false)}>
           <X className="reader-icon" />
-        </button>
+        </IconButton>
       </div>
       <ReaderSearchInput searchRef={props.searchRef} />
-      <div className="reader-search-scope" role="group" aria-label="搜索范围">
-        <button
-          type="button"
-          aria-pressed={scope === "book"}
-          onClick={() => reader.setSearchScope("book")}
-        >
-          当前读物
-        </button>
-        <button
-          type="button"
-          aria-pressed={scope === "library"}
-          onClick={() => reader.setSearchScope("library")}
-        >
-          整个书库 · {library.length}
-        </button>
-      </div>
+      <ResourceViews
+        className="reader-search-scope"
+        label="搜索范围"
+        views={[
+          { id: "book", label: "当前读物" },
+          { id: "library", label: "整个书库", count: library.length },
+        ]}
+        value={scope}
+        onValueChange={(next: typeof scope) => {
+          reader.setSearchScope(next);
+        }}
+      />
       <div className="reader-search-panel-top" role="status" aria-live="polite">
         <strong>
           {searchBusy
@@ -274,7 +265,7 @@ function SearchPanel(props: {
               ? "搜索遇到问题"
               : query
                 ? `${props.hits.length} 个命中${searchTruncated ? " · 还有更多" : ""}`
-                : "输入关键词查找原文"}
+                : ""}
         </strong>
       </div>
       {searchError && (
@@ -285,10 +276,10 @@ function SearchPanel(props: {
           </button>
         </div>
       )}
-      {props.hits.length === 0 && !searchBusy && !searchError && (
+      {props.hits.length === 0 && !searchBusy && !searchError && query && (
         <div className="reader-search-empty">
           <Search className="reader-icon" />
-          {query ? "没有找到匹配内容，试试更短的关键词。" : "输入关键词，定位后可返回原处。"}
+          没有找到匹配内容，试试更短的关键词。
         </div>
       )}
       <div className="reader-search-body">
@@ -310,7 +301,9 @@ function SearchPanel(props: {
                 aria-selected={index === searchActiveIndex}
                 className={`reader-search-result ${index === searchActiveIndex ? "is-active" : ""}`}
                 key={`${hit.bookId}-${hit.sectionId}-${index}`}
-                onMouseEnter={() => reader.setSearchActiveIndex(index)}
+                onMouseMove={() => {
+                  if (index !== searchActiveIndex) reader.setSearchActiveIndex(index);
+                }}
                 onClick={() => openSearchHit(hit, index)}
               >
                 <span className="reader-search-result-index">
@@ -344,14 +337,15 @@ function SearchPanel(props: {
         {searchTruncated && (
           <div className="reader-search-continuation">
             <span>已显示 {props.hits.length} 个结果，可继续加载更多。</span>
-            <button
+            <Button
               type="button"
-              className="ui-btn ui-btn-lg ui-btn-default reader-search-more"
+              size="lg"
+              className="reader-search-more"
               disabled={searchBusy}
               onClick={() => reader.loadMoreSearch()}
             >
               {searchBusy ? "正在加载…" : "加载更多搜索结果"}
-            </button>
+            </Button>
           </div>
         )}
       </div>

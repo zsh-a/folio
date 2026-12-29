@@ -1,3 +1,4 @@
+import { buttonStyles } from "@folio/react";
 import type { ResearchPackagePlan, PreparedResearchPackage, PackageReference } from "../package";
 import type { ResearchPackageTask } from "../packageTask";
 import { hasVolumeOutput, volumeStateLabels, type VolumeTaskStates } from "../packageState";
@@ -7,7 +8,7 @@ import {
   sourceStatusCounts,
   type ResearchSourceStatus,
 } from "../volumes";
-export const packageButton = "ui-btn ui-btn-default ui-btn-sm";
+export const packageButton = buttonStyles({ size: "sm" });
 const button = packageButton;
 const referenceStateLabels: Record<PackageReference["state"], string> = {
   ready: "可打包当前版本",

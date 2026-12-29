@@ -1,3 +1,4 @@
+import { Button } from "./ui";
 import {
   createContext,
   useContext,
@@ -81,13 +82,9 @@ export function AppUpdateProvider({ children }: { children: ReactNode }) {
           aria-label="应用更新"
         >
           {collapsed ? (
-            <button
-              type="button"
-              className="ui-btn ui-btn-ghost"
-              onClick={() => setCollapsed(false)}
-            >
+            <Button type="button" variant="ghost" onClick={() => setCollapsed(false)}>
               {update.phase === "ready" ? "新版本可用 ↗" : "查看更新状态 ↗"}
-            </button>
+            </Button>
           ) : (
             <>
               <div role="status">
@@ -117,16 +114,16 @@ export function AppUpdateProvider({ children }: { children: ReactNode }) {
               )}
               {error && <p role="alert">{error}</p>}
               <div className="folio-update-actions">
-                <button
+                <Button
                   type="button"
-                  className="ui-btn ui-btn-default"
+
                   disabled={applying}
                   onClick={() => setCollapsed(true)}
                 >
                   稍后
-                </button>
-                <button
-                  className="ui-btn ui-btn-primary"
+                </Button>
+                <Button
+                  variant="primary"
                   type="button"
                   disabled={applying || update.phase === "checking"}
                   onClick={() => {
@@ -143,7 +140,7 @@ export function AppUpdateProvider({ children }: { children: ReactNode }) {
                         : update.phase === "error"
                           ? "重试检查更新"
                           : "正在准备…"}
-                </button>
+                </Button>
               </div>
             </>
           )}

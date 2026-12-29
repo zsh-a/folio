@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { useModalViewport } from "@folio/react";
+import { cycleDialogFocus, useModalViewport } from "@folio/react";
 
 /**
  * Native top-layer modality: inert background, focus containment and restoration.
@@ -64,27 +64,7 @@ export function ReaderSheet(props: {
       onTransitionEnd={(event) => {
         if (!props.open && event.target === event.currentTarget) setSettled(true);
       }}
-      onKeyDown={(event) => {
-        if (event.key !== "Tab" || event.defaultPrevented) return;
-        const controls = [
-          ...event.currentTarget.querySelectorAll<HTMLElement>(
-            "button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), summary, a[href], [tabindex]:not([tabindex='-1'])",
-          ),
-        ].filter(
-          (element) =>
-            element.getClientRects().length > 0 &&
-            getComputedStyle(element).visibility !== "hidden",
-        );
-        const first = controls[0];
-        const last = controls.at(-1);
-        if (event.shiftKey && document.activeElement === first) {
-          event.preventDefault();
-          last?.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
-          event.preventDefault();
-          first?.focus();
-        }
-      }}
+      onKeyDown={cycleDialogFocus}
       onCancel={(event) => {
         event.preventDefault();
         event.stopPropagation();

@@ -12,11 +12,11 @@
 .knowledge-app {
   --font-sans: "MiSans", "PingFang SC", "Microsoft YaHei", sans-serif;
   --font-reading: "Noto Serif SC Variable", "Songti SC", "Noto Serif CJK SC", Georgia, serif;
-  --prose-title: clamp(28px, 2.2vw, 32px);
+  --prose-title: clamp(30px, 2.45vw, 36px);
   --prose-row: var(--text-base);
   /* 标题、属性与正文共用文档列，宽媒体可使用两侧留白。 */
   --prose-font-size: 18px;
-  --prose-width: 720px;
+  --prose-width: 780px;
   --prose-measure: calc(var(--prose-width) - 2 * var(--space-8));
   --reading-compact: 1.6;
   --reading-standard: 1.8;
@@ -40,7 +40,7 @@
    否则回到 --w-sidebar 流体默认；50% 封顶保住正文写作面。 */
 .knowledge-sidebar {
   position: relative;
-  container-type: inline-size;
+  container: kb-library / inline-size;
   width: min(var(--w-sidebar-override, var(--w-sidebar)), 50%);
   flex: 0 0 min(var(--w-sidebar-override, var(--w-sidebar)), 50%);
   display: flex;
@@ -275,7 +275,7 @@
 }
 .knowledge-main {
   position: relative;
-  container: kb-main / inline-size;
+  container: kb-main / size;
   flex: 1;
   min-width: 0;
   min-height: 0;

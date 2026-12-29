@@ -32,14 +32,14 @@
   fill: currentColor;
 }
 .studio-theme-sample svg[data-sample="light"] {
-  --sample-paper: #f9f9f7;
-  --sample-ink: #2456aa;
-  color: #20252b;
+  --sample-paper: #f3f5f4;
+  --sample-ink: #08745d;
+  color: #191f1e;
 }
 .studio-theme-sample svg[data-sample="dark"] {
-  --sample-paper: #12151c;
-  --sample-ink: #94b9ff;
-  color: #eff3fa;
+  --sample-paper: #161819;
+  --sample-ink: #75dfbe;
+  color: #f3f5f4;
 }
 .studio-theme-sample svg + svg {
   clip-path: polygon(62% 0, 100% 0, 100% 100%, 38% 100%);

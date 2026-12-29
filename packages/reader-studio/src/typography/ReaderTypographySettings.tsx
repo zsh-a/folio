@@ -1,3 +1,4 @@
+import { Button } from "@folio/react";
 import type { CSSProperties } from "react";
 import type { ReaderPageAnimation, ReaderSettings } from "../state/model";
 import { DEFAULT_READER_SETTINGS } from "../state/model";
@@ -208,9 +209,9 @@ export function ReaderTypographySettings({
           <p className="reader-typography-note">
             小屏幕按可用宽度排版；文楷正文使用 Regular 400。预设只是起点，可以继续微调。
           </p>
-          <button
+          <Button
             type="button"
-            className="ui-btn ui-btn-lg ui-btn-default"
+            size="lg"
             onClick={() =>
               reader.setSettings({
                 fontFamily: DEFAULT_READER_SETTINGS.fontFamily,
@@ -226,7 +227,7 @@ export function ReaderTypographySettings({
             }
           >
             恢复默认正文排版
-          </button>
+          </Button>
           <details className="reader-font-licenses">
             <summary>字体来源与开源许可</summary>
             {[

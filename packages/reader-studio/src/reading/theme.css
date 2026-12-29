@@ -12,7 +12,7 @@
   --color-faint: var(--read-faint);
   --color-accent: var(--read-accent);
   --color-accent-dim: var(--read-accent-soft);
-  --color-primary: var(--read-accent);
+  --color-primary: var(--read-text);
   --color-on-primary: #ffffff;
   --color-selection: var(--read-accent-soft);
   --color-focus: var(--read-accent);
@@ -21,6 +21,9 @@
   --color-danger: #b52f35;
   --color-info: #305db4;
   --color-scrim: #20242e66;
+  --shadow-control: 0 1px 2px #13251f12, inset 0 1px 0 #ffffffcf;
+  --color-hover: color-mix(in srgb, var(--read-text) 7%, transparent);
+  --color-pressed: color-mix(in srgb, var(--read-accent) 16%, var(--read-raised));
   --surface-menu: color-mix(in srgb, var(--read-raised) 92%, transparent);
   --shadow-menu: 0 1px 2px #25302d14, 0 12px 32px #25302d1f;
   --shadow-floating: 0 20px 64px #25302d1a, 0 4px 16px #25302d12;
@@ -30,7 +33,7 @@
 }
 
 .reader-studio[data-read-theme="day"] {
-  --read-bg: #fcfcfa;
+  --read-bg: #fff;
   --read-surface: #fff;
   --read-raised: #f8f9f9;
   --read-border: #202e2c1f;
@@ -38,8 +41,8 @@
   --read-text: #272825;
   --read-muted: #53625f;
   --read-faint: #616d6a;
-  --read-accent: #25549c;
-  --read-accent-soft: #e7eef9;
+  --read-accent: #006d55;
+  --read-accent-soft: #def3eb;
 }
 .reader-studio[data-read-theme="paper"] {
   --read-bg: #f9f6ee;
@@ -50,21 +53,22 @@
   --read-text: #302e2c;
   --read-muted: #5e605e;
   --read-faint: #5e605e;
-  --read-accent: #295489;
-  --read-accent-soft: #e4ebf6;
+  --read-accent: #086a54;
+  --read-accent-soft: #dfeee6;
 }
 
 .reader-studio[data-read-theme="night"] {
   --read-bg: #181a19;
   --read-surface: #20221f;
-  --read-raised: #232522;
+  --read-raised: #1b2421;
   --read-border: rgba(221, 236, 226, 0.13);
   --read-border-strong: rgba(221, 236, 226, 0.26);
   --read-text: #d6d8d4;
   --read-muted: #a1b0a7;
   --read-faint: #9daaa1;
-  --read-accent: #94b9ff;
-  --read-accent-soft: #263b5c;
+  --read-accent: #75dfbe;
+  --read-accent-soft: #1c4339;
+  --shadow-control: 0 1px 2px #0609133d, inset 0 1px 0 #ffffff12;
   --color-on-primary: #102521;
   --color-success: #89cca2;
   --color-amber: #efbc69;

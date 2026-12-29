@@ -1,9 +1,10 @@
-import { WorkspaceTrigger } from "@folio/react";
+import { Button, IconButton, Textarea, WorkspaceTrigger } from "@folio/react";
 import { currentTxtChapter } from "../content/txtChapters";
 import {
   ALargeSmall,
   ChevronDown,
   Columns2,
+  NotebookPen,
   ScrollText,
   Bookmark,
   BookOpen,
@@ -23,7 +24,7 @@ import type { ReaderFullscreenState } from "./useReaderPlatform";
 import { ReaderSheet } from "./ReaderSheet";
 import { useReaderMobile } from "./useReaderMobile";
 import { ReaderSettingsSheet } from "./ReaderSettingsSheet";
-import { ReaderNavigationButton } from "../navigation/ReaderNavigation";
+import { ReaderNavigationButton, useReadingNavigation } from "../navigation/ReaderNavigation";
 
 export function ReaderToolbar(props: {
   book: ReaderBook;
@@ -33,6 +34,7 @@ export function ReaderToolbar(props: {
   fullscreen: ReaderFullscreenState;
   onFocusReading: () => void;
 }) {
+  const navigation = useReadingNavigation();
   const mobile = useReaderMobile();
   const sidebarOpen = useReader((state) => state.sidebarOpen);
   const activeSectionId = useReader((state) => state.activeSectionId);
@@ -88,9 +90,10 @@ export function ReaderToolbar(props: {
           </button>
         ) : (
           <>
-            <button
+            <Button
+              variant="ghost"
               type="button"
-              className="ui-btn ui-btn-ghost reader-sidebar-toggle"
+              className="reader-sidebar-toggle"
               onClick={() => reader.toggleSidebar()}
               aria-expanded={sidebarOpen}
               aria-label={sidebarOpen ? "收起书库" : "打开书库"}
@@ -102,69 +105,93 @@ export function ReaderToolbar(props: {
                 <PanelLeftOpen className="reader-icon" />
               )}
               <span>书库</span>
-            </button>
+            </Button>
             <button
               className="reader-title-link"
               onClick={props.onShelf}
-              title="我的书库"
+              title={"管理书库 · " + props.book.title}
               aria-label="我的书库"
             >
               <strong>{props.book.title}</strong>
               <ChevronDown size={14} aria-hidden="true" />
-              {current?.label && !current.label.includes(props.book.title) && (
-                <span>{current.label}</span>
-              )}
             </button>
+            {current?.label && !current.label.includes(props.book.title) && (
+              <button
+                type="button"
+                title={"目录 · " + current.label}
+                className="reader-current-chapter"
+                onClick={() => navigation.openPanel("toc")}
+              >
+                {current.label}
+              </button>
+            )}
           </>
         )}
       </div>
       <div className="reader-toolbar-actions reader-toolbar-actions-desktop">
+        <ReaderNavigationButton book={props.book} />
+        <Button
+          variant="ghost"
+          className="reader-notes-button"
+          aria-expanded={(navigation.open || navigation.docked) && navigation.panel === "notes"}
+          aria-label="打开本书笔记"
+          title="本书笔记"
+          onClick={() => navigation.openPanel("notes")}
+        >
+          {" "}
+          <NotebookPen className="reader-icon" />
+          <span>笔记</span>
+        </Button>
+        <IconButton
+          type="button"
+          label="在当前读物中搜索"
+          title="搜索本书"
+          onClick={openBookSearch}
+        >
+          <Search className="reader-icon" />
+        </IconButton>
+        <IconButton
+          type="button"
+          className={`reader-bookmark-toggle ${bookmarked ? "is-active" : ""}`}
+          onClick={() => {
+            window.dispatchEvent(new Event("folio-reader-capture-progress"));
+            reader.toggleBookmark();
+          }}
+          aria-pressed={bookmarked}
+          label={bookmarked ? "移除当前位置书签" : "标记当前位置"}
+          title={bookmarked ? "移除当前位置书签" : "标记当前位置"}
+        >
+          <Bookmark className="reader-icon" fill={bookmarked ? "currentColor" : "none"} />
+        </IconButton>
+        <span className="reader-toolbar-divider" />
         {!comic && props.book.source.format !== "pdf" && (
-          <button
+          <Button
+            variant="ghost"
             type="button"
-            className="reader-layout-switch ui-btn ui-btn-ghost"
+            className="reader-layout-switch"
             onClick={changeLayout}
             aria-label={paged ? "切换到连续滚动" : "切换到分页阅读"}
             title={paged ? "切换到连续滚动" : "切换到分页阅读"}
           >
             {paged ? <ScrollText size={17} /> : <Columns2 size={17} />}
             <span>{paged ? "滚动" : "分页"}</span>
-          </button>
+          </Button>
         )}
         {paged && (
-          <button
+          <IconButton
             type="button"
-            className="ui-btn ui-icon-btn ui-btn-ghost ui-btn-lg"
-            aria-label="专注阅读"
+            label="专注阅读"
             title="专注阅读 · 点击正文中央恢复工具栏"
             onClick={props.onFocusReading}
           >
             <BookOpen className="reader-icon" />
-          </button>
+          </IconButton>
         )}
-        <ReaderNavigationButton book={props.book} />
-        <button
+
+        <Button
+          variant="ghost"
           type="button"
-          className="ui-btn ui-icon-btn ui-btn-ghost ui-btn-lg"
-          aria-label="在当前读物中搜索"
-          title="搜索本书"
-          onClick={openBookSearch}
-        >
-          <Search className="reader-icon" />
-        </button>
-        <button
-          type="button"
-          className={`ui-btn ui-icon-btn ui-btn-ghost ui-btn-lg reader-bookmark-toggle ${bookmarked ? "is-active" : ""}`}
-          onClick={() => reader.toggleBookmark()}
-          aria-pressed={bookmarked}
-          aria-label={bookmarked ? "移除当前位置书签" : "标记当前位置"}
-          title={bookmarked ? "移除当前位置书签" : "标记当前位置"}
-        >
-          <Bookmark className="reader-icon" fill={bookmarked ? "currentColor" : "none"} />
-        </button>
-        <button
-          type="button"
-          className="ui-btn ui-btn-ghost reader-type-button"
+          className="reader-type-button"
           aria-label="打开阅读设置"
           title="阅读设置"
           aria-expanded={settingsOpen}
@@ -173,13 +200,13 @@ export function ReaderToolbar(props: {
         >
           <ALargeSmall className="reader-icon" aria-hidden="true" />
           <span>排版</span>
-        </button>
-        <button
+        </Button>
+        <IconButton
           type="button"
-          className={`ui-btn ui-icon-btn ui-btn-ghost ui-btn-lg reader-fullscreen-toggle ${props.fullscreen.isFullscreen ? "is-active" : ""}`}
+          className={`reader-fullscreen-toggle ${props.fullscreen.isFullscreen ? "is-active" : ""}`}
           onClick={() => void props.fullscreen.toggle()}
           disabled={!props.fullscreen.supported}
-          aria-label={props.fullscreen.isFullscreen ? "退出全屏" : "进入全屏"}
+          label={props.fullscreen.isFullscreen ? "退出全屏" : "进入全屏"}
           aria-pressed={props.fullscreen.isFullscreen}
           title={
             props.fullscreen.supported
@@ -194,29 +221,29 @@ export function ReaderToolbar(props: {
           ) : (
             <Maximize2 className="reader-icon" />
           )}
-        </button>
+        </IconButton>
       </div>
       <div className="reader-mobile-toolbar-actions" aria-label="常用阅读操作">
-        <button
+        <IconButton
           type="button"
           className="reader-mobile-toolbar-button"
-          aria-label="在当前读物中搜索"
+          label="在当前读物中搜索"
           title="搜索本书"
           onClick={openBookSearch}
         >
           <Search className="reader-icon" />
-        </button>
-        <button
+        </IconButton>
+        <IconButton
           type="button"
           className={`reader-mobile-toolbar-button ${settingsOpen ? "is-active" : ""}`}
           onClick={openSettings}
           aria-expanded={settingsOpen}
           aria-controls="reader-mobile-settings"
-          aria-label="打开阅读设置"
+          label="打开阅读设置"
           title="打开阅读设置"
         >
           <ALargeSmall className="reader-icon" aria-hidden="true" />
-        </button>
+        </IconButton>
       </div>
       <div className="reader-library-actions" ref={props.libraryControlsRef} />
       <ReaderSettingsSheet
@@ -247,16 +274,24 @@ export function AnnotationComposer(props: {
           <div>
             <strong id="reader-note-title">添加批注</strong>
           </div>
-          <button
-            type="button"
-            className="ui-btn ui-icon-btn ui-btn-ghost ui-btn-lg"
-            aria-label="取消添加笔记"
-            onClick={props.onCancel}
-          >
+          <IconButton type="button" label="取消添加笔记" onClick={props.onCancel}>
             <X className="reader-icon" />
-          </button>
+          </IconButton>
         </div>
-        <textarea
+        {props.anchor?.textAnchor?.exact && (
+          <blockquote>{props.anchor.textAnchor.exact}</blockquote>
+        )}
+        <Textarea
+          onKeyDown={(event) => {
+            if (
+              !event.nativeEvent.isComposing &&
+              (event.metaKey || event.ctrlKey) &&
+              event.key === "Enter"
+            ) {
+              event.preventDefault();
+              event.currentTarget.form?.requestSubmit();
+            }
+          }}
           value={props.value}
           onChange={(event) => props.onChange(event.target.value)}
           placeholder="写下你的想法、疑问或下一步…"
@@ -265,19 +300,13 @@ export function AnnotationComposer(props: {
           aria-label="笔记内容"
         />
         <div className="reader-annotation-composer-footer">
-          <span>
-            {props.anchor?.textAnchor?.exact === undefined
-              ? "自动锚定当前位置"
-              : `已锚定选段「${props.anchor.textAnchor.exact.slice(0, 28)}${props.anchor.textAnchor.exact.length > 28 ? "…" : ""}」`}{" "}
-            · {props.value.length}/2000
-          </span>
-          <button
-            type="submit"
-            className="ui-btn ui-btn-lg ui-btn-primary"
-            disabled={!props.value.trim()}
-          >
+          <span>{props.value.length} / 2000</span>
+          <kbd className="ui-kbd">
+            {/Mac|iPhone|iPad/u.test(navigator.platform) ? "⌘" : "Ctrl"} + Enter
+          </kbd>
+          <Button variant="primary" type="submit" disabled={!props.value.trim()}>
             保存笔记
-          </button>
+          </Button>
         </div>
       </form>
     </ReaderSheet>

@@ -1,6 +1,7 @@
 import { localStore } from "@folio/browser-storage";
+import { Button } from "@folio/react";
 import { useRef, useState } from "react";
-import { BookOpen, Upload } from "lucide-react";
+import { ArrowRight, Plus } from "lucide-react";
 import { readerAcceptAttribute } from "@folio/reader-core";
 import { useReader } from "../state/useReader";
 import "./reader-welcome.css";
@@ -17,54 +18,91 @@ export function ReaderWelcome({ onImport }: { onImport: (files: readonly File[])
       return false;
     }
   });
+  const [dropping, setDropping] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   if (hasBooks || dismissed) return null;
   return (
-    <section className="reader-welcome" aria-label="开始阅读">
-      <svg viewBox="0 0 96 70" className="reader-welcome-art" aria-hidden="true" fill="none">
-        <path d="M9 53 81 51 86 64 8 66Z" fill="#557595" />
-        <path d="m11 54 57-1v10l-57 1Z" fill="#f2e3c5" />
-        <path d="M13 54h53m-52 4h38" stroke="#bba184" strokeWidth=".8" />
-        <path d="m14 42 64-3-1 11-64 2z" fill="#bf6644" />
-        <path d="m70 41 7-.4-.5 7-7 .5z" fill="#f1d3aa" />
-        <path d="M4 9q26-4 42 9Q63 2 89 6l6 32Q67 33 49 44 27 34 1 41Z" fill="#486d60" />
-        <path d="M8 5Q28 1 46 16l2 24Q32 27 5 34Z" fill="#9ac8ac" />
-        <path d="M86 1Q61 0 48 16l2 24q14-13 40-9Z" fill="#679983" />
+    <section
+      className="reader-welcome"
+      aria-label="开始阅读"
+      data-dropping={dropping || undefined}
+      onDragOver={(event) => {
+        if (!event.dataTransfer.types.includes("Files")) return;
+        event.preventDefault();
+        setDropping(true);
+      }}
+      onDragLeave={(event) => {
+        if (
+          !(
+            event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)
+          )
+        )
+          setDropping(false);
+      }}
+      onDrop={() => setDropping(false)}
+    >
+      <svg viewBox="0 0 176 126" className="reader-welcome-art" aria-hidden="true" fill="none">
+        <ellipse cx="90" cy="116" rx="78" ry="5" fill="#17342d" opacity=".09" />
+        <g transform="rotate(-11 53 110)">
+          <rect x="22" y="29" width="61" height="83" rx="3" fill="#a45939" />
+          <path d="M23 34q0-3 3-3h55v79H24z" fill="#efcc98" />
+          <path d="M26 49h41M26 53h26" stroke="#a45939" strokeWidth="2" />
+        </g>
+        <g transform="rotate(12 125 106)">
+          <rect x="86" y="28" width="61" height="81" rx="3" fill="#23393b" />
+          <rect x="87" y="30" width="57" height="77" rx="2" fill="#607c85" />
+          <path d="M128 30h8v24l-4-3-4 3z" fill="#f9ce8d" />
+          {Array.from({ length: 9 }, (_, i) => (
+            <path
+              key={i}
+              d={`M98 ${73 + i * 4}Q122 ${62 + i * 4} 144 ${76 + i * 4}`}
+              stroke="#e5e7d0"
+            />
+          ))}
+        </g>
+        <rect x="47" y="10" width="77" height="105" rx="4" fill="#143933" />
+        <path d="M51 101H121V113H51a6 6 0 0 1 0-12" fill="#fff0d4" />
+        <path d="M54 105H121M52 109H121" stroke="#d7be92" />
+        <path d="M47 11q0-5 5-5h69q3 0 3 3v92H52q-5 0-5 6z" fill="#236456" />
+        <circle cx="96" cy="40" r="16" fill="#f2b96b" />
+        <path d="m48 77 21-25 13 8 23-14 19 10v45H48z" fill="#8bb59a" />
+        <path d="M47 86Q85 53 124 83V101H51Q47 101 47 106Z" fill="#143933" />
+        <path d="M47 72Q89 92 124 65V101H51Q47 101 47 106Z" fill="#184d42" />
+        <path d="M55 6v95" stroke="#112f2b" opacity=".65" />
+        <path d="M57 6v95" stroke="#a6d3bd" opacity=".5" />
+        <path d="M65 105h9v17l-4-3-5 3z" fill="#cf633d" />
         <path
-          d="M14 13q16-4 25 4m-25 2q10-3 22 3m19-5q10-8 24-8m-24 14q8-8 24-8"
-          stroke="#fff1d2"
-          strokeWidth="1.8"
+          d="M132 17l8-11m-1 17 13-5M29 13l7 8"
+          stroke="#ba8947"
+          strokeWidth="2"
+          strokeLinecap="round"
         />
-        <path d="m65 4 8-2v23l-4-3-4 4Z" fill="#ffd689" />
       </svg>
       <div>
-        <h2>从一本书开始</h2>
-        <p>打开 EPUB、PDF 或 TXT，自动记住进度。</p>
-      </div>
-      <div className="reader-welcome-actions">
-        <button
-          type="button"
-          className="ui-btn ui-btn-primary"
-          onClick={() => input.current?.click()}
-        >
-          <Upload size={18} />
-          导入第一本书
-        </button>
-        <button
-          type="button"
-          className="ui-btn ui-btn-ghost"
-          onClick={() => {
-            setDismissed(true);
-            try {
-              localStore.setItem(WELCOME_KEY, "true");
-            } catch {
-              /* Dismiss for this session. */
-            }
-          }}
-        >
-          <BookOpen size={18} />
-          先读示例
-        </button>
+        <h2>{dropping ? "松开以添加读物" : "从一本书开始"}</h2>
+        <p>
+          <span>拖入或</span>打开 EPUB、PDF、TXT 等文件，进度自动保存到本机。
+        </p>
+        <div className="reader-welcome-actions">
+          <Button variant="primary" onClick={() => input.current?.click()}>
+            <Plus size={17} />
+            导入第一本书
+          </Button>
+          <Button
+            variant="ghost"
+            onClick={() => {
+              setDismissed(true);
+              try {
+                localStore.setItem(WELCOME_KEY, "true");
+              } catch {
+                /* Dismiss for this session. */
+              }
+            }}
+          >
+            先读示例
+            <ArrowRight size={16} />
+          </Button>
+        </div>
       </div>
       <input
         ref={input}

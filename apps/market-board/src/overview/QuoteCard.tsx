@@ -1,4 +1,5 @@
 import { marketInstrumentName } from "@folio/market-data";
+import { IconButton } from "@folio/react";
 import { Star } from "lucide-react";
 import type { QuoteSnapshot } from "@folio/market-data";
 import { Sparkline } from "../components/Sparkline";
@@ -11,6 +12,7 @@ export function QuoteCard(props: {
 
   selected: boolean;
   watched: boolean;
+  groupName: string;
   onSelect: () => void;
   onWatch: () => void;
 }) {
@@ -46,17 +48,15 @@ export function QuoteCard(props: {
           </span>
         )}
       </button>
-      <button
-        type="button"
-        className={`ma-card-star ui-btn ui-btn-ghost ui-btn-lg ui-icon-btn ${
-          props.watched ? "watched" : ""
-        }`}
+      <IconButton
+        title={(props.watched ? "移出" : "加入") + props.groupName}
+        className={`ma-card-star ${props.watched ? "watched" : ""}`}
         onClick={props.onWatch}
         aria-pressed={props.watched}
-        aria-label={`自选 ${props.quote.instrument.name}`}
+        label={`自选 ${props.quote.instrument.name}`}
       >
         <Star />
-      </button>
+      </IconButton>
     </article>
   );
 }

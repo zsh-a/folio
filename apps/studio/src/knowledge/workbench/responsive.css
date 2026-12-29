@@ -19,9 +19,6 @@
     margin: var(--space-3);
     padding: var(--space-5);
   }
-  .knowledge-empty {
-    padding: var(--space-8) var(--space-6);
-  }
 }
 
 /* ---------- 容器降级：主区 < 640px（随容器而非视口） ---------- */

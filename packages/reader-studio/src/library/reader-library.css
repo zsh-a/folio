@@ -302,7 +302,7 @@
   margin-inline-start: auto;
 }
 .reader-studio .reader-library-quick {
-  gap: var(--space-3);
+  gap: var(--space-2);
 }
 .reader-library-quick .reader-sidebar-heading strong {
   font-size: var(--text-lg);

@@ -1,3 +1,4 @@
+import { buttonContrast } from "./lib/app-controls.mjs";
 import assert from "node:assert/strict";
 import { ensureShots, launchEphemeralBrowser } from "./lib/browser.mjs";
 
@@ -310,23 +311,7 @@ try {
   await visit(page, "documents", ".document-header");
   for (const theme of ["light", "dark"]) {
     await page.evaluate((value) => (document.documentElement.dataset.theme = value), theme);
-    const contrast = await page.locator(".document-header-button").evaluate(async (button) => {
-      // Compare the actual theme colors, not an intermediate cross-fade frame.
-      await Promise.all(button.getAnimations().map((animation) => animation.finished));
-      const style = getComputedStyle(button);
-      const luminance = (color) =>
-        color
-          .match(/\d+(?:\.\d+)?/g)
-          .slice(0, 3)
-          .map((n) => {
-            const v = Number(n) / 255;
-            return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-          })
-          .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
-      const fg = luminance(style.color),
-        bg = luminance(style.backgroundColor);
-      return (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05);
-    });
+    const contrast = await buttonContrast(page.locator(".document-header-button"));
     assert(contrast >= 4.5, `${theme}: primary-button contrast ${contrast}`);
   }
   assert.deepEqual(errors, [], "uncaught app errors");

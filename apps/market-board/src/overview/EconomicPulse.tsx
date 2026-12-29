@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Button } from "@folio/react";
+import { Button, ResourceViews } from "@folio/react";
 import { ArrowUpRight } from "lucide-react";
 import { bundledEconomicRepository as repo, queryEconomicTracks } from "@folio/market-data/economy";
 import { Sparkline } from "../components/Sparkline";
@@ -45,7 +45,7 @@ export default function EconomicPulse({ onOpen }: { onOpen: () => void }) {
     return { lines, dates };
   }, [row, country]);
   return (
-    <section className="ma-pulse">
+    <section className="ma-pulse ma-desk">
       <header className="ma-between ma-pulse-heading">
         <h1>全球经济脉搏</h1>
         <span>内置历史数据 · 非实时行情</span>
@@ -54,20 +54,13 @@ export default function EconomicPulse({ onOpen }: { onOpen: () => void }) {
         </Button>
       </header>
       <section className="ma-pulse-dashboard">
-        <div className="ma-between">
-          <nav aria-label="选择经济体" className="ma-tabs ma-economies">
-            {available.map((code) => (
-              <Button
-                key={code}
-                variant="ghost"
-                aria-pressed={country === code}
-                onClick={() => setCountry(code)}
-              >
-                {label(code)}
-              </Button>
-            ))}
-          </nav>
-        </div>
+        <ResourceViews
+          className="ma-economies"
+          label="选择经济体"
+          views={available.map((id) => ({ id, label: label(id) }))}
+          value={country}
+          onValueChange={setCountry}
+        />
         <div className="ma-pulse-rows" role="group" aria-label={label(country) + "最新观测"}>
           {rows.map((r) => {
             const track = r.tracks.find((t) => t.series.country === country);
@@ -136,8 +129,24 @@ export default function EconomicPulse({ onOpen }: { onOpen: () => void }) {
                   const v = r.tracks.find((t) => t.series.country === c)?.reading;
                   return (
                     <td key={r.metricId} className={metric === r.metricId ? "current" : ""}>
-                      {v?.value != null ? price(v.value) : "—"}
-                      <small>{v?.period}</small>
+                      <button
+                        type="button"
+                        aria-label={
+                          label(c) +
+                          " · " +
+                          r.name +
+                          " " +
+                          (v?.value != null ? price(v.value) + "% · " + v.period : "暂无观测")
+                        }
+                        aria-pressed={country === c && metric === r.metricId}
+                        onClick={() => {
+                          setCountry(c);
+                          setMetric(r.metricId);
+                        }}
+                      >
+                        {v?.value != null ? price(v.value) : "—"}
+                        <small>{v?.period}</small>
+                      </button>
                     </td>
                   );
                 })}

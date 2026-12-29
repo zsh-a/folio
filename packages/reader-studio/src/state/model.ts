@@ -167,7 +167,7 @@ export interface ReaderHistoryEntry {
 
 export const DEFAULT_READER_SETTINGS: ReaderSettings = {
   navigationWidth: 304,
-  theme: "paper",
+  theme: "day",
   layout: "scroll",
   pageAnimation: "slide",
   txtParagraphStyle: "indent",

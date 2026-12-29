@@ -1,4 +1,4 @@
-import { ActionMenu, Dialog, EmptyState, Toast, AppToolbar } from "@folio/react";
+import { Button, ActionMenu, Dialog, EmptyState, Toast, AppToolbar } from "@folio/react";
 import { Database, Download, FileJson, Search, Table2, Upload, X } from "lucide-react";
 import { StatusDot } from "@folio/react";
 import { useRef, useState } from "react";
@@ -67,32 +67,28 @@ export function App() {
         </div>
         <div className="data-actions">
           <ActionMenu label="更多数据操作">
-            <button
-              type="button"
-              className="ui-btn ui-btn-ghost"
-              onClick={() => setStorageOpen(true)}
-            >
+            <Button type="button" variant="ghost" onClick={() => setStorageOpen(true)}>
               存储管理
-            </button>
+            </Button>
             {table !== null && (
               <>
-                <button
+                <Button
                   type="button"
-                  className="ui-btn ui-btn-default"
+
                   onClick={() => exportTable("csv")}
                 >
                   <Download className="data-icon" /> CSV
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
-                  className="ui-btn ui-btn-default"
+
                   onClick={() => exportTable("json")}
                 >
                   <FileJson className="data-icon" /> JSON
-                </button>
-                <button type="button" className="ui-btn ui-btn-ghost" onClick={() => void clear()}>
+                </Button>
+                <Button type="button" variant="ghost" onClick={() => void clear()}>
                   <X className="data-icon" /> 清除
-                </button>
+                </Button>
               </>
             )}
           </ActionMenu>
@@ -109,21 +105,13 @@ export function App() {
             }}
           />
           {status === "running" ? (
-            <button
-              type="button"
-              className="ui-btn ui-btn-danger"
-              onClick={() => void cancelDataTableImport()}
-            >
+            <Button type="button" variant="danger" onClick={() => void cancelDataTableImport()}>
               <X className="data-icon" /> 取消解析
-            </button>
+            </Button>
           ) : (
-            <button
-              type="button"
-              className="ui-btn ui-btn-primary"
-              onClick={() => inputRef.current?.click()}
-            >
+            <Button type="button" variant="primary" onClick={() => inputRef.current?.click()}>
               <Upload className="data-icon" /> 导入数据
-            </button>
+            </Button>
           )}
         </div>
       </AppToolbar>
@@ -181,9 +169,9 @@ export function App() {
                 <span className="ui-section-label data-eyebrow">本地存储</span>
                 <strong>清理处理结果</strong>
               </div>
-              <button
+              <Button
                 type="button"
-                className="ui-btn ui-btn-default"
+
                 onClick={() => void cleanupStorage()}
                 disabled={
                   storageBusy ||
@@ -193,7 +181,7 @@ export function App() {
                 data-storage-action="reclaim"
               >
                 {storageBusy ? "回收中…" : "清理未引用结果"}
-              </button>
+              </Button>
             </div>
             <div className="data-storage-metrics">
               <div>
@@ -232,14 +220,15 @@ export function App() {
             title="从一份表格开始"
             description="导入 CSV、JSON 或 NDJSON，搜索、排序并查看字段。数据保存在当前设备。"
             action={
-              <button
+              <Button
                 type="button"
-                className="ui-btn ui-btn-primary ui-btn-lg"
+                variant="primary"
+                size="lg"
                 onClick={() => inputRef.current?.click()}
               >
                 <Upload className="data-icon" />
                 选择一个数据文件
-              </button>
+              </Button>
             }
           />
         </main>
@@ -254,15 +243,15 @@ export function App() {
                 {stats?.columnCount} 列{table.provenance.sampled ? " · 抽样预览" : ""}
               </p>
             </div>
-            <button
+            <Button
               type="button"
-              className="ui-btn ui-btn-default"
+
               aria-label="下载当前表格"
               onClick={() => exportTable("csv")}
             >
               <Download className="data-icon" />
               导出
-            </button>
+            </Button>
           </div>
           <div className="data-toolbar">
             <label className="data-search-field">
@@ -274,14 +263,16 @@ export function App() {
                 placeholder="搜索数据行…"
               />
               {query.length > 0 && (
-                <button
+                <Button
                   type="button"
-                  className="ui-btn ui-btn-ghost ui-icon-btn ui-btn-sm"
+                  variant="ghost"
+                  size="sm"
+                  iconOnly
                   aria-label="清除数据搜索"
                   onClick={() => setQuery("")}
                 >
                   <X className="data-icon" />
-                </button>
+                </Button>
               )}
             </label>
           </div>

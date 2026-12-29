@@ -1,3 +1,4 @@
+import { Button } from "@folio/react";
 import { FileImage, Minus, Plus, RotateCcw, ScanText } from "lucide-react";
 import { useState } from "react";
 import type { MangaState, OutputMode } from "../project/model";
@@ -47,31 +48,34 @@ export function MangaCanvas({ state }: { readonly state: MangaState }) {
           <span className="manga-canvas-label">
             <FileImage className="size-3.5" /> {state.source.name}
           </span>
-          <button
+          <Button
             type="button"
-            className="ui-btn ui-btn-ghost ui-icon-btn"
+            variant="ghost"
+            iconOnly
             aria-label="缩小页面"
             onClick={() => setZoom((value) => Math.max(0.55, Number((value - 0.08).toFixed(2))))}
           >
             <Minus className="size-4" />
-          </button>
+          </Button>
           <span className="manga-zoom-value">{Math.round(zoom * 100)}%</span>
-          <button
+          <Button
             type="button"
-            className="ui-btn ui-btn-ghost ui-icon-btn"
+            variant="ghost"
+            iconOnly
             aria-label="放大页面"
             onClick={() => setZoom((value) => Math.min(1.2, Number((value + 0.08).toFixed(2))))}
           >
             <Plus className="size-4" />
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
-            className="ui-btn ui-btn-ghost ui-icon-btn"
+            variant="ghost"
+            iconOnly
             aria-label="重置缩放"
             onClick={() => setZoom(0.82)}
           >
             <RotateCcw className="size-3.5" />
-          </button>
+          </Button>
         </div>
       </div>
 

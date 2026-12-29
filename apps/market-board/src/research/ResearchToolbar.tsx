@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { ArrowDownToLine, Check, Link2, ListFilter, Search } from "lucide-react";
-import { Button, Dialog, Input, Select } from "@folio/react";
+import { Button, Dialog, Input, Select, ResourceViews } from "@folio/react";
 import type { EconomicRepository } from "@folio/market-data/economy";
 import type { ResearchState } from "./state";
 import { RESEARCH_PRESETS } from "./presets";
@@ -53,16 +53,16 @@ export function ResearchToolbar({
           研究条件
         </Button>
         <div className="research-heading-actions">
-          <Button onClick={onLibrary}>
+          <Button variant="primary" onClick={onLibrary}>
             <ListFilter size={14} />
             指标与钉选
           </Button>
           <Button variant="ghost" onClick={onShare} aria-label="复制宏观工作台链接">
             {copied ? <Check size={14} /> : <Link2 size={14} />}
           </Button>
-          <Button variant="ghost" onClick={onExport}>
+          <Button variant="ghost" onClick={onExport} aria-label="导出面板 CSV" title="导出面板 CSV">
             <ArrowDownToLine size={14} />
-            导出面板 CSV
+            <span>导出面板 CSV</span>
           </Button>
         </div>
         <div className="research-status">
@@ -150,17 +150,12 @@ export function ResearchToolbar({
         )}
       </div>
       <nav className="research-presets" aria-label="宏观研究主题">
-        {RESEARCH_PRESETS.map((preset) => (
-          <Button
-            key={preset.id}
-            variant="ghost"
-            size="sm"
-            aria-pressed={preset.id === state.preset}
-            onClick={() => onUpdate({ preset: preset.id })}
-          >
-            {preset.name}
-          </Button>
-        ))}
+        <ResourceViews
+          label="选择研究主题"
+          value={state.preset}
+          views={RESEARCH_PRESETS.map(({ id, name }) => ({ id, label: name }))}
+          onValueChange={(preset) => onUpdate({ preset })}
+        />
       </nav>
       <Dialog
         title="选择研究经济体"

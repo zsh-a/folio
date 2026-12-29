@@ -1,3 +1,4 @@
+import { Button } from "./ui";
 import { useEffect, useState } from "react";
 import { protectLocalData, useAppOfflineState } from "./offlineState";
 import { AppUpdateButton, AppUpdateInfo } from "./AppUpdateButton";
@@ -71,14 +72,14 @@ export function AppOfflinePanel({
       {offline.phase === "error" && (
         <>
           <p role="alert">{offline.message}</p>
-          <button
+          <Button
             type="button"
-            className="ui-btn ui-btn-default"
+
             disabled={!online}
             onClick={() => window.dispatchEvent(new Event("folio-retry-offline"))}
           >
             重试离线准备
-          </button>
+          </Button>
         </>
       )}
       <div className="folio-offline-storage">
@@ -110,9 +111,9 @@ export function AppOfflinePanel({
         <p>Reader 与笔记共享空间。清除本站数据会删除本机内容，请保留备份。</p>
         <div className="folio-offline-actions">
           {backup && (
-            <button
+            <Button
               type="button"
-              className="ui-btn ui-btn-default"
+
               disabled={backupBusy}
               onClick={async () => {
                 setBackupMessage("");
@@ -134,12 +135,12 @@ export function AppOfflinePanel({
               }}
             >
               {backupBusy ? "正在准备备份…" : backup.label}
-            </button>
+            </Button>
           )}
           {!storage?.persistent && typeof navigator.storage?.persist === "function" && (
-            <button
+            <Button
               type="button"
-              className="ui-btn ui-btn-default"
+
               disabled={busy}
               onClick={() => {
                 setBusy(true);
@@ -156,7 +157,7 @@ export function AppOfflinePanel({
               }}
             >
               {busy ? "正在申请…" : "申请存储保护"}
-            </button>
+            </Button>
           )}
         </div>
       </div>

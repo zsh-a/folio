@@ -95,7 +95,9 @@ try {
   await entrance().waitFor();
   assert(await page.locator(".workspace-rail").isVisible());
   const before = await geometry();
-  assert.equal(before.y, 0);
+  const workspaceTop = (await page.locator(".workspace-view").boundingBox()).y;
+  assert.equal(workspaceTop, 8, "Desktop content is inset by one workspace gutter");
+  assert.equal(before.y, workspaceTop);
   assert.equal(await page.getByRole("button", { name: "打开全局搜索", exact: true }).count(), 1);
   await page.screenshot({ path: `${shots}/workspace-navigation-hidden.png` });
 
@@ -162,7 +164,7 @@ try {
 
   await switcher.getByRole("link", { name: "媒体字幕", exact: true }).click();
   await page.locator(".media-header").waitFor();
-  assert.equal((await page.locator(".media-header").boundingBox()).y, 0);
+  assert.equal((await page.locator(".media-header").boundingBox()).y, workspaceTop);
   assert.equal(await surface().isVisible(), false);
   await command("Market");
   await page.locator(".ma-header").waitFor();
@@ -182,11 +184,11 @@ try {
     await page.goto(`${origin}${route}`, { waitUntil: "domcontentloaded" });
     const app = page.locator(selector);
     await app.waitFor({ timeout: 30_000 });
-    assert.equal((await app.boundingBox()).y, 0, route);
+    assert.equal((await app.boundingBox()).y, workspaceTop, route);
     assert.equal(await surface().isVisible(), false, route);
     await entrance().click();
     await surface().waitFor();
-    assert.equal((await app.boundingBox()).y, 0, route);
+    assert.equal((await app.boundingBox()).y, workspaceTop, route);
     await close();
   }
 

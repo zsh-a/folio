@@ -14,7 +14,15 @@ import { shelfPreference, saveShelfPreference } from "./shelfPreferences";
 import { ReadingDesk } from "./ReadingDesk";
 
 import { lazy, Suspense, useRef, useState } from "react";
-import { ActionMenu, ContextMenu, ResourceSearch, type ContextMenuAction } from "@folio/react";
+import {
+  Button,
+  IconButton,
+  ActionMenu,
+  ActionMenuItem,
+  ContextMenu,
+  ResourceSearch,
+  type ContextMenuAction,
+} from "@folio/react";
 import { readerAcceptAttribute, type ReaderBook } from "@folio/reader-core";
 import { readingStatus } from "../state/model";
 import type { ReaderRuntime } from "../runtime";
@@ -240,30 +248,26 @@ export function LibraryPanel(props: {
           <span className="reader-library-count">{personal.length} 本</span>
         </div>
         {full && searchBox}
-        <button
-          type="button"
-          className={full ? "ui-btn rd-import" : "ui-btn ui-icon-btn ui-btn-ghost"}
+        <Button
+          variant={full ? "primary" : "ghost"}
+          className={full ? "rd-import" : "ui-icon-btn"}
           aria-label="添加本地读物"
           title="添加本地读物"
           onClick={() => fileInput.current?.click()}
         >
           <Plus className="reader-icon" />
           {full && <span>导入</span>}
-        </button>
+        </Button>
         <ActionMenu label="书库操作" variant="menu">
           {library.some((b) => b.tags.includes("DEMO")) && (
-            <button
-              type="button"
-              role="menuitem"
+            <ActionMenuItem
               onClick={() => openBook(library.find((b) => b.tags.includes("DEMO"))!.id)}
             >
               <BookOpen />
               阅读示例
-            </button>
+            </ActionMenuItem>
           )}
-          <button
-            type="button"
-            role="menuitem"
+          <ActionMenuItem
             disabled={!activeBookId}
             onClick={() => {
               if (!activeBookId) return;
@@ -283,32 +287,28 @@ export function LibraryPanel(props: {
           >
             <Info />
             管理当前读物
-          </button>
-          <button
-            type="button"
-            role="menuitemcheckbox"
-            aria-checked={startHere}
+          </ActionMenuItem>
+          <ActionMenuItem
+            checked={startHere}
             onClick={() => {
               saveShelfPreference("start", startHere ? "resume" : "shelf");
               setStartHere(!startHere);
             }}
           >
             <LibraryBig />
-            {startHere ? "启动时打开书库 ✓" : "启动时打开书库"}
-          </button>
-          <button type="button" role="menuitem" onClick={() => setBackupOpen(true)}>
+            启动时打开书库
+          </ActionMenuItem>
+          <ActionMenuItem onClick={() => setBackupOpen(true)}>
             <Archive />
             备份与恢复
-          </button>
+          </ActionMenuItem>
         </ActionMenu>
-        <button
-          type="button"
-          className="ui-btn ui-icon-btn ui-btn-ghost"
+        <IconButton
           onClick={() => (full ? props.onClose?.() : reader.toggleSidebar())}
-          aria-label={full ? "关闭书库管理" : "收起书库"}
+          label={full ? "关闭书库管理" : "收起书库"}
         >
           <X className="reader-icon" />
-        </button>
+        </IconButton>
       </div>
       {full ? (
         <ShelfOptions
@@ -447,17 +447,22 @@ export function LibraryPanel(props: {
                   ? `未找到与「${titleFilter.trim().slice(0, 30)}」匹配的读物`
                   : "此分类还没有读物。"}
               </strong>
-              {titleFilter && (
-                <button
+              {(titleFilter || favoritesOnly || filter !== "all") && (
+                <Button
                   type="button"
-                  className="ui-btn ui-btn-ghost ui-btn-sm"
+                  variant="ghost"
+                  size="sm"
                   onClick={() => {
                     setTitleFilter("");
+                    if (!titleFilter) {
+                      setFilter("all");
+                      setFavoritesOnly(false);
+                    }
                     searchInput.current?.focus();
                   }}
                 >
-                  清除搜索
-                </button>
+                  {titleFilter ? "清除搜索" : "显示全部"}
+                </Button>
               )}
             </div>
           )}

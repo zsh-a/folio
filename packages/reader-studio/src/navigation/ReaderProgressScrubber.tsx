@@ -1,3 +1,4 @@
+import { Button } from "@folio/react";
 import { ArrowLeft, History, ChevronDown, ChevronUp, X } from "lucide-react";
 import {
   createLocator,
@@ -210,14 +211,16 @@ export function ReaderProgressScrubber(props: { book: ReaderBook; detail?: strin
             {dragging ? previewContext : context}
           </strong>
           <output htmlFor="reader-progress-range">{percent(draft)}</output>
-          <button
+          <Button
             type="button"
-            className="ui-btn ui-icon-btn ui-btn-ghost ui-btn-lg"
+            variant="ghost"
+            size="lg"
+            iconOnly
             aria-label="收起进度调整"
             onClick={close}
           >
             <X className="reader-icon" />
-          </button>
+          </Button>
         </div>
       )}
       {mobile && (
@@ -371,9 +374,11 @@ export function ReaderProgressScrubber(props: { book: ReaderBook; detail?: strin
           <section className="reader-mobile-sheet reader-progress-sheet">
             <header className="reader-progress-heading">
               {historyOpen && (
-                <button
+                <Button
                   type="button"
-                  className="ui-btn ui-icon-btn ui-btn-ghost ui-btn-lg"
+                  variant="ghost"
+                  size="lg"
+                  iconOnly
                   aria-label="返回进度调整"
                   onClick={() => {
                     setHistoryOpen(false);
@@ -385,17 +390,19 @@ export function ReaderProgressScrubber(props: { book: ReaderBook; detail?: strin
                   }}
                 >
                   <ArrowLeft className="reader-icon" />
-                </button>
+                </Button>
               )}
               <h2 id={titleId}>{historyOpen ? "跳转历史" : "阅读进度"}</h2>
-              <button
+              <Button
                 type="button"
-                className="ui-btn ui-icon-btn ui-btn-ghost ui-btn-lg"
+                variant="ghost"
+                size="lg"
+                iconOnly
                 aria-label="收起进度调整"
                 onClick={close}
               >
                 <X className="reader-icon" />
-              </button>
+              </Button>
             </header>
             {historyOpen ? (
               <div className="reader-progress-history">

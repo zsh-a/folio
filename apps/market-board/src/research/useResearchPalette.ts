@@ -1,7 +1,10 @@
 import { useSyncExternalStore } from "react";
 import type { ChartPalette } from "../macro/chartStyle";
 
-const FALLBACK: ChartPalette = {
+type Palette = ChartPalette & { positive: string; negative: string };
+const FALLBACK: Palette = {
+  positive: "#08745d",
+  negative: "#b83245",
   text: "#292b2d",
   muted: "#7a7d80",
   border: "#d9dcde",
@@ -31,6 +34,8 @@ function refresh() {
   const style = getComputedStyle(document.documentElement),
     read = (name: string, fallback: string) => style.getPropertyValue(name).trim() || fallback;
   const next = {
+    positive: read("--ma-positive", FALLBACK.positive),
+    negative: read("--ma-negative", FALLBACK.negative),
     text: read("--color-text", FALLBACK.text),
     muted: read("--color-faint", FALLBACK.muted),
     border: read("--color-border", FALLBACK.border),
@@ -48,7 +53,7 @@ function subscribe(subscriber: () => void) {
       scheme = matchMedia("(prefers-color-scheme: dark)");
     observer.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ["class", "data-theme", "style"],
+      attributeFilter: ["class", "data-theme", "style", "data-market-rise"],
     });
     scheme.addEventListener("change", refresh);
     cleanup = () => {
@@ -66,7 +71,7 @@ function subscribe(subscriber: () => void) {
   };
 }
 /** Every visible research chart shares one theme observer and one palette snapshot. */
-export function useResearchPalette(): ChartPalette {
+export function useResearchPalette(): Palette {
   return useSyncExternalStore(
     subscribe,
     () => snapshot,

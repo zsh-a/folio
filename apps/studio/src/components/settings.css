@@ -1,19 +1,19 @@
 @import "@folio/react/tokens.css";
 
 .ui-dialog.studio-settings {
-  --settings-sidebar: min(12rem, 33vw);
+  --settings-sidebar: min(13rem, 33vw);
   --settings-gutter: var(--space-7);
   --settings-rail-bg: color-mix(in srgb, var(--color-sidebar) 65%, var(--color-surface));
-  max-width: min(47rem, calc(100vw - 2 * var(--space-4)));
+  max-width: min(50rem, calc(100vw - 2 * var(--space-4)));
   border-color: var(--color-border);
   font-size: var(--text-base);
 }
 .studio-settings .ui-dialog-frame {
-  height: min(34rem, var(--h-overlay-max));
+  height: min(35rem, var(--h-overlay-max));
   grid-template-rows: auto minmax(0, 1fr);
 }
 .studio-settings .ui-dialog-head {
-  padding: var(--space-3) var(--space-3) var(--space-2) 0;
+  padding: var(--space-4) var(--space-4) var(--space-3) 0;
   border-bottom: 0;
   background: linear-gradient(
     to right,
@@ -31,13 +31,19 @@
 }
 .studio-settings .ui-dialog-title span:first-child {
   padding-inline-start: var(--space-6);
+  color: var(--color-muted);
   font-size: var(--text-lg);
 }
 .studio-settings .ui-dialog-body {
-  display: grid;
-  grid-template-columns: var(--settings-sidebar) minmax(0, 1fr);
   padding: 0;
   overflow: hidden;
+}
+.settings-tabs {
+  gap: 0;
+  display: grid;
+  grid-template-columns: var(--settings-sidebar) minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
 }
 .settings-rail {
   display: flex;
@@ -49,7 +55,12 @@
   background: var(--settings-rail-bg);
 }
 .settings-rail [role="tablist"] {
+  width: 100%;
+  background: transparent;
+  border: none;
   display: flex;
+  position: relative;
+  isolation: isolate;
   flex-direction: column;
   padding-block: var(--space-1);
   gap: var(--space-1);
@@ -85,8 +96,27 @@
 }
 .settings-rail [role="tab"][aria-selected="true"] {
   color: var(--color-accent);
-  background-color: var(--color-accent-dim);
+  background-color: transparent;
   font-weight: 600;
+}
+.settings-rail [data-slot="tab-indicator"] {
+  position: absolute;
+  pointer-events: none;
+  translate: none;
+  inset: 0 auto auto 0;
+  width: var(--active-tab-width);
+  height: var(--active-tab-height);
+  background: var(--color-surface);
+  box-shadow:
+    var(--shadow-field),
+    0 0 0 1px var(--color-border);
+  border-radius: var(--radius-sm);
+  transform: translate(var(--active-tab-left), var(--active-tab-top));
+  transition: transform var(--duration-base) var(--ease-standard);
+}
+.settings-rail [role="tab"] {
+  position: relative;
+  z-index: var(--layer-tip);
 }
 .settings-page {
   min-width: 0;
@@ -165,31 +195,8 @@
 .settings-row input {
   accent-color: var(--color-accent);
 }
-.settings-row input[role="switch"] {
-  appearance: none;
-  width: var(--h-control);
-  height: var(--space-5);
-  padding: calc(var(--space-1)/2);
-  border-radius: var(--radius-full);
+.settings-row [data-slot="switch"][data-unchecked] {
   background: var(--color-border-strong);
-  transition: background-color var(--duration-fast);
-}
-.settings-row input[role="switch"]::after {
-  display: block;
-  content: "";
-  background: var(--color-surface);
-  width: var(--space-4);
-  height: var(--space-4);
-  border-radius: var(--radius-full);
-  box-shadow: 0 1px 2px #08153330;
-  transition: transform var(--duration-base) var(--ease-standard);
-}
-.settings-row input[role="switch"]:checked {
-  background: var(--color-primary);
-}
-.settings-row input[role="switch"]:checked::after {
-  transform: translateX(calc(var(--h-control) - var(--space-5)));
-  background: var(--color-on-primary);
 }
 .settings-row:is(label, a, button),
 .settings-row input {
@@ -266,7 +273,7 @@
   .studio-settings .ui-dialog-title span:first-child {
     padding-inline-start: var(--settings-gutter);
   }
-  .studio-settings .ui-dialog-body {
+  .settings-tabs {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
   }
@@ -295,17 +302,14 @@
   .settings-rail [role="tab"] {
     flex: 1;
   }
-  .settings-rail [role="tab"][aria-selected="true"] {
-    background: transparent;
-    position: relative;
-  }
-  .settings-rail [role="tab"][aria-selected="true"]::after {
-    content: "";
-    position: absolute;
-    inset: auto var(--space-2) calc(-1 * var(--space-1));
+  .settings-rail [data-slot="tab-indicator"] {
+    inset: auto auto calc(-1 * var(--space-1)) var(--space-2);
+    width: calc(var(--active-tab-width) - 2 * var(--space-2));
     height: calc(var(--space-1) / 2);
-    background: currentColor;
+    background: var(--color-accent);
     border-radius: var(--radius-full);
+    box-shadow: none;
+    transform: translateX(var(--active-tab-left));
   }
   .settings-rail [role="tab"] svg,
   .studio-settings .ui-dialog-title span + span,

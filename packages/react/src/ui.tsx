@@ -1,3 +1,9 @@
+import { Button as CossButton, buttonVariants } from "./coss/button";
+import { Input as CossInput } from "./coss/input";
+import { Textarea as CossTextarea } from "./coss/textarea";
+import { Spinner as CossSpinner } from "./coss/spinner";
+import { Kbd as CossKbd } from "./coss/kbd";
+import { X } from "lucide-react";
 import {
   forwardRef,
   useId,
@@ -5,11 +11,13 @@ import {
   useRef,
   type ButtonHTMLAttributes,
   type CSSProperties,
+  type KeyboardEvent,
   type InputHTMLAttributes,
   type ReactNode,
   type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
 } from "react";
+import "./coss.css";
 import "./ui.css";
 import { useModalViewport } from "./useModalViewport";
 
@@ -21,40 +29,71 @@ import { useModalViewport } from "./useModalViewport";
 export type ButtonVariant = "default" | "primary" | "ghost" | "danger";
 export type ButtonSize = "sm" | "md" | "lg";
 
+const variants = {
+  default: "outline",
+  primary: "default",
+  ghost: "ghost",
+  danger: "destructive-outline",
+} as const;
+
+type ButtonOptions = {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  iconOnly?: boolean;
+  className?: string;
+};
+function buttonProps({
+  variant = "default",
+  size = "md",
+  iconOnly = false,
+  className = "",
+}: ButtonOptions) {
+  const dimension = size === "md" ? "default" : size;
+  const icon = size === "md" ? "icon" : size === "lg" ? "icon-lg" : "icon-sm";
+  return {
+    variant: variants[variant],
+    size: iconOnly ? icon : dimension,
+    className:
+      `ui-btn ui-btn-${variant} ui-btn-${size}${iconOnly ? " ui-icon-btn" : ""} ${className}`.trim(),
+  } as const;
+}
+
+/** The same coss variants for native links, file labels and non-React controls. */
+export function buttonStyles(options: ButtonOptions = {}) {
+  return buttonVariants(buttonProps(options));
+}
+
 export const Button = forwardRef<
   HTMLButtonElement,
-  ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant; size?: ButtonSize }
->(function Button({ variant = "default", size = "md", className = "", ...props }, ref) {
+  ButtonHTMLAttributes<HTMLButtonElement> & ButtonOptions
+>(function Button(
+  { variant = "default", size = "md", iconOnly = false, className = "", ...props },
+  ref,
+) {
   return (
-    <button
-      ref={ref}
-      className={`ui-btn ui-btn-${variant} ui-btn-${size} ${className}`.trim()}
-      {...props}
-    />
+    <CossButton {...buttonProps({ variant, size, iconOnly, className })} ref={ref} {...props} />
   );
 });
 
 export const IconButton = forwardRef<
   HTMLButtonElement,
-  ButtonHTMLAttributes<HTMLButtonElement> & {
-    variant?: ButtonVariant;
-    size?: Exclude<ButtonSize, "lg">;
-    label: string;
-  }
->(function IconButton({ variant = "ghost", size = "md", label, className = "", ...props }, ref) {
+  ButtonHTMLAttributes<HTMLButtonElement> & ButtonOptions & { label: string }
+>(function IconButton({ variant = "ghost", label, ...props }, ref) {
   return (
-    <button
-      ref={ref}
-      aria-label={label}
-      className={`ui-btn ui-btn-${variant} ui-btn-${size} ui-icon-btn ${className}`.trim()}
+    <Button
       {...props}
+      iconOnly
+      variant={variant}
+      data-slot="icon-button"
+      aria-label={label}
+      ref={ref}
     />
   );
 });
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(
   function Input({ className = "", ...props }, ref) {
-    return <input ref={ref} className={`ui-input ${className}`.trim()} {...props} />;
+    return <CossInput ref={ref} className={`ui-input ${className}`.trim()} {...props} />;
   },
 );
 
@@ -62,7 +101,7 @@ export const Textarea = forwardRef<
   HTMLTextAreaElement,
   TextareaHTMLAttributes<HTMLTextAreaElement>
 >(function Textarea({ className = "", ...props }, ref) {
-  return <textarea ref={ref} className={`ui-textarea ${className}`.trim()} {...props} />;
+  return <CossTextarea ref={ref} className={`ui-textarea ${className}`.trim()} {...props} />;
 });
 
 export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSelectElement>>(
@@ -70,6 +109,38 @@ export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSel
     return <select ref={ref} className={`ui-select ${className}`.trim()} {...props} />;
   },
 );
+
+/** Only the active tab or segment in a roving group is in the Tab order. */
+export function cycleDialogFocus(event: KeyboardEvent<HTMLDialogElement>) {
+  if (
+    event.key !== "Tab" ||
+    event.defaultPrevented ||
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey
+  )
+    return;
+  const dialog = event.currentTarget;
+  const stops = Array.from(
+    dialog.querySelectorAll<HTMLElement>(
+      "button, input, select, textarea, summary, a[href], [tabindex], [contenteditable=true]",
+    ),
+  ).filter(
+    (element) =>
+      element.tabIndex >= 0 &&
+      !element.matches(":disabled") &&
+      !element.closest("[inert]") &&
+      element.checkVisibility({ visibilityProperty: true }) &&
+      element.getClientRects().length > 0,
+  );
+  const first = stops[0];
+  const last = stops.at(-1);
+  const active = dialog.ownerDocument.activeElement;
+  if (!first || active === (event.shiftKey ? first : last)) {
+    event.preventDefault();
+    ((event.shiftKey ? last : first) ?? dialog).focus();
+  }
+}
 
 /** 原生 top-layer 对话框：进出场由 ui.css 统一，焦点循环与关闭由浏览器保证。 */
 export function Dialog({
@@ -125,26 +196,7 @@ export function Dialog({
         event.stopPropagation();
         if (closable) onClose();
       }}
-      onKeyDown={(event) => {
-        if (event.key !== "Tab") return;
-        const controls = [
-          ...event.currentTarget.querySelectorAll<HTMLElement>(
-            "button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), summary, a[href], [tabindex]:not([tabindex='-1'])",
-          ),
-        ].filter((element) => element.checkVisibility() && !element.closest("[inert]"));
-        const first = controls[0];
-        const last = controls.at(-1);
-        if (!first) {
-          event.preventDefault();
-          event.currentTarget.focus();
-        } else if (event.shiftKey && document.activeElement === first) {
-          event.preventDefault();
-          last?.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
-          event.preventDefault();
-          first.focus();
-        }
-      }}
+      onKeyDown={cycleDialogFocus}
       onClick={(event) => {
         if (closable && event.target === event.currentTarget) onClose();
       }}
@@ -162,14 +214,7 @@ export function Dialog({
               onClick={onClose}
               style={{ marginLeft: "auto" }}
             >
-              <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-                <path
-                  d="M2 2l10 10M12 2L2 12"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                />
-              </svg>
+              <X size={16} aria-hidden="true" />
             </IconButton>
           </header>
         )}
@@ -198,7 +243,7 @@ export function Badge({ tone = "muted", children }: { tone?: BadgeTone; children
 }
 
 export function Kbd({ children }: { children: ReactNode }) {
-  return <kbd className="ui-kbd">{children}</kbd>;
+  return <CossKbd className="ui-kbd">{children}</CossKbd>;
 }
 
 export function SectionLabel({ children }: { children: ReactNode }) {
@@ -255,8 +300,7 @@ export function Spinner({
   style?: CSSProperties;
 }) {
   return (
-    <span
-      role="status"
+    <CossSpinner
       aria-label={label}
       style={style}
       className={`ui-spinner ${size === "sm" ? "ui-spinner-sm" : ""} ${className}`.trim()}

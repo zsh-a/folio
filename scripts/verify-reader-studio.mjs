@@ -1,5 +1,6 @@
 /* Reader Studio：书库 → 全文搜索 → Locator 进度 → 主题切换 → 刷新恢复。 */
 import { ensureShots, fail, launchVerifyBrowser } from "./lib/browser.mjs";
+import { openActionMenu } from "./lib/app-controls.mjs";
 import { requireFrom } from "./lib/paths.mjs";
 
 const require = requireFrom("reader");
@@ -152,7 +153,7 @@ page.on("pageerror", (error) => fail(`pageerror: ${error.message}`));
 await page.goto(base.toString(), { waitUntil: "domcontentloaded" });
 await page.locator(".reader-studio").waitFor({ timeout: 20_000 });
 await page.getByRole("button", { name: "打开书库", exact: true }).click();
-await page.getByRole("button", { name: "书库操作", exact: true }).click();
+await openActionMenu(page, "书库操作");
 await page.getByRole("menuitem", { name: "阅读示例", exact: true }).click();
 await page
   .locator(".reader-reading-intro h1", { hasText: "把时间还给阅读" })
@@ -173,7 +174,7 @@ if (
 ) {
   fail("连续阅读没有启用原生 content-visibility 优化");
 }
-await page.getByRole("button", { name: "书库操作", exact: true }).click();
+await openActionMenu(page, "书库操作");
 if (!(await page.getByRole("menuitem", { name: "备份与恢复", exact: true }).isVisible()))
   fail("书库缺少备份恢复入口");
 await page.keyboard.press("Escape");
@@ -232,7 +233,8 @@ await page.waitForFunction(
     previous,
   minimumFontSize,
 );
-await page.getByLabel("正文字体").selectOption({ label: "Noto 宋体" });
+await page.getByRole("combobox", { name: "正文字体", exact: true }).click();
+await page.getByRole("option", { name: "Noto 宋体", exact: true }).click();
 await page.getByRole("button", { name: "排版", exact: true }).click();
 const selectedFontFamily = await page
   .locator(".reader-prose")
@@ -251,7 +253,8 @@ if (!selectedLatinFontFamily.startsWith("Georgia")) {
 }
 await page.getByRole("button", { name: "Plex Sans" }).click();
 await page.getByRole("button", { name: "阅读", exact: true }).click();
-await page.getByLabel("正文字体").selectOption({ label: "Noto 黑体" });
+await page.getByRole("combobox", { name: "正文字体", exact: true }).click();
+await page.getByRole("option", { name: "Noto 黑体", exact: true }).click();
 await page.getByRole("button", { name: "阅读", exact: true }).click();
 await page.getByRole("button", { name: "增大字号" }).click();
 await page.getByRole("button", { name: "增大字号" }).click();
@@ -348,7 +351,7 @@ await page
 if (!(await page.locator(".reader-reading-column").innerText()).includes("直接恢复为可搜索章节")) {
   fail("Reader 新增图书后立即重启没有恢复章节内容");
 }
-await page.getByRole("button", { name: "书库操作", exact: true }).click();
+await openActionMenu(page, "书库操作");
 await page.getByRole("menuitem", { name: "阅读示例", exact: true }).click();
 await page.locator(".reader-reading-intro h1", { hasText: "把时间还给阅读" }).waitFor({
   timeout: 10_000,
@@ -374,7 +377,7 @@ if ((await page.locator(".reader-chapter-rail .reader-mobile-saved-item").count(
 await page.locator(".reader-chapter-rail .reader-mobile-saved-list").waitFor({ timeout: 5_000 });
 if ((await page.locator(".reader-chapter-rail .reader-mobile-saved-item").count()) < 1)
   fail("阅读笔记没有写入当前会话");
-await page
+const selectedPassage = await page
   .locator(".reader-prose")
   .first()
   .evaluate((element) => {
@@ -387,9 +390,11 @@ await page
     const selection = window.getSelection();
     selection?.removeAllRanges();
     selection?.addRange(range);
+    return range.toString();
   });
 await page.getByRole("button", { name: "写笔记", exact: true }).click();
-if (!(await page.locator(".reader-annotation-composer").innerText()).includes("已锚定选段")) {
+const anchoredPassage = await page.locator(".reader-annotation-composer blockquote").innerText();
+if (!selectedPassage.trim() || anchoredPassage.trim() !== selectedPassage.trim()) {
   fail("选中文本后新增笔记没有保存语义锚点");
 }
 await page.getByLabel("笔记内容").fill("验证选区锚点");

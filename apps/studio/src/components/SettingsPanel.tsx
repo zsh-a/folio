@@ -6,6 +6,11 @@ import {
   Kbd,
   ResourceViews,
   StatusDot,
+  Switch,
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  TabsContent,
   formatBytes,
   useAppInstallation,
   useArtifactUsage,
@@ -28,7 +33,7 @@ import {
   RefreshCw,
   RotateCcw,
 } from "lucide-react";
-import { useId, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { defaultReadingSettings } from "../knowledge/editor/readingSettings";
 import { useReadingSettings } from "../knowledge/editor/useReadingSettings";
 import { PwaInstallDialog } from "../pwa/InstallControl";
@@ -64,7 +69,6 @@ export function SettingsPanel(props: SettingsProps) {
 }
 
 function Settings({ active, onClose, onOpenPalette, onOpenSearch }: SettingsProps) {
-  const id = useId();
   const activeTab = useRef<HTMLButtonElement>(null);
   const horizontal = useMediaQuery("(width <= 40em)");
   const workspace = !!useRuntime().metadata;
@@ -95,85 +99,55 @@ function Settings({ active, onClose, onOpenPalette, onOpenSearch }: SettingsProp
       className="studio-settings"
       placement="sheet"
     >
-      <div className="settings-rail">
-        <div
-          role="tablist"
-          aria-label="设置分类"
-          aria-orientation={horizontal ? "horizontal" : "vertical"}
-        >
-          {pages.map(({ id: key, label, compact, icon: Icon }, index) => (
-            <button
-              type="button"
-              role="tab"
-              id={id + "-" + key}
-              ref={key === activePage.id ? activeTab : undefined}
-              aria-label={label}
-              aria-selected={key === activePage.id}
-              aria-controls={id}
-              tabIndex={key === activePage.id ? 0 : -1}
-              key={key}
-              onClick={(event) => {
-                select(key);
-                event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
-              }}
-              onKeyDown={(event) => {
-                const next =
-                  event.key === "Home"
-                    ? 0
-                    : event.key === "End"
-                      ? pages.length - 1
-                      : event.key === (horizontal ? "ArrowLeft" : "ArrowUp")
-                        ? (index + pages.length - 1) % pages.length
-                        : event.key === (horizontal ? "ArrowRight" : "ArrowDown")
-                          ? (index + 1) % pages.length
-                          : null;
-                if (next === null) return;
-                event.preventDefault();
-                const tab =
-                  event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>(
-                    '[role="tab"]',
-                  )[next];
-                tab?.focus();
-                tab?.click();
-              }}
-            >
-              <Icon size={16} aria-hidden="true" />
-              {horizontal ? compact : label}
-            </button>
-          ))}
-        </div>
-        <Button
-          variant="ghost"
-          aria-label="打开命令面板"
-          title="打开命令面板"
-          className="settings-command"
-          onClick={() => enter(onOpenPalette)}
-        >
-          <Command size={16} aria-hidden="true" />
-          <span>命令面板</span>
-          <Kbd>{modifier} K</Kbd>
-        </Button>
-      </div>
-      <section
-        className="settings-page"
-        role="tabpanel"
-        tabIndex={0}
-        id={id}
-        aria-labelledby={id + "-" + activePage.id}
-        key={activePage.id}
+      <Tabs
+        className="settings-tabs"
+        orientation={horizontal ? "horizontal" : "vertical"}
+        value={activePage.id}
+        onValueChange={(next) => {
+          const page = pages.find((item) => item.id === next);
+          if (page) select(page.id);
+        }}
       >
-        {activePage.id === "appearance" && (
-          <>
-            <ThemePicker />
-            <BackgroundSettings />
-          </>
-        )}
-        {activePage.id === "reading" && <ReadingPreferences />}
-        {activePage.id === "sync" && <SyncLinks onClose={onClose} />}
-        {activePage.id === "storage" && <StorageDetails />}
-        {activePage.id === "keys" && <Shortcuts onSearch={() => enter(onOpenSearch)} />}
-        {activePage.id === "about" && <About app={app} onInstall={() => setInstall(true)} />}
-      </section>
+        <div className="settings-rail">
+          <TabsList aria-label="设置分类">
+            {pages.map(({ id: key, label, compact, icon: Icon }) => (
+              <TabsTrigger
+                key={key}
+                value={key}
+                ref={key === activePage.id ? activeTab : undefined}
+                aria-label={label}
+              >
+                <Icon size={16} aria-hidden="true" />
+                {horizontal ? compact : label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+          <Button
+            variant="ghost"
+            aria-label="打开命令面板"
+            title="打开命令面板"
+            className="settings-command"
+            onClick={() => enter(onOpenPalette)}
+          >
+            <Command size={16} aria-hidden="true" />
+            <span>命令面板</span>
+            <Kbd>{modifier} K</Kbd>
+          </Button>
+        </div>
+        <TabsContent className="settings-page" key={activePage.id} value={activePage.id}>
+          {activePage.id === "appearance" && (
+            <>
+              <ThemePicker />
+              <BackgroundSettings />
+            </>
+          )}
+          {activePage.id === "reading" && <ReadingPreferences />}
+          {activePage.id === "sync" && <SyncLinks onClose={onClose} />}
+          {activePage.id === "storage" && <StorageDetails />}
+          {activePage.id === "keys" && <Shortcuts onSearch={() => enter(onOpenSearch)} />}
+          {activePage.id === "about" && <About app={app} onInstall={() => setInstall(true)} />}
+        </TabsContent>
+      </Tabs>
     </Dialog>
   );
 }
@@ -234,12 +208,10 @@ function ReadingPreferences() {
         <span>
           打字机模式<small>输入时，当前行保持在屏幕中部。</small>
         </span>
-        <input
-          type="checkbox"
-          role="switch"
+        <Switch
           aria-label="打字机模式"
           checked={settings.typewriter}
-          onChange={(event) => updateSettings({ typewriter: event.target.checked })}
+          onCheckedChange={(typewriter) => updateSettings({ typewriter })}
         />
       </label>
       <Button

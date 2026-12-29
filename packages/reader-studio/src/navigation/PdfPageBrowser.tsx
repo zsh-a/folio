@@ -1,3 +1,4 @@
+import { Button } from "@folio/react";
 import { useEffect, useId, useRef, useState } from "react";
 import { Check, ChevronLeft, ChevronRight, LocateFixed } from "lucide-react";
 import type { ReaderBook } from "@folio/reader-core";
@@ -75,9 +76,9 @@ export function PdfPageBrowser({
             required
           />
         </label>
-        <button type="submit" className="ui-btn ui-btn-lg ui-btn-default">
+        <Button type="submit" size="lg">
           跳转
-        </button>
+        </Button>
       </form>
       {error && (
         <p id={errorId} role="alert">

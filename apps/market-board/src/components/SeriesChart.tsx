@@ -13,11 +13,13 @@ export function SeriesChart({
   dates,
   label,
   unit = "",
+  change,
 }: {
   lines: Line[];
   dates: string[];
   label: string;
   unit?: string;
+  change?: number | null;
 }) {
   const host = useRef<HTMLDivElement>(null),
     chart = useRef<EChartsType | null>(null);
@@ -39,6 +41,14 @@ export function SeriesChart({
     const { text, muted, surface, border, colors } = palette;
     const short = dates[0]?.slice(0, 4) === dates.at(-1)?.slice(0, 4);
     const multi = lines.length > 1;
+    const stroke =
+      multi || change == null
+        ? colors[0]!
+        : change > 0
+          ? palette.positive
+          : change < 0
+            ? palette.negative
+            : muted;
     cursor.current = -1;
     chart.current?.setOption(
       {
@@ -46,7 +56,8 @@ export function SeriesChart({
         animationDuration: 260,
         animationEasing: "cubicOut",
         grid: { left: 8, right: 8, top: 15, bottom: 38, containLabel: true },
-        color: colors,
+        color: multi ? colors : [stroke],
+        textStyle: { fontFamily: '"IBM Plex Sans", sans-serif' },
         tooltip: {
           renderMode: "richText",
           trigger: "axis",
@@ -67,14 +78,20 @@ export function SeriesChart({
           },
           {
             type: "slider",
-            height: 14,
+            height: 20,
+            dataBackground: { lineStyle: { color: muted }, areaStyle: { color: border } },
+            selectedDataBackground: {
+              lineStyle: { color: stroke },
+              areaStyle: { color: stroke, opacity: 0.08 },
+            },
+            handleStyle: { color: surface, borderColor: stroke },
             bottom: 2,
             borderColor: "transparent",
             showDetail: false,
             brushSelect: false,
-            handleSize: 12,
+            handleSize: 18,
             backgroundColor: surface,
-            fillerColor: colors[0] + "1a",
+            fillerColor: stroke + "0c",
             minValueSpan: 2,
           },
         ],
@@ -101,8 +118,13 @@ export function SeriesChart({
           name: l.name,
           type: "line",
           data: l.values,
-          showSymbol: false,
-          lineStyle: { width: i ? 1.75 : 2.25 },
+          showSymbol: !multi,
+          showAllSymbol: true,
+          symbol: "circle",
+          symbolSize: (_: unknown, p: { dataIndex: number }) =>
+            p.dataIndex === dates.length - 1 ? 8 : 0,
+          itemStyle: { borderColor: surface, borderWidth: 1.5 },
+          lineStyle: { width: i ? 1.75 : 2.5, join: "round" },
           emphasis: { focus: "series" },
           areaStyle: multi
             ? undefined
@@ -114,8 +136,8 @@ export function SeriesChart({
                   x2: 0,
                   y2: 1,
                   colorStops: [
-                    { offset: 0, color: colors[0] + "52" },
-                    { offset: 1, color: colors[0] + "02" },
+                    { offset: 0, color: stroke + "4a" },
+                    { offset: 1, color: stroke + "00" },
                   ],
                 },
               },
@@ -123,7 +145,7 @@ export function SeriesChart({
       },
       true,
     );
-  }, [palette, lines, dates, unit]);
+  }, [palette, lines, dates, unit, change]);
   return (
     <div
       className="ma-timeseries"

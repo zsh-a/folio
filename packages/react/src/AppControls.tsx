@@ -1,5 +1,9 @@
-import { createContext, useContext, useId, useRef, useState, type ReactNode } from "react";
-import { IconButton } from "./ui";
+import { createContext, useContext, useRef, type ReactNode } from "react";
+import { Menu, MenuTrigger, MenuPopup, MenuItem, MenuCheckboxItem } from "./coss/menu";
+import { Popover, PopoverTrigger, PopoverPopup, type PopoverPrimitive } from "./coss/popover";
+import { Ellipsis } from "lucide-react";
+import "./action-menu.css";
+import { IconButton, buttonStyles } from "./ui";
 
 interface WorkspaceNavigation {
   expanded: boolean;
@@ -59,7 +63,22 @@ export function WorkspaceTrigger({ className = "" }: { className?: string }) {
   );
 }
 
-/** Native top-layer menu: anchored to its button with browser dismissal and focus recovery. */
+/** A local portal inherits the owning application's palette and stays inside native dialogs.
+ * The native top layer escapes toolbar clipping. Base UI owns placement, dismissal and focus. */
+function showLayer(element: HTMLDivElement | null) {
+  if (element && !element.matches(":popover-open")) element.showPopover();
+}
+
+const position = {
+  align: "end",
+  positionMethod: "fixed",
+  sideOffset: 8,
+  collisionPadding: 8,
+  className: "ui-action-positioner",
+  popover: "manual",
+  ref: showLayer,
+} as const;
+
 export function ActionMenu({
   label,
   children,
@@ -73,99 +92,76 @@ export function ActionMenu({
   icon?: ReactNode;
   variant?: "panel" | "menu";
 }) {
-  const id = useId();
-  const anchor = `--app-menu-${id.replaceAll(/[^a-zA-Z0-9]/g, "")}`;
-  const [open, setOpen] = useState(false);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const menu = variant === "menu";
-  const controls = () =>
-    [
-      ...(menuRef.current?.querySelectorAll<HTMLButtonElement>("button:not(:disabled)") ?? []),
-    ].filter((element) => element.checkVisibility());
-  const close = () => {
-    if (menuRef.current?.matches(":popover-open")) menuRef.current.hidePopover();
-    triggerRef.current?.focus({ preventScroll: true });
+  const host = useRef<HTMLSpanElement>(null);
+  const opener = useRef<HTMLButtonElement>(null);
+  const panel = useRef<PopoverPrimitive.Root.Actions>(null);
+  const trigger = {
+    ref: opener,
+    className: buttonStyles({ iconOnly: true, variant: "ghost" }),
+    title: label,
+    "aria-label": label,
+    children: icon ?? <Ellipsis size={18} />,
   };
   return (
-    <span className={`ui-action-menu ${className}`}>
-      <IconButton
-        ref={triggerRef}
-        label={label}
-        title={label}
-        popoverTarget={id}
-        aria-haspopup={menu ? "menu" : "dialog"}
-        aria-expanded={open}
-        style={{ anchorName: anchor }}
-        onKeyDown={(event) => {
-          if (!menu || !["ArrowDown", "ArrowUp"].includes(event.key)) return;
-          event.preventDefault();
-          event.stopPropagation();
-          if (!menuRef.current?.matches(":popover-open")) menuRef.current?.showPopover();
-          const items = controls();
-          (event.key === "ArrowUp" ? items.at(-1) : items[0])?.focus({ preventScroll: true });
-        }}
-      >
-        {icon ?? (
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <circle cx="5" cy="12" r="1.8" />
-            <circle cx="12" cy="12" r="1.8" />
-            <circle cx="19" cy="12" r="1.8" />
-          </svg>
-        )}
-      </IconButton>
-      <div
-        ref={menuRef}
-        id={id}
-        popover="auto"
-        role={menu ? "menu" : "dialog"}
-        aria-label={label}
-        className={`ui-popover ui-action-menu-panel ${menu ? "ui-menu ui-action-menu-commands" : ""}`}
-        style={{ positionAnchor: anchor }}
-        onToggle={(event) => {
-          if (event.target !== event.currentTarget) return;
-          setOpen(event.newState === "open");
-          if (
-            menu &&
-            event.newState === "open" &&
-            !event.currentTarget.contains(document.activeElement)
-          )
-            controls()[0]?.focus({ preventScroll: true });
-        }}
-        onKeyDown={(event) => {
-          if (!menu) return;
-          event.stopPropagation();
-          if (event.key === "Escape" || event.key === "Tab") {
-            event.preventDefault();
-            close();
-            return;
-          }
-          const items = controls();
-          const index = items.indexOf(document.activeElement as HTMLButtonElement);
-          const next =
-            event.key === "ArrowDown"
-              ? (index + 1) % items.length
-              : event.key === "ArrowUp"
-                ? (index - 1 + items.length) % items.length
-                : event.key === "Home"
-                  ? 0
-                  : event.key === "End"
-                    ? items.length - 1
-                    : null;
-          if (next !== null) {
-            event.preventDefault();
-            items[next]?.focus({ preventScroll: true });
-          }
-        }}
-        onClick={(event) => {
-          if (event.target instanceof Element && event.target.closest("button")) {
-            if (menu) close();
-            else event.currentTarget.hidePopover();
-          }
-        }}
-      >
-        {children}
-      </div>
+    <span ref={host} className={`ui-action-menu ${className}`}>
+      {variant === "menu" ? (
+        <Menu
+          modal={false}
+          onOpenChange={(open, details) => {
+            // A native dialog launched by this command snapshots focus before menu exit finishes.
+            if (!open && (details.reason === "item-press" || details.reason === "escape-key"))
+              opener.current?.focus({ preventScroll: true });
+          }}
+        >
+          <MenuTrigger {...trigger} />
+          <MenuPopup
+            portalProps={{ container: host }}
+            positionerProps={position}
+            aria-label={label}
+            className="ui-popover ui-action-menu-panel ui-menu ui-action-menu-commands"
+          >
+            {children}
+          </MenuPopup>
+        </Menu>
+      ) : (
+        <Popover actionsRef={panel}>
+          <PopoverTrigger {...trigger} />
+          <PopoverPopup
+            portalProps={{ container: host }}
+            positionerProps={position}
+            aria-label={label}
+            className="ui-popover ui-action-menu-panel"
+            onClick={(event) => {
+              // Panel fields stay open; a command button commits and dismisses.
+              if (event.target instanceof Element && event.target.closest("button")) {
+                opener.current?.focus({ preventScroll: true });
+                panel.current?.close();
+              }
+            }}
+          >
+            {children}
+          </PopoverPopup>
+        </Popover>
+      )}
     </span>
+  );
+}
+
+interface ActionMenuItemProps {
+  children: ReactNode;
+  onClick: () => void;
+  checked?: boolean;
+  disabled?: boolean;
+  className?: string;
+  "aria-label"?: string;
+  title?: string;
+}
+
+export function ActionMenuItem({ checked, ...props }: ActionMenuItemProps) {
+  const button = <button type="button" />;
+  return checked === undefined ? (
+    <MenuItem render={button} nativeButton {...props} />
+  ) : (
+    <MenuCheckboxItem render={button} nativeButton closeOnClick checked={checked} {...props} />
   );
 }

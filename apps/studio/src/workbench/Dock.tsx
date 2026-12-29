@@ -1,5 +1,5 @@
 import { localStore } from "@folio/browser-storage";
-import { ActionMenu, Drawer, Select, WorkspaceTrigger, useMediaQuery } from "@folio/react";
+import { Button, ActionMenu, Drawer, Select, WorkspaceTrigger, useMediaQuery } from "@folio/react";
 import {
   DockviewReact,
   themeAbyss,
@@ -127,24 +127,27 @@ function WorkspaceHeader({ panels, containerApi }: IDockviewHeaderActionsProps) 
   return (
     <div className="studio-workspace-controls">
       <WorkspaceTrigger />
-      <button
+      <Button
         type="button"
-        className="ui-btn ui-icon-btn ui-btn-ghost ui-btn-lg studio-panel-toggle"
+        variant="ghost"
+        size="lg"
+        iconOnly
+        className="studio-panel-toggle"
         aria-label="打开工作区面板"
         onClick={() => openMobilePanel("project")}
       >
         <PanelLeft className="size-4" />
-      </button>
+      </Button>
       <ActionMenu label="工作区面板" className="studio-panel-menu">
         {Object.entries(PANEL_TITLES).map(([id, title]) => (
-          <button
+          <Button
             type="button"
-            className="ui-btn ui-btn-ghost"
+            variant="ghost"
             key={id}
             onClick={() => showPanel(containerApi, id as OptionalPanel)}
           >
             {title}
-          </button>
+          </Button>
         ))}
       </ActionMenu>
     </div>

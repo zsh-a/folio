@@ -77,6 +77,7 @@ export function NoteContext({
         </IconButton>
       </div>
       <div
+        key={view}
         className="knowledge-context-panel"
         aria-label={
           view === "outline"

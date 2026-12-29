@@ -13,7 +13,7 @@
 
 .ma-sector-map {
   position: relative;
-  height: clamp(380px, 55vh, 700px);
+  height: clamp(380px, 48dvh, 680px);
 }
 .ma-sector-map.compact {
   height: 350px;
@@ -26,8 +26,8 @@
   align-items: center;
   justify-content: center;
   color: var(--color-text);
-  border: 2px solid var(--color-bg);
-  border-radius: 8px;
+  border: 2px solid var(--color-surface);
+  border-radius: var(--radius-sm);
   overflow: hidden;
   padding: 0;
   cursor: pointer;
@@ -55,7 +55,7 @@
     display: none;
   }
 }
-@container (width<38px) or (height<20px) {
+@container (width<30px) or (height<20px) {
   .ma-sector-map b {
     display: none;
   }
@@ -147,19 +147,42 @@
 }
 .ma-sector-toolbar {
   display: flex;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-bottom: var(--space-3);
-}
-
-.ma-sector-toolbar > .ui-input {
-  max-width: 300px;
-}
-
-.ma-sector-toolbar nav {
-  display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1);
+  gap: var(--space-3);
+  align-items: center;
+  margin-bottom: var(--space-4);
+}
+.ma-sector-toolbar > .ui-resource-search {
+  width: min(320px, 30%);
+  margin-inline-end: auto;
+}
+.ma-sector-toolbar nav {
+  gap: var(--space-3);
+}
+.ma-sector-toolbar .ui-choice {
+  width: auto;
+}
+@container market (width <= 53em) {
+  .ma-sector-toolbar > .ui-resource-search {
+    flex: 1;
+  }
+  .ma-sector-toolbar nav {
+    order: 1;
+    width: 100%;
+    justify-content: space-between;
+    gap: var(--space-1);
+  }
+  .ma-sector-toolbar .ui-resource-views {
+    flex: 1;
+  }
+  .ma-sector-toolbar .ui-resource-views button {
+    flex: 1;
+    padding-inline: var(--space-1);
+    font-size: var(--text-xs);
+  }
+  .ma-sector-toolbar .ui-choice {
+    padding-inline: var(--space-1);
+  }
 }
 .ma-upload {
   position: relative;

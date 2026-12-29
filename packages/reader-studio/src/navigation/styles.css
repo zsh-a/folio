@@ -105,14 +105,6 @@
   transition: width var(--duration-slow) var(--ease-standard);
 }
 
-.reader-sidebar-toggle {
-  display: none;
-}
-
-.reader-workspace.sidebar-hidden .reader-sidebar-toggle {
-  display: inline-grid;
-}
-
 .reader-mobile-toc-search {
   display: flex;
   align-items: center;
@@ -246,11 +238,6 @@
 .reader-annotation-composer-footer > span {
   color: var(--color-faint);
   font-family: var(--font-mono);
-  font-size: var(--text-xs);
-}
-
-.reader-annotation-composer-footer .ui-btn {
-  min-height: 32px;
   font-size: var(--text-xs);
 }
 

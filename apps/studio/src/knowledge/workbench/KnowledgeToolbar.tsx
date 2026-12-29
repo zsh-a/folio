@@ -1,9 +1,10 @@
 import { useMemo, useState } from "react";
 import { PwaInstallDialog } from "../../pwa/InstallControl";
 import { pwaForApp } from "../../pwa/apps";
-import { AppToolbar, IconButton } from "@folio/react";
+import { AppToolbar, Button, IconButton } from "@folio/react";
 import {
   BookOpenText,
+  NotebookText,
   ChevronDown,
   Download,
   Folder,
@@ -117,14 +118,16 @@ export function KnowledgeToolbar({ controller }: { controller: KnowledgeWorkbenc
             <ChevronDown size={14} aria-hidden="true" />
           </button>
         ) : (
-          <button
+          <Button
             className="knowledge-app-identity"
-            type="button"
+            aria-label="知识首页"
+            variant="ghost"
             title="返回知识首页"
             onClick={controller.openHome}
           >
+            <NotebookText size={17} />
             知识库
-          </button>
+          </Button>
         )}
         <NoteTabs
           notes={state.notes}
@@ -153,24 +156,21 @@ export function KnowledgeToolbar({ controller }: { controller: KnowledgeWorkbenc
           }
         />
 
+        {!mobile && <KnowledgeSaveStatus controller={controller} />}
         {note && (
           <div className="knowledge-document-bar">
             {!mobile && (
-              <div className="knowledge-document-location">
-                <button
-                  type="button"
-                  aria-label="定位当前笔记"
-                  title={"在目录中定位 · " + notePath(note)}
-                  onClick={locate}
-                >
-                  <LocateFixed size={15} />
-                </button>
-              </div>
+              <IconButton
+                label="定位当前笔记"
+                title={"在目录中定位 · " + notePath(note)}
+                onClick={locate}
+              >
+                <LocateFixed size={16} />
+              </IconButton>
             )}
             <div ref={controller.setToolbarSlot} className="knowledge-document-toolbar" />
           </div>
         )}
-        {!mobile && <KnowledgeSaveStatus controller={controller} />}
         {mobile && (
           <IconButton
             className="knowledge-mobile-create"
@@ -182,25 +182,32 @@ export function KnowledgeToolbar({ controller }: { controller: KnowledgeWorkbenc
             <Plus size={20} />
           </IconButton>
         )}
-        <IconButton
-          className="knowledge-context-action"
-          label={controller.contextOpen ? "收起上下文栏" : "展开上下文栏"}
-          title="笔记信息 · 大纲、链接与属性"
-          disabled={!note}
-          aria-pressed={controller.contextOpen}
-          onClick={controller.toggleContext}
-        >
-          {controller.contextOpen ? <PanelRightClose size={17} /> : <PanelRightOpen size={17} />}
-        </IconButton>
-        <IconButton
-          className="knowledge-focus-action"
-          label={focusMode ? "退出专注模式" : "进入专注模式"}
-          title="专注模式"
-          aria-pressed={focusMode}
-          onClick={() => setFocusMode(!focusMode)}
-        >
-          {focusMode ? <Minimize2 size={17} /> : <Maximize2 size={17} />}
-        </IconButton>
+        {note && (
+          <>
+            <IconButton
+              className="knowledge-context-action"
+              label={controller.contextOpen ? "收起上下文栏" : "展开上下文栏"}
+              title="笔记信息 · 大纲、链接与属性"
+              aria-pressed={controller.contextOpen}
+              onClick={controller.toggleContext}
+            >
+              {controller.contextOpen ? (
+                <PanelRightClose size={17} />
+              ) : (
+                <PanelRightOpen size={17} />
+              )}
+            </IconButton>
+            <IconButton
+              className="knowledge-focus-action"
+              label={focusMode ? "退出专注模式" : "进入专注模式"}
+              title="专注模式"
+              aria-pressed={focusMode}
+              onClick={() => setFocusMode(!focusMode)}
+            >
+              {focusMode ? <Minimize2 size={17} /> : <Maximize2 size={17} />}
+            </IconButton>
+          </>
+        )}
         <NoteActionsMenu
           grouped
           actions={[
@@ -292,20 +299,22 @@ export function KnowledgeToolbar({ controller }: { controller: KnowledgeWorkbenc
             {
               label: "移动笔记",
               icon: <Folder size={15} />,
-              disabled: !note || locked,
+              hidden: !note,
+              disabled: locked,
               run: () => note && setMoveTarget({ noteId: note.id }),
             },
             {
               label: "导出这篇笔记",
               ...(mobile ? { group: "笔记库管理" as const } : {}),
               icon: <Download size={15} />,
-              disabled: !note || busy,
+              hidden: !note,
+              disabled: busy,
               run: () => void run(exportNote),
             },
             {
               label: favorite ? "取消收藏" : "收藏当前笔记",
               icon: <Star size={15} />,
-              disabled: !note,
+              hidden: !note,
               run: () => note && workbench.setState((current) => toggleFavorite(current, note.id)),
             },
             {
@@ -338,7 +347,8 @@ export function KnowledgeToolbar({ controller }: { controller: KnowledgeWorkbenc
               icon: <Trash2 size={15} />,
               separator: true,
               danger: true,
-              disabled: !note || locked,
+              hidden: !note,
+              disabled: locked,
               run: () => note && setConfirmDelete(note.id),
             },
           ]}

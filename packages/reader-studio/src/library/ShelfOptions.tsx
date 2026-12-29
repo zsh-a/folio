@@ -1,3 +1,4 @@
+import { Button, IconButton, ResourceViews, ChoiceSelect } from "@folio/react";
 import { LibraryBig, LayoutGrid, List, Star, X } from "lucide-react";
 import type { ReaderBook } from "@folio/reader-core";
 import type { ReaderReadingStatus } from "../state/model";
@@ -34,50 +35,43 @@ export function ShelfOptions({
   return (
     <div className="reader-shelf-options">
       <div className="reader-library-toolbar">
-        <nav aria-label="阅读状态筛选" className="rd-filter">
-          {(
-            [
-              ["all", "全部"],
-              ["reading", "在读"],
-              ["wanted", "想读"],
-              ["unread", "未读"],
-              ["finished", "读完"],
-            ] as const
-          ).map(([key, label]) => (
-            <button
-              type="button"
-              key={key}
-              aria-pressed={filter === key}
-              onClick={() => setFilter(key)}
-            >
-              {label}
-            </button>
-          ))}
-        </nav>
-        <select
-          aria-label="书库排序"
+        <ResourceViews<ShelfFilter>
+          className="rd-filter"
+          label="阅读状态筛选"
+          views={[
+            { id: "all", label: "全部" },
+            { id: "reading", label: "在读" },
+            { id: "wanted", label: "想读" },
+            { id: "unread", label: "未读" },
+            { id: "finished", label: "读完" },
+          ]}
+          value={filter}
+          onValueChange={setFilter}
+        />
+        <ChoiceSelect<LibrarySortMode>
+          label="书库排序"
+          options={[
+            { value: "recent", label: "最近阅读" },
+            { value: "title", label: "标题" },
+            { value: "progress", label: "阅读进度" },
+            { value: "imported", label: "最近添加" },
+            { value: "favorite", label: "收藏优先" },
+          ]}
           value={sortMode}
-          onChange={(event) => setSortMode(event.target.value as LibrarySortMode)}
-        >
-          <option value="recent">最近阅读</option>
-          <option value="title">标题</option>
-          <option value="progress">阅读进度</option>
-          <option value="imported">最近添加</option>
-          <option value="favorite">收藏优先</option>
-        </select>
+          onValueChange={setSortMode}
+        />
       </div>
       <div className="reader-library-management">
-        <button
-          type="button"
-          className="ui-btn"
-          aria-label={grid ? "列表视图" : "网格视图"}
+        <IconButton
+          title={grid ? "列表视图" : "网格视图"}
+          label={grid ? "列表视图" : "网格视图"}
           onClick={() => {
             saveShelfPreference("layout", grid ? "list" : "grid");
             setGrid(!grid);
           }}
         >
           {grid ? <List size={18} /> : <LayoutGrid size={18} />}
-        </button>
+        </IconButton>
         <label className="rd-favorite" title="仅收藏">
           <input
             aria-label="仅收藏"
@@ -87,14 +81,9 @@ export function ShelfOptions({
           />
           <Star size={16} fill={favoritesOnly ? "currentColor" : "none"} />
         </label>
-        <button
-          type="button"
-          className="ui-btn ui-btn-default"
-          aria-pressed={managing}
-          onClick={toggleManage}
-        >
+        <Button variant="default" aria-pressed={managing} onClick={toggleManage}>
           {managing ? "完成选择" : "批量管理"}
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -116,32 +105,29 @@ export function BatchSelection({
     <>
       <div className="reader-library-batch">
         <span role="status">已选择 {selectedBooks.length} 本</span>
-        <button
-          type="button"
-          className="ui-btn ui-btn-default"
+        <Button
+          variant="default"
           disabled={!sortedLibrary.length}
           onClick={() =>
             setSelected((current) => new Set([...current, ...sortedLibrary.map((book) => book.id)]))
           }
         >
           选择当前列表
-        </button>
-        <button
-          type="button"
-          className="ui-btn ui-btn-default"
+        </Button>
+        <Button
+          variant="default"
           disabled={!selectedBooks.length}
           onClick={() => setSelected(new Set())}
         >
           取消选择
-        </button>
-        <button
-          type="button"
-          className="ui-btn ui-btn-default"
+        </Button>
+        <Button
+          variant="default"
           disabled={!selectedBooks.length}
           onClick={() => setBatchConfirm(true)}
         >
           移除所选…
-        </button>
+        </Button>
       </div>
       <ReaderSheet
         open={batchConfirm}
@@ -151,14 +137,16 @@ export function BatchSelection({
         <section className="reader-mobile-sheet reader-data-sheet">
           <header className="reader-data-heading">
             <h2 id="reader-batch-remove-title">移除 {selectedBooks.length} 本读物？</h2>
-            <button
+            <Button
               type="button"
-              className="ui-btn ui-icon-btn ui-btn-ghost ui-btn-lg"
+              variant="ghost"
+              size="lg"
+              iconOnly
               aria-label="关闭批量移除"
               onClick={() => setBatchConfirm(false)}
             >
               <X className="reader-icon" />
-            </button>
+            </Button>
           </header>
           <p>将从本机书库移除以下读物，以及它们的阅读进度、书签和笔记。</p>
           <ul className="reader-batch-remove-list">
@@ -167,16 +155,13 @@ export function BatchSelection({
             ))}
           </ul>
           <div className="reader-data-actions">
-            <button
-              type="button"
-              className="ui-btn ui-btn-lg ui-btn-default"
-              onClick={() => setBatchConfirm(false)}
-            >
+            <Button type="button" size="lg" onClick={() => setBatchConfirm(false)}>
               取消
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
-              className="ui-btn ui-btn-lg ui-btn-primary"
+              variant="primary"
+              size="lg"
               disabled={!selectedBooks.length}
               onClick={() => {
                 onRemove();
@@ -185,7 +170,7 @@ export function BatchSelection({
               }}
             >
               确认移除所选读物
-            </button>
+            </Button>
           </div>
         </section>
       </ReaderSheet>
@@ -204,17 +189,19 @@ export function QuickShelf({
 }) {
   return (
     <div className="reader-quick-filter">
-      <button type="button" aria-pressed={!favoritesOnly} onClick={() => onFilter(false)}>
-        全部
-      </button>
-      <button type="button" aria-pressed={favoritesOnly} onClick={() => onFilter(true)}>
-        <Star size={14} fill={favoritesOnly ? "currentColor" : "none"} />
-        收藏
-      </button>
-      <button type="button" className="reader-shelf-open" onClick={onShelf}>
+      <ResourceViews
+        label="书库筛选"
+        views={[
+          { id: "all", label: "全部" },
+          { id: "star", label: "收藏" },
+        ]}
+        value={favoritesOnly ? "star" : "all"}
+        onValueChange={(next) => onFilter(next === "star")}
+      />
+      <Button variant="ghost" className="reader-shelf-open" onClick={onShelf}>
         <LibraryBig size={16} />
         管理书库
-      </button>
+      </Button>
     </div>
   );
 }

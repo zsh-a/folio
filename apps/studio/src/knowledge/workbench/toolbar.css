@@ -1,0 +1,155 @@
+.knowledge-toolbar {
+  gap: var(--space-1);
+  container: kb-tools / inline-size;
+}
+.knowledge-toolbar .knowledge-app-identity {
+  color: var(--color-text);
+  font-weight: 600;
+  padding-inline: var(--space-2);
+}
+.knowledge-tab-navigation,
+.knowledge-tabs {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+.knowledge-tab-navigation {
+  padding-inline: var(--space-2);
+}
+.knowledge-tab-navigation:has(.knowledge-tab)::before {
+  content: "";
+  height: var(--space-5);
+  margin-right: var(--space-2);
+  border-left: 1px solid var(--color-border);
+}
+.knowledge-tabs {
+  overflow-x: auto;
+  scrollbar-width: none;
+  gap: var(--space-1);
+}
+.knowledge-tab {
+  display: flex;
+  align-items: center;
+  min-width: 100px;
+  position: relative;
+  max-width: 174px;
+  padding-right: var(--space-1);
+  border-radius: var(--radius-sm);
+  flex: none;
+  color: var(--color-muted);
+}
+.knowledge-tab:hover {
+  background: var(--color-hover);
+}
+.knowledge-tab.active {
+  color: var(--color-text);
+  background: var(--color-raised);
+  font-weight: 600;
+}
+.knowledge-tab button {
+  color: inherit;
+  border: none;
+  background: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  border-radius: var(--radius-sm);
+}
+.knowledge-tab button:first-child {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--h-control);
+  justify-content: flex-start;
+  gap: var(--space-2);
+  padding-inline: var(--space-3) var(--space-1);
+  font-size: var(--text-sm);
+}
+.knowledge-tab button svg {
+  flex: none;
+}
+.knowledge-tab.active button:first-child svg {
+  color: var(--color-accent);
+}
+.knowledge-tab button span {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.knowledge-tab[data-preview] button span {
+  font-style: italic;
+}
+.knowledge-tab-pin,
+.knowledge-tab-close {
+  width: var(--space-6);
+  height: var(--space-6);
+  flex: none;
+}
+.knowledge-tab button:not(:first-child):hover {
+  background: var(--color-hover);
+}
+@media (hover: hover) and (pointer: fine) {
+  .knowledge-tab .knowledge-tab-pin {
+    position: absolute;
+    inset-inline-start: var(--space-2);
+  }
+  .knowledge-tab:is(:hover, :focus-within, :has([aria-pressed="true"])) button:first-child svg {
+    visibility: hidden;
+  }
+  .knowledge-tab:not(:hover, :focus-within) .knowledge-tab-pin:not([aria-pressed="true"]),
+  .knowledge-tab:not(:hover, :focus-within, .active) .knowledge-tab-close {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+.knowledge-toolbar .knowledge-status-trigger {
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  min-height: var(--h-control);
+  border-radius: var(--radius-sm);
+}
+.knowledge-toolbar .knowledge-status-line {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 12vw;
+}
+.knowledge-document-bar,
+.knowledge-document-toolbar,
+.knowledge-segmented {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex: none;
+}
+@media (width > theme(--bp-md)) {
+  .knowledge-document-toolbar .knowledge-segmented {
+    padding: var(--space-1);
+    border-radius: var(--radius-md);
+    background: var(--color-raised);
+  }
+  .knowledge-segmented .ui-btn {
+    height: var(--space-7);
+    padding-inline: var(--space-3);
+  }
+  .knowledge-segmented [aria-pressed="true"] {
+    background: var(--color-surface);
+    box-shadow: var(--shadow-control);
+    color: var(--color-accent);
+    font-weight: 600;
+  }
+}
+@container kb-tools (width < 960px) {
+  .knowledge-segmented .ui-btn svg,
+  .knowledge-app-identity svg {
+    display: none;
+  }
+  .knowledge-tab-navigation {
+    padding-inline: var(--space-1);
+  }
+  .knowledge-tab {
+    max-width: 150px;
+  }
+}

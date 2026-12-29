@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { useLocationSearch } from "@folio/react";
+import { Button, useLocationSearch } from "@folio/react";
 import { resolveDocumentCitation } from "./documentCitation";
 import {
   Check,
@@ -285,14 +285,15 @@ export function DocumentOcrReviewCard(props: {
           </label>
         ))}
       </div>
-      <button
+      <Button
         type="button"
-        className="ui-btn ui-btn-primary document-ocr-review-save"
+        variant="primary"
+        className="document-ocr-review-save"
         onClick={props.onSave}
         disabled={!changed || props.saving}
       >
         {props.saving ? "保存中…" : changed ? "保存 OCR 修订" : "暂无未保存修改"}
-      </button>
+      </Button>
       {props.content.blocks.length > blocks.length && (
         <span className="document-block-context-more">
           仅展示前 {blocks.length} 个区域；完整包仍会保留全部 OCR blocks
@@ -339,14 +340,15 @@ export function TranslationReviewCard(props: {
           </label>
         ))}
       </div>
-      <button
+      <Button
         type="button"
-        className="ui-btn ui-btn-primary document-review-save"
+        variant="primary"
+        className="document-review-save"
         onClick={props.onSave}
         disabled={!changed || props.saving}
       >
         {props.saving ? "保存中…" : changed ? "保存人工修订" : "暂无未保存修改"}
-      </button>
+      </Button>
       {props.package.blocks.length > blocks.length && (
         <span className="document-block-context-more">
           仅展示前 {blocks.length} 个 block；完整包仍可由后续审校器处理
@@ -380,14 +382,16 @@ export function JobCard(props: {
         </span>
         <ChevronRight className="document-icon document-job-arrow" />
       </button>
-      <button
+      <Button
         type="button"
-        className="ui-btn ui-btn-ghost ui-icon-btn document-job-remove"
+        variant="ghost"
+        iconOnly
+        className="document-job-remove"
         aria-label={`移除 ${props.job.name}`}
         onClick={props.onRemove}
       >
         <Trash2 className="document-icon" />
-      </button>
+      </Button>
     </div>
   );
 }
@@ -505,15 +509,15 @@ function DocumentOcrSettingsCard(props: {
         密集气泡、竖排混排或多页文件请交给 Manga Studio。
       </p>
       {props.onPreload !== undefined && (
-        <button
+        <Button
           type="button"
-          className="ui-btn ui-btn-default document-ocr-preload"
+          className="document-ocr-preload"
           onClick={props.onPreload}
           disabled={props.disabled || props.preloading}
         >
           <Sparkles className="document-icon" />
           {props.preloading ? "模型预热中…" : "预热模型到本地缓存"}
-        </button>
+        </Button>
       )}
       {languageMismatch && (
         <p className="document-ocr-settings-warning">
@@ -614,24 +618,26 @@ export function StageInspector(props: {
         </div>
       )}
       {canRun && (
-        <button
+        <Button
           type="button"
-          className="ui-btn ui-btn-primary document-inspector-run"
+          variant="primary"
+          className="document-inspector-run"
           onClick={props.onRun}
         >
           <Play className="document-icon" />
           {stageActionLabel}
-        </button>
+        </Button>
       )}
       {isRunning && (
-        <button
+        <Button
           type="button"
-          className="ui-btn ui-btn-danger document-inspector-cancel"
+          variant="danger"
+          className="document-inspector-cancel"
           onClick={props.onCancel}
         >
           <X className="document-icon" />
           停止 {props.stage.label}
-        </button>
+        </Button>
       )}
       {ocr !== undefined && (
         <DocumentOcrSettingsCard

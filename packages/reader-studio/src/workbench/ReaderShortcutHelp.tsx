@@ -1,3 +1,4 @@
+import { Button } from "@folio/react";
 import { X } from "lucide-react";
 import { ReaderSheet } from "./ReaderSheet";
 
@@ -7,14 +8,16 @@ export function ReaderShortcutHelp(props: { open: boolean; onClose: () => void }
       <section className="reader-mobile-sheet reader-data-sheet">
         <header className="reader-data-heading">
           <h2 id="reader-shortcut-title">阅读快捷键</h2>
-          <button
+          <Button
             type="button"
-            className="ui-btn ui-icon-btn ui-btn-ghost ui-btn-lg"
+            variant="ghost"
+            size="lg"
+            iconOnly
             aria-label="关闭快捷键帮助"
             onClick={props.onClose}
           >
             <X className="reader-icon" />
-          </button>
+          </Button>
         </header>
         <dl className="reader-shortcut-list">
           {[

@@ -110,6 +110,6 @@ export function persistWatchlists(watchlists: MarketWatchlistState, initial: Ini
       localStore.removeItem(LEGACY_WATCHLIST_KEY);
     }
   } catch {
-    // Watchlist remains available for this session when persistent storage is blocked.
+    return false;
   }
 }

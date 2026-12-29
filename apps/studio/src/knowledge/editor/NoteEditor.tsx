@@ -3,17 +3,15 @@ import {
   useDeferredValue,
   useEffect,
   useLayoutEffect,
-  useId,
   useImperativeHandle,
   useRef,
   useState,
-  useSyncExternalStore,
   type CSSProperties,
   type Ref,
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
-import { CodeXml, Info, Paperclip, SlidersHorizontal, X } from "lucide-react";
+import { ListChecks, Heading2, Paperclip, Quote, X } from "lucide-react";
 import { type KnowledgeNote, type KnowledgeCollection } from "@folio/knowledge-core/model";
 import { MarkdownEditor, type MarkdownEditorHandle } from "./MarkdownEditor";
 import type { EditorSessions } from "./editorSessions";
@@ -44,7 +42,7 @@ import { NoteAttachmentList } from "../attachments/NoteAttachmentList";
 import { AttachmentDocumentPreview } from "../attachments/AttachmentDocumentPreview";
 import { isPlainTextAttachment } from "@folio/knowledge-core/attachmentPlainText";
 import type { LocalSaveStatus } from "../sync/syncPopover";
-import { themeStore } from "../../theme/browser";
+import { WritingTools } from "./WritingTools";
 import { useMarkdownFacts } from "./useMarkdownFacts";
 import { NoteReadingView } from "./NoteReadingView";
 
@@ -105,7 +103,6 @@ export function NoteEditor({
 }) {
   const navigation = useNavigation();
   const mobile = useMediaQuery("(width <= 45em)");
-  const appearance = useSyncExternalStore(themeStore.subscribe, themeStore.getSnapshot);
   const [contextView, setContextView] = useState<
     "outline" | "links" | "properties" | "attachments"
   >("outline");
@@ -140,16 +137,11 @@ export function NoteEditor({
       }
     }
   }
-  const { settings, updateSettings, error: settingsError } = useReadingSettings();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const menuId = useId();
-  const menuAnchor = `--writing-menu-${menuId.replaceAll(/[^a-zA-Z0-9]/g, "")}`;
+  const { settings } = useReadingSettings();
   const [navigationError, setNavigationError] = useState("");
   const source = useRef<MarkdownEditorHandle>(null);
   const reading = useRef<HTMLElement>(null);
   const host = useRef<HTMLDivElement>(null);
-  const toolsMenu = useRef<HTMLDivElement>(null);
-  const toolsTrigger = useRef<HTMLButtonElement>(null);
   const rename = useRef<LiveRename>(null);
   const body = useDeferredValue(draft.body);
   const { source: analyzedBody, facts } = useMarkdownFacts(body);
@@ -218,22 +210,6 @@ export function NoteEditor({
       void import("@fontsource-variable/noto-serif-sc/wght.css").catch(() => {});
   }, [settings.font, view]);
 
-  // 原生浮层处理外部点击；Esc 先收起设置，并把焦点归还触发器。
-  useEffect(() => {
-    if (!menuOpen) return;
-    const escape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        toolsMenu.current?.hidePopover();
-        toolsTrigger.current?.focus();
-      }
-    };
-    document.addEventListener("keydown", escape);
-    return () => {
-      document.removeEventListener("keydown", escape);
-    };
-  }, [menuOpen]);
-
   const templates = notes.filter(
     (item) => item.id !== note.id && item.tags.some((tag) => tag === "模板" || tag === "template"),
   );
@@ -246,6 +222,8 @@ export function NoteEditor({
     file && analyzedBody === body && isPlainTextAttachment(file) && view !== "source" ? file : null;
   const properties = (
     <NoteProperties
+      key={draft.id}
+      notes={notes}
       controller={controller}
       collections={collections}
       disabled={locked || !!initialError || view === "read"}
@@ -317,218 +295,25 @@ export function NoteEditor({
     >
       {toolbarSlot &&
         createPortal(
-          <div className="knowledge-mode-controls" data-view={view}>
-            <div className="knowledge-segmented" role="group" aria-label="视图模式">
-              <button
-                type="button"
-                aria-pressed={view === "edit"}
-                title={view === "source" ? "退出源码，返回实时预览" : undefined}
-                onClick={() => {
-                  selectView("edit");
-                  requestAnimationFrame(() => source.current?.focus());
-                }}
-              >
-                编辑
-              </button>
-              <button
-                type="button"
-                aria-pressed={view === "read"}
-                onClick={() => selectView("read")}
-              >
-                阅读
-              </button>
-            </div>
-            <div className="knowledge-tools">
-              <button
-                ref={toolsTrigger}
-                type="button"
-                className="knowledge-quiet-toggle knowledge-tools-toggle"
-                aria-label={mobile && view === "read" ? "阅读设置" : "更多写作工具"}
-                aria-haspopup="dialog"
-                aria-expanded={menuOpen}
-                popoverTarget={menuId}
-                style={{ anchorName: menuAnchor }}
-              >
-                {view === "source" ? (
-                  <CodeXml size={17} aria-hidden="true" />
-                ) : (
-                  <SlidersHorizontal size={15} aria-hidden="true" />
-                )}
-              </button>
-              <div
-                ref={toolsMenu}
-                id={menuId}
-                popover="auto"
-                role="dialog"
-                aria-label="写作与阅读设置"
-                className="ui-popover ui-menu knowledge-tools-menu"
-                style={{ positionAnchor: menuAnchor }}
-                onToggle={(event) => {
-                  if (event.target === event.currentTarget) setMenuOpen(event.newState === "open");
-                }}
-              >
-                {mobile && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      toolsMenu.current?.hidePopover();
-                      if (view === "read") setContextView("outline");
-                      onContextOpenChange(true);
-                    }}
-                  >
-                    <Info size={16} />
-                    {view === "read" ? "阅读目录" : "大纲、链接与属性"}
-                  </button>
-                )}
-                {view !== "read" && (
-                  <button
-                    type="button"
-                    disabled={locked || !!initialError}
-                    onClick={() => {
-                      toolsMenu.current?.hidePopover();
-                      setView("edit");
-                      source.current?.pickAttachment();
-                    }}
-                  >
-                    <Paperclip size={16} />
-                    插入附件
-                  </button>
-                )}
-                <details className="knowledge-tools-section knowledge-editing-tool">
-                  <summary>插入模板</summary>
-                  <div className="knowledge-tools-list">
-                    {templates.length ? (
-                      templates.map((template) => (
-                        <button
-                          type="button"
-                          key={template.id}
-                          onClick={() => {
-                            setView("edit");
-                            source.current?.insert(fillTemplate(template.body, draft.title));
-                            toolsMenu.current?.hidePopover();
-                          }}
-                        >
-                          {template.title || "未命名模板"}
-                        </button>
-                      ))
-                    ) : (
-                      <p className="knowledge-hint">给笔记打上「模板」标签后可在此插入。</p>
-                    )}
-                  </div>
-                </details>
-                <div className="ui-menu-separator knowledge-editing-tool" />
-                <button
-                  type="button"
-                  aria-pressed={view === "source"}
-                  onClick={() => {
-                    selectView(view === "source" ? "edit" : "source");
-                    toolsMenu.current?.hidePopover();
-                  }}
-                >
-                  源码
-                </button>
-                <button
-                  className="knowledge-editing-tool"
-                  type="button"
-                  aria-pressed={settings.typewriter}
-                  onClick={() => updateSettings({ typewriter: !settings.typewriter })}
-                >
-                  打字机模式
-                </button>
-                <div className="ui-menu-separator knowledge-editing-tool" />
-                <div className="knowledge-tools-row">
-                  <span className="ui-section-label">外观</span>
-                  <div className="knowledge-chip-group" role="group" aria-label="阅读外观">
-                    {(["light", "dark", "system"] as const).map((preference) => (
-                      <button
-                        type="button"
-                        key={preference}
-                        aria-pressed={appearance.preference === preference}
-                        onClick={() => themeStore.set(preference)}
-                      >
-                        {preference === "light"
-                          ? "浅色"
-                          : preference === "dark"
-                            ? "深色"
-                            : "跟随系统"}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                {settingsError && (
-                  <p role="status" className="knowledge-hint">
-                    {settingsError}
-                  </p>
-                )}
-                {appearance.error && (
-                  <p role="status" className="knowledge-hint">
-                    {appearance.error}
-                  </p>
-                )}
-                <div className="knowledge-tools-row">
-                  <span className="ui-section-label">阅读字体</span>
-                  <div className="knowledge-chip-group" role="group" aria-label="阅读字体">
-                    <button
-                      type="button"
-                      aria-pressed={settings.font === "sans"}
-                      onClick={() => updateSettings({ font: "sans" })}
-                    >
-                      MiSans
-                    </button>
-                    <button
-                      type="button"
-                      aria-pressed={settings.font === "serif"}
-                      onClick={() => updateSettings({ font: "serif" })}
-                    >
-                      衬线
-                    </button>
-                  </div>
-                </div>
-                <div className="knowledge-tools-row">
-                  <span className="ui-section-label">字号</span>
-                  <div className="knowledge-chip-group" role="group" aria-label="正文字号">
-                    {(["small", "standard", "large"] as const).map((size) => (
-                      <button
-                        type="button"
-                        key={size}
-                        aria-pressed={settings.fontSize === size}
-                        onClick={() => updateSettings({ fontSize: size })}
-                      >
-                        {size === "small" ? "小" : size === "standard" ? "标准" : "大"}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className="knowledge-tools-row">
-                  <span className="ui-section-label">行高</span>
-                  <div className="knowledge-chip-group" role="group" aria-label="正文行高">
-                    {(["compact", "standard", "loose"] as const).map((line) => (
-                      <button
-                        type="button"
-                        key={line}
-                        aria-pressed={settings.lineHeight === line}
-                        onClick={() => updateSettings({ lineHeight: line })}
-                      >
-                        {line === "compact" ? "紧凑" : line === "standard" ? "标准" : "宽松"}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                {!mobile && (
-                  <>
-                    <div className="ui-menu-separator" />
-                    <details className="knowledge-tools-section">
-                      <summary>快捷键</summary>
-                      <p className="knowledge-hint">
-                        [[ 关联笔记 · / 插入 · Ctrl/⌘+F 查找 · Ctrl/⌘+B 加粗 · Ctrl/⌘+I 斜体 ·
-                        Shift+F10 正文菜单 · Shift+右键 系统菜单 · Esc 退出专注模式
-                      </p>
-                    </details>
-                  </>
-                )}
-              </div>
-            </div>
-          </div>,
+          <WritingTools
+            view={view}
+            mobile={mobile}
+            disabled={locked || !!initialError}
+            templates={templates}
+            onView={(next) => {
+              selectView(next);
+              if (next === "edit") requestAnimationFrame(() => source.current?.focus());
+            }}
+            onOpenInfo={() => {
+              if (view === "read") setContextView("outline");
+              onContextOpenChange(true);
+            }}
+            onAttach={() => source.current?.pickAttachment()}
+            onTemplate={(template) => {
+              selectView("edit");
+              source.current?.insert(fillTemplate(template.body, draft.title));
+            }}
+          />,
           toolbarSlot,
         )}
       <section
@@ -623,6 +408,26 @@ export function NoteEditor({
             maxLength={500_000}
             onChange={(body) => change({ body })}
           />
+          {view === "edit" && !draft.body && !locked && !initialError && !focusMode && (
+            <div className="kn-insert" role="group" aria-label="快速插入">
+              <Button variant="ghost" size="sm" onClick={() => source.current?.insert("## ")}>
+                <Heading2 size={15} />
+                小标题
+              </Button>
+              <Button variant="ghost" size="sm" onClick={() => source.current?.insert("- [ ] ")}>
+                <ListChecks size={15} />
+                待办
+              </Button>
+              <Button variant="ghost" size="sm" onClick={() => source.current?.insert("> ")}>
+                <Quote size={15} />
+                引用
+              </Button>
+              <Button variant="ghost" size="sm" onClick={() => source.current?.pickAttachment()}>
+                <Paperclip size={15} />
+                附件
+              </Button>
+            </div>
+          )}
         </div>
         {view === "read" && (
           <article ref={reading} className="knowledge-prose">

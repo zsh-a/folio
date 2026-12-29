@@ -1,3 +1,4 @@
+import { Button } from "@folio/react";
 import { Download, Languages, PanelRight, Plus, ScanText, Type, X } from "lucide-react";
 import { ModelCacheSummary, ModelStatusNote } from "./ModelStatus";
 import { RegionInspector } from "./RegionInspector";
@@ -327,14 +328,14 @@ export function MangaToolsPanel({
               }}
             />
           </label>
-          <button
+          <Button
             type="button"
-            className="ui-btn ui-btn-default manga-glossary-add"
+            className="manga-glossary-add"
             disabled={glossarySource.trim().length === 0 || glossaryTarget.trim().length === 0}
             onClick={onAddGlossary}
           >
             <Plus className="size-3.5" /> 添加术语
-          </button>
+          </Button>
         </div>
         <div className="manga-glossary-list">
           {state.glossary.length === 0 ? (
@@ -359,14 +360,17 @@ export function MangaToolsPanel({
                     manga.updateGlossaryEntry(entry.id, { target: event.target.value })
                   }
                 />
-                <button
+                <Button
                   type="button"
-                  className="ui-btn ui-btn-ghost ui-icon-btn ui-btn-sm manga-glossary-remove"
+                  variant="ghost"
+                  size="sm"
+                  iconOnly
+                  className="manga-glossary-remove"
                   aria-label={`删除术语：${entry.source}`}
                   onClick={() => manga.removeGlossaryEntry(entry.id)}
                 >
                   <X className="size-3.5" />
-                </button>
+                </Button>
               </div>
             ))
           )}
@@ -376,9 +380,9 @@ export function MangaToolsPanel({
       <section className="manga-sidebar-section manga-region-section">
         <div className="ui-section-label manga-section-heading">
           <span>TEXT REGIONS</span>
-          <button type="button" className="ui-btn ui-btn-ghost ui-btn-sm" onClick={onAddRegion}>
+          <Button type="button" variant="ghost" size="sm" onClick={onAddRegion}>
             <Plus className="size-3.5" /> 添加区域
-          </button>
+          </Button>
         </div>
         <div className="manga-region-list">
           {state.regions.length === 0 ? (
@@ -433,15 +437,16 @@ export function MangaToolsPanel({
           <Type className="size-4" />
           <span>译文会保留页面尺寸，当前导出为 PNG。</span>
         </div>
-        <button
+        <Button
           type="button"
-          className="ui-btn ui-btn-primary manga-export-button"
+          variant="primary"
+          className="manga-export-button"
           disabled={exporting}
           onClick={onExportPage}
         >
           <Download className="size-4" />
           {exporting ? "正在编码…" : "导出当前页面"}
-        </button>
+        </Button>
       </section>
     </aside>
   );

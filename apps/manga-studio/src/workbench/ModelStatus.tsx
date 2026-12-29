@@ -1,3 +1,4 @@
+import { Button } from "@folio/react";
 import { Database, Download, RotateCcw, Trash2 } from "lucide-react";
 import type { MangaModelCacheInfo } from "../models/model-cache";
 import type { MangaModelRecord, MangaModelStatus } from "../models/model-registry";
@@ -40,24 +41,19 @@ export function ModelStatusNote({
       <strong>{modelStatusLabel(status)}</strong>
       <small>{detail}</small>
       <div className="manga-model-actions">
-        <button
+        <Button
           type="button"
-          className="ui-btn ui-btn-sm ui-btn-default"
+          size="sm"
           data-model-preload={execution.model ?? ""}
           disabled={disabled || !canPreload || status === "loading"}
           onClick={onPreload}
         >
           <Download className="size-3" /> {status === "loading" ? "加载中…" : "预加载模型"}
-        </button>
+        </Button>
         {status === "ready" && (
-          <button
-            type="button"
-            className="ui-btn ui-btn-sm ui-btn-danger"
-            disabled={disabled}
-            onClick={onClear}
-          >
+          <Button type="button" variant="danger" size="sm" disabled={disabled} onClick={onClear}>
             <Trash2 className="size-3" /> 清理
-          </button>
+          </Button>
         )}
       </div>
     </div>
@@ -95,24 +91,19 @@ export function ModelCacheSummary({
         <strong>{status}</strong>
       </div>
       <div className="manga-model-actions">
-        <button
+        <Button
           type="button"
-          className="ui-btn ui-btn-sm ui-btn-default"
+          size="sm"
           disabled={busy}
           onClick={onRefresh}
           aria-label="刷新模型缓存状态"
         >
           <RotateCcw className="size-3" /> 刷新
-        </button>
+        </Button>
         {info !== null && info.supported && info.entryCount > 0 && (
-          <button
-            type="button"
-            className="ui-btn ui-btn-sm ui-btn-danger"
-            disabled={busy}
-            onClick={onClear}
-          >
+          <Button type="button" variant="danger" size="sm" disabled={busy} onClick={onClear}>
             <Trash2 className="size-3" /> 清理全部
-          </button>
+          </Button>
         )}
       </div>
       <small>

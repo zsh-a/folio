@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { MarketLandscapeSnapshot, MarketSectorPulse } from "@folio/market-data";
-import { Button, EmptyState, Input } from "@folio/react";
+import { Button, EmptyState, ResourceSearch, ChoiceSelect, ResourceViews } from "@folio/react";
 import { DataStamp } from "../components/DataStamp";
 import { compact, tone, signed } from "../data/marketFormat";
 import { SectorMap, metrics, sectorValue } from "./SectorMap";
@@ -15,6 +15,7 @@ export function SectorView({
   onSelect: (s: MarketSectorPulse) => void;
   flow: boolean;
 }) {
+  const [showChart, setShowChart] = useState(true);
   const [query, setQuery] = useState(""),
     [equal, setEqual] = useState(false),
     [metric, setMetric] = useState<keyof typeof metrics>("changePercent");
@@ -41,43 +42,45 @@ export function SectorView({
   return (
     <section>
       <div className="ma-sector-toolbar">
-        <Input
+        <ResourceSearch
           value={query}
           aria-label="搜索行业"
           placeholder="行业名称或代码"
-          onChange={(e) => setQuery(e.target.value)}
+          onValueChange={setQuery}
         />
         {!flow && (
           <nav className="ma-tabs" aria-label="行业热力图">
-            <select
-              aria-label="面积权重"
+            <ChoiceSelect
+              label="面积权重"
               value={equal ? "equal" : "cap"}
-              onChange={(e) => setEqual(e.target.value === "equal")}
-            >
-              <option value="cap">总市值</option>
-              <option value="equal">等面积</option>
-            </select>
-            {(Object.keys(metrics) as (keyof typeof metrics)[]).map((k) => (
-              <Button
-                variant="ghost"
-                size="sm"
-                key={k}
-                aria-pressed={k === metric}
-                onClick={() => {
-                  setMetric(k);
-                  setSort(k);
-                  setAsc(false);
-                }}
-              >
-                {metrics[k]}
-              </Button>
-            ))}
+              options={[
+                { value: "cap", label: "总市值" },
+                { value: "equal", label: "等面积" },
+              ]}
+              onValueChange={(next) => setEqual(next === "equal")}
+            />
+            <ResourceViews
+              label="行业指标"
+              views={(Object.keys(metrics) as (keyof typeof metrics)[]).map((id) => ({
+                id,
+                label: metrics[id],
+              }))}
+              value={metric}
+              onValueChange={(key) => {
+                setMetric(key);
+                setSort(key);
+                setAsc(false);
+              }}
+            />
           </nav>
         )}
+        <Button variant="ghost" aria-expanded={showChart} onClick={() => setShowChart(!showChart)}>
+          {showChart ? "收起图表" : "展开图表"}
+        </Button>
       </div>
       {!sectors.length ? (
         <EmptyState title="没有匹配的行业" description="试试其他名称，或刷新行情。" />
-      ) : flow ? (
+      ) : !showChart ? null : flow ? (
         <Flow sectors={sectors} onSelect={onSelect} />
       ) : (
         <SectorMap sectors={sectors} onSelect={onSelect} metric={metric} equal={equal} />

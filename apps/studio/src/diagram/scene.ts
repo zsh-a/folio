@@ -309,12 +309,17 @@ export async function importFile(file: File): Promise<DiagramScene> {
   const result = await loadFromBlob(file, null, null);
   return decodeScene(result);
 }
-export async function renderSvg(
-  scene: DiagramScene,
-  selection: readonly string[] = [],
-  skipFonts = false,
-): Promise<string> {
+export interface ImageOptions {
+  selection?: readonly string[];
+  transparent?: boolean;
+}
+
+function imageData(scene: DiagramScene, { selection = [], transparent = false }: ImageOptions) {
   const ids = new Set(selection);
+  // Frames carry their children, and shapes carry their text. Never include deleted elements.
+  for (const element of scene.elements) {
+    if (!element.isDeleted && element.frameId && ids.has(element.frameId)) ids.add(element.id);
+  }
   const elements = scene.elements.filter(
     (element) =>
       !element.isDeleted &&
@@ -323,25 +328,26 @@ export async function renderSvg(
         (element.type === "text" && element.containerId && ids.has(element.containerId))),
   );
   if (!elements.length) throw new Error("画布为空，暂无可导出的内容");
-  const svg = await exportToSvg({
-    elements: elements as never,
-    appState: { ...scene.appState, exportBackground: true, exportWithDarkMode: false },
+  return {
+    elements: elements as readonly (ExcalidrawElement & { isDeleted: false })[],
+    appState: { ...scene.appState, exportBackground: !transparent, exportWithDarkMode: false },
     files: scene.files,
     exportPadding: 32,
-    ...(skipFonts ? { skipInliningFonts: true as const } : {}),
+  };
+}
+
+export async function renderSvg(
+  scene: DiagramScene,
+  options: ImageOptions & { skipFonts?: boolean } = {},
+): Promise<string> {
+  const svg = await exportToSvg({
+    ...imageData(scene, options),
+    ...(options.skipFonts ? { skipInliningFonts: true as const } : {}),
   });
   return new XMLSerializer().serializeToString(svg);
 }
-export async function renderPng(scene: DiagramScene): Promise<Blob> {
-  const elements = scene.elements.filter((element) => !element.isDeleted);
-  if (!elements.length) throw new Error("画布为空，暂无可导出的内容");
-  return exportToBlob({
-    elements: elements as never,
-    appState: { ...scene.appState, exportBackground: true },
-    files: scene.files,
-    maxWidthOrHeight: 4096,
-    exportPadding: 32,
-  });
+export async function renderPng(scene: DiagramScene, options: ImageOptions = {}): Promise<Blob> {
+  return exportToBlob({ ...imageData(scene, options), maxWidthOrHeight: 4096 });
 }
 export const normalizeScene = (scene: DiagramScene) => ({
   ...scene,

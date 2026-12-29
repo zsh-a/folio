@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useLayoutEffect } from "react";
 import type { MarketSectorPulse as Sector } from "@folio/market-data";
 import { compact, signed } from "../data/marketFormat";
 import { treemap } from "./treemap";
@@ -31,19 +31,27 @@ export function SectorMap({
   metric?: Metric;
   equal?: boolean;
 }) {
+  const container = useRef<HTMLDivElement>(null);
+  const [aspect, setAspect] = useState(compactView ? 1.8 : 2.3);
+  useLayoutEffect(() => {
+    const resize = new ResizeObserver(([entry]) => {
+      if (!entry) return;
+      const { width, height } = entry.contentRect;
+      if (height && width) setAspect(width / height);
+    });
+    resize.observe(container.current!);
+    return () => resize.disconnect();
+  }, []);
   const [hover, setHover] = useState("");
   const missing = sectors.filter((s) => (s.totalMarketCap ?? 0) <= 0).length;
   const uniform = equal || missing === sectors.length;
-  const boxes = treemap(
-    sectors,
-    (s) => (uniform ? 1 : (s.totalMarketCap ?? 0)),
-    compactView ? 1.8 : 2.3,
-  );
+  const boxes = treemap(sectors, (s) => (uniform ? 1 : (s.totalMarketCap ?? 0)), aspect);
   const peak = Math.max(...sectors.map((s) => Math.abs(s[metric] ?? 0))) || 1;
   const active = sectors.find((s) => s.code === hover);
   return (
     <>
       <div
+        ref={container}
         className={"ma-sector-map" + (compactView ? " compact" : "")}
         onMouseLeave={() => setHover("")}
       >
@@ -85,7 +93,7 @@ export function SectorMap({
                     : "color-mix(in srgb," +
                       color +
                       " " +
-                      (11 + 42 * Math.sqrt(Math.abs(v) / peak)) +
+                      (6 + 35 * Math.sqrt(Math.abs(v) / peak)) +
                       "%,var(--color-surface))",
               }}
             >

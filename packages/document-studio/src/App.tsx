@@ -1,4 +1,4 @@
-import { ActionMenu, Drawer, Toast, AppToolbar, useMediaQuery } from "@folio/react";
+import { Button, ActionMenu, Drawer, Toast, AppToolbar, useMediaQuery } from "@folio/react";
 import { ArrowUpRight, BookOpen, Download, Files, ImagePlus, Sparkles, Upload } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
@@ -457,14 +457,15 @@ function DocumentInbox() {
         <span className="document-runtime-chip">
           <StatusDot status="completed" /> 本地处理
         </span>
-        <button
+        <Button
           type="button"
-          className="ui-btn ui-btn-primary document-header-button"
+          variant="primary"
+          className="document-header-button"
           onClick={openImport}
         >
           <Upload className="document-icon" />
           <span>导入文件</span>
-        </button>
+        </Button>
       </AppToolbar>
 
       <input
@@ -491,14 +492,15 @@ function DocumentInbox() {
                   <span className="ui-section-label document-eyebrow">文档列表</span>
                   <strong>{state.jobs.length} 个任务</strong>
                 </div>
-                <button
+                <Button
                   type="button"
-                  className="ui-btn ui-btn-ghost ui-icon-btn"
+                  variant="ghost"
+                  iconOnly
                   aria-label="导入文件"
                   onClick={openImport}
                 >
                   <Upload className="document-icon" />
-                </button>
+                </Button>
               </div>
               <button
                 type="button"
@@ -568,41 +570,37 @@ function DocumentInbox() {
             <div className="document-canvas-actions">
               <ActionMenu label="更多文档操作">
                 {compact && (
-                  <button
-                    type="button"
-                    className="ui-btn ui-btn-ghost"
-                    onClick={() => setInspectorOpen(true)}
-                  >
+                  <Button type="button" variant="ghost" onClick={() => setInspectorOpen(true)}>
                     处理详情
-                  </button>
+                  </Button>
                 )}
-                <button
+                <Button
                   type="button"
-                  className="ui-btn ui-btn-default"
+
                   onClick={refreshAvailableStages}
                 >
                   <Sparkles className="document-icon" /> 刷新就绪阶段
-                </button>
+                </Button>
                 {contentPackage !== undefined && (
                   <>
-                    <button
+                    <Button
                       type="button"
-                      className="ui-btn ui-btn-default"
+
                       onClick={() => downloadExport("json")}
                       disabled={exportBusy !== null}
                     >
                       <Download className="document-icon" />
                       {exportBusy === "json" ? "导出中…" : "JSON"}
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
-                      className="ui-btn ui-btn-default"
+
                       onClick={() => downloadExport("markdown")}
                       disabled={exportBusy !== null}
                     >
                       <Download className="document-icon" />
                       {exportBusy === "markdown" ? "导出中…" : "Markdown"}
-                    </button>
+                    </Button>
                   </>
                 )}
               </ActionMenu>
@@ -612,9 +610,9 @@ function DocumentInbox() {
           {state.saveError ? (
             <div role="alert" className="ui-toast" data-tone="error">
               <span>文档目录未保存：{state.saveError}</span>
-              <button
+              <Button
                 type="button"
-                className="ui-btn"
+
                 onClick={() =>
                   void documents.flush().catch(() => {
                     /* saveError remains visible */
@@ -622,7 +620,7 @@ function DocumentInbox() {
                 }
               >
                 重试
-              </button>
+              </Button>
             </div>
           ) : (
             <Toast notice={feedback} onDismiss={() => documents.setNotice(null)} />
@@ -646,23 +644,23 @@ function DocumentInbox() {
             </div>
             <div className="document-handoff-actions">
               {!sourceAvailable && (
-                <button type="button" className="ui-btn ui-btn-primary" onClick={openImport}>
+                <Button type="button" variant="primary" onClick={openImport}>
                   <Upload className="document-icon" />
                   导入文档
-                </button>
+                </Button>
               )}
 
               {sourceAvailable && canOpenInReader(active.format) && (
-                <button type="button" className="ui-btn ui-btn-primary" onClick={handoffReader}>
+                <Button type="button" variant="primary" onClick={handoffReader}>
                   <BookOpen className="document-icon" /> 打开 Reader
                   <ArrowUpRight className="document-icon" />
-                </button>
+                </Button>
               )}
               {sourceAvailable && canOpenInManga(active.format) && (
-                <button type="button" className="ui-btn ui-btn-default" onClick={handoffManga}>
+                <Button type="button" onClick={handoffManga}>
                   <ImagePlus className="document-icon" /> 打开 Manga
                   <ArrowUpRight className="document-icon" />
-                </button>
+                </Button>
               )}
             </div>
           </section>

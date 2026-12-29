@@ -7,12 +7,15 @@
   --ma-negative: var(--color-success);
 }
 .market-atlas {
+  container: market / inline-size;
+  --ma-gutter: clamp(var(--space-4), 2.3vw, var(--space-8));
+  font-variant-numeric: tabular-nums;
   height: 100%;
   min-height: 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: var(--color-bg);
+  background: var(--color-surface);
   color: var(--color-text);
   font-family: var(--font-sans);
   font-size: var(--text-base);
@@ -37,7 +40,7 @@
   font-weight: 600;
 }
 
-.market-atlas button {
+.market-atlas :where(button:not([data-slot])) {
   font: inherit;
 }
 
@@ -48,7 +51,7 @@
 }
 
 .ma-header {
-  min-height: var(--h-topbar);
+  min-height: var(--h-toolbar);
   display: flex;
   align-items: center;
   gap: var(--space-5);
@@ -71,44 +74,16 @@
   gap: var(--space-2);
   font-size: var(--text-lg);
   font-weight: 600;
+  padding-inline-end: var(--space-5);
+  border-right: 1px solid var(--color-border);
 }
-.ma-wordmark svg {
-  color: var(--color-accent);
+.ma-view-nav.ui-resource-views > button[aria-pressed="true"] {
+  background: var(--color-raised);
+  color: var(--color-text);
 }
-.ma-view-nav {
-  display: flex;
-  align-self: stretch;
-  gap: var(--space-2);
+.ma-view-nav.ui-resource-views > button {
+  font-size: var(--text-base);
 }
-.ma-view-nav .ui-btn {
-  height: auto;
-  color: var(--color-muted);
-  font-weight: 500;
-  position: relative;
-  border: 0;
-  border-radius: 0;
-}
-.ma-view-nav .ui-btn::after {
-  content: "";
-  position: absolute;
-  bottom: -1px;
-  inset-inline: var(--space-2);
-  height: 2px;
-  background: transparent;
-  transition: background-color var(--duration-fast);
-}
-.ma-view-nav .ui-btn:focus-visible {
-  outline-offset: -3px;
-}
-.ma-view-nav .ui-btn[aria-current] {
-  background: none;
-  color: var(--color-accent);
-  font-weight: 600;
-}
-.ma-view-nav .ui-btn[aria-current]::after {
-  background: var(--color-accent);
-}
-
 .ma-header-actions {
   display: flex;
   gap: var(--space-1);
@@ -122,7 +97,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
-  scrollbar-gutter: stable;
+  scrollbar-width: thin;
 }
 
 .ma-content > * {
@@ -305,17 +280,24 @@
 .ma-notice {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   flex-wrap: wrap;
 }
 .ma-between {
   justify-content: space-between;
 }
 .ma-notice {
+  padding: var(--space-1) var(--ma-gutter);
+  margin-inline: calc(-1 * var(--ma-gutter));
+  background: var(--color-sidebar);
+  border-bottom: 1px solid var(--color-border);
   flex-wrap: nowrap;
   color: var(--color-muted);
   font-size: var(--text-sm);
   gap: var(--space-2);
+}
+.ma-notice:first-child {
+  margin-top: calc(-1 * var(--space-5));
 }
 .ma-notice > svg,
 .ma-notice.demo {
@@ -325,7 +307,6 @@
   flex: none;
 }
 .ma-notice .ui-btn {
-  color: var(--color-accent);
   font-size: var(--text-sm);
   margin-left: auto;
   flex: none;
@@ -365,7 +346,7 @@
   font-variant-numeric: tabular-nums;
 }
 .ma-timeseries {
-  height: clamp(245px, 32vh, 440px);
+  height: clamp(256px, 36dvh, 464px);
   min-width: 0;
   width: 100%;
   overflow: hidden;
@@ -399,7 +380,7 @@
   text-align: left;
   position: sticky;
   left: 0;
-  background: var(--color-bg);
+  background: var(--color-surface);
 }
 .ma-matrix small {
   display: block;
@@ -412,13 +393,9 @@
   background: var(--color-hover);
 }
 .ma-subnav {
-  border-bottom: 1px solid var(--color-border);
-  padding-bottom: 10px;
+  gap: var(--space-2);
 }
 .ma-content:not(.ma-content-macro) {
-  padding: var(--space-5) max(3vw, calc((100% - 1472px) / 2)) var(--space-8);
+  padding: var(--space-5) var(--ma-gutter) var(--space-8);
   gap: var(--space-5);
-}
-.ma-view-nav .ui-btn {
-  white-space: nowrap;
 }

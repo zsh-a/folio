@@ -106,15 +106,6 @@
     display: none;
   }
 
-  .knowledge-tools-menu .knowledge-chip-group button {
-    min-width: 44px;
-    min-height: 44px;
-    font-size: 13px;
-  }
-  .knowledge-mode-controls[data-view="read"] .knowledge-editing-tool {
-    display: none;
-  }
-
   .knowledge-content {
     scroll-padding-block: 20px;
   }
@@ -166,7 +157,7 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .knowledge-editor-meta .knowledge-metadata-summary > span:nth-child(3) {
+  .knowledge-editor-meta .knowledge-metadata-summary > span:nth-of-type(2) {
     display: none;
   }
   .knowledge-editor-meta .knowledge-metadata-summary > svg {
@@ -267,8 +258,6 @@
   .knowledge-library-sheet .knowledge-create {
     min-height: 48px;
     padding-inline: 12px;
-    background: var(--color-accent-dim);
-    color: var(--color-accent);
   }
 
   .knowledge-library-sheet :is(input, select),

@@ -1,3 +1,4 @@
+import { Button } from "@folio/react";
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Search, History, X } from "lucide-react";
 import { useState } from "react";
 import { ReaderSheet } from "../workbench/ReaderSheet";
@@ -94,14 +95,16 @@ export function ReaderHistoryBar() {
               <span className="ui-section-label">READING TRAIL</span>
               <h2 id="reader-history-title">跳转历史</h2>
             </div>
-            <button
+            <Button
               type="button"
-              className="ui-btn ui-icon-btn ui-btn-ghost ui-btn-lg"
+              variant="ghost"
+              size="lg"
+              iconOnly
               aria-label="关闭跳转历史"
               onClick={() => setOpen(false)}
             >
               <X className="reader-icon" />
-            </button>
+            </Button>
           </header>
           <ReaderHistoryList onNavigate={() => setOpen(false)} />
         </section>

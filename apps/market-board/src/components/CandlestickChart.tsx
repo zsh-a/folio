@@ -64,7 +64,7 @@ export function CandlestickChart(props: {
     [props.bars, start, count],
   );
   const [hovered, setHovered] = useState<number | null>(null);
-  const active = bars[hovered ?? bars.length - 1];
+  const active = bars[hovered ?? bars.length - 1] ?? bars.at(-1);
   const low = Math.min(...bars.map((bar) => bar.low));
   const high = Math.max(...bars.map((bar) => bar.high));
   const padding = Math.max((high - low) * 0.06, high * 0.002);
@@ -114,10 +114,101 @@ export function CandlestickChart(props: {
 
   return (
     <div className="ma-candle-wrap">
+      <div className="ma-candle-readout" aria-live="polite">
+        <b>
+          {active.firstDate === active.date ? active.date : `${active.firstDate} → ${active.date}`}
+        </b>
+        <span>开 {value(active.open)}</span>
+        <span>高 {value(active.high)}</span>
+        <span>低 {value(active.low)}</span>
+        <span>收 {value(active.close)}</span>
+        <span>量 {compact(active.volume)}</span>
+      </div>
+      <div className="ma-chart-grid">
+        <svg
+          className="ma-candle-chart"
+          viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+          preserveAspectRatio="none"
+          role="application"
+          tabIndex={0}
+          aria-label={`${bars.length} 根 K 线，左右键逐根查看`}
+          onKeyDown={(event) => {
+            const end = bars.length - 1;
+            if (!["Home", "End", "ArrowLeft", "ArrowRight"].includes(event.key)) return;
+            event.preventDefault();
+            setHovered(
+              event.key === "Home"
+                ? 0
+                : event.key === "End"
+                  ? end
+                  : Math.max(
+                      0,
+                      Math.min(end, (hovered ?? end) + (event.key === "ArrowLeft" ? -1 : 1)),
+                    ),
+            );
+          }}
+          onBlur={() => setHovered(null)}
+          onPointerDown={onPointerMove}
+          onPointerMove={onPointerMove}
+          onPointerLeave={(event) => {
+            if (event.pointerType === "mouse") setHovered(null);
+          }}
+        >
+          {[0, 0.25, 0.5, 0.75, 1].map((ratio) => {
+            const lineY = PRICE_TOP + ratio * (PRICE_BOTTOM - PRICE_TOP);
+            return <line key={ratio} x1="0" x2={WIDTH} y1={lineY} y2={lineY} className="grid" />;
+          })}
+          {bars.map((bar, index) => {
+            const center = index * step + step / 2;
+            const open = y(bar.open);
+            const close = y(bar.close);
+            const direction =
+              bar.close === bar.open ? "flat" : bar.close > bar.open ? "up" : "down";
+            const volumeHeight = (bar.volume / maxVolume) * (VOLUME_BOTTOM - VOLUME_TOP);
+            return (
+              <g key={`${bar.date}:${index}`} className={direction}>
+                <line x1={center} x2={center} y1={y(bar.high)} y2={y(bar.low)} className="wick" />
+                <rect
+                  x={center - candleWidth / 2}
+                  y={Math.min(open, close)}
+                  width={candleWidth}
+                  height={Math.max(1.25, Math.abs(close - open))}
+                  className="body"
+                />
+                <rect
+                  x={center - candleWidth / 2}
+                  y={VOLUME_BOTTOM - volumeHeight}
+                  width={candleWidth}
+                  height={Math.max(0.75, volumeHeight)}
+                  className="volume"
+                />
+              </g>
+            );
+          })}
+          {hovered !== null && (
+            <line
+              x1={hovered * step + step / 2}
+              x2={hovered * step + step / 2}
+              y1="0"
+              y2={HEIGHT}
+              className="crosshair"
+            />
+          )}
+        </svg>
+        <div className="ma-chart-prices" aria-hidden="true">
+          {[0, 0.25, 0.5, 0.75, 1].map((ratio) => (
+            <span key={ratio}>{value(maximum - ratio * (maximum - minimum))}</span>
+          ))}
+        </div>
+        <div className="ma-chart-dates">
+          <span>{bars[0]?.firstDate}</span>
+          <span>{bars.at(-1)?.date}</span>
+        </div>
+      </div>
       {props.bars.length > 20 && (
-        <div className="ma-tabs">
+        <div className="ma-chart-slider">
           <label>
-            窗口 · {count} 日{" "}
+            <span>{count} 日</span>
             <input
               aria-label="K 线缩放"
               type="range"
@@ -133,7 +224,7 @@ export function CandlestickChart(props: {
           </label>
           {count < props.bars.length && (
             <label>
-              平移{" "}
+              <span>平移</span>
               <input
                 aria-label="K 线平移"
                 type="range"
@@ -147,67 +238,21 @@ export function CandlestickChart(props: {
               />
             </label>
           )}
+          {count < props.bars.length && (
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                setSize(null);
+                setOffset(0);
+                setHovered(null);
+              }}
+            >
+              重置
+            </Button>
+          )}
         </div>
       )}
-      <div className="ma-candle-readout">
-        <b>
-          {active.firstDate === active.date ? active.date : `${active.firstDate} → ${active.date}`}
-        </b>
-        <span>O {value(active.open)}</span>
-        <span>H {value(active.high)}</span>
-        <span>L {value(active.low)}</span>
-        <span>C {value(active.close)}</span>
-        <span>VOL {compact(active.volume)}</span>
-      </div>
-      <svg
-        className="ma-candle-chart"
-        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-        preserveAspectRatio="none"
-        role="img"
-        aria-label={`${bars.length} historical candlesticks`}
-        onPointerMove={onPointerMove}
-        onPointerLeave={() => setHovered(null)}
-      >
-        {[0, 0.25, 0.5, 0.75, 1].map((ratio) => {
-          const lineY = PRICE_TOP + ratio * (PRICE_BOTTOM - PRICE_TOP);
-          return <line key={ratio} x1="0" x2={WIDTH} y1={lineY} y2={lineY} className="grid" />;
-        })}
-        {bars.map((bar, index) => {
-          const center = index * step + step / 2;
-          const open = y(bar.open);
-          const close = y(bar.close);
-          const direction = bar.close === bar.open ? "flat" : bar.close > bar.open ? "up" : "down";
-          const volumeHeight = (bar.volume / maxVolume) * (VOLUME_BOTTOM - VOLUME_TOP);
-          return (
-            <g key={`${bar.date}:${index}`} className={direction}>
-              <line x1={center} x2={center} y1={y(bar.high)} y2={y(bar.low)} className="wick" />
-              <rect
-                x={center - candleWidth / 2}
-                y={Math.min(open, close)}
-                width={candleWidth}
-                height={Math.max(1.25, Math.abs(close - open))}
-                className="body"
-              />
-              <rect
-                x={center - candleWidth / 2}
-                y={VOLUME_BOTTOM - volumeHeight}
-                width={candleWidth}
-                height={Math.max(0.75, volumeHeight)}
-                className="volume"
-              />
-            </g>
-          );
-        })}
-        {hovered !== null && (
-          <line
-            x1={hovered * step + step / 2}
-            x2={hovered * step + step / 2}
-            y1="0"
-            y2={HEIGHT}
-            className="crosshair"
-          />
-        )}
-      </svg>
     </div>
   );
 }

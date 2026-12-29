@@ -1,5 +1,7 @@
 # Third-party notices
 
+Folio adapts components from the [coss ui registry](https://github.com/cosscom/ui/tree/30e2d2bc4fdfa71087dd9d14cb309323023e7fd2/apps/ui/registry/default) in `packages/react/src/coss`. Copyright (c) 2025 coss.com and Origin UI. See the [MIT license](licenses/coss-ui-LICENSE.txt).
+
 Macro Atlas uses [Apache ECharts](https://echarts.apache.org/) under the Apache License 2.0. Its license and upstream notice are included in `licenses/echarts-LICENSE.txt` and `licenses/echarts-NOTICE.txt`.
 
 The optional Cycle Observatory 3D view uses [Three.js](https://threejs.org/) under the MIT License, reproduced in `licenses/three-LICENSE.txt`.

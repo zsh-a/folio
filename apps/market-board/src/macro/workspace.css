@@ -12,9 +12,9 @@
   align-items: center;
   gap: var(--space-2);
   min-height: var(--h-toolbar);
-  padding: var(--space-2) var(--space-5);
+  padding: 0 var(--space-5);
   border-bottom: 1px solid var(--color-border);
-  background: var(--color-bg);
+  background: var(--color-surface);
   position: sticky;
   top: 0;
   z-index: var(--layer-tip);
@@ -22,9 +22,13 @@
 }
 .macro-layer-nav .ui-btn {
   font-size: var(--text-sm);
+  height: var(--h-toolbar);
+  border-radius: 0;
+  color: var(--color-muted);
 }
 .macro-layer-nav .ui-btn[aria-pressed="true"] {
-  background: var(--color-accent-dim);
+  box-shadow: inset 0 -2px var(--color-accent);
+  font-weight: 600;
   color: var(--color-accent);
 }
 .macro-layer-nav > span {
@@ -44,14 +48,14 @@
     display: none;
   }
 }
-@media (max-width: 680px) {
+@container market (width <= 43em) {
   .macro-workspace .macro-layer-nav {
     gap: 2px;
     justify-content: space-between;
-    padding: 6px 10px;
+    padding: 0 var(--space-2);
   }
   .macro-layer-nav .ui-btn {
-    font-size: 13px;
+    font-size: var(--text-sm);
     padding-inline: 6px;
   }
   .macro-layer-nav svg {

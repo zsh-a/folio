@@ -1,3 +1,7 @@
+import { ToggleGroup, ToggleGroupItem } from "./coss/toggle-group";
+import { InputPrimitive } from "./coss/input";
+import { Button } from "./coss/button";
+import { Search, X } from "lucide-react";
 import { forwardRef, useRef, type InputHTMLAttributes, type ReactNode } from "react";
 
 interface ResourceSearchProps extends Omit<
@@ -27,21 +31,10 @@ export const ResourceSearch = forwardRef<HTMLInputElement, ResourceSearchProps>(
     const input = useRef<HTMLInputElement | null>(null);
     return (
       <div className={`ui-resource-search ${className}`.trim()}>
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          aria-hidden="true"
-        >
-          <circle cx="10.5" cy="10.5" r="6.5" />
-          <path d="m16 16 5 5" />
-        </svg>
-        <input
+        <Search size={16} aria-hidden="true" />
+        <InputPrimitive
           {...props}
-          ref={(element) => {
+          ref={(element: HTMLInputElement | null) => {
             input.current = element;
             if (typeof ref === "function") ref(element);
             else if (ref) ref.current = element;
@@ -66,7 +59,9 @@ export const ResourceSearch = forwardRef<HTMLInputElement, ResourceSearchProps>(
           }}
         />
         {value && (
-          <button
+          <Button
+            variant="ghost"
+            size="icon-xs"
             type="button"
             aria-label={clearLabel}
             title={clearLabel}
@@ -76,18 +71,8 @@ export const ResourceSearch = forwardRef<HTMLInputElement, ResourceSearchProps>(
               input.current?.focus();
             }}
           >
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              aria-hidden="true"
-            >
-              <path d="m6 6 12 12M18 6 6 18" />
-            </svg>
-          </button>
+            <X size={14} aria-hidden="true" />
+          </Button>
         )}
       </div>
     );
@@ -109,34 +94,31 @@ export function ResourceViews<T extends string>({
   className?: string;
 }) {
   return (
-    <div className={`ui-resource-views ${className}`.trim()} role="group" aria-label={label}>
-      {views.map((view, index) => (
-        <button
+    <ToggleGroup<T>
+      className={`ui-resource-views ${className}`.trim()}
+      aria-label={label}
+      value={[value]}
+      onValueChange={([next]) => {
+        // A view is required: pressing the selected item cannot clear it.
+        if (next !== undefined) onValueChange(next);
+      }}
+    >
+      {views.map((view) => (
+        <ToggleGroupItem
           key={view.id}
-          type="button"
-          aria-pressed={value === view.id}
-          tabIndex={value === view.id ? 0 : -1}
-          onClick={() => onValueChange(view.id)}
-          onKeyDown={(event) => {
-            if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
-            event.preventDefault();
-            const next =
-              event.key === "Home"
-                ? 0
-                : event.key === "End"
-                  ? views.length - 1
-                  : (index + (event.key === "ArrowRight" ? 1 : -1) + views.length) % views.length;
-            onValueChange(views[next]!.id);
-            event.currentTarget.parentElement
-              ?.querySelectorAll<HTMLButtonElement>("button")
-              [next]?.focus();
+          value={view.id}
+          tabIndex={view.id === value ? 0 : -1}
+          onFocus={(event) => {
+            if (view.id !== value && event.currentTarget.matches(":focus-visible")) {
+              onValueChange(view.id);
+            }
           }}
         >
           {view.label}
           {view.count !== undefined && <span>{view.count}</span>}
-        </button>
+        </ToggleGroupItem>
       ))}
-    </div>
+    </ToggleGroup>
   );
 }
 

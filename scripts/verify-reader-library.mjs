@@ -89,7 +89,8 @@ try {
   await management.getByLabel("筛选书名或作者", { exact: true }).fill("已改名");
   assert.equal(await management.locator(".reader-book-card").count(), 1);
   await management.getByLabel("筛选书名或作者", { exact: true }).fill("");
-  await management.getByLabel("书库排序", { exact: true }).selectOption("favorite");
+  await management.getByRole("combobox", { name: "书库排序", exact: true }).click();
+  await page.getByRole("option", { name: "收藏优先", exact: true }).click();
   assert.match(
     await management.locator(".reader-book-card").first().innerText(),
     /第一册（已改名）/u,

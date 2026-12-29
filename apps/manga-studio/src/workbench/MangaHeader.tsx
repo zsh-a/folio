@@ -1,4 +1,4 @@
-import { ActionMenu, AppToolbar } from "@folio/react";
+import { Button, ActionMenu, AppToolbar } from "@folio/react";
 import { ArrowUpRight, FileText, FileUp, ListChecks, PanelRight, Play, Square } from "lucide-react";
 import { StatusDot } from "@folio/react";
 import type { RefObject } from "react";
@@ -65,9 +65,9 @@ export function MangaHeader({
       </div>
 
       <div className="manga-header-actions">
-        <button
+        <Button
           type="button"
-          className="ui-btn ui-btn-default manga-mobile-tools-button"
+          className="manga-mobile-tools-button"
           onClick={onOpenTools}
           aria-label="工具"
           aria-expanded={mobileToolsOpen}
@@ -75,21 +75,21 @@ export function MangaHeader({
         >
           <PanelRight className="size-4" />
           <span className="manga-action-label">工具</span>
-        </button>
+        </Button>
         {batchRunning ? (
-          <button type="button" className="ui-btn ui-btn-danger" onClick={onCancelQueue}>
+          <Button type="button" variant="danger" onClick={onCancelQueue}>
             <Square className="size-3.5" />
             暂停队列
-          </button>
+          </Button>
         ) : state.running ? (
-          <button type="button" className="ui-btn ui-btn-danger" onClick={onCancelPage}>
+          <Button type="button" variant="danger" onClick={onCancelPage}>
             <Square className="size-3.5" />
             停止处理
-          </button>
+          </Button>
         ) : (
-          <button
+          <Button
             type="button"
-            className="ui-btn ui-btn-primary"
+            variant="primary"
             aria-label={resumableCurrentPage ? "继续当前页" : "翻译当前页"}
             onClick={onRunPage}
           >
@@ -100,24 +100,24 @@ export function MangaHeader({
             <span className="manga-primary-short" aria-hidden="true">
               {resumableCurrentPage ? "继续" : "翻译"}
             </span>
-          </button>
+          </Button>
         )}
         <ActionMenu label="更多漫画操作">
-          <button type="button" className="ui-btn ui-btn-ghost" onClick={onOpenDiagnostics}>
+          <Button type="button" variant="ghost" onClick={onOpenDiagnostics}>
             运行详情
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
-            className="ui-btn ui-btn-default"
+
             disabled={state.running || batchRunning || documentHandoffBusy}
             onClick={() => fileInputRef.current?.click()}
           >
             <FileUp className="size-4" />
             导入文件
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
-            className="ui-btn ui-btn-default"
+
             disabled={
               state.running || batchRunning || documentHandoffBusy || state.source.ref === undefined
             }
@@ -128,15 +128,15 @@ export function MangaHeader({
             <FileText className="size-4" />
             {documentHandoffBusy ? "交接中…" : "交给 Document"}
             <ArrowUpRight className="size-3.5" />
-          </button>
+          </Button>
           {state.pages.length > 1 &&
             !state.running &&
             !batchRunning &&
             (pendingPages > 0 || batchPaused || batchError) && (
-              <button type="button" className="ui-btn ui-btn-default" onClick={onRunQueue}>
+              <Button type="button" onClick={onRunQueue}>
                 <ListChecks className="size-4" />
                 {batchPaused ? "继续队列" : batchError ? "重试队列" : "处理队列"}
-              </button>
+              </Button>
             )}
         </ActionMenu>
         <input

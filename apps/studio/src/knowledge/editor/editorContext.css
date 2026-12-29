@@ -5,7 +5,8 @@
   display: grid;
   gap: var(--space-4);
 }
-.knowledge-link-form > label {
+.knowledge-link-form > label,
+.kn-link-target {
   display: grid;
   gap: var(--space-2);
   color: var(--color-muted);
@@ -39,4 +40,191 @@
   display: flex;
   gap: var(--space-1);
   flex-wrap: wrap;
+}
+.knowledge-link-form .ui-input {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--h-control-lg);
+}
+.knowledge-link-form .knowledge-dialog-actions {
+  margin-top: var(--space-1);
+}
+.kn-link-target .ui-choice-list {
+  font-weight: 400;
+}
+.kn-link-target .ui-choice-row small {
+  max-width: 40%;
+}
+.kn-link-target .ui-choice-row svg {
+  color: var(--color-faint);
+}
+.knowledge-link-form > label,
+.kn-link-target {
+  min-width: 0;
+  font-weight: 500;
+}
+.knowledge-context-top .ui-resource-views {
+  background: none;
+  gap: 0;
+}
+.knowledge-context-top .ui-resource-views > button {
+  position: relative;
+  white-space: nowrap;
+  font-weight: 500;
+  gap: var(--space-1);
+  padding-inline: var(--space-1);
+}
+.knowledge-context .knowledge-context-panel {
+  margin-top: 0;
+}
+.knowledge-context .knowledge-context-section > button.is-current {
+  box-shadow: none;
+}
+
+.knowledge-property-controls {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+  padding-inline: var(--space-1);
+}
+.kn-property-collection,
+.kn-property-tags {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-2);
+}
+.knowledge-property-controls h3,
+.kn-property-details dt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 500;
+  font-size: var(--text-sm);
+  margin: 0;
+  color: var(--color-muted);
+}
+.knowledge-property-controls .knowledge-collection-select {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+.knowledge-tags,
+.kn-tag-choices,
+.kn-tag-entry,
+.kn-insert {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.knowledge-tags:empty {
+  display: none;
+}
+.kn-tag-entry .ui-input {
+  flex: 1;
+  min-width: 0;
+}
+.kn-tag-entry .ui-icon-btn {
+  color: var(--color-accent);
+}
+.kn-property-tags .ui-btn {
+  font-size: var(--text-sm);
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  height: auto;
+  min-height: var(--h-menu-row);
+  padding-inline: var(--space-2);
+}
+.kn-property-tags .knowledge-tag-add {
+  background: var(--color-raised);
+  color: var(--color-text);
+}
+.knowledge-tags .knowledge-tag-chip {
+  color: var(--color-accent);
+  background: var(--color-accent-dim);
+}
+.knowledge-tag-chip svg {
+  flex: none;
+}
+.knowledge-tags .knowledge-tag-chip:hover {
+  color: var(--color-danger);
+  background: color-mix(in srgb, var(--color-danger) 10%, transparent);
+}
+.kn-tag-choices .ui-btn {
+  color: var(--color-muted);
+}
+.kn-property-tags p {
+  font-size: var(--text-sm);
+  color: var(--color-danger);
+}
+.kn-property-details {
+  margin: 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--text-sm);
+}
+.kn-property-details dd {
+  margin: var(--space-1) 0 var(--space-4);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.knowledge-editor-source {
+  position: relative;
+}
+.kn-insert {
+  position: absolute;
+  top: calc(var(--prose-font-size) * var(--reading-leading) + var(--space-2));
+  inset-inline: 0;
+}
+.kn-insert .ui-btn {
+  color: var(--color-muted);
+  gap: var(--space-1);
+}
+.kn-insert .ui-btn:hover {
+  color: var(--color-accent);
+}
+.knowledge-metadata-summary,
+.kn-updated {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 100%;
+}
+.knowledge-metadata-summary {
+  padding: var(--space-1) 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  color: var(--color-muted);
+}
+.knowledge-metadata-summary:hover {
+  color: var(--color-accent);
+}
+.knowledge-metadata-summary span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.knowledge-metadata-summary svg {
+  flex: none;
+}
+.knowledge-document-stats {
+  margin-inline-start: auto;
+}
+@media (pointer: coarse), (width <= 45em) {
+  .kn-property-tags .ui-btn,
+  .kn-insert .ui-btn {
+    min-width: var(--h-hit-target);
+    min-height: var(--h-hit-target);
+  }
+  .kn-tag-entry input,
+  .knowledge-link-form .ui-input {
+    font-size: var(--text-lg);
+  }
+  .kn-insert .ui-btn {
+    padding-inline: var(--space-2);
+  }
 }

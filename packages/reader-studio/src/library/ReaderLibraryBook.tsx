@@ -1,3 +1,4 @@
+import { IconButton } from "@folio/react";
 import { Check, Ellipsis, Star } from "lucide-react";
 import { useEffect, useRef, type MouseEvent } from "react";
 import type { ReaderBook } from "@folio/reader-core";
@@ -127,9 +128,11 @@ export function ReaderLibraryBook(props: {
                 </span>
                 <span>{label}</span>
               </div>
-              <div className="reader-book-progress" aria-hidden="true">
-                <span style={{ width: `${progress * 100}%` }} />
-              </div>
+              {progress > 0 && (
+                <div className="reader-book-progress" aria-hidden="true">
+                  <span style={{ width: `${progress * 100}%` }} />
+                </div>
+              )}
             </div>
           </>
         ) : (
@@ -158,16 +161,15 @@ export function ReaderLibraryBook(props: {
         )}
       </button>
       {!props.managing && (
-        <button
-          type="button"
-          className="reader-book-actions ui-btn ui-icon-btn ui-btn-ghost"
-          aria-label={`读物操作：${props.book.title}`}
+        <IconButton
+          className="reader-book-actions"
+          label={`读物操作：${props.book.title}`}
           aria-haspopup="menu"
           aria-expanded={props.menuOpen}
           onClick={(event) => openMenu(event.currentTarget)}
         >
           <Ellipsis className="reader-icon" />
-        </button>
+        </IconButton>
       )}
     </div>
   );

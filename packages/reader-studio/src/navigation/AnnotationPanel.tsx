@@ -1,10 +1,16 @@
 import { Fragment, useState } from "react";
-import { MessageSquarePlus, ChevronRight, X } from "lucide-react";
+import { MessageSquarePlus, Plus, Download } from "lucide-react";
 import { percentageForLocator, type ReaderBook, type ReaderAnnotation } from "@folio/reader-core";
-import { useResearchCapture, type ReaderClip } from "@folio/react";
+import {
+  Button,
+  ChoiceSelect,
+  ResourceSearch,
+  useResearchCapture,
+  type ReaderClip,
+} from "@folio/react";
 import { currentTxtChapter } from "../content/txtChapters";
 import { reader } from "../state/store";
-import { ReaderRecordEditor } from "../library/ReaderRecordEditor";
+import { ReaderRecordEditor, RemoveRecord } from "../library/ReaderRecordEditor";
 
 export function AnnotationPanel({
   book,
@@ -40,156 +46,174 @@ export function AnnotationPanel({
   const filtered = sorted.filter(
     (a) =>
       (!choosing || a.locator.textAnchor) &&
-      (!filter || a.color === filter || group(a) === filter) &&
+      (!filter || a.color === filter || "chapter:" + group(a) === filter) &&
       [group(a), a.note, a.locator.textAnchor?.exact]
         .join(" ")
         .toLocaleLowerCase()
         .includes(term.trim().toLocaleLowerCase()),
   );
+  const allChecked = filtered.length > 0 && filtered.every((item) => selected.has(item.id));
   return (
-    <div className="reader-mobile-sheet-scroll">
-      {!choosing && (
-        <button
-          className="ui-btn"
-          onClick={() => {
-            onNavigate();
-            onAnnotate();
-          }}
-        >
-          添加阅读笔记
-        </button>
-      )}
+    <div className="reader-mobile-sheet-scroll rd-notes">
+      <div className="rd-record-tools">
+        {!choosing && (
+          <Button
+            variant="ghost"
+            onClick={() => {
+              onNavigate();
+              onAnnotate();
+            }}
+          >
+            <MessageSquarePlus size={16} />
+            添加阅读笔记
+          </Button>
+        )}
+        {research && annotations.some((a) => a.locator.textAnchor) && (
+          <Button
+            variant="ghost"
+            onClick={() => {
+              setChoosing(!choosing);
+              setSelected(new Set());
+            }}
+          >
+            {choosing ? "取消多选" : "多选摘录"}
+          </Button>
+        )}
+        {choosing && (
+          <Button
+            variant="primary"
+            disabled={!chosen.length}
+            onClick={() => {
+              onNavigate();
+              onCapture(chosen);
+              setChoosing(false);
+              setSelected(new Set());
+            }}
+          >
+            保存到知识库 · {chosen.length}
+          </Button>
+        )}
+      </div>
       {annotations.length > 0 ? (
-        <div className="reader-mobile-saved-list rd-annotations">
-          <input
-            type="search"
+        <>
+          <ResourceSearch
             aria-label="搜索本书笔记"
             placeholder="搜索原文和批注"
             value={term}
-            onChange={(e) => setTerm(e.target.value)}
+            onValueChange={setTerm}
           />
-          {research && annotations.some((a) => a.locator.textAnchor) && (
-            <div className="rd-note-tools">
+          <div className="reader-mark-filters">
+            <ChoiceSelect
+              label="筛选标记与笔记"
+              value={filter}
+              onValueChange={setFilter}
+              options={[
+                { value: "", label: "全部标记与笔记" },
+                { value: "amber", label: "琥珀色" },
+                { value: "mint", label: "薄荷色" },
+                { value: "rose", label: "蔷薇色" },
+                ...Array.from(new Set(annotations.map(group)), (name) => ({
+                  value: "chapter:" + name,
+                  label: name,
+                })),
+              ]}
+            />
+            {choosing ? (
               <button
                 type="button"
+                disabled={!filtered.length}
                 onClick={() => {
-                  setChoosing(!choosing);
-                  setSelected(new Set());
+                  const next = new Set(selected);
+                  for (const a of filtered)
+                    if (allChecked) next.delete(a.id);
+                    else next.add(a.id);
+                  setSelected(next);
                 }}
               >
-                {choosing ? "取消多选" : "多选摘录"}
+                {allChecked ? "取消全选" : "全选结果"}
               </button>
-              {choosing && (
-                <button
-                  type="button"
-                  disabled={!chosen.length}
-                  onClick={() => {
-                    onNavigate();
-                    onCapture(chosen);
-                    setChoosing(false);
-                    setSelected(new Set());
-                  }}
-                >
-                  保存到知识库 · {chosen.length}
-                </button>
-              )}
-            </div>
-          )}
-          <div className="reader-mark-filters">
-            <select
-              aria-label="筛选标记与笔记"
-              value={filter}
-              onChange={(e) => setFilter(e.target.value)}
-            >
-              <option value="">全部标记与笔记</option>
-              <option value="amber">琥珀色</option>
-              <option value="mint">薄荷色</option>
-              <option value="rose">蔷薇色</option>
-              {Array.from(new Map(annotations.map((a) => [group(a), group(a)])), ([id, label]) => (
-                <option key={id} value={id}>
-                  {label}
-                </option>
-              ))}
-            </select>
-            <button type="button" onClick={() => exportAnnotations(book, annotations)}>
-              导出全部
-            </button>
+            ) : (
+              <button type="button" onClick={() => exportAnnotations(book, annotations)}>
+                <Download size={15} />
+                导出全部
+              </button>
+            )}
           </div>
-          {!filtered.length && <p>没有匹配的标记</p>}
-          {filtered.map((annotation, i) => {
-            const chapter = group(annotation);
-            const captured = clips.some(
-              (c) =>
-                c.sectionId === annotation.locator.sectionId &&
-                c.start === annotation.locator.textAnchor?.start &&
-                c.quote === annotation.locator.textAnchor?.exact,
-            );
-            return (
-              <Fragment key={annotation.id}>
-                {(i === 0 || group(filtered[i - 1]!) !== chapter) && <h4>{chapter}</h4>}
-                <div className="reader-mobile-saved-row" data-ink={annotation.color}>
-                  {choosing ? (
-                    <label className="rd-select-quote">
-                      <input
-                        type="checkbox"
-                        aria-label={"选择摘录 " + annotation.label}
-                        checked={selected.has(annotation.id)}
-                        onChange={() => {
-                          const next = new Set(selected);
-                          if (!next.delete(annotation.id)) next.add(annotation.id);
-                          setSelected(next);
-                        }}
-                      />
-                      <span>{annotation.locator.textAnchor?.exact}</span>
-                    </label>
-                  ) : (
-                    <>
-                      <button
-                        type="button"
-                        className="reader-mobile-saved-item"
-                        onClick={() => {
-                          reader.openAnnotation(book.id, annotation.id);
-                          onNavigate();
-                        }}
-                      >
-                        <MessageSquarePlus className="reader-icon" />
-                        <span>
-                          {captured && <strong className="rd-saved">已摘录到知识库</strong>}
-                          {annotation.locator.textAnchor && (
-                            <small>{annotation.locator.textAnchor.exact}</small>
-                          )}
-                          {annotation.note && <small>{annotation.note}</small>}
-                        </span>
-                        <ChevronRight className="reader-icon" />
-                      </button>
-                      {research && annotation.locator.textAnchor && (
+          <div className="reader-mobile-saved-list rd-annotations">
+            {!filtered.length && <p className="rd-empty-result">没有匹配的标记</p>}
+            {filtered.map((annotation, i) => {
+              const chapter = group(annotation);
+              const captured = clips.some(
+                (c) =>
+                  c.sectionId === annotation.locator.sectionId &&
+                  c.start === annotation.locator.textAnchor?.start &&
+                  c.quote === annotation.locator.textAnchor?.exact,
+              );
+              return (
+                <Fragment key={annotation.id}>
+                  {(i === 0 || group(filtered[i - 1]!) !== chapter) && <h4>{chapter}</h4>}
+                  <div className="reader-mobile-saved-row" data-ink={annotation.color}>
+                    {choosing ? (
+                      <label className="rd-select-quote">
+                        <input
+                          type="checkbox"
+                          aria-label={"选择摘录 " + annotation.label}
+                          checked={selected.has(annotation.id)}
+                          onChange={() => {
+                            const next = new Set(selected);
+                            if (!next.delete(annotation.id)) next.add(annotation.id);
+                            setSelected(next);
+                          }}
+                        />
+                        <span>{annotation.locator.textAnchor?.exact}</span>
+                      </label>
+                    ) : (
+                      <>
                         <button
-                          className="reader-mark-add"
-                          aria-label="摘录到知识库"
+                          type="button"
+                          className="reader-mobile-saved-item"
                           onClick={() => {
+                            reader.openAnnotation(book.id, annotation.id);
                             onNavigate();
-                            onCapture([annotation]);
                           }}
                         >
-                          ＋
+                          <span>
+                            {captured && <strong className="rd-saved">已摘录到知识库</strong>}
+                            {annotation.locator.textAnchor && (
+                              <small className="rd-quote">
+                                {annotation.locator.textAnchor.exact}
+                              </small>
+                            )}
+                            {annotation.note && (
+                              <small className="rd-note">{annotation.note}</small>
+                            )}
+                          </span>
                         </button>
-                      )}
-                      <ReaderRecordEditor bookId={book.id} record={annotation} />
-                      <button
-                        type="button"
-                        className="reader-mobile-saved-remove"
-                        aria-label={`移除笔记 ${annotation.label}`}
-                        onClick={() => reader.removeAnnotation(book.id, annotation.id)}
-                      >
-                        <X className="reader-icon" />
-                      </button>
-                    </>
-                  )}
-                </div>
-              </Fragment>
-            );
-          })}
-        </div>
+                        {research && annotation.locator.textAnchor && (
+                          <button
+                            className="reader-mark-add"
+                            aria-label="摘录到知识库"
+                            onClick={() => {
+                              onNavigate();
+                              onCapture([annotation]);
+                            }}
+                          >
+                            <Plus size={16} />
+                          </button>
+                        )}
+                        <ReaderRecordEditor bookId={book.id} record={annotation} />
+                        <RemoveRecord
+                          record={annotation}
+                          onRemove={() => reader.removeAnnotation(book.id, annotation.id)}
+                        />
+                      </>
+                    )}
+                  </div>
+                </Fragment>
+              );
+            })}
+          </div>
+        </>
       ) : clips.length ? (
         <button type="button" className="rd-view-clips" onClick={onClips}>
           查看知识库中的 {clips.length} 条摘录 →

@@ -1,3 +1,4 @@
+import { Button } from "./ui";
 import { useId, useState } from "react";
 
 /** Existing secrets are never rendered into an input; null means retain the saved value. */
@@ -22,16 +23,16 @@ export function SecretField({
       {saved && value === null ? (
         <div className="folio-secret-row">
           <span>密钥已配置</span>
-          <button
+          <Button
             type="button"
-            className="ui-btn ui-btn-default"
+
             onClick={() => {
               setVisible(false);
               onChange("");
             }}
           >
             替换密钥
-          </button>
+          </Button>
         </div>
       ) : (
         <div className="folio-secret-row">
@@ -46,25 +47,25 @@ export function SecretField({
             placeholder={placeholder}
             onChange={(event) => onChange(event.target.value)}
           />
-          <button
+          <Button
             type="button"
-            className="ui-btn ui-btn-default"
+
             aria-pressed={visible}
             onClick={() => setVisible(!visible)}
           >
             {visible ? "隐藏" : "显示"}
-          </button>
+          </Button>
           {saved && (
-            <button
+            <Button
               type="button"
-              className="ui-btn ui-btn-default"
+
               onClick={() => {
                 setVisible(false);
                 onChange(null);
               }}
             >
               保留原密钥
-            </button>
+            </Button>
           )}
         </div>
       )}

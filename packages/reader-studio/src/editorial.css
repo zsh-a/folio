@@ -13,18 +13,6 @@
   text-align: left;
   min-height: 44px;
 }
-.reader-title-link span,
-.reader-title-link strong {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.reader-title-link span {
-  color: var(--color-muted);
-  font-size: var(--text-sm);
-  border-left: 1px solid var(--color-border);
-  padding-left: 12px;
-}
 .reader-studio .reader-prose mark[data-reader-search-match="true"] {
   background: color-mix(in srgb, #d7aa3e 16%, transparent);
   outline: 0;
@@ -138,14 +126,15 @@
   justify-content: space-between;
   min-height: 40px;
 }
-.reader-quick-type select {
-  min-height: var(--h-hit-target);
-  max-width: 70%;
-  color: var(--read-text);
-  border-radius: 8px;
-  padding: 6px 12px;
-  background: var(--read-raised);
-  border: 1px solid var(--read-border);
+.reader-typeface {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  white-space: nowrap;
+  gap: var(--space-4);
+}
+.reader-typeface .ui-choice {
+  width: min(68%, 14rem);
 }
 .reader-quick-type input {
   flex: 1;
@@ -331,7 +320,7 @@
   background: var(--read-accent-soft);
 }
 .reader-selection-actions button.reader-clip {
-  background: var(--read-accent);
+  background: var(--color-primary);
   color: var(--color-on-primary);
 }
 .reader-receipt {

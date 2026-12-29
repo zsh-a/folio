@@ -6,6 +6,7 @@ import { syncInstallMetadata } from "../pwa/install";
 import type { SearchDocument } from "@folio/core";
 import { NavigationBridge } from "./NavigationBridge";
 import {
+  Button,
   Toast,
   useNavigation,
   RuntimeActivity,
@@ -227,15 +228,10 @@ function ShellContent() {
                     role="alert"
                   >
                     <p>此应用需要工作区写入权限。请关闭占用工作区的标签页后重新打开。</p>
-                    <button
-                      className="ui-btn ui-btn-primary"
-                      onClick={() => window.location.reload()}
-                    >
+                    <Button variant="primary" onClick={() => window.location.reload()}>
                       重新打开
-                    </button>
-                    <button className="ui-btn" onClick={() => void navigate({ to: "/" })}>
-                      返回工作区
-                    </button>
+                    </Button>
+                    <Button onClick={() => void navigate({ to: "/" })}>返回工作区</Button>
                   </div>
                 ) : (
                   <WorkspaceErrorBoundary title={app.title}>

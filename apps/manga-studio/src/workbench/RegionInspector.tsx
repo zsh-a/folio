@@ -1,3 +1,4 @@
+import { Button } from "@folio/react";
 import { X } from "lucide-react";
 import { findGlossaryMatches } from "../project/glossary";
 import type { MangaGlossaryEntry, TextRegion } from "../project/model";
@@ -78,13 +79,15 @@ export function RegionInspector({
             : "Glossary 未命中 · 可在上方加入术语"}
         </span>
       </div>
-      <button
+      <Button
         type="button"
-        className="ui-btn ui-btn-danger ui-btn-sm manga-remove-region"
+        variant="danger"
+        size="sm"
+        className="manga-remove-region"
         onClick={() => manga.removeRegion(region.id)}
       >
         <X className="size-3.5" /> 删除此区域
-      </button>
+      </Button>
     </div>
   );
 }

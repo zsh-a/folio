@@ -42,6 +42,17 @@ try {
   );
   assert.equal(await page.locator("[data-dividend-ledger]").count(), 0);
   assert((await page.locator(".ma-data-stamp.demo").count()) > 0, "Demo source must be explicit");
+  // An Escape inside the group picker must not also dismiss the detail sheet.
+  await page.getByRole("button", { name: "查看详情", exact: true }).click();
+  const targetGroup = page.getByRole("combobox", { name: "目标自选分组" });
+  await targetGroup.click();
+  const groupList = page.getByRole("listbox", { name: "目标自选分组" });
+  await groupList.waitFor();
+  await page.keyboard.press("Escape");
+  await groupList.waitFor({ state: "hidden" });
+  assert(await targetGroup.evaluate((node) => node === document.activeElement));
+  await page.keyboard.press("Escape");
+  await targetGroup.waitFor({ state: "hidden" });
   await page.getByRole("button", { name: "行业洞察", exact: true }).click();
   assert.equal(new URL(page.url()).searchParams.get("view"), "sectors");
   assert.equal(

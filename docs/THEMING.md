@@ -5,7 +5,8 @@
 - `tokens.css`：唯一事实来源。色彩、间距、圆角、字号、布局高度、动效时长与缓动、浮层层级。
 - `global.css`：全局基座（body、`:focus-visible`、滚动条、选区、减少动态效果兜底）。
 - `theme.css`：Tailwind 桥接（`@theme inline` 把令牌映射为 `bg-bg`、`rounded-md`、`text-sm` 等工具类），并引入上面两层。
-- `ui.css` / `ui.tsx`：全产品唯一的控件套件。`Button`、`IconButton`、`Input`、`Textarea`、`Select`、`Dialog`、`Drawer`、`Toast`、`EmptyState`、`Badge`、`Kbd`、`SectionLabel`、`PanelEmpty`、`StatusDot`、`ProgressBar`、`Spinner`、`Skeleton` 及格式化函数。`.ui-*` 类名公开，原生元素可直接复用（如 `.ui-dialog`、`.ui-popover`、`.ui-btn`）。
+- `coss.css`：由共享控件入口加载，给 coss ui 组件提供独立的 Tailwind 工具类和主题映射。Folio 的 `accent` 与 `muted` 用作文字色，组件的对应背景使用 `accent-dim` 与 `raised`。
+- `ui.tsx` / `ui.css`：应用从 `@folio/react` 引入 `Button`、`IconButton`、`Input`、`Textarea` 等控件。按钮外观由 coss 的 `buttonVariants` 定义，工具栏和内容区只设置布局与尺寸。文件选择标签和非 React 元素可调用 `buttonStyles({ variant: "primary" })`，不要手写按钮类名。
 
 Tailwind 界面引入 `@folio/react/theme.css`；手写 CSS 的界面引入 `@folio/react/tokens.css` + `@folio/react/global.css`（需要控件类时再引 `ui.css`）。
 
@@ -14,10 +15,10 @@ Tailwind 界面引入 `@folio/react/theme.css`；手写 CSS 的界面引入 `@fo
 | 维度 | 取值                                                                                                                                                                                                                                                                 |
 | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 间距 | `--space-1..8`：4 / 8 / 12 / 16 / 20 / 24 / 32 / 40px                                                                                                                                                                                                                |
-| 圆角 | `--radius-sm` 6px（控件）/ `--radius-md` 10px（卡片）/ `--radius-lg` 12px（对话框、面板）/ `--radius-full`（胶囊）                                                                                                                                                   |
-| 字号 | `--text-xs` 12px / `--text-sm` 13px / `--text-base` 14px / `--text-lg` 16px / `--text-xl` 20px / `--text-2xl` 26px（含 `--text-*--line-height`）                                                                                                                     |
+| 圆角 | `--radius-sm` 8px（控件）/ `--radius-md` 10px（卡片）/ `--radius-lg` 14px（对话框、面板）/ `--radius-full`（胶囊）                                                                                                                                                   |
+| 字号 | `--text-xs` 12px / `--text-sm` 13.5px / `--text-base` 14px / `--text-lg` 16px / `--text-xl` 18–22px / `--text-2xl` 22–32px（含 `--text-*--line-height`）                                                                                                             |
 | 字体 | `--font-sans`（IBM Plex Sans）/ `--font-mono` / `--font-display`（Newsreader Variable，仅标题与字标）                                                                                                                                                                |
-| 布局 | `--h-topbar` 56px（桌面工作区内 48px） / `--h-toolbar` 48px / `--h-control` 36px / `--h-control-lg` 44px / `--h-menu-row` 32px（桌面菜单行；触屏回 44）/ `--w-sidebar` 280px / `--content-max` 960px                                                                 |
+| 布局 | `--h-topbar` 56px（桌面工作区内 52px） / `--h-toolbar` 52px / `--h-control` 36px / `--h-control-lg` 44px / `--h-menu-row` 34px（桌面菜单行；触屏回 44）/ `--w-sidebar` 240–300px / `--content-max` 960px                                                             |
 | 动效 | `--duration-press` 65ms（按下）/ `--duration-fast` 115ms（悬停、浮层出场）/ `--duration-base` 170ms（浮层入场、菜单）/ `--duration-slow` 230ms（面板、位移）/ `--ease-standard`；进出同源不同速，出场约为入场的 2/3                                                  |
 | 层级 | `--layer-tip` 20 / `--layer-menu` 30 / `--layer-scrim` 41 / `--layer-drawer` 42 / `--layer-toast` 60；阴影三档 `--shadow-menu`（菜单）/ `--shadow-floating`（浮标）/ `--shadow-dialog`（对话框），浮层材质 `--surface-menu`（半透明染色面 + 毛玻璃，对话框保持实色） |
 
@@ -25,8 +26,8 @@ Tailwind 界面引入 `@folio/react/theme.css`；手写 CSS 的界面引入 `@fo
 
 ## 交互语言
 
-- 悬停只改变颜色、边框或底色。按下时用 `--color-pressed` 与内阴影 `--shadow-pressed` 表达压力，不移动点击目标。选中态使用 `--color-accent-dim`，导航栏另加位置标记。
-- 焦点只有全局一种：`2px solid var(--color-focus)`，`outline-offset: 2px`（`global.css`）；禁止局部覆盖与 `outline: none`。
+- 悬停只改变颜色、边框或底色。按下时用 `--color-pressed` 与内阴影 `--shadow-pressed` 表达压力，不移动点击目标。选中态使用 `--color-accent-dim`，桌面当前应用使用高对比的实色图标底。
+- 键盘焦点使用 `--color-focus` 的 2px 轮廓。组合输入框由外框显示焦点，不重复描边。原生弹窗共用 `cycleDialogFocus`，Tab 只经过分段控件中当前可聚焦的选项。
 - 加载只有 `Spinner`、`Skeleton` 与短状态文案三种表达；`StatusDot` 是静态圆点。
 - 浮层（对话框、弹出层、菜单、面板）必须有进场与退场过渡，统一使用 `ui.css` 的 `@starting-style` + `allow-discrete` 模式。
 - 饰色禁令：装饰性径向辉光、扫描线、网格纹理、微抬升 hover、脉冲发光点一律不使用。
@@ -78,15 +79,15 @@ Tailwind 界面引入 `@folio/react/theme.css`；手写 CSS 的界面引入 `@fo
 
 ## 主题与领域色
 
-在「工作区选项 → 外观」选择「跟随系统 / 浅色 / 深色」，预览图和单选框均可点击。默认跟随系统，选择保存在 `folio/theme`，同源标签页同步；存储不可用时仍可切换但提示不能保存。主题不进入知识库导出或 Git 同步。
+在「工作区选项 → 外观」选择「跟随系统 / 浅色 / 深色」，预览图和单选框均可点击。可以将图片拖到背景选择区，也可以点「选择本地图片」。默认跟随系统，选择保存在 `folio/theme`，同源标签页同步；存储不可用时仍可切换但提示不能保存。主题不进入知识库导出或 Git 同步。
 
-浅色以纸白配墨蓝，深色以夜蓝配浅蓝。暖橙只点缀首页字标与日夜风景，不表示操作或状态。行情涨跌和阅读器纸张沿用各自的配色。两套主题独立校验对比度。
+浅色采用雾白背景，深色采用石墨背景。主要按钮使用高对比的前景色，翡翠色标示选择与焦点。首页插画的暖橙不代表状态。行情涨跌和阅读器纸张沿用各自的配色。两套主题独立校验对比度。
 
 Studio 在开发和构建时将 [主题引导脚本](../apps/studio/src/pwa/theme-bootstrap.js) 内联到各 HTML 入口的头部，先读当前偏好，再回退到旧键或跟随系统，在样式与模块加载前恢复外观。浏览器的 `theme-color` 在首屏与页面底色一致，切换后跟随 `--color-bg`。
 
 领域界面（市场、漫画、文档、数据、DocGen、媒体）与 Studio、知识库使用同一套 chrome 令牌。领域个性不再来自独立色板；仅**数据语义色**保留（涨跌、图表系列），映射到 `--color-success` / `--color-danger` / `--color-info` / `--color-amber`。
 
-Reader 通过根元素的 `data-read-theme` 独立设置正文、顶部工具栏、书库、底部导航与阅读浮层的配色，切换时不改变工作区外观。四套配色在 `packages/reader-studio/src/reading/theme.css` 定义：纸张（`paper`，默认）、白昼（`day`）、松石（`sage`）、夜间（`night`）。漫画页底色只作用于画布。
+Reader 通过根元素的 `data-read-theme` 独立设置正文、顶部工具栏、书库、底部导航与阅读浮层的配色，桌面导航栏随当前纸张切换，离开阅读器时恢复工作区配色。四套配色在 `packages/reader-studio/src/reading/theme.css` 定义：白昼（`day`，默认）、纸张（`paper`）、松石（`sage`）、夜间（`night`）。漫画页底色只作用于画布。
 
 知识库的「阅读与编辑」设置与笔记工具栏共用 `folio.knowledge.reading`，字体、字号、行高与打字机模式实时同步，不改变 Reader 的排版。
 

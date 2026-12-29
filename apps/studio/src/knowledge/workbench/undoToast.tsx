@@ -1,10 +1,11 @@
+import { buttonStyles } from "@folio/react";
 /**
- * 通用撤销提示（Wave 2a 对外契约）。
+ * 通用撤销提示。
  *
  * `showUndoToast(message, onUndo)` 供知识工作台的可撤销操作调用（重命名、移动等）。
  * 提示固定在底部居中，约 6 秒后自动消失，可点「撤销」立即回退。
  * 进出场过渡由 knowledge.css 的 @starting-style + allow-discrete 承担；
- * 视觉只用共享令牌，按钮复用 ui-btn 原语类。
+ * 原生操作使用与 React 一致的 coss 按钮样式。
  */
 
 import "../knowledge.css";
@@ -50,7 +51,11 @@ export function showUndoToast(message: string, onUndo: () => void): void {
 
   const undo = document.createElement("button");
   undo.type = "button";
-  undo.className = "ui-btn ui-btn-ghost ui-btn-sm knowledge-undo-toast-action";
+  undo.className = buttonStyles({
+    variant: "ghost",
+    size: "sm",
+    className: "knowledge-undo-toast-action",
+  });
   undo.textContent = "撤销";
   undo.addEventListener("click", () => {
     dismissActive();

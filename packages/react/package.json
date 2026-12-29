@@ -13,15 +13,22 @@
     "./base.css": "./src/base.css"
   },
   "dependencies": {
+    "@base-ui/react": "^1.10.0",
     "@folio/browser-storage": "workspace:*",
     "@folio/core": "workspace:*",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
     "effect": "catalog:",
-    "react": "catalog:"
+    "lucide-react": "catalog:",
+    "motion": "^15.0.3",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "tailwind-merge": "^3.4.0",
+    "tailwindcss": "catalog:"
   },
   "devDependencies": {
     "@folio/runtime-browser": "workspace:*",
     "@types/react": "catalog:",
-    "@types/react-dom": "catalog:",
-    "react-dom": "catalog:"
+    "@types/react-dom": "catalog:"
   }
 }

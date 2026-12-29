@@ -2,6 +2,7 @@ import { sessionStore } from "@folio/browser-storage";
 import { useEffect, useRef, useState } from "react";
 import { BookmarkPlus, Copy, Highlighter, X } from "lucide-react";
 import {
+  Button,
   useResearchCapture,
   useRuntimeActivity,
   type ResearchCapture,
@@ -415,15 +416,17 @@ export function ReaderSelectionCapture(props: {
               <div>
                 <strong id="reader-capture-title">保存选段</strong>
               </div>
-              <button
+              <Button
                 type="button"
-                className="ui-btn ui-icon-btn ui-btn-ghost ui-btn-lg"
+                variant="ghost"
+                size="lg"
+                iconOnly
                 aria-label="关闭摘录"
                 disabled={busy}
                 onClick={close}
               >
                 <X className="reader-icon" />
-              </button>
+              </Button>
             </div>
             <small>
               {[...new Set([capture.document.subtitle, capture.document.title])]
@@ -522,11 +525,12 @@ export function ReaderSelectionCapture(props: {
                 {error ?? service.error}
               </p>
             )}
-            <button
+            <Button
               type="submit"
               aria-keyshortcuts="Control+Enter Meta+Enter"
               title="保存 · Ctrl/⌘ + Enter"
-              className="ui-btn ui-btn-lg ui-btn-primary"
+              variant="primary"
+              size="lg"
               disabled={
                 busy ||
                 (toNote
@@ -535,7 +539,7 @@ export function ReaderSelectionCapture(props: {
               }
             >
               {busy ? "正在保存…" : toNote ? "保存到知识库" : "保存到集合"}
-            </button>
+            </Button>
           </form>
         ) : null}
       </ReaderSheet>

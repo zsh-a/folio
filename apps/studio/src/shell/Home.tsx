@@ -1,4 +1,4 @@
-import { Kbd, StatusDot, useRunningApps, useRuntime, useNavigation } from "@folio/react";
+import { Button, Kbd, StatusDot, useRunningApps, useRuntime, useNavigation } from "@folio/react";
 import { Link } from "@tanstack/react-router";
 import {
   ArrowUpRight,
@@ -6,7 +6,7 @@ import {
   FilePlus2,
   Import,
   PenTool,
-  CalendarDays,
+  History,
   LayoutGrid,
 } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -146,7 +146,6 @@ export function Home({
           <div className="home-signature">
             <h1 id="home-title">Folio</h1>
             <time dateTime={today.toLocaleDateString("sv-SE")}>
-              <CalendarDays size={15} aria-hidden="true" />
               {today.toLocaleDateString("zh-CN", { month: "long", day: "numeric" })}{" "}
               {today.toLocaleDateString("zh-CN", { weekday: "long" })}
             </time>
@@ -154,92 +153,108 @@ export function Home({
           <Horizon />
         </header>
         <div className="home-search" ref={searchSlot} />
-        <div className="home-actions">
-          {writable && (
-            <button onClick={() => navigation.navigate("/knowledge?action=new")}>
-              <FilePlus2 />
-              新建笔记
-            </button>
-          )}
-          <button onClick={() => navigation.navigate("/diagram?action=new")}>
-            <PenTool />
-            新建画布
-          </button>
-          {writable && (
-            <button onClick={pick}>
-              <Import />
-              导入文件
-            </button>
-          )}
-        </div>
-        <div className="home-launcher">
-          <nav className="home-workspaces" aria-label="常用应用">
-            <h2>常用应用</h2>
-            <div className="home-apps">{LAUNCH_PAD_APPS.map((app) => appLink(app))}</div>
-          </nav>
-          <details
-            className="home-more-tools"
-            onToggle={(event) => {
-              if (event.currentTarget.open)
-                event.currentTarget.scrollIntoView({ block: "nearest" });
-            }}
-          >
-            <summary>
-              <LayoutGrid size={16} aria-hidden="true" />
-              <span className="home-more-label">更多工具</span>
+        <div className="home-desk">
+          <div className="home-launcher">
+            <nav className="home-workspaces" aria-label="常用应用">
+              <h2>常用应用</h2>
+              <div className="home-apps">{LAUNCH_PAD_APPS.map((app) => appLink(app))}</div>
+            </nav>
+            <details
+              className="home-more-tools"
+              onToggle={(event) => {
+                if (event.currentTarget.open)
+                  event.currentTarget.scrollIntoView({ block: "nearest" });
+              }}
+            >
+              <summary>
+                <LayoutGrid size={16} aria-hidden="true" />
+                <span className="home-more-label">更多工具</span>
 
-              {moreRunning > 0 && (
-                <span className="home-app-activity" role="status">
-                  <StatusDot status="running" />
-                  {moreRunning} 项运行中
-                </span>
-              )}
-              <ChevronDown className="home-more-chevron" aria-hidden="true" />
-            </summary>
-            <div className="home-tool-groups">
-              {MORE_TOOL_SECTIONS.filter((group) => group.apps.length > 0).map((group) => (
-                <section key={group.id} aria-labelledby={`home-${group.id}`}>
-                  <h2 id={`home-${group.id}`}>{group.title}</h2>
-                  <div className="home-tool-list">
-                    {group.apps.map((app) => appLink(app, true))}
-                  </div>
-                </section>
-              ))}
-            </div>
-          </details>
-        </div>
-        {recentItems.length > 0 && (
-          <section className="home-recent" aria-labelledby="home-recent-title">
-            <h2 id="home-recent-title">继续工作</h2>
-            {recentItems.map(({ entry, app, document }) => {
-              const title = app.displayTitle ?? app.title;
-              const time = new Date(entry.visitedAt);
-              return (
-                <button
-                  key={entry.href}
-                  type="button"
-                  className="home-recent-link"
-                  onClick={() => navigation.navigate(entry.href)}
-                  aria-label={`继续 ${document.title}`}
-                  title={`${document.title} · ${time.toLocaleString()}`}
-                  data-recent-app={entry.appId}
-                >
-                  <span className="home-app-icon" aria-hidden="true">
-                    <app.icon />
+                {moreRunning > 0 && (
+                  <span className="home-app-activity" role="status">
+                    <StatusDot status="running" />
+                    {moreRunning} 项运行中
                   </span>
-                  <span className="home-app-title">{document.title}</span>
-                  {document.title !== title && <span className="home-recent-kind">{title}</span>}
-                  <time dateTime={time.toISOString()}>
-                    {time.toDateString() === today.toDateString()
-                      ? time.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" })
-                      : time.toLocaleDateString("zh-CN", { month: "short", day: "numeric" })}
-                  </time>
-                  <ArrowUpRight size={15} aria-hidden="true" />
-                </button>
-              );
-            })}
-          </section>
-        )}
+                )}
+                <ChevronDown className="home-more-chevron" aria-hidden="true" />
+              </summary>
+              <div className="home-tool-groups">
+                {MORE_TOOL_SECTIONS.filter((group) => group.apps.length > 0).map((group) => (
+                  <section key={group.id} aria-labelledby={`home-${group.id}`}>
+                    <h2 id={`home-${group.id}`}>{group.title}</h2>
+                    <div className="home-tool-list">
+                      {group.apps.map((app) => appLink(app, true))}
+                    </div>
+                  </section>
+                ))}
+              </div>
+            </details>
+          </div>
+          <div className="home-activity">
+            <section className="home-actions">
+              <h2>快速操作</h2>
+              {writable && (
+                <Button
+                  variant="ghost"
+                  onClick={() => navigation.navigate("/knowledge?action=new")}
+                >
+                  <FilePlus2 />
+                  新建笔记
+                  <ArrowUpRight aria-hidden size={16} />
+                </Button>
+              )}
+              <Button variant="ghost" onClick={() => navigation.navigate("/diagram?action=new")}>
+                <PenTool />
+                新建画布
+                <ArrowUpRight aria-hidden size={16} />
+              </Button>
+              {writable && (
+                <Button variant="ghost" onClick={pick}>
+                  <Import />
+                  导入文件
+                  <ArrowUpRight aria-hidden size={16} />
+                </Button>
+              )}
+            </section>
+            {recentItems.length > 0 && (
+              <section className="home-recent" aria-labelledby="home-recent-title">
+                <h2 id="home-recent-title">
+                  <History size={15} />
+                  继续工作
+                </h2>
+                {recentItems.map(({ entry, app, document }) => {
+                  const title = app.displayTitle ?? app.title;
+                  const time = new Date(entry.visitedAt);
+                  return (
+                    <button
+                      key={entry.href}
+                      type="button"
+                      className="home-recent-link"
+                      onClick={() => navigation.navigate(entry.href)}
+                      aria-label={`继续 ${document.title}`}
+                      title={`${document.title} · ${time.toLocaleString()}`}
+                      data-recent-app={entry.appId}
+                    >
+                      <span className="home-app-icon" aria-hidden="true">
+                        <app.icon />
+                      </span>
+                      <span className="home-app-title">{document.title}</span>
+                      {document.title !== title && (
+                        <span className="home-recent-kind">{title}</span>
+                      )}
+                      <time dateTime={time.toISOString()}>
+                        {time.toDateString() === today.toDateString()
+                          ? time.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" })
+                          : time.toLocaleDateString("zh-CN", { month: "short", day: "numeric" })}
+                      </time>
+                      <ArrowUpRight size={15} aria-hidden="true" />
+                    </button>
+                  );
+                })}
+              </section>
+            )}
+          </div>
+        </div>
       </div>
     </main>
   );

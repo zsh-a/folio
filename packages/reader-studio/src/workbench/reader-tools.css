@@ -12,8 +12,7 @@
 .reader-history-controls,
 .reader-pdf-tools,
 .reader-pdf-tools form,
-.reader-pdf-tools > div,
-.reader-search-scope {
+.reader-pdf-tools > div {
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -48,21 +47,7 @@
 .reader-data-actions {
   flex-wrap: wrap;
 }
-.reader-search-scope button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  min-height: 44px;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-raised);
-  color: var(--color-text);
-  font: inherit;
-  font-size: var(--text-base);
-  cursor: pointer;
-}
+
 .reader-data-download {
   margin-top: var(--space-3);
   width: 100%;
@@ -151,33 +136,14 @@
   gap: var(--space-2);
   padding: var(--space-1) var(--space-2);
 }
-.reader-search-scope button[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
-  color: var(--color-accent);
-}
+
 .reader-data-sheet button:disabled,
 .reader-history-bar button:disabled,
 .reader-pdf-tools button:disabled {
   opacity: 0.4;
   cursor: default;
 }
-.reader-search-scope {
-  flex: none;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px;
-  margin: 0 16px;
-  padding: 4px;
-  background: var(--color-raised);
-  border-radius: var(--radius-md);
-}
-.reader-search-scope button {
-  min-width: 0;
-  border: 0;
-  background: transparent;
-  white-space: nowrap;
-  font-size: 13px;
-}
+
 .reader-pdf-tools {
   position: sticky;
   top: 0;

@@ -1,6 +1,9 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { defaultRangeExtractor, useVirtualizer } from "@tanstack/react-virtual";
-import { FileText } from "lucide-react";
+import { IconButton } from "@folio/react";
+import type { MouseEvent } from "react";
+import type { TreeTarget } from "./NoteFileTree";
+import { Ellipsis, Folder, Star } from "lucide-react";
 import type { KnowledgeNote } from "@folio/knowledge-core/model";
 import { matchOffset } from "../discovery/search";
 import { Highlight, excerpt } from "../discovery/preview";
@@ -10,12 +13,16 @@ import { noteWhen } from "../editor/format";
 /** Search and recent views preserve their incoming order rather than re-sorting a folder tree. */
 export function NoteResults({
   notes,
+  favorites,
+  onMenu,
   activeId,
   query,
   onSelect,
   onOpen,
 }: {
   notes: readonly KnowledgeNote[];
+  favorites: ReadonlySet<string>;
+  onMenu: (event: MouseEvent, target: TreeTarget) => void;
   activeId?: string | undefined;
   query: string;
   onSelect: (id: string) => void;
@@ -31,7 +38,7 @@ export function NoteResults({
   const virtualizer = useVirtualizer({
     count: notes.length,
     getScrollElement: () => scroll.current,
-    estimateSize: () => 80,
+    estimateSize: () => 88,
     getItemKey: (index) => notes[index]!.id,
     overscan: 5,
     rangeExtractor: (range) =>
@@ -58,6 +65,8 @@ export function NoteResults({
           return (
             <li
               key={note.id}
+              className="kn-result-row"
+              onContextMenu={(event) => onMenu(event, { kind: "note", id: note.id })}
               style={{
                 position: "absolute",
                 insetInline: 0,
@@ -102,9 +111,16 @@ export function NoteResults({
                   setFocusIndex(next);
                 }}
               >
-                <FileText size={15} aria-hidden="true" />
                 <span className="knowledge-result-copy">
                   <span className="knowledge-result-title">
+                    {favorites.has(note.id) && (
+                      <Star
+                        size={13}
+                        fill="currentColor"
+                        aria-hidden="true"
+                        className="kn-favorite"
+                      />
+                    )}
                     <Highlight text={note.title || "未命名笔记"} query={query} />
                   </span>
                   {preview && (
@@ -113,6 +129,7 @@ export function NoteResults({
                     </span>
                   )}
                   <span className="knowledge-result-meta">
+                    <Folder size={13} aria-hidden="true" />
                     <span>{parentFolder(note)}</span>
                     <time dateTime={new Date(note.updatedAt).toISOString()}>
                       {noteWhen(note.updatedAt)}
@@ -120,6 +137,13 @@ export function NoteResults({
                   </span>
                 </span>
               </button>
+              <IconButton
+                label={`笔记操作：${note.title || "未命名笔记"}`}
+                aria-haspopup="menu"
+                onClick={(event) => onMenu(event, { kind: "note", id: note.id })}
+              >
+                <Ellipsis size={17} />
+              </IconButton>
             </li>
           );
         })}

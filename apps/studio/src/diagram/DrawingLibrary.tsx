@@ -53,7 +53,20 @@ export function Starters({
   onCreate: (type: Starter) => void;
 }) {
   return (
-    <div className="diagram-starters">
+    <div
+      className="diagram-starters"
+      role="group"
+      aria-label="画布模板"
+      onKeyDown={(event) => {
+        const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+        if (!step || event.altKey || event.metaKey || event.ctrlKey) return;
+        const buttons = Array.from(event.currentTarget.querySelectorAll("button"));
+        const current = buttons.findIndex((button) => button === event.target);
+        if (current < 0) return;
+        event.preventDefault();
+        buttons[(current + step + buttons.length) % buttons.length]?.focus();
+      }}
+    >
       {templates.map(({ id, name, art }) => (
         <button key={id} type="button" disabled={disabled} onClick={() => onCreate(id)}>
           <svg

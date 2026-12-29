@@ -1,3 +1,4 @@
+import { Button } from "@folio/react";
 import { useId, useState } from "react";
 import { X } from "lucide-react";
 import type { ReaderBook } from "@folio/reader-core";
@@ -31,14 +32,16 @@ export function ReaderLibraryBookDialog(props: {
         <section className="reader-mobile-sheet reader-data-sheet reader-book-dialog">
           <header className="reader-data-heading">
             <h2 id={labelId}>{titles[props.mode]}</h2>
-            <button
+            <Button
               type="button"
-              className="ui-btn ui-icon-btn ui-btn-ghost ui-btn-lg"
+              variant="ghost"
+              size="lg"
+              iconOnly
               aria-label="关闭读物管理"
               onClick={props.onClose}
             >
               <X className="reader-icon" />
-            </button>
+            </Button>
           </header>
           {props.mode === "rename" ? (
             <BookTitleForm key={props.requestId} book={props.book} onClose={props.onClose} />
@@ -77,24 +80,20 @@ export function ReaderLibraryBookDialog(props: {
             <>
               <p>将从本机书库移除「{props.book.title}」，以及它的阅读进度、书签和笔记。</p>
               <div className="reader-data-actions">
-                <button
-                  type="button"
-                  autoFocus
-                  className="ui-btn ui-btn-lg ui-btn-default"
-                  onClick={props.onClose}
-                >
+                <Button type="button" autoFocus size="lg" onClick={props.onClose}>
                   取消
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
-                  className="ui-btn ui-btn-lg ui-btn-danger"
+                  variant="danger"
+                  size="lg"
                   onClick={() => {
                     if (props.book) props.onRemove(props.book.id);
                     props.onClose();
                   }}
                 >
                   确认移除读物
-                </button>
+                </Button>
               </div>
             </>
           )}
@@ -128,16 +127,17 @@ function BookTitleForm(props: { book: ReaderBook; onClose: () => void }) {
         />
       </label>
       <div className="reader-data-actions">
-        <button type="button" className="ui-btn ui-btn-lg ui-btn-default" onClick={props.onClose}>
+        <Button type="button" size="lg" onClick={props.onClose}>
           取消
-        </button>
-        <button
+        </Button>
+        <Button
           type="submit"
-          className="ui-btn ui-btn-lg ui-btn-primary"
+          variant="primary"
+          size="lg"
           disabled={!title.trim() || title.trim() === props.book.title}
         >
           保存名称
-        </button>
+        </Button>
       </div>
     </form>
   );

@@ -48,7 +48,14 @@ export function Sparkline(props: {
         </linearGradient>
       </defs>
       {props.large === true && <path d={area} fill={`url(#${id})`} />}
-      <path d={line} fill="none" stroke={tone} strokeWidth={props.large === true ? 2 : 1.4} />
+      <path
+        d={line}
+        fill="none"
+        stroke={tone}
+        vectorEffect="non-scaling-stroke"
+        strokeLinejoin="round"
+        strokeWidth={props.large === true ? 2 : 1.35}
+      />
       {props.values.length > 0 && (
         <circle
           cx={width}

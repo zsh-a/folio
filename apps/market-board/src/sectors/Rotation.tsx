@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Button, useRuntimeActivity } from "@folio/react";
+import { buttonStyles, Button, useRuntimeActivity } from "@folio/react";
 import { useResearchPalette } from "../research/useResearchPalette";
 import { rotationData } from "./rotationData";
 const template = "日期,基准,银行,医药,电子,能源,消费,制造";
@@ -56,13 +56,13 @@ export default function Rotation({ demo }: { demo: boolean }) {
         <h2>相对强度与动量</h2>
         <div className="ma-tabs">
           <a
-            className="ui-btn ui-btn-ghost"
+            className={buttonStyles({ variant: "ghost" })}
             download="行业收盘价.csv"
             href={"data:text/csv;charset=utf-8," + encodeURIComponent("\ufeff" + template + "\n")}
           >
             下载表头
           </a>
-          <label className="ui-btn ui-btn-primary ma-upload">
+          <label className={buttonStyles({ variant: "primary", className: "ma-upload" })}>
             导入收盘价
             <input
               aria-label="导入收盘价"

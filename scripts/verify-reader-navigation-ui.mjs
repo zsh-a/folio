@@ -1,3 +1,4 @@
+import { buttonContrast } from "./lib/app-controls.mjs";
 import { openShelf } from "./lib/reader-library.mjs";
 import assert from "node:assert/strict";
 import { launchEphemeralBrowser, collectPageErrors, ensureShots } from "./lib/browser.mjs";
@@ -82,8 +83,14 @@ try {
   await page.screenshot({ path: `${shots}/reader-quick-library.png` });
   await openShelf(page);
   const full = page.locator(".reader-library-full");
+  const addBook = full.getByRole("button", { name: "添加本地读物" });
+  assert(
+    (await buttonContrast(addBook)) >= 4.5,
+    "the shelf import button must be legible on the reader palette",
+  );
   await full.getByRole("button", { name: "未读", exact: true }).click();
-  await full.getByLabel("书库排序", { exact: true }).selectOption("title");
+  await full.getByRole("combobox", { name: "书库排序", exact: true }).click();
+  await page.getByRole("option", { name: "标题", exact: true }).click();
   await full.getByRole("button", { name: "批量管理", exact: true }).click();
   await full.getByRole("button", { name: "选择当前列表", exact: true }).click();
   assert.match(await full.getByRole("status").innerText(), /已选择 1 本/u);

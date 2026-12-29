@@ -87,7 +87,10 @@ async function drawRectangle(x = 300, y = 650) {
 try {
   await page.goto(`${origin}/diagram`, { waitUntil: "networkidle" });
   await page.getByRole("button", { name: "系统架构", exact: false }).waitFor();
-  assert.equal((await page.locator(".ui-app-toolbar").boundingBox()).y, 0);
+  assert.equal(
+    (await page.locator(".ui-app-toolbar").boundingBox()).y,
+    (await page.locator(".workspace-view").boundingBox()).y,
+  );
   assert.equal(await page.locator(".studio-navigation-surface").isVisible(), false);
   await page.screenshot({ path: `${shots}/diagram-welcome.png` });
   await page.getByRole("button", { name: "Mermaid", exact: true }).click();
@@ -156,6 +159,25 @@ try {
   assert.ok(manualShape, "native manual drawing is saved");
   assert.ok(manualShape.x > toMove.x, "editing an existing native element is saved");
   await page.screenshot({ path: `${shots}/diagram-editor-light.png` });
+  await page.mouse.click(325, 650);
+  await page.getByText("整理选中", { exact: true }).waitFor();
+  // The selected rectangle must not export other nodes, even after changing format.
+  await page.getByRole("button", { name: "导出图片", exact: true }).click();
+  const previewDialog = page.getByRole("dialog", { name: "导出图片" });
+  assert.equal(
+    await previewDialog.getByRole("button", { name: "仅选中" }).getAttribute("aria-pressed"),
+    "true",
+  );
+  await previewDialog.getByLabel("导出文件名").fill("单个节点");
+  await previewDialog.getByRole("button", { name: "SVG", exact: true }).click();
+  await previewDialog.getByLabel("透明背景").check();
+  const pendingExport = page.waitForEvent("download");
+  await previewDialog.getByRole("button", { name: "下载 SVG" }).click();
+  const exportedSelection = await pendingExport;
+  assert.equal(exportedSelection.suggestedFilename(), "单个节点.svg");
+  const single = await readFile(await exportedSelection.path(), "utf8");
+  assert(single.includes("<svg") && !single.includes("本地存储"));
+  await previewDialog.waitFor({ state: "hidden" });
   await drawRectangle(540, 650);
   const visibleCount = async () => (await drawing()).elements.filter((el) => !el.isDeleted).length;
   const withRectangle = await visibleCount();

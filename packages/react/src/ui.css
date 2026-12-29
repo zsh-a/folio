@@ -43,22 +43,6 @@
   display: inline-flex;
   flex: none;
 }
-.ui-popover.ui-action-menu-panel {
-  inset: auto;
-  top: anchor(bottom);
-  --app-menu-width: min(320px, calc(100vw - 2 * var(--space-3)));
-  right: clamp(var(--space-3), anchor(right), calc(100vw - var(--app-menu-width) - var(--space-3)));
-  margin: var(--space-2) 0 0;
-  position-try-fallbacks: flip-block;
-  width: var(--app-menu-width);
-  max-height: calc(100dvh - var(--h-topbar) - 2 * var(--space-3));
-  overflow: auto;
-  padding: var(--space-3);
-}
-.ui-action-menu-panel:popover-open {
-  display: grid;
-  gap: var(--space-2);
-}
 .ui-action-menu-panel label {
   display: grid;
   gap: var(--space-2);
@@ -76,164 +60,77 @@
   min-height: var(--h-control-lg);
 }
 
-/* Command menus use the shared menu density; settings panels keep form controls. */
-.ui-popover.ui-action-menu-panel.ui-action-menu-commands {
-  --app-menu-width: min(240px, calc(100vw - 2 * var(--space-3)));
-  padding: var(--space-2);
-}
-.ui-action-menu-panel.ui-action-menu-commands:popover-open {
-  display: block;
-}
-
+/* Coss owns variants, borders and feedback. Folio defines the workspace rhythm. */
 .ui-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  height: var(--h-control);
-  padding: 0 var(--space-3);
-  border: 1px solid transparent;
+  --button-height: var(--h-control);
+  height: var(--button-height);
+  font: 500 var(--text-sm)/1.2 var(--font-sans);
   border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--color-text);
-  font-family: var(--font-sans);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  line-height: 1;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background-color var(--duration-fast) var(--ease-standard),
-    border-color var(--duration-fast) var(--ease-standard),
-    box-shadow var(--duration-fast) var(--ease-standard),
-    color var(--duration-fast) var(--ease-standard);
+  transition-property: background-color, color, border-color, box-shadow, opacity;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-standard);
 }
-
-.ui-btn:disabled {
-  pointer-events: none;
-  opacity: 0.4;
-}
-
 .ui-btn-sm {
-  height: 28px;
-  padding: 0 var(--space-2);
+  --button-height: 30px;
 }
-
 .ui-btn-lg {
-  height: var(--h-control-lg);
-  padding: 0 var(--space-4);
+  --button-height: var(--h-hit-target);
   font-size: var(--text-base);
 }
-
-.ui-btn-default {
-  background: var(--color-surface);
-  border-color: var(--color-border);
-  box-shadow: var(--shadow-control);
+.ui-btn.ui-icon-btn {
+  width: var(--button-height);
+  padding: 0;
 }
-
-.ui-btn-default:hover {
-  background: var(--color-raised);
-  border-color: color-mix(in srgb, var(--color-border-strong) 55%, var(--color-border));
+.ui-btn:disabled {
+  cursor: default;
+  opacity: 0.46;
 }
-
-.ui-btn-primary {
-  background: var(--color-primary);
-  border-color: color-mix(in srgb, var(--color-primary) 90%, black);
-  color: var(--color-on-primary);
-  box-shadow:
-    inset 0 1px 0 #ffffff26,
-    0 1px 2px #091b3621;
-}
-
-.ui-btn-primary:hover {
-  background: color-mix(in srgb, var(--color-primary) 84%, var(--color-text));
-}
-
-.ui-btn-ghost {
-  color: var(--color-muted);
-}
-
-.ui-btn-ghost:hover {
-  background: var(--color-raised);
-  color: var(--color-text);
-}
-
-.ui-btn-danger {
-  color: var(--color-danger);
-}
-
-.ui-btn-danger:hover {
-  background: color-mix(in srgb, var(--color-danger) 14%, transparent);
-}
-
-/* Pressed feedback stays inside the hit target, even in tightly packed toolbars. */
-.ui-btn:is(.ui-btn-default, .ui-btn-ghost):not(:disabled):active {
-  background: var(--color-overlay);
-  color: var(--color-text);
+.ui-btn:not(:disabled):active {
   box-shadow: var(--shadow-pressed);
   transition-duration: var(--duration-press);
 }
-.ui-btn-primary:not(:disabled):active {
-  background: color-mix(in srgb, var(--color-primary) 76%, var(--color-text));
-  box-shadow: inset 0 2px 4px #07162f38;
-  transition-duration: var(--duration-press);
+.ui-btn-ghost:not(:hover, :active, [aria-pressed="true"], [aria-expanded="true"]) {
+  color: var(--color-muted);
 }
-.ui-btn-danger:not(:disabled):active {
-  background: color-mix(in srgb, var(--color-danger) 20%, transparent);
-}
-
-.ui-icon-btn {
-  width: var(--h-control);
-  padding: 0;
+@media (pointer: coarse) {
+  .ui-btn:not(.ui-btn-sm) {
+    --button-height: var(--h-hit-target);
+  }
 }
 
-.ui-icon-btn.ui-btn-sm {
-  width: 28px;
-}
-
-.ui-icon-btn.ui-btn-lg {
-  width: var(--h-control-lg);
-}
-
-/* ---------- 输入 ---------- */
-
+/* Input frames share the same sizing as compact native form controls. */
 .ui-input,
 .ui-select,
 .ui-textarea {
   min-width: 0;
   height: var(--h-control);
-  padding: 0 var(--space-3);
-  border: 1px solid var(--color-border);
+  padding-inline: var(--space-3);
+  font: 400 var(--text-sm)/1.5 var(--font-sans);
   border-radius: var(--radius-sm);
-  background: var(--color-surface);
   color: var(--color-text);
-  font-family: var(--font-sans);
-  font-size: var(--text-sm);
   transition:
-    border-color var(--duration-fast) var(--ease-standard),
-    box-shadow var(--duration-fast) var(--ease-standard);
+    border-color var(--duration-fast),
+    box-shadow var(--duration-fast);
 }
-
-.ui-input:hover,
-.ui-select:hover,
-.ui-textarea:hover {
+.ui-input:not([data-slot="input-control"]),
+.ui-select,
+.ui-textarea:not([data-slot="textarea-control"]) {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+:is(.ui-input, .ui-select, .ui-textarea):hover {
   border-color: var(--color-border-strong);
 }
-
-.ui-input:focus,
-.ui-select:focus,
-.ui-textarea:focus {
+:is(.ui-input, .ui-select, .ui-textarea):focus-within {
   border-color: var(--color-focus);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-focus) 11%, transparent);
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-focus) 13%, transparent);
 }
 .ui-textarea {
   height: auto;
   min-height: 88px;
-  padding: var(--space-2) var(--space-3);
-  line-height: var(--text-base--line-height);
-  resize: vertical;
+  padding-block: var(--space-2);
 }
-
 /* ---------- 对话框 / 浮层 ---------- */
 
 .ui-dialog {
@@ -255,7 +152,7 @@
     var(--shadow-dialog),
     inset 0 1px 0 var(--edge-light);
   opacity: 0;
-  transform: scale(0.992);
+  transform: translateY(var(--space-1)) scale(0.985);
   transition:
     opacity var(--duration-base) var(--ease-standard),
     transform var(--duration-base) var(--ease-standard),
@@ -271,13 +168,13 @@
 @starting-style {
   .ui-dialog[open] {
     opacity: 0;
-    transform: scale(0.992);
+    transform: translateY(var(--space-1)) scale(0.985);
   }
 }
 
 .ui-dialog::backdrop {
   background: var(--color-scrim);
-  backdrop-filter: blur(3px);
+  backdrop-filter: blur(5px);
   transition: background-color var(--duration-fast) var(--ease-standard);
 }
 @starting-style {
@@ -812,21 +709,13 @@
   flex: none;
   width: 16px;
   height: 16px;
-  border: 2px solid color-mix(in srgb, var(--color-muted) 30%, transparent);
-  border-top-color: var(--color-accent);
-  border-radius: var(--radius-full);
-  animation: ui-spin 700ms linear infinite;
+  color: var(--color-accent);
+  animation-duration: 700ms;
 }
 
 .ui-spinner-sm {
   width: 12px;
   height: 12px;
-}
-
-@keyframes ui-spin {
-  to {
-    transform: rotate(360deg);
-  }
 }
 
 .ui-skeleton {
@@ -849,4 +738,17 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* Coss 渲染边框容器；业务布局由容器负责，输入与焦点仍归原生控件。 */
+:is(.ui-input, .ui-textarea) > :is(input, textarea) {
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  outline: none;
 }

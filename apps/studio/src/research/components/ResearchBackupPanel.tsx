@@ -1,3 +1,4 @@
+import { buttonStyles } from "@folio/react";
 import { localStore } from "@folio/browser-storage";
 import { useRef, useState } from "react";
 import type { ResearchLibrary, ResearchStore } from "@folio/research-core";
@@ -9,7 +10,7 @@ import {
   type ResearchBackup,
 } from "@folio/research-core/backup";
 
-const button = "ui-btn ui-btn-default ui-btn-sm";
+const button = buttonStyles({ size: "sm" });
 export function ResearchBackupPanel(props: {
   readonly library: ResearchLibrary;
   readonly store: ResearchStore;
