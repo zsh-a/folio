@@ -6,14 +6,19 @@ import {
   FilePlus2,
   Import,
   PenTool,
-  Search,
+  CalendarDays,
   LayoutGrid,
 } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { AppGlyph } from "./AppGlyph";
 import { Horizon } from "./Horizon";
 import { useFileImport } from "../workbench/useFileImport";
 import { useStudio } from "../useStudio";
-import { recentWorkspaceDocument, type RecentWorkspace } from "./recent-workspaces";
+import {
+  recentWorkspaceDocument,
+  workspaceTarget,
+  type RecentWorkspace,
+} from "./recent-workspaces";
 import {
   LAUNCH_PAD_APPS,
   MORE_TOOL_SECTIONS,
@@ -22,17 +27,27 @@ import {
   type RegisteredApp,
 } from "./registry";
 
+const summaries: Record<string, string> = {
+  markets: "行情与宏观研究",
+  reader: "电子书与文档",
+  knowledge: "笔记与双向链接",
+  diagram: "画布与流程图",
+};
+
 export function Home({
   active,
   recent,
-  onOpenPalette,
+  targets,
+  searchSlot,
   writable,
 }: {
   active: boolean;
-  onOpenPalette: () => void;
+  searchSlot: (node: HTMLDivElement | null) => void;
   writable: boolean;
   recent: readonly RecentWorkspace[];
+  targets: readonly RecentWorkspace[];
 }) {
+  const today = new Date();
   const { pick } = useFileImport();
   const root = useRef<HTMLElement>(null);
   const lastFocus = useRef<HTMLElement | null>(null);
@@ -59,7 +74,9 @@ export function Home({
   }, [active]);
   const recentItems = recent.flatMap((entry) => {
     const app = MANIFESTS.find((item) => item.id === entry.appId);
-    return app ? [{ entry, app, document: recentWorkspaceDocument(entry, app, documents) }] : [];
+    // A plain launcher route is already available in the row above.
+    if (!app || (entry.href === app.path && LAUNCH_PAD_APPS.includes(app))) return [];
+    return [{ entry, app, document: recentWorkspaceDocument(entry, app, documents) }];
   });
   const studioRunning = useStudio((state) => state.runningCount);
   const activity = useRunningApps();
@@ -74,7 +91,7 @@ export function Home({
     return (
       <Link
         key={app.id}
-        to={app.path}
+        to={workspaceTarget(app, targets)}
         className={auxiliary ? "home-tool-link" : "home-app-card"}
         aria-label={`打开 ${title}`}
         aria-keyshortcuts={shortcut}
@@ -82,11 +99,13 @@ export function Home({
         data-app-id={app.id}
       >
         <span className="home-app-icon" aria-hidden="true">
-          <app.icon />
+          {auxiliary ? <app.icon /> : <AppGlyph app={app} />}
         </span>
         <span className="home-app-copy">
           <span className="home-app-title">{title}</span>
-          <span className="home-app-description">{app.description}</span>
+          {!auxiliary && (
+            <span className="home-app-description">{summaries[app.id] ?? app.description}</span>
+          )}
           {running > 0 && (
             <span className="home-app-activity" role="status">
               <StatusDot status="running" />
@@ -124,19 +143,17 @@ export function Home({
     >
       <div className="studio-home-inner">
         <header className="home-heading">
-          <h1 id="home-title">Folio</h1>
+          <div className="home-signature">
+            <h1 id="home-title">Folio</h1>
+            <time dateTime={today.toLocaleDateString("sv-SE")}>
+              <CalendarDays size={15} aria-hidden="true" />
+              {today.toLocaleDateString("zh-CN", { month: "long", day: "numeric" })}{" "}
+              {today.toLocaleDateString("zh-CN", { weekday: "long" })}
+            </time>
+          </div>
           <Horizon />
         </header>
-        <button
-          className="home-search"
-          onClick={onOpenPalette}
-          aria-label="搜索或执行命令"
-          aria-keyshortcuts="Control+k Meta+k"
-        >
-          <Search size={20} />
-          <span>搜索内容或执行命令…</span>
-          <Kbd>{/Mac|iPhone|iPad/u.test(navigator.platform) ? "⌘ K" : "Ctrl K"}</Kbd>
-        </button>
+        <div className="home-search" ref={searchSlot} />
         <div className="home-actions">
           {writable && (
             <button onClick={() => navigation.navigate("/knowledge?action=new")}>
@@ -155,7 +172,43 @@ export function Home({
             </button>
           )}
         </div>
-        {recentItems.length ? (
+        <div className="home-launcher">
+          <nav className="home-workspaces" aria-label="常用应用">
+            <h2>常用应用</h2>
+            <div className="home-apps">{LAUNCH_PAD_APPS.map((app) => appLink(app))}</div>
+          </nav>
+          <details
+            className="home-more-tools"
+            onToggle={(event) => {
+              if (event.currentTarget.open)
+                event.currentTarget.scrollIntoView({ block: "nearest" });
+            }}
+          >
+            <summary>
+              <LayoutGrid size={16} aria-hidden="true" />
+              <span className="home-more-label">更多工具</span>
+
+              {moreRunning > 0 && (
+                <span className="home-app-activity" role="status">
+                  <StatusDot status="running" />
+                  {moreRunning} 项运行中
+                </span>
+              )}
+              <ChevronDown className="home-more-chevron" aria-hidden="true" />
+            </summary>
+            <div className="home-tool-groups">
+              {MORE_TOOL_SECTIONS.filter((group) => group.apps.length > 0).map((group) => (
+                <section key={group.id} aria-labelledby={`home-${group.id}`}>
+                  <h2 id={`home-${group.id}`}>{group.title}</h2>
+                  <div className="home-tool-list">
+                    {group.apps.map((app) => appLink(app, true))}
+                  </div>
+                </section>
+              ))}
+            </div>
+          </details>
+        </div>
+        {recentItems.length > 0 && (
           <section className="home-recent" aria-labelledby="home-recent-title">
             <h2 id="home-recent-title">继续工作</h2>
             {recentItems.map(({ entry, app, document }) => {
@@ -177,7 +230,7 @@ export function Home({
                   <span className="home-app-title">{document.title}</span>
                   {document.title !== title && <span className="home-recent-kind">{title}</span>}
                   <time dateTime={time.toISOString()}>
-                    {time.toDateString() === new Date().toDateString()
+                    {time.toDateString() === today.toDateString()
                       ? time.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" })
                       : time.toLocaleDateString("zh-CN", { month: "short", day: "numeric" })}
                   </time>
@@ -186,42 +239,7 @@ export function Home({
               );
             })}
           </section>
-        ) : (
-          <nav className="home-workspaces" aria-label="常用应用">
-            <h2>常用应用</h2>
-            {LAUNCH_PAD_APPS.map((app) => appLink(app))}
-          </nav>
         )}
-        <details className="home-more-tools">
-          <summary>
-            <LayoutGrid size={16} aria-hidden="true" />
-            <span className="home-more-label">{recentItems.length ? "全部应用" : "更多工具"}</span>
-
-            {moreRunning > 0 && (
-              <span className="home-app-activity" role="status">
-                <StatusDot status="running" />
-                {moreRunning} 项运行中
-              </span>
-            )}
-            <ChevronDown className="home-more-chevron" aria-hidden="true" />
-          </summary>
-          <div className="home-tool-groups">
-            {recentItems.length > 0 && (
-              <section>
-                <h2>常用应用</h2>
-                <div className="home-tool-list">
-                  {LAUNCH_PAD_APPS.map((app) => appLink(app, true))}
-                </div>
-              </section>
-            )}
-            {MORE_TOOL_SECTIONS.filter((group) => group.apps.length > 0).map((group) => (
-              <section key={group.id} aria-labelledby={`home-${group.id}`}>
-                <h2 id={`home-${group.id}`}>{group.title}</h2>
-                <div className="home-tool-list">{group.apps.map((app) => appLink(app, true))}</div>
-              </section>
-            ))}
-          </div>
-        </details>
       </div>
     </main>
   );

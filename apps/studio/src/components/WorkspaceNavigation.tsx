@@ -41,7 +41,7 @@ const separate = currentPwa !== undefined && currentPwa.key !== "workspace";
 
 export function WorkspaceNavigation({
   active,
-  recent,
+  targets,
   writable,
   onOpenSearch,
   onOpenPalette,
@@ -49,7 +49,7 @@ export function WorkspaceNavigation({
   children,
 }: {
   active: string;
-  recent: readonly RecentWorkspace[];
+  targets: readonly RecentWorkspace[];
   writable: boolean;
   onOpenSearch: () => void;
   onOpenPalette: () => void;
@@ -132,7 +132,7 @@ export function WorkspaceNavigation({
     return (
       <Link
         key={app.id}
-        to={workspaceTarget(app, recent)}
+        to={workspaceTarget(app, targets)}
         className={inBar ? "rail-action" : "launcher-link"}
         data-rail-app={app.id}
         data-tip={shortcut ? `${title}  ·  ${shortcut}` : title}
@@ -183,6 +183,7 @@ export function WorkspaceNavigation({
               onClick={onOpenSearch}
             >
               <Search />
+              <span>搜索</span>
             </button>
             <span className="rail-rule" />
             {LAUNCH_PAD_APPS.map((app) => launch(app, true))}
@@ -216,6 +217,7 @@ export function WorkspaceNavigation({
                 onClick={() => setNotes(!notes)}
               >
                 {notes ? <PanelRightClose /> : <PanelRightOpen />}
+                <span>侧记</span>
               </button>
             )}
             {active !== "home" && (
@@ -226,6 +228,7 @@ export function WorkspaceNavigation({
                 onClick={() => setCollapsed(true)}
               >
                 <PanelLeftClose />
+                <span>收起</span>
               </button>
             )}
             <button
@@ -235,6 +238,7 @@ export function WorkspaceNavigation({
               onClick={onSettings}
             >
               <Settings2 />
+              <span>设置</span>
             </button>
           </nav>
         )}

@@ -617,7 +617,7 @@ export function NoteEditor({
               setAttachmentStatus({ message, busy, error })
             }
             label="笔记正文"
-            placeholder={"开始写作，输入 / 插入内容，[[ 链接笔记"}
+            placeholder={"开始写作，或输入 / 插入内容…"}
             value={draft.body}
             readOnly={locked || !!initialError}
             maxLength={500_000}

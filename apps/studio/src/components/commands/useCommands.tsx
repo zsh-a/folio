@@ -33,7 +33,7 @@ export interface Command {
 export function useCommands(
   active: string,
   onSettings: () => void,
-  recent: readonly RecentWorkspace[],
+  targets: readonly RecentWorkspace[],
 ) {
   const services = useRuntime();
   const { pick } = useFileImport();
@@ -147,14 +147,14 @@ export function useCommands(
             alias: `打开 ${app.paletteTitle ?? app.title}`,
             ...(shortcut === undefined ? {} : { hint: shortcut }),
             icon: <app.icon className="size-3.5" />,
-            run: () => navigation.navigate(workspaceTarget(app, recent)),
+            run: () => navigation.navigate(workspaceTarget(app, targets)),
           };
         },
       ),
     ],
     [
       contextual,
-      recent,
+      targets,
       navigation,
       onSettings,
       services,

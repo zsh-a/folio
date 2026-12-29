@@ -90,6 +90,19 @@ try {
   assert.equal((await page.locator(".ui-app-toolbar").boundingBox()).y, 0);
   assert.equal(await page.locator(".studio-navigation-surface").isVisible(), false);
   await page.screenshot({ path: `${shots}/diagram-welcome.png` });
+  await page.getByRole("button", { name: "Mermaid", exact: true }).click();
+  const composer = page.getByRole("dialog", { name: "从 Mermaid 新建" });
+  const source = composer.getByLabel("Mermaid 代码");
+  await source.fill("");
+  assert(await composer.getByRole("button", { name: "创建图表" }).isDisabled());
+  await source.fill("flowchart LR\n A[草稿] --> B[预览]");
+  await composer.getByRole("img", { name: "图表预览" }).waitFor();
+  await composer.getByRole("button", { name: "取消" }).click();
+  assert.equal(
+    await page.locator(".diagram-index .diagram-list button").count(),
+    0,
+    "cancelling a preview must not leave a blank document",
+  );
   await page.getByRole("button", { name: "系统架构", exact: false }).click();
   await page.locator(".excalidraw").waitFor();
   await saved();
@@ -159,6 +172,9 @@ try {
   await page.getByRole("button", { name: "从 Mermaid 插入", exact: true }).click();
   const code = page.getByRole("dialog", { name: "从 Mermaid 插入", exact: true });
   await code.getByLabel("Mermaid 代码").fill("flowchart LR\n  A[接收请求] --> B[读取缓存]");
+  const preview = code.getByRole("img", { name: "图表预览" });
+  await preview.waitFor();
+  await preview.evaluate((image) => image.decode());
   await code.getByRole("button", { name: "插入图形", exact: true }).click();
   await code.waitFor({ state: "hidden" });
   await saved();

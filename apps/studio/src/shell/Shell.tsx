@@ -85,9 +85,13 @@ function ShellContent() {
       return [];
     }
   });
+  // Keep one position per app in this tab, independent of the five-entry home history.
+  const [targets, setTargets] = useState(recent);
   useEffect(() => {
     if (active === "home" || new URLSearchParams(location.searchStr).has("action")) return;
-    setRecent((items) => rememberWorkspace(items, { appId: active, href, visitedAt: Date.now() }));
+    const entry = { appId: active, href, visitedAt: Date.now() };
+    setRecent((items) => rememberWorkspace(items, entry));
+    setTargets((items) => [entry, ...items.filter((item) => item.appId !== active)]);
   }, [active, href, location.searchStr]);
   useEffect(() => {
     try {
@@ -102,7 +106,13 @@ function ShellContent() {
     blocked: () => (services === null ? "工作台尚未就绪，请稍后更新。" : null),
     save: async () => {},
   });
-  const [surface, setSurface] = useState<"commands" | "search" | "settings" | null>(null);
+  const [homeSearch, setHomeSearch] = useState<HTMLDivElement | null>(null);
+  const [surface, setSurface] = useState<"commands" | "search" | "settings" | "inline" | null>(
+    null,
+  );
+  useLayoutEffect(() => {
+    if (active !== "home" && surface === "inline") setSurface(null);
+  }, [active, surface]);
   const openPalette = () => setSurface("commands");
   const openSearch = () => setSurface("search");
   const openSettings = () => setSurface("settings");
@@ -157,13 +167,13 @@ function ShellContent() {
         if (app !== undefined) {
           event.preventDefault();
           dismiss();
-          if (app.id !== active) navigation.navigate(workspaceTarget(app, recent));
+          if (app.id !== active) navigation.navigate(workspaceTarget(app, targets));
         }
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [navigate, navigation, recent, active]);
+  }, [navigate, navigation, targets, active]);
 
   const openSearchDocument = (document: SearchDocument): void => {
     const route = document.route;
@@ -191,7 +201,7 @@ function ShellContent() {
         <CommandProvider>
           <WorkspaceNavigation
             active={active}
-            recent={recent}
+            targets={targets}
             writable={!independent}
             onOpenPalette={openPalette}
             onOpenSearch={openSearch}
@@ -201,7 +211,8 @@ function ShellContent() {
               <Home
                 active={active === "home"}
                 recent={recent}
-                onOpenPalette={openPalette}
+                targets={targets}
+                searchSlot={setHomeSearch}
                 writable={!independent}
               />
             </div>
@@ -246,8 +257,11 @@ function ShellContent() {
           </WorkspaceNavigation>
           <CommandCenter
             mode={surface === "settings" ? null : surface}
+            homeSearch={active === "home" ? homeSearch : null}
+            onType={() => setSurface("inline")}
             active={active}
             recent={recent}
+            targets={targets}
             onClose={dismiss}
             onNavigate={openSearchDocument}
             onSettings={openSettings}

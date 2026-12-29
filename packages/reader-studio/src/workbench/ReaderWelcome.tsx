@@ -21,30 +21,25 @@ export function ReaderWelcome({ onImport }: { onImport: (files: readonly File[])
   if (hasBooks || dismissed) return null;
   return (
     <section className="reader-welcome" aria-label="开始阅读">
-      <svg
-        viewBox="0 0 104 72"
-        className="reader-welcome-art"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
+      <svg viewBox="0 0 96 70" className="reader-welcome-art" aria-hidden="true" fill="none">
+        <path d="M9 53 81 51 86 64 8 66Z" fill="#557595" />
+        <path d="m11 54 57-1v10l-57 1Z" fill="#f2e3c5" />
+        <path d="M13 54h53m-52 4h38" stroke="#bba184" strokeWidth=".8" />
+        <path d="m14 42 64-3-1 11-64 2z" fill="#bf6644" />
+        <path d="m70 41 7-.4-.5 7-7 .5z" fill="#f1d3aa" />
+        <path d="M4 9q26-4 42 9Q63 2 89 6l6 32Q67 33 49 44 27 34 1 41Z" fill="#486d60" />
+        <path d="M8 5Q28 1 46 16l2 24Q32 27 5 34Z" fill="#9ac8ac" />
+        <path d="M86 1Q61 0 48 16l2 24q14-13 40-9Z" fill="#679983" />
         <path
-          d="M52 61Q32 50 4 54L10 17Q35 12 52 27Q69 12 94 17L100 54Q72 50 52 61Z"
-          fill="var(--read-raised)"
+          d="M14 13q16-4 25 4m-25 2q10-3 22 3m19-5q10-8 24-8m-24 14q8-8 24-8"
+          stroke="#fff1d2"
+          strokeWidth="1.8"
         />
-        <path d="M52 61V27M52 58Q32 42 11 49L16 11Q37 9 52 27Q67 9 88 11L93 49Q72 42 52 58" />
-        <path
-          d="M17 40L28 29L35 35L40 31L47 39M59 32Q70 22 83 22M59 38Q70 28 84 28M59 44Q70 34 85 34"
-          strokeOpacity=".66"
-        />
-        <circle cx="37" cy="24" r="3" fill="currentColor" />
-        <path d="M71 16L78 13V34L74 32L71 36Z" fill="var(--read-accent)" />
+        <path d="m65 4 8-2v23l-4-3-4 4Z" fill="#ffd689" />
       </svg>
       <div>
         <h2>从一本书开始</h2>
-        <p>支持 EPUB、PDF、TXT 等格式，自动记住阅读位置。</p>
+        <p>打开 EPUB、PDF 或 TXT，自动记住进度。</p>
       </div>
       <div className="reader-welcome-actions">
         <button

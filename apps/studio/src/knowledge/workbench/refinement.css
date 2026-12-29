@@ -22,8 +22,8 @@
 }
 .knowledge-app .knowledge-toolbar .knowledge-tab.active {
   max-width: 260px;
-  background: var(--color-accent-dim);
-  color: var(--color-accent);
+  background: var(--color-raised);
+  color: var(--color-text);
   font-weight: 600;
 }
 .knowledge-app .knowledge-toolbar .knowledge-tab:not(.active):hover {

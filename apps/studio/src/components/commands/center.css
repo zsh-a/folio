@@ -138,7 +138,7 @@ dialog.studio-command-center::backdrop {
 }
 .command-center-row[data-selected="true"] {
   background: var(--color-accent-dim);
-  box-shadow: inset 3px 0 var(--color-accent);
+  color: var(--color-text);
 }
 .command-center-row[data-selected="true"] .command-center-title {
   color: var(--color-accent);
@@ -185,6 +185,19 @@ dialog.studio-command-center::backdrop {
   font-size: var(--text-base);
   font-weight: 500;
 }
+.studio-command-row .command-center-copy {
+  display: flex;
+  gap: var(--space-2);
+  align-items: baseline;
+}
+.studio-command-row .command-center-title {
+  flex-shrink: 0;
+  max-width: 100%;
+}
+.studio-command-row .command-center-icon svg {
+  width: 17px;
+  height: 17px;
+}
 .command-center-group,
 .command-center-hint,
 .command-center-subtitle,
@@ -196,7 +209,7 @@ dialog.studio-command-center::backdrop {
   max-width: 36%;
 }
 .command-center-group {
-  padding: var(--space-3) var(--space-3) var(--space-1);
+  padding: var(--space-4) var(--space-3) var(--space-2);
   font-weight: 500;
 }
 .command-center-list > div:first-child .command-center-group {
@@ -223,12 +236,15 @@ dialog.studio-command-center::backdrop {
 }
 @media (pointer: coarse), (width <= 45em) {
   .command-center-modes button,
+  .home-command .studio-search-filter,
   .studio-command-center .studio-search-filter,
   .studio-command-center .studio-command-row {
     min-height: var(--h-hit-target);
   }
   .command-center-status,
-  .command-center-enter {
+  .command-center-enter,
+  .studio-command-row[data-command-id^="go-"] .command-center-hint,
+  .studio-command-row .command-center-subtitle {
     display: none;
   }
   .command-center-row {
@@ -256,5 +272,95 @@ dialog.studio-command-center::backdrop {
   .studio-command-center .command-center-list {
     height: auto;
     min-height: calc(2 * var(--h-hit-target));
+  }
+}
+
+/* Inline search keeps the home input stationary as results arrive. */
+.home-search {
+  min-height: calc(var(--h-toolbar) + var(--space-4));
+}
+.home-command {
+  position: relative;
+  background: var(--color-surface);
+  border: 1px solid var(--card-line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-field);
+  transition:
+    border-color var(--duration-fast),
+    box-shadow var(--duration-fast);
+}
+.home-command:focus-within {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 11%, transparent);
+}
+.home-command .command-center-field {
+  min-height: calc(var(--h-toolbar) + var(--space-4) - 2px);
+}
+.home-command .command-center-field input {
+  line-height: 1.5;
+}
+.home-command > .ui-kbd,
+.home-command-clear {
+  position: absolute;
+  top: calc(var(--h-toolbar) / 2 + var(--space-2) - 1px);
+  right: var(--space-5);
+  transform: translateY(-50%);
+}
+.home-command > .ui-kbd {
+  color: var(--color-muted);
+  pointer-events: none;
+  font-size: var(--text-sm);
+  padding: var(--space-1) var(--space-2);
+}
+.home-command-clear {
+  right: var(--space-2);
+  min-width: var(--h-hit-target);
+  height: var(--h-hit-target);
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-md);
+  color: var(--color-muted);
+  cursor: pointer;
+}
+.home-results {
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-2);
+  transition: opacity var(--duration-fast) var(--ease-standard);
+}
+@starting-style {
+  .home-results {
+    opacity: 0;
+  }
+}
+.home-results .command-center-status {
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+}
+.home-results .command-center-list {
+  max-height: clamp(140px, 42dvh, 424px);
+}
+
+@media (width <= 45em) {
+  .home-results .command-center-list {
+    max-height: clamp(132px, min(42dvh, calc(var(--modal-viewport-height, 100dvh) - 280px)), 400px);
+  }
+  .home-search {
+    min-height: calc(var(--h-toolbar) + var(--space-2));
+  }
+  .home-command .command-center-field {
+    min-height: calc(var(--h-toolbar) + var(--space-2) - 2px);
+    padding-block: var(--space-1);
+    gap: var(--space-2);
+  }
+  .home-command .command-center-field input {
+    font-size: 16px;
+  }
+  .home-command:not(:has(.home-results)) .command-center-field {
+    padding-right: var(--space-3);
+  }
+  .home-command-clear {
+    top: calc(var(--h-toolbar) / 2 + var(--space-1));
+  }
+  .home-command > .ui-kbd {
+    display: none;
   }
 }

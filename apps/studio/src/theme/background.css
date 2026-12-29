@@ -1,9 +1,9 @@
 @import "@folio/react/tokens.css";
 
 .studio-background-settings {
-  margin-block-start: var(--space-3);
-  padding-top: var(--space-5);
-  border-top: 1px solid var(--color-border);
+  margin-block-start: var(--space-4);
+  padding-top: var(--space-6);
+  border-top: 1px solid color-mix(in srgb, var(--color-border) 70%, transparent);
 }
 
 .studio-background-settings h3 {
@@ -32,10 +32,11 @@
   overflow: hidden;
   display: grid;
   place-items: center;
-  min-height: calc(2 * var(--h-control-lg));
+  min-height: calc(2 * var(--h-toolbar));
   padding: var(--space-2);
-  border: 1px dashed var(--color-border-strong);
-  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  transition: border-color var(--duration-fast);
   background: var(--color-bg) center / cover;
   cursor: pointer;
 }
@@ -50,8 +51,8 @@
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
-.studio-background-upload:hover {
-  border-color: var(--color-accent);
+.studio-background-settings .studio-background-upload:hover {
+  border-color: var(--color-accent-edge);
 }
 .studio-background-upload input {
   position: absolute;
@@ -72,6 +73,9 @@
   flex-wrap: wrap;
   gap: var(--space-2);
   min-height: var(--h-hit-target);
+}
+.studio-background-meta small:only-child {
+  text-align: center;
 }
 .studio-background-meta small {
   flex: 1 1 10em;

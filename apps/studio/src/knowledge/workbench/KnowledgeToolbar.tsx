@@ -171,6 +171,17 @@ export function KnowledgeToolbar({ controller }: { controller: KnowledgeWorkbenc
           </div>
         )}
         {!mobile && <KnowledgeSaveStatus controller={controller} />}
+        {mobile && (
+          <IconButton
+            className="knowledge-mobile-create"
+            label="快速新建笔记"
+            title="新建笔记"
+            disabled={busy}
+            onClick={() => void run(create)}
+          >
+            <Plus size={20} />
+          </IconButton>
+        )}
         <IconButton
           className="knowledge-context-action"
           label={controller.contextOpen ? "收起上下文栏" : "展开上下文栏"}

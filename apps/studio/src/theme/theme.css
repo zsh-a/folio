@@ -11,8 +11,8 @@
 .studio-theme-options {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-3);
-  margin-top: var(--space-3);
+  gap: var(--space-4);
+  margin-top: var(--space-4);
 }
 .studio-theme-options label {
   cursor: pointer;
@@ -20,7 +20,7 @@
 .studio-theme-sample {
   display: grid;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   overflow: hidden;
   transition:
     box-shadow var(--duration-fast),
@@ -32,9 +32,9 @@
   fill: currentColor;
 }
 .studio-theme-sample svg[data-sample="light"] {
-  --sample-paper: #f6f7fa;
+  --sample-paper: #f9f9f7;
   --sample-ink: #2456aa;
-  color: #19253a;
+  color: #20252b;
 }
 .studio-theme-sample svg[data-sample="dark"] {
   --sample-paper: #12151c;
@@ -49,9 +49,7 @@
 }
 .studio-theme-options label:has(:checked) .studio-theme-sample {
   border-color: var(--color-accent);
-  box-shadow:
-    0 0 0 1px var(--color-accent),
-    0 0 0 4px var(--color-accent-dim);
+  box-shadow: 0 0 0 1px var(--color-accent);
 }
 .studio-theme-label {
   min-height: var(--h-hit-target);
@@ -60,14 +58,49 @@
   align-items: center;
   gap: var(--space-2);
   font-size: var(--text-sm);
+  color: var(--color-muted);
 }
 .studio-theme-label input {
   margin: 0;
   accent-color: var(--color-primary);
+  cursor: pointer;
+}
+@media (forced-colors: none) {
+  .studio-theme-label input {
+    appearance: none;
+    inline-size: var(--space-4);
+    block-size: var(--space-4);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-full);
+    display: grid;
+    place-items: center;
+    transition: background-color var(--duration-fast);
+  }
+  .studio-theme-label input:checked {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+  }
+  .studio-theme-label input:checked::after {
+    content: "";
+    width: var(--space-2);
+    height: var(--space-1);
+    border: solid var(--color-on-primary);
+    border-width: 0 0 2px 2px;
+    transform: translateY(-1px) rotate(-45deg);
+    box-sizing: content-box;
+  }
 }
 .studio-theme-options label:has(:checked) .studio-theme-label {
   color: var(--color-accent);
   font-weight: 600;
+}
+@container ui-body (width < 24em) {
+  .studio-theme-options {
+    gap: var(--space-2);
+  }
+  .studio-theme-label {
+    gap: var(--space-1);
+  }
 }
 .studio-theme-error {
   color: var(--color-amber);

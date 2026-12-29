@@ -94,7 +94,7 @@
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--color-text);
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
 }
 
 .knowledge-file-entry > .knowledge-file-actions {
@@ -131,7 +131,6 @@
 .knowledge-file-note[aria-current="page"] {
   background: var(--color-accent-dim);
   font-weight: 600;
-  box-shadow: inset 2px 0 var(--color-accent);
 }
 .knowledge-file-note[aria-current="page"],
 .knowledge-file-note[aria-current="page"] > svg {

@@ -28,7 +28,7 @@ import {
   RefreshCw,
   RotateCcw,
 } from "lucide-react";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { defaultReadingSettings } from "../knowledge/editor/readingSettings";
 import { useReadingSettings } from "../knowledge/editor/useReadingSettings";
 import { PwaInstallDialog } from "../pwa/InstallControl";
@@ -49,12 +49,12 @@ interface SettingsProps {
 }
 
 const sections = [
-  { id: "appearance", label: "外观", icon: Palette },
-  { id: "reading", label: "阅读与编辑", icon: BookOpen },
-  { id: "sync", label: "同步与备份", icon: Cloud },
-  { id: "storage", label: "存储与运行", icon: HardDrive },
-  { id: "keys", label: "快捷键", icon: Keyboard },
-  { id: "about", label: "关于 Folio", icon: Info },
+  { id: "appearance", label: "外观", compact: "外观", icon: Palette },
+  { id: "reading", label: "阅读与编辑", compact: "阅读", icon: BookOpen },
+  { id: "sync", label: "同步与备份", compact: "同步", icon: Cloud },
+  { id: "storage", label: "存储与运行", compact: "存储", icon: HardDrive },
+  { id: "keys", label: "快捷键", compact: "快捷键", icon: Keyboard },
+  { id: "about", label: "关于 Folio", compact: "关于", icon: Info },
 ] as const;
 type Section = (typeof sections)[number]["id"];
 const modifier = /Mac|iPhone|iPad/u.test(navigator.platform) ? "⌘" : "Ctrl";
@@ -65,6 +65,7 @@ export function SettingsPanel(props: SettingsProps) {
 
 function Settings({ active, onClose, onOpenPalette, onOpenSearch }: SettingsProps) {
   const id = useId();
+  const activeTab = useRef<HTMLButtonElement>(null);
   const horizontal = useMediaQuery("(width <= 40em)");
   const workspace = !!useRuntime().metadata;
   const [section, select] = useState<Section>("appearance");
@@ -83,7 +84,13 @@ function Settings({ active, onClose, onOpenPalette, onOpenSearch }: SettingsProp
     <Dialog
       open
       onClose={onClose}
-      title="设置"
+      title={
+        <>
+          <span>设置</span>
+          <span aria-hidden="true">{activePage.label}</span>
+        </>
+      }
+      initialFocusRef={activeTab}
       closeLabel="关闭设置"
       className="studio-settings"
       placement="sheet"
@@ -94,11 +101,13 @@ function Settings({ active, onClose, onOpenPalette, onOpenSearch }: SettingsProp
           aria-label="设置分类"
           aria-orientation={horizontal ? "horizontal" : "vertical"}
         >
-          {pages.map(({ id: key, label, icon: Icon }, index) => (
+          {pages.map(({ id: key, label, compact, icon: Icon }, index) => (
             <button
               type="button"
               role="tab"
               id={id + "-" + key}
+              ref={key === activePage.id ? activeTab : undefined}
+              aria-label={label}
               aria-selected={key === activePage.id}
               aria-controls={id}
               tabIndex={key === activePage.id ? 0 : -1}
@@ -129,7 +138,7 @@ function Settings({ active, onClose, onOpenPalette, onOpenSearch }: SettingsProp
               }}
             >
               <Icon size={16} aria-hidden="true" />
-              {label}
+              {horizontal ? compact : label}
             </button>
           ))}
         </div>
@@ -153,7 +162,6 @@ function Settings({ active, onClose, onOpenPalette, onOpenSearch }: SettingsProp
         aria-labelledby={id + "-" + activePage.id}
         key={activePage.id}
       >
-        <h3>{activePage.label}</h3>
         {activePage.id === "appearance" && (
           <>
             <ThemePicker />
@@ -174,9 +182,16 @@ function ReadingPreferences() {
   const { settings, updateSettings, error } = useReadingSettings();
   return (
     <>
-      <div className="settings-intro">
-        <p>用于知识库的阅读和写作。书籍排版可在阅读器中单独调整。</p>
-      </div>
+      <p
+        className="settings-reading-sample"
+        data-font={settings.font}
+        data-size={settings.fontSize}
+        data-line={settings.lineHeight}
+      >
+        笔记排版即时生效。
+        <br />
+        书籍请在阅读器中调整。
+      </p>
       <div className="settings-row">
         阅读字体
         <ResourceViews
@@ -217,7 +232,7 @@ function ReadingPreferences() {
       </div>
       <label className="settings-row">
         <span>
-          打字机模式<small>输入时让当前行保持在视野中部。</small>
+          打字机模式<small>输入时，当前行保持在屏幕中部。</small>
         </span>
         <input
           type="checkbox"
@@ -254,7 +269,7 @@ function SyncLinks({ onClose }: { onClose: () => void }) {
   return (
     <>
       <div className="settings-intro">
-        <p>笔记默认仅保存在本机。连接私有仓库后，可在多台设备间同步。</p>
+        <p>笔记默认存于本机，可通过 GitHub 私有仓库跨设备同步。</p>
       </div>
       <button type="button" className="settings-row" onClick={() => open("sync")}>
         <span>
@@ -268,7 +283,7 @@ function SyncLinks({ onClose }: { onClose: () => void }) {
         </span>
         <ChevronRight size={16} aria-hidden="true" />
       </button>
-      <p className="settings-help">需要本地副本？在知识库的「更多操作」中选择「导出知识库」。</p>
+      <p className="settings-help">备份入口：知识库 → 更多操作 → 导出知识库。</p>
     </>
   );
 }
@@ -370,7 +385,7 @@ function About({ app, onInstall }: { app: PwaApp; onInstall: () => void }) {
       <div className="settings-row">
         <span>
           {app.name}
-          <small>从桌面直接打开，离线时也能继续使用。</small>
+          <small>从桌面打开，支持离线使用。</small>
         </span>
         {installation.standalone || installation.installedThisSession ? (
           <span>已安装</span>

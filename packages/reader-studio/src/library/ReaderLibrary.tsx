@@ -3,8 +3,6 @@ import {
   BookOpen,
   Info,
   LibraryBig,
-  LayoutGrid,
-  List,
   Plus,
   Pencil,
   Star,
@@ -18,12 +16,19 @@ import { ReadingDesk } from "./ReadingDesk";
 import { lazy, Suspense, useRef, useState } from "react";
 import { ActionMenu, ContextMenu, ResourceSearch, type ContextMenuAction } from "@folio/react";
 import { readerAcceptAttribute, type ReaderBook } from "@folio/reader-core";
-import { readingStatus, type ReaderReadingStatus } from "../state/model";
+import { readingStatus } from "../state/model";
 import type { ReaderRuntime } from "../runtime";
 import { reader } from "../state/store";
 import { useReader } from "../state/useReader";
 import { persistReaderSnapshot } from "../workbench/useReaderRuntime";
-import { ReaderSheet } from "../workbench/ReaderSheet";
+import {
+  BatchSelection,
+  ShelfOptions,
+  QuickShelf,
+  moveShelfFocus,
+  type ShelfFilter,
+  type LibrarySortMode,
+} from "./ShelfOptions";
 import { ReaderLibraryBook } from "./ReaderLibraryBook";
 import { ReaderLibraryBookDialog, type BookDialogMode } from "./ReaderLibraryBookDialog";
 const ReaderBackupPanel = lazy(() =>
@@ -53,12 +58,11 @@ export function LibraryPanel(props: {
   const dragDepth = useRef(0);
   const [dragging, setDragging] = useState(false);
   const [sortMode, setSortMode] = useState<LibrarySortMode>("recent");
-  const [filter, setFilter] = useState<ReaderReadingStatus | "wanted" | "all">("all");
+  const [filter, setFilter] = useState<ShelfFilter>("all");
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [titleFilter, setTitleFilter] = useState("");
   const [managing, setManaging] = useState(false);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
-  const [batchConfirm, setBatchConfirm] = useState(false);
   const sourceErrors = useReader((state) => state.sourceErrorsByBook);
   const [context, setContext] = useState<{
     id: string;
@@ -178,6 +182,18 @@ export function LibraryPanel(props: {
       placeholder="书名或作者"
       value={titleFilter}
       onValueChange={setTitleFilter}
+      onKeyDown={(event) => {
+        if (event.nativeEvent.isComposing || event.keyCode === 229 || !visibleBooks.length) return;
+        if (event.key === "Enter" && titleFilter.trim() && !managing) {
+          event.preventDefault();
+          openBook(visibleBooks[0]!.id);
+        } else if (event.key === "ArrowDown") {
+          event.preventDefault();
+          panelRef.current
+            ?.querySelector<HTMLButtonElement>(".reader-book-entry > button")
+            ?.focus();
+        }
+      }}
     />
   );
   const selectedBooks = library.filter((book) => selected.has(book.id));
@@ -294,84 +310,33 @@ export function LibraryPanel(props: {
           <X className="reader-icon" />
         </button>
       </div>
-      {!full && searchBox}
-      {!full && (
-        <button type="button" className="reader-shelf-open" onClick={props.onShelf}>
-          <LibraryBig size={16} />
-          管理书库
-        </button>
-      )}
-      {full && (
+      {full ? (
+        <ShelfOptions
+          {...{
+            filter,
+            setFilter,
+            sortMode,
+            setSortMode,
+            grid,
+            setGrid,
+            favoritesOnly,
+            setFavoritesOnly,
+            managing,
+          }}
+          toggleManage={() => {
+            setManaging(!managing);
+            setSelected(new Set());
+            setContext(null);
+          }}
+        />
+      ) : (
         <>
-          <div className="reader-shelf-options">
-            <div className="reader-library-toolbar">
-              <nav aria-label="阅读状态筛选" className="rd-filter">
-                {(
-                  [
-                    ["all", "全部"],
-                    ["reading", "在读"],
-                    ["wanted", "想读"],
-                    ["unread", "未读"],
-                    ["finished", "读完"],
-                  ] as const
-                ).map(([key, label]) => (
-                  <button
-                    type="button"
-                    key={key}
-                    aria-pressed={filter === key}
-                    onClick={() => setFilter(key)}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </nav>
-              <select
-                aria-label="书库排序"
-                value={sortMode}
-                onChange={(event) => setSortMode(event.target.value as LibrarySortMode)}
-              >
-                <option value="recent">最近阅读</option>
-                <option value="title">标题</option>
-                <option value="progress">阅读进度</option>
-                <option value="imported">最近添加</option>
-                <option value="favorite">收藏优先</option>
-              </select>
-            </div>
-            <div className="reader-library-management">
-              <button
-                type="button"
-                className="ui-btn"
-                aria-label={grid ? "列表视图" : "网格视图"}
-                onClick={() => {
-                  saveShelfPreference("layout", grid ? "list" : "grid");
-                  setGrid(!grid);
-                }}
-              >
-                {grid ? <List size={18} /> : <LayoutGrid size={18} />}
-              </button>
-              <label className="rd-favorite" title="仅收藏">
-                <input
-                  aria-label="仅收藏"
-                  type="checkbox"
-                  checked={favoritesOnly}
-                  onChange={(event) => setFavoritesOnly(event.target.checked)}
-                />
-                <Star size={16} fill={favoritesOnly ? "currentColor" : "none"} />
-              </label>
-              <button
-                type="button"
-                className="ui-btn ui-btn-default"
-                aria-pressed={managing}
-                onClick={() => {
-                  setManaging(!managing);
-                  setSelected(new Set());
-                  setContext(null);
-                }}
-              >
-                {managing ? "完成选择" : "批量管理"}
-              </button>
-            </div>
-          </div>
+          {searchBox}
+          <QuickShelf
+            favoritesOnly={favoritesOnly}
+            onFilter={setFavoritesOnly}
+            onShelf={props.onShelf}
+          />
         </>
       )}
       {dragging && (
@@ -404,87 +369,21 @@ export function LibraryPanel(props: {
         />
       </Suspense>
       {managing && (
-        <div className="reader-library-batch">
-          <span role="status">已选择 {selectedBooks.length} 本</span>
-          <button
-            type="button"
-            className="ui-btn ui-btn-default"
-            disabled={!sortedLibrary.length}
-            onClick={() =>
-              setSelected(
-                (current) => new Set([...current, ...sortedLibrary.map((book) => book.id)]),
-              )
-            }
-          >
-            选择当前列表
-          </button>
-          <button
-            type="button"
-            className="ui-btn ui-btn-default"
-            disabled={!selectedBooks.length}
-            onClick={() => setSelected(new Set())}
-          >
-            取消选择
-          </button>
-          <button
-            type="button"
-            className="ui-btn ui-btn-default"
-            disabled={!selectedBooks.length}
-            onClick={() => setBatchConfirm(true)}
-          >
-            移除所选…
-          </button>
-        </div>
+        <BatchSelection
+          selectedBooks={selectedBooks}
+          sortedLibrary={sortedLibrary}
+          setSelected={setSelected}
+          onRemove={() => {
+            for (const book of selectedBooks) props.runtime.indexSession?.removeBook(book.id);
+            reader.removeBooks(selectedBooks.map((book) => book.id));
+            void persistReaderSnapshot(props.runtime, { durableLibrary: true });
+          }}
+        />
       )}
-      <ReaderSheet
-        open={batchConfirm}
-        labelId="reader-batch-remove-title"
-        onClose={() => setBatchConfirm(false)}
+      <div
+        className="reader-library-list"
+        onKeyDown={(event) => moveShelfFocus(event, searchInput.current)}
       >
-        <section className="reader-mobile-sheet reader-data-sheet">
-          <header className="reader-data-heading">
-            <h2 id="reader-batch-remove-title">移除 {selectedBooks.length} 本读物？</h2>
-            <button
-              type="button"
-              className="ui-btn ui-icon-btn ui-btn-ghost ui-btn-lg"
-              aria-label="关闭批量移除"
-              onClick={() => setBatchConfirm(false)}
-            >
-              <X className="reader-icon" />
-            </button>
-          </header>
-          <p>将从本机书库移除以下读物，以及它们的阅读进度、书签和笔记。</p>
-          <ul className="reader-batch-remove-list">
-            {selectedBooks.map((book) => (
-              <li key={book.id}>{book.title}</li>
-            ))}
-          </ul>
-          <div className="reader-data-actions">
-            <button
-              type="button"
-              className="ui-btn ui-btn-lg ui-btn-default"
-              onClick={() => setBatchConfirm(false)}
-            >
-              取消
-            </button>
-            <button
-              type="button"
-              className="ui-btn ui-btn-lg ui-btn-primary"
-              disabled={!selectedBooks.length}
-              onClick={() => {
-                for (const book of selectedBooks) props.runtime.indexSession?.removeBook(book.id);
-                reader.removeBooks(selectedBooks.map((book) => book.id));
-                void persistReaderSnapshot(props.runtime, { durableLibrary: true });
-                setSelected(new Set());
-                setBatchConfirm(false);
-              }}
-            >
-              确认移除所选读物
-            </button>
-          </div>
-        </section>
-      </ReaderSheet>
-      <div className="reader-library-list">
         {resume && (
           <ReadingDesk
             book={resume}
@@ -592,5 +491,3 @@ export function LibraryPanel(props: {
     </div>
   );
 }
-
-type LibrarySortMode = "recent" | "title" | "progress" | "imported" | "favorite";

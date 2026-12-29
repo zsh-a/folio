@@ -100,7 +100,7 @@
   }
 
   .reader-settings-sheet {
-    height: min(72dvh, 680px);
+    height: min(80dvh, 680px);
   }
 
   .reader-settings-sheet .reader-mobile-sheet-heading .ui-section-label {
@@ -261,5 +261,11 @@
   .reader-settings-sheet .reader-mobile-sheet-heading {
     min-height: 52px;
     padding-block: 4px;
+  }
+}
+
+@media (width <= 365px) {
+  .reader-mobile-book-title > .reader-icon {
+    display: none;
   }
 }

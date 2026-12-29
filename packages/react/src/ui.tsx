@@ -116,8 +116,9 @@ export function Dialog({
       tabIndex={-1}
       aria-labelledby={title !== undefined ? titleId : undefined}
       className={`ui-dialog ui-dialog-${placement} ${className}`.trim()}
-      onClose={() => {
-        if (open) onClose();
+      onClose={(event) => {
+        // 原生 close 可能晚于下一次 showModal，不能把已重新打开的面板也关掉。
+        if (open && !event.currentTarget.open) onClose();
       }}
       onCancel={(event) => {
         event.preventDefault();

@@ -92,7 +92,8 @@
 .knowledge-empty {
   max-width: var(--prose-width);
   margin: 0 auto;
-  padding: clamp(calc(1.5 * var(--space-8)), 10vh, calc(3 * var(--space-8))) var(--space-8);
+  padding: clamp(var(--space-8), 18dvh, 200px) var(--space-8) var(--space-7);
+  text-align: center;
 }
 
 .knowledge-empty h2 {
@@ -114,17 +115,25 @@
 .knowledge-empty-actions {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-3);
   flex-wrap: wrap;
 }
 
 .knowledge-empty-art {
-  width: 96px;
-  color: var(--color-accent);
+  width: 144px;
+  margin-inline: auto;
+  color: var(--color-text);
 }
 @media (width <= 720px) {
   .knowledge-empty {
     padding: clamp(var(--space-5), 10vh, 80px) var(--space-5);
+  }
+  .knowledge-empty-actions {
+    flex-direction: column;
+  }
+  .knowledge-empty-actions .ui-btn {
+    width: min(100%, 236px);
   }
   .knowledge-empty h2 {
     font-size: var(--text-xl);

@@ -85,14 +85,21 @@ try {
 
   // Collapsed tools remain discoverable, keyboard accessible and usable.
   const summary = page.locator(".home-more-tools > summary");
+  const allApps = page.locator(".home-app-card:visible, .home-tool-link:visible");
+  const expectedApps = [...primary, ...auxiliary].map(([id]) => id).sort();
+  const checkInventory = async () => {
+    assert.deepEqual(
+      await allApps.evaluateAll((els) =>
+        els.map((el) => el.getAttribute("data-app-id") ?? "").sort((a, b) => a.localeCompare(b)),
+      ),
+      expectedApps,
+    );
+  };
   if (await page.locator(".home-more-tools").evaluate((el) => el.open)) await summary.click();
   await summary.focus();
   await page.keyboard.press("Enter");
   await page.locator(".home-tool-link").first().waitFor();
-  assert.equal(
-    await page.locator(".home-tool-link:visible").count(),
-    auxiliary.length + primary.length,
-  );
+  await checkInventory();
   await page.screenshot({ path: `${shots}/home-organized-tools.png` });
   await page.keyboard.press("Space");
   assert.equal(await page.locator(".home-tool-link:visible").count(), 0);
@@ -131,14 +138,12 @@ try {
     await page.emulateMedia({ reducedMotion: "reduce" });
     for (const width of [1366, 768, 390, 320]) {
       await page.setViewportSize({ width, height: 844 });
+      await fits(page, ".home-app-card");
       await fits(page, ".home-recent-link");
       await fits(page, ".workspace-rail [data-rail-app]");
       await summary.click();
       await fits(page, ".home-tool-link");
-      assert.equal(
-        await page.locator(".home-tool-link:visible").count(),
-        auxiliary.length + primary.length,
-      );
+      await checkInventory();
       await summary.click();
       if (width === 390) {
         await page.locator(".studio-home").evaluate((el) => {

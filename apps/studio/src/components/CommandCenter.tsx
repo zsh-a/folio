@@ -18,7 +18,7 @@ import {
   EMPTY_RESEARCH,
 } from "@folio/research-core";
 import { ResearchPanel } from "../research/components/ResearchPanel";
-import { Button, Dialog, Select, useRuntime } from "@folio/react";
+import { Button, Select, useRuntime } from "@folio/react";
 import { workspaceServices } from "../workspace";
 import type { RecentWorkspace } from "../shell/recent-workspaces";
 import { StorageMaintenanceDialogs } from "../workbench/StorageMaintenanceDialogs";
@@ -27,6 +27,7 @@ import { FILTERS, parseQuery, type SearchFilterId } from "./commands/filters";
 import { centerRows, type CenterRow } from "./commands/rows";
 import { useSearchResults } from "./commands/useSearchResults";
 import { SearchFilters } from "./commands/SearchFilters";
+import { CommandSurface } from "./commands/CommandSurface";
 import { CenterList } from "./commands/CenterList";
 import "./commands/center.css";
 export { CommandProvider } from "./commands/context";
@@ -35,18 +36,22 @@ const emptyLibrary = () => EMPTY_RESEARCH;
 const noSubscription = () => () => {};
 
 export function CommandCenter(props: {
-  mode: "commands" | "search" | null;
+  mode: "commands" | "search" | "inline" | null;
+  homeSearch: HTMLDivElement | null;
+  onType: () => void;
   active: string;
   recent: readonly RecentWorkspace[];
+  targets: readonly RecentWorkspace[];
   onClose: () => void;
   onNavigate: (document: SearchDocument) => void;
   onSettings: () => void;
 }) {
+  const inline = props.homeSearch !== null && (props.mode === "inline" || props.mode === null);
   const open = props.mode !== null;
   const { commands, storageMaintenance } = useCommands(
     props.active,
     props.onSettings,
-    props.recent,
+    props.targets,
   );
   const services = useRuntime();
   const search = services.search;
@@ -157,18 +162,19 @@ export function CommandCenter(props: {
     setActive(0);
   };
   const insertPrefix = (prefix: string) => {
-    changeText(prefix + query);
+    const activePrefix = parsed.mode === "commands" ? ">" : parsed.mode === "mixed" ? "" : "@";
+    changeText(activePrefix === prefix ? query : prefix + query);
     input.current?.focus();
   };
   useLayoutEffect(() => {
-    if (!open) return;
+    if (open) return;
     setText("");
     setSelected("all");
     setScope("");
     setFocus(undefined);
     setView("search");
     setActive(0);
-  }, [props.mode, open]);
+  }, [open]);
   useLayoutEffect(() => {
     if (open && view === "search") input.current?.focus({ preventScroll: true });
   }, [open, view, props.mode]);
@@ -233,6 +239,15 @@ export function CommandCenter(props: {
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>): void => {
     if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+    if (!open && event.key === "ArrowDown") {
+      event.preventDefault();
+      props.onType();
+      return;
+    }
+    if (!open) {
+      if (event.key === "Escape") event.currentTarget.blur();
+      return;
+    }
     if (event.key === "Escape") {
       event.preventDefault();
       props.onClose();
@@ -252,33 +267,46 @@ export function CommandCenter(props: {
 
   return (
     <>
-      <Dialog
-        open={open}
+      <CommandSurface
+        host={inline && view === "search" ? props.homeSearch : null}
+        mode={props.mode}
+        research={view === "research"}
+        input={input}
         onClose={props.onClose}
-        title={props.mode === "search" ? "全局搜索" : "命令面板"}
-        className={`studio-command-center ${props.mode === "commands" ? "studio-command-palette" : "studio-search-dialog"}${view === "research" ? " is-research" : ""}`}
-        initialFocusRef={input}
-      >
-        {view === "search" && (
-          <>
+        field={
+          view === "search" && (
             <div className="command-center-field">
-              <Search size={19} aria-hidden />
+              <Search size={20} aria-hidden />
               <input
                 ref={input}
-                value={text}
-                onChange={(event) => changeText(event.target.value)}
+                value={open ? text : ""}
+                onChange={(event) => {
+                  const next = event.target.value;
+                  if (inline && !next) props.onClose();
+                  else if (!open) props.onType();
+                  changeText(next);
+                }}
                 onKeyDown={onKeyDown}
+                autoComplete="off"
+                spellCheck={false}
                 placeholder={
-                  props.mode === "search" ? "搜索工具、笔记、文件…" : "搜索内容或输入命令…"
+                  inline
+                    ? "搜索笔记、文件或执行命令…"
+                    : props.mode === "search"
+                      ? "搜索工具、笔记、文件…"
+                      : "搜索内容或输入命令…"
                 }
-                aria-label={props.mode === "search" ? "全局搜索" : "搜索命令"}
-                aria-controls={resultsId}
+                aria-label={
+                  inline ? "搜索或执行命令" : props.mode === "search" ? "全局搜索" : "搜索命令"
+                }
+                aria-controls={open ? resultsId : undefined}
                 aria-autocomplete="list"
-                aria-activedescendant={row ? `${resultsId}-${active}` : undefined}
+                aria-activedescendant={open && row ? `${resultsId}-${active}` : undefined}
               />
             </div>
-          </>
-        )}
+          )
+        }
+      >
         <div className="command-center-modes">
           {(view === "research" || props.mode === "search") && (
             <button
@@ -462,7 +490,7 @@ export function CommandCenter(props: {
               )}
           </>
         )}
-      </Dialog>
+      </CommandSurface>
       <StorageMaintenanceDialogs controller={storageMaintenance} />
     </>
   );

@@ -2,6 +2,9 @@ import { WorkspaceTrigger } from "@folio/react";
 import { currentTxtChapter } from "../content/txtChapters";
 import {
   ALargeSmall,
+  ChevronDown,
+  Columns2,
+  ScrollText,
   Bookmark,
   BookOpen,
   Maximize2,
@@ -34,6 +37,14 @@ export function ReaderToolbar(props: {
   const sidebarOpen = useReader((state) => state.sidebarOpen);
   const activeSectionId = useReader((state) => state.activeSectionId);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const comic =
+    props.settings.books?.[props.book.id]?.comic ??
+    (props.book.source.format === "cbz" || props.book.rendition?.layout === "pre-paginated");
+  const paged = readerUsesPagedText(props.book, props.settings);
+  const changeLayout = () => {
+    window.dispatchEvent(new Event("folio-reader-capture-progress"));
+    reader.setSettings({ layout: paged ? "scroll" : "paged" });
+  };
   const openSettings = () => {
     if (props.settings.layout === "paged")
       window.dispatchEvent(new Event("folio-reader-capture-progress"));
@@ -73,13 +84,15 @@ export function ReaderToolbar(props: {
             <span>
               <strong>{props.book.title}</strong>
             </span>
+            <ChevronDown size={14} aria-hidden="true" />
           </button>
         ) : (
           <>
             <button
               type="button"
-              className="ui-btn ui-icon-btn ui-btn-ghost ui-btn-lg reader-sidebar-toggle"
+              className="ui-btn ui-btn-ghost reader-sidebar-toggle"
               onClick={() => reader.toggleSidebar()}
+              aria-expanded={sidebarOpen}
               aria-label={sidebarOpen ? "收起书库" : "打开书库"}
               title={sidebarOpen ? "收起书库" : "打开书库"}
             >
@@ -88,6 +101,7 @@ export function ReaderToolbar(props: {
               ) : (
                 <PanelLeftOpen className="reader-icon" />
               )}
+              <span>书库</span>
             </button>
             <button
               className="reader-title-link"
@@ -96,6 +110,7 @@ export function ReaderToolbar(props: {
               aria-label="我的书库"
             >
               <strong>{props.book.title}</strong>
+              <ChevronDown size={14} aria-hidden="true" />
               {current?.label && !current.label.includes(props.book.title) && (
                 <span>{current.label}</span>
               )}
@@ -104,7 +119,19 @@ export function ReaderToolbar(props: {
         )}
       </div>
       <div className="reader-toolbar-actions reader-toolbar-actions-desktop">
-        {readerUsesPagedText(props.book, props.settings) && (
+        {!comic && props.book.source.format !== "pdf" && (
+          <button
+            type="button"
+            className="reader-layout-switch ui-btn ui-btn-ghost"
+            onClick={changeLayout}
+            aria-label={paged ? "切换到连续滚动" : "切换到分页阅读"}
+            title={paged ? "切换到连续滚动" : "切换到分页阅读"}
+          >
+            {paged ? <ScrollText size={17} /> : <Columns2 size={17} />}
+            <span>{paged ? "滚动" : "分页"}</span>
+          </button>
+        )}
+        {paged && (
           <button
             type="button"
             className="ui-btn ui-icon-btn ui-btn-ghost ui-btn-lg"
@@ -120,6 +147,7 @@ export function ReaderToolbar(props: {
           type="button"
           className="ui-btn ui-icon-btn ui-btn-ghost ui-btn-lg"
           aria-label="在当前读物中搜索"
+          title="搜索本书"
           onClick={openBookSearch}
         >
           <Search className="reader-icon" />
@@ -136,7 +164,7 @@ export function ReaderToolbar(props: {
         </button>
         <button
           type="button"
-          className="ui-btn ui-icon-btn ui-btn-ghost ui-btn-lg"
+          className="ui-btn ui-btn-ghost reader-type-button"
           aria-label="打开阅读设置"
           title="阅读设置"
           aria-expanded={settingsOpen}
@@ -144,6 +172,7 @@ export function ReaderToolbar(props: {
           onClick={openSettings}
         >
           <ALargeSmall className="reader-icon" aria-hidden="true" />
+          <span>排版</span>
         </button>
         <button
           type="button"
@@ -172,6 +201,7 @@ export function ReaderToolbar(props: {
           type="button"
           className="reader-mobile-toolbar-button"
           aria-label="在当前读物中搜索"
+          title="搜索本书"
           onClick={openBookSearch}
         >
           <Search className="reader-icon" />
@@ -192,10 +222,7 @@ export function ReaderToolbar(props: {
       <ReaderSettingsSheet
         txt={props.book.source.format === "txt"}
         fixedLayout={props.book.source.format === "pdf"}
-        comicMode={
-          props.settings.books?.[props.book.id]?.comic ??
-          (props.book.source.format === "cbz" || props.book.rendition?.layout === "pre-paginated")
-        }
+        comicMode={comic}
         id="reader-mobile-settings"
         open={settingsOpen}
         settings={props.settings}

@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef, useLayoutEffect } from "react";
 import {
   marketInstrumentName,
   type MarketInstrument,
@@ -7,7 +7,7 @@ import {
   type HistoryRange,
 } from "@folio/market-data";
 import { Button, Dialog } from "@folio/react";
-import { Maximize2, ChevronRight } from "lucide-react";
+import { ChevronLeft, Maximize2, ChevronRight, X } from "lucide-react";
 import { SeriesChart, SeriesLegend } from "../components/SeriesChart";
 import { alignPrices } from "../components/chartData";
 import { DataStamp } from "../components/DataStamp";
@@ -74,16 +74,61 @@ export function Focus({
     [q, other, main.points, second.points, percent, range],
   );
   const busy = main.loading || (other && second.loading);
+  const choose = (id: string) => {
+    setFocus(id);
+    if (compare === id) setCompare("");
+  };
+  const list = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const viewport = list.current;
+    const target = viewport?.querySelector(".ma-quote-card.selected");
+    if (!viewport || !target) return;
+    const bounds = viewport.getBoundingClientRect(),
+      item = target.getBoundingClientRect();
+    if (item.top < bounds.top) viewport.scrollTop += item.top - bounds.top;
+    else if (item.bottom > bounds.bottom) viewport.scrollTop += item.bottom - bounds.bottom;
+  }, [q?.instrument.id, region]);
+  const move = (step: number) => {
+    if (!q || quotes.length < 2) return;
+    const index = (quotes.indexOf(q) + step + quotes.length) % quotes.length;
+    choose(quotes[index]!.instrument.id);
+  };
   const panel = q ? (
     <section className="ma-focus">
       <div className="ma-between">
         <div>
-          <h2>
-            {marketInstrumentName(q.instrument)}{" "}
-            <small>
-              {q.instrument.symbol} · {q.instrument.currency}
-            </small>
-          </h2>
+          <div className="ma-asset-name">
+            <h2 aria-live="polite">
+              {marketInstrumentName(q.instrument)}{" "}
+              <small>
+                {q.instrument.symbol} · {q.instrument.currency}
+              </small>
+            </h2>
+            {quotes.length > 1 && (
+              <div className="ma-stepper">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="ui-icon-btn"
+                  aria-label="上一个标的"
+                  title="上一个标的"
+                  onClick={() => move(-1)}
+                >
+                  <ChevronLeft size={15} />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="ui-icon-btn"
+                  aria-label="下一个标的"
+                  title="下一个标的"
+                  onClick={() => move(1)}
+                >
+                  <ChevronRight size={15} />
+                </Button>
+              </div>
+            )}
+          </div>
           <div className="ma-price">
             <strong>{price(q.price)}</strong>
             <span className={tone(q.changePercent)}>{signed(q.changePercent)}</span>
@@ -91,14 +136,24 @@ export function Focus({
         </div>
         {!full && (
           <div className="ma-tabs">
-            <Button variant="ghost" size="sm" onClick={() => open(q.instrument)}>
-              查看详情
+            <Button
+              variant="ghost"
+              className="ma-open-detail"
+              aria-label="查看详情"
+              title="查看详情"
+              size="sm"
+              onClick={() => open(q.instrument)}
+            >
+              <span>
+                <span>查看</span>详情
+              </span>
               <ChevronRight size={14} />
             </Button>
             <Button
               variant="ghost"
               className="ui-icon-btn"
               aria-label="全屏走势"
+              title="全屏走势"
               onClick={() => setFull(true)}
             >
               <Maximize2 size={16} />
@@ -145,6 +200,17 @@ export function Focus({
                 </option>
               ))}
           </select>
+          {other && (
+            <Button
+              variant="ghost"
+              className="ui-icon-btn"
+              aria-label="移除对比"
+              title="移除对比"
+              onClick={() => setCompare("")}
+            >
+              <X size={14} />
+            </Button>
+          )}
         </div>
       </div>
       {chart.dates.length >= 2 ? (
@@ -197,7 +263,28 @@ export function Focus({
             </Button>
           ))}
         </nav>
-        <div className="ma-quote-grid" key={region}>
+        <div
+          ref={list}
+          className="ma-quote-grid"
+          key={region}
+          onKeyDown={(event) => {
+            if (!["ArrowUp", "ArrowDown", "Home", "End"].includes(event.key)) return;
+            const options = Array.from(
+              event.currentTarget.querySelectorAll<HTMLButtonElement>(".ma-quote-main"),
+            );
+            const index = options.indexOf(event.target as HTMLButtonElement);
+            if (index < 0) return;
+            event.preventDefault();
+            const next =
+              event.key === "Home"
+                ? 0
+                : event.key === "End"
+                  ? options.length - 1
+                  : (index + (event.key === "ArrowUp" ? -1 : 1) + options.length) % options.length;
+            options[next]?.focus();
+            choose(quotes[next]!.instrument.id);
+          }}
+        >
           {quotes.map((quote) => {
             const id = quote.instrument.id;
             return (
@@ -207,10 +294,7 @@ export function Focus({
                 trend={trends.get(id)}
                 selected={quote === q}
                 watched={watched.includes(id)}
-                onSelect={() => {
-                  setFocus(id);
-                  if (compare === id) setCompare("");
-                }}
+                onSelect={() => choose(id)}
                 onWatch={() => toggle(id)}
               />
             );

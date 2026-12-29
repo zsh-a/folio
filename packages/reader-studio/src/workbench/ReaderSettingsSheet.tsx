@@ -7,7 +7,7 @@ import {
   READER_LATIN_FONT_OPTIONS,
   readerFontStack,
 } from "../typography/readerTypography";
-import { clamp, themeIcon, themeLabel } from "../reading/readerPresentation";
+import { clamp, themeLabel } from "../reading/readerPresentation";
 import { getReaderState, reader } from "../state/store";
 import { useReader } from "../state/useReader";
 import { ReaderTypographySettings } from "../typography/ReaderTypographySettings";
@@ -82,7 +82,9 @@ export function ReaderSettingsSheet(props: {
                     onClick={() => reader.setSettings({ theme })}
                     aria-pressed={props.settings.theme === theme}
                   >
-                    <i data-paper={theme}>{themeIcon(theme)}</i>
+                    <i aria-hidden="true" data-paper={theme}>
+                      Aa
+                    </i>
                     <span>{themeLabel(theme)}</span>
                   </button>
                 ))}

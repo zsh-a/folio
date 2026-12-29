@@ -135,7 +135,11 @@ export function ReaderLibraryBook(props: {
         ) : (
           <>
             <div className="reader-book-thumbnail" aria-hidden="true">
-              {cover ? <img src={cover} alt="" /> : sourceIcon(props.book.source.format)}
+              {!cover && props.book.source.format === "pdf" ? (
+                sourceIcon(props.book.source.format)
+              ) : (
+                <BookCover book={props.book} />
+              )}
             </div>
             <div className="reader-book-row-copy">
               {title}

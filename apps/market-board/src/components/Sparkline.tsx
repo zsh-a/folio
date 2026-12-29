@@ -17,7 +17,7 @@ function pathFor(values: ReadonlyArray<number>, width: number, height: number): 
 
 export function Sparkline(props: {
   values: ReadonlyArray<number>;
-  positive: boolean;
+  positive?: boolean;
   large?: boolean;
 }) {
   const width = props.large === true ? 560 : 150;
@@ -26,11 +26,13 @@ export function Sparkline(props: {
   const area = `${line} L${width},${height} L0,${height} Z`;
   const id = useId().replaceAll(":", "");
   const tone =
-    props.values.at(-1) === props.values[0]
-      ? "var(--color-muted)"
-      : props.positive
-        ? "var(--ma-positive)"
-        : "var(--ma-negative)";
+    props.positive === undefined
+      ? "currentColor"
+      : props.values.at(-1) === props.values[0]
+        ? "var(--color-muted)"
+        : props.positive
+          ? "var(--ma-positive)"
+          : "var(--ma-negative)";
 
   return (
     <svg

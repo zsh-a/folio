@@ -173,7 +173,7 @@ try {
     () =>
       getComputedStyle(document.querySelector(".macro-main"))
         .getPropertyValue("--color-bg")
-        .trim() === "#f6f7fa",
+        .trim() === "#f9f9f7",
   );
   await page.screenshot({ path: `${shots}/macro-light.png` });
   await page.evaluate(() => (document.documentElement.dataset.theme = "dark"));

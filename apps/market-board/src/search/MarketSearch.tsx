@@ -1,5 +1,5 @@
 import { marketInstrumentName } from "@folio/market-data";
-import { ChevronRight, Search } from "lucide-react";
+import { ChevronRight, Search, X } from "lucide-react";
 import { Spinner } from "@folio/react";
 import { useState, useEffect } from "react";
 import { useNavigation } from "@folio/react";
@@ -37,8 +37,8 @@ export function MarketSearch({
   const [links, setLinks] = useState<{ label: string; type: string; url: string }[]>([]);
   const key = query.trim().toLowerCase();
   useEffect(() => {
-    if (!searchOpen || key.length < 2) return;
     setLinks([]);
+    if (!searchOpen || key.length < 2) return;
     let alive = true;
     void import("./searchEconomy").then(({ searchEconomy }) => {
       if (alive) setLinks(searchEconomy(key));
@@ -55,6 +55,7 @@ export function MarketSearch({
           .filter((q) => matches(q.instrument.name + q.instrument.symbol))
           .map((q) => ({ instrument: q.instrument, providerType: "演示" }))
       : search.results;
+  const expanded = searchOpen && key.length >= 2;
   const results = [
     ...(macro ? [] : sectors)
       .filter((s) => matches(s.name + s.code))
@@ -73,6 +74,10 @@ export function MarketSearch({
       run: () => void onOpen(s.instrument),
     })),
   ];
+  useEffect(() => {
+    if (!expanded) return;
+    document.getElementById("ma-match-" + searchCursor)?.scrollIntoView({ block: "nearest" });
+  }, [expanded, searchCursor]);
   const choose = (index: number) => {
     if (results[index]) {
       setSearchOpen(false);
@@ -88,7 +93,10 @@ export function MarketSearch({
           ref={searchRef}
           role="combobox"
           aria-label={macro ? "搜索宏观研究" : "搜索证券"}
-          aria-expanded={searchOpen && query.trim().length >= 2}
+          aria-expanded={expanded}
+          aria-activedescendant={
+            expanded && results[searchCursor] ? "ma-match-" + searchCursor : undefined
+          }
           aria-controls="ma-search-results"
           aria-autocomplete="list"
           value={query}
@@ -101,10 +109,12 @@ export function MarketSearch({
             setQuoteError(null);
           }}
           onKeyDown={(event) => {
+            if (event.nativeEvent.isComposing || event.keyCode === 229) return;
             if (event.key === "Escape") {
               setSearchOpen(false);
               event.currentTarget.blur();
-            } else if (event.key === "ArrowDown") {
+            } else if (!expanded) return;
+            else if (event.key === "ArrowDown") {
               event.preventDefault();
               setSearchCursor((cursor) => Math.min(Math.max(0, results.length - 1), cursor + 1));
             } else if (event.key === "ArrowUp") {
@@ -118,15 +128,32 @@ export function MarketSearch({
               }
             }
           }}
-          placeholder={macro ? "搜索经济体、指标、历史事件" : "搜索证券、行业、经济体或指标"}
+          placeholder={macro ? "搜索经济体、指标、历史事件" : "搜索证券、行业、指标"}
         />
-        <kbd className="ui-kbd">/</kbd>
+        {query ? (
+          <button
+            type="button"
+            className="ma-search-clear"
+            aria-label={macro ? "清空宏观搜索" : "清空证券与行业搜索"}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => {
+              setQuery("");
+              setSearchCursor(0);
+              setQuoteError(null);
+              searchRef.current?.focus();
+            }}
+          >
+            <X size={16} />
+          </button>
+        ) : (
+          <kbd className="ui-kbd">/</kbd>
+        )}
       </div>
       <div
         id="ma-search-results"
         className="ma-search-results"
         role="listbox"
-        data-open={searchOpen && query.trim().length >= 2 ? "" : undefined}
+        data-open={expanded ? "" : undefined}
       >
         <div className="ma-search-summary">
           <span>搜索市场</span>
@@ -144,11 +171,16 @@ export function MarketSearch({
           <button
             type="button"
             role="option"
+            id={"ma-match-" + index}
+            tabIndex={-1}
             aria-selected={index === searchCursor}
             key={index}
             className={`ui-btn ui-btn-ghost ${index === searchCursor ? "active" : ""}`}
             onMouseDown={(event) => event.preventDefault()}
-            onMouseEnter={() => setSearchCursor(index)}
+            onPointerMove={(event) => {
+              if (event.pointerType === "mouse" && (event.movementX || event.movementY))
+                setSearchCursor(index);
+            }}
             onClick={() => choose(index)}
             disabled={searchingQuote !== null}
           >

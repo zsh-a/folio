@@ -72,6 +72,25 @@ try {
   await page.waitForURL(note);
   await page.locator('.workspace-rail [data-rail-app="diagram"]').click();
   await page.waitForURL(canvas);
+
+  // A live canvas must survive eviction from the five recent entries.
+  for (const index of [3, 2, 1]) {
+    await page.keyboard.press("Alt+" + index);
+    await page
+      .locator('.workspace-rail [aria-current="page"][aria-keyshortcuts="Alt+' + index + '"]')
+      .waitFor();
+  }
+  await command("打开 媒体字幕");
+  await page.locator(".media-header").waitFor();
+  await command("打开 数据表格");
+  await page.locator(".data-header").waitFor();
+  await page.keyboard.press("Alt+0");
+  await page.locator(".studio-home").waitFor();
+  assert.equal(await page.locator('[data-recent-app="diagram"]').count(), 0);
+  const canvasLink = page.locator('.home-app-card[data-app-id="diagram"]');
+  assert.equal(new URL(await canvasLink.getAttribute("href"), origin).href, canvas);
+  await page.keyboard.press("Alt+4");
+  await page.waitForURL(canvas);
   await openMarket(page);
   await entrance().waitFor();
   assert(await page.locator(".workspace-rail").isVisible());

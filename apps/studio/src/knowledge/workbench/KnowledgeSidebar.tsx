@@ -10,7 +10,9 @@ import {
 import {
   CalendarDays,
   House,
+  ScanSearch,
   Tags,
+  X,
   List,
   ListTree,
   Trash2,
@@ -141,27 +143,73 @@ export function KnowledgeSidebar({ controller }: { controller: KnowledgeWorkbenc
         </IconButton>
       </nav>
       <div className="kn-library-shortcuts">
-        <button
-          type="button"
-          onClick={controller.openHome}
+        <IconButton
+          label="知识首页"
+          title="知识首页"
           aria-pressed={!note}
-          aria-label="知识首页"
+          onClick={controller.openHome}
         >
-          <House size={16} />
-          首页
-        </button>
-        <button
-          type="button"
-          aria-label="全库搜索与命令"
+          <House size={17} />
+        </IconButton>
+        <Button variant="ghost" disabled={busy} onClick={() => void run(controller.openDaily)}>
+          <CalendarDays size={16} />
+          今日日记
+        </Button>
+        <Button
+          className="knowledge-create"
+          aria-label="新建笔记"
+          title="新建笔记"
+          variant="primary"
+
+          disabled={busy}
+          onClick={() => void run(create)}
+        >
+          <Plus size={16} />
+          <span>新建</span>
+        </Button>
+      </div>
+      <div className="kn-search-row">
+        <ResourceSearch
+          ref={search}
+          className="knowledge-search"
+          aria-label="筛选笔记列表"
+          placeholder="筛选笔记…"
+          value={query}
+          onValueChange={setQuery}
+          onKeyDown={(event) => {
+            if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+            if (event.key === "ArrowDown") {
+              const target = sidebarElement.current?.querySelector<HTMLButtonElement>(
+                '.knowledge-note-list [tabindex="0"]',
+              );
+              if (target) {
+                event.preventDefault();
+                target.focus();
+              }
+            } else if (event.key === "Enter" && query.trim() && filtered[0]) {
+              event.preventDefault();
+              openResult(filtered[0].id, true);
+            }
+          }}
+        />
+        <IconButton
+          label="全库搜索与命令"
+          title="全库搜索与命令 · Ctrl/⌘+O"
           onClick={() => {
             controller.setDrawer(false);
-            controller.setSwitcher({ query: "" });
+            controller.setSwitcher({ query });
           }}
         >
-          <Search size={16} />
-          全库搜索<kbd>{/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ O" : "Ctrl O"}</kbd>
-        </button>
+          <ScanSearch size={18} />
+        </IconButton>
       </div>
+      <ResourceViews
+        className="knowledge-filter-row"
+        label="笔记范围"
+        views={VIEW_DEFS.map(([id, label]) => ({ id, label }))}
+        value={view}
+        onValueChange={setView}
+      />
       <ResourceHeader
         className="knowledge-sidebar-heading"
         title={
@@ -183,6 +231,7 @@ export function KnowledgeSidebar({ controller }: { controller: KnowledgeWorkbenc
           <>
             <IconButton
               label="新建目录"
+              title="新建目录"
               size="sm"
               disabled={busy}
               onClick={() => {
@@ -195,91 +244,71 @@ export function KnowledgeSidebar({ controller }: { controller: KnowledgeWorkbenc
             >
               <FolderPlus size={16} />
             </IconButton>
-            <Button
-              className="knowledge-create"
-              aria-label="新建笔记"
-              title="新建笔记"
-              variant="ghost"
-              size="sm"
-              disabled={busy}
-              onClick={() => void run(create)}
-            >
-              <Plus size={16} />
-              <span>新建</span>
-            </Button>
+            <div className="knowledge-scope">
+              {Boolean(tag || tags.length) && (
+                <label title={tag || "筛选标签"} data-active={!!tag || undefined}>
+                  <Tags size={15} />
+
+                  <select
+                    aria-label="筛选标签"
+                    value={tag}
+                    onChange={(event) => setTag(event.target.value)}
+                  >
+                    <option value="">全部标签</option>
+                    {[...new Set(tag ? [tag, ...tags] : tags)].map((name) => (
+                      <option key={name} value={name}>
+                        {name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              {!query.trim() && view === "all" && (
+                <IconButton
+                  size="sm"
+                  label={summary ? "目录视图" : "摘要视图"}
+                  title={summary ? "切换到目录视图" : "切换到摘要视图"}
+                  onClick={() => setSummary(!summary)}
+                >
+                  {summary ? <ListTree size={16} /> : <List size={16} />}
+                </IconButton>
+              )}
+            </div>
           </>
         }
       />
-      <ResourceSearch
-        ref={search}
-        className="knowledge-search"
-        aria-label="筛选笔记列表"
-        placeholder="筛选当前列表…"
-        value={query}
-        onValueChange={setQuery}
-        onKeyDown={(event) => {
-          if (
-            event.key !== "Enter" ||
-            event.nativeEvent.isComposing ||
-            !query.trim() ||
-            !filtered[0]
-          )
-            return;
-          event.preventDefault();
-          openResult(filtered[0].id, true);
-        }}
-      />
-      <ResourceViews
-        className="knowledge-filter-row"
-        label="笔记范围"
-        views={VIEW_DEFS.map(([id, label]) => ({ id, label }))}
-        value={view}
-        onValueChange={setView}
-      />
-      <div className="knowledge-scope">
-        <Button
-          size="sm"
-          variant="ghost"
-          disabled={busy}
-          onClick={() => void run(controller.openDaily)}
+      {tag && (
+        <button
+          className="kn-tag-filter"
+          type="button"
+          aria-label={`取消标签筛选：${tag}`}
+          onClick={() => setTag("")}
         >
-          <CalendarDays size={15} />
-          今日日记
-        </Button>
-        {Boolean(tag || tags.length) && (
-          <label title={tag || "筛选标签"} data-active={!!tag || undefined}>
-            <Tags size={15} />
-            <span>{tag || "标签"}</span>
-            <select
-              aria-label="筛选标签"
-              value={tag}
-              onChange={(event) => setTag(event.target.value)}
-            >
-              <option value="">全部标签</option>
-              {[...new Set(tag ? [tag, ...tags] : tags)].map((name) => (
-                <option key={name} value={name}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        {!query.trim() && view === "all" && (
-          <IconButton
-            size="sm"
-            label={summary ? "目录视图" : "摘要视图"}
-            onClick={() => setSummary(!summary)}
-          >
-            {summary ? <ListTree size={16} /> : <List size={16} />}
-          </IconButton>
-        )}
-      </div>
+          <span>#{tag}</span>
+          <X size={14} />
+        </button>
+      )}
       {query.trim() && (
         <div className="knowledge-result-count" role="status">
           {filtered.length} 篇匹配 · {collection ? state.collections[collection]?.name : "全部集合"}
         </div>
       )}
-      <nav className="knowledge-note-list" aria-label="笔记列表">
+      <nav
+        className="knowledge-note-list"
+        aria-label="笔记列表"
+        onKeyDown={(event) => {
+          if (
+            event.key !== "Escape" ||
+            !query.trim() ||
+            event.defaultPrevented ||
+            event.nativeEvent.isComposing
+          )
+            return;
+          event.preventDefault();
+          event.stopPropagation();
+          search.current?.focus();
+        }}
+      >
         {summary || query.trim() || view !== "all" ? (
           filtered.length ? (
             <NoteResults
@@ -317,64 +346,66 @@ export function KnowledgeSidebar({ controller }: { controller: KnowledgeWorkbenc
             onDropMove={(payload, destination) => void dropMove(payload, destination)}
           />
         ) : null}
-        {!filtered.length && !treeEdit && (
-          <div className="knowledge-list-empty" role="status">
-            <FileText size={25} aria-hidden="true" />
-            <strong>
-              {tag
-                ? "没有符合当前筛选的笔记"
-                : query.trim()
-                  ? `未找到与「${query.trim().slice(0, 30)}」匹配的笔记`
-                  : view === "favorites"
-                    ? "还没有收藏笔记"
-                    : view === "recent"
-                      ? "还没有最近记录"
-                      : collection
-                        ? "这个集合还没有笔记"
-                        : "笔记会显示在这里"}
-            </strong>
-            {(query.trim() || view !== "all" || collection) && (
-              <p>
-                {query.trim()
-                  ? "试试其他关键词，或调整搜索范围。"
-                  : view === "favorites"
-                    ? "收藏常用笔记，之后可以在这里快速找到。"
-                    : view === "recent"
-                      ? "打开过的笔记会出现在这里。"
-                      : "写下想法，也可以导入已有的 Markdown。"}
-              </p>
-            )}
-            <div className="knowledge-list-empty-actions">
-              {query && (
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => {
-                    setQuery("");
-                    search.current?.focus();
-                  }}
-                >
-                  清除搜索
-                </Button>
+        {!filtered.length &&
+          !treeEdit &&
+          Boolean(tag || query.trim() || view !== "all" || collection || listed.length) && (
+            <div className="knowledge-list-empty" role="status">
+              <FileText size={25} aria-hidden="true" />
+              <strong>
+                {tag
+                  ? "没有符合当前筛选的笔记"
+                  : query.trim()
+                    ? `未找到与「${query.trim().slice(0, 30)}」匹配的笔记`
+                    : view === "favorites"
+                      ? "还没有收藏笔记"
+                      : view === "recent"
+                        ? "还没有最近记录"
+                        : collection
+                          ? "这个集合还没有笔记"
+                          : "笔记会显示在这里"}
+              </strong>
+              {(query.trim() || view !== "all" || collection) && (
+                <p>
+                  {query.trim()
+                    ? "试试其他关键词，或调整搜索范围。"
+                    : view === "favorites"
+                      ? "收藏常用笔记，之后可以在这里快速找到。"
+                      : view === "recent"
+                        ? "打开过的笔记会出现在这里。"
+                        : "写下想法，也可以导入已有的 Markdown。"}
+                </p>
               )}
-              {(tag || collection || view !== "all") && (
-                <Button size="sm" variant="ghost" onClick={clearFilters}>
-                  重置全部筛选
-                </Button>
-              )}
-              {query.trim() && (
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  disabled={busy}
-                  onClick={() => void run(() => create(query.trim()))}
-                >
-                  {`以「${query.trim().slice(0, 10)}」新建`}
-                </Button>
-              )}
+              <div className="knowledge-list-empty-actions">
+                {query && (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => {
+                      setQuery("");
+                      search.current?.focus();
+                    }}
+                  >
+                    清除搜索
+                  </Button>
+                )}
+                {(tag || collection || view !== "all") && (
+                  <Button size="sm" variant="ghost" onClick={clearFilters}>
+                    重置全部筛选
+                  </Button>
+                )}
+                {query.trim() && (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    disabled={busy}
+                    onClick={() => void run(() => create(query.trim()))}
+                  >
+                    {`以「${query.trim().slice(0, 10)}」新建`}
+                  </Button>
+                )}
+              </div>
             </div>
-          </div>
-        )}
+          )}
       </nav>
       <footer className="knowledge-library-footer">
         <Button size="sm" variant="ghost" onClick={() => setPanel("trash")}>

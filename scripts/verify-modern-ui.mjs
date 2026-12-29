@@ -129,6 +129,31 @@ try {
     }
     console.log(`PASS: modal placement — ${viewport.width}×${viewport.height}`);
   }
+  // Close search and reopen the same dialog before the queued native close event fires.
+  await layoutPage.keyboard.press("Control+Shift+f");
+  const search = layoutPage.getByRole("dialog", { name: "全局搜索", exact: true });
+  await search.waitFor();
+  await search.evaluate(
+    (dialog) =>
+      new Promise((resolve) => {
+        dialog.addEventListener("close", () => requestAnimationFrame(resolve), { once: true });
+        requestAnimationFrame(async () => {
+          dialog
+            .querySelector("input")
+            .dispatchEvent(
+              new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }),
+            );
+          await Promise.resolve();
+          window.dispatchEvent(
+            new KeyboardEvent("keydown", { key: "k", ctrlKey: true, cancelable: true }),
+          );
+        });
+      }),
+  );
+  const reopened = layoutPage.getByRole("dialog", { name: "命令面板", exact: true });
+  assert(await reopened.isVisible(), "late close must not dismiss the reopened command palette");
+  await layoutPage.keyboard.press("Escape");
+  await reopened.waitFor({ state: "hidden" });
   await layoutPage.close();
   for (const width of [390, 320]) {
     const context = await browser.newContext({ viewport: { width, height: 844 }, hasTouch: true });

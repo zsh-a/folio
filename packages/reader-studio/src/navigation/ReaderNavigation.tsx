@@ -177,6 +177,7 @@ export function ReaderNavigationButton({ book: _book }: { book: ReaderBook }) {
       type="button"
       className="ui-btn ui-icon-btn ui-btn-ghost ui-btn-lg"
       aria-label="打开阅读目录"
+      title="目录与笔记"
       aria-expanded={navigation.open || navigation.docked}
       aria-controls={
         navigation.docked ? "reader-pinned-navigation" : "reader-mobile-navigation-sheet"

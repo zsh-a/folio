@@ -63,7 +63,11 @@ export function SectorView({
                 size="sm"
                 key={k}
                 aria-pressed={k === metric}
-                onClick={() => setMetric(k)}
+                onClick={() => {
+                  setMetric(k);
+                  setSort(k);
+                  setAsc(false);
+                }}
               >
                 {metrics[k]}
               </Button>

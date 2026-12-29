@@ -58,6 +58,9 @@ export function WatchView({
       {creatingGroup && (
         <form
           className="ma-new-group"
+          onKeyDown={(e) => {
+            if (e.key === "Escape") setCreatingGroup(false);
+          }}
           onSubmit={(e) => {
             e.preventDefault();
             createGroup();

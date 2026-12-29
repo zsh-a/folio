@@ -63,11 +63,154 @@
       :has(dialog[open], .reader-selection-actions, .reader-search-panel, :focus-visible)
     )
     :is(.reader-toolbar, .reader-mobile-nav):not(:hover, :focus-within) {
-    opacity: 0.64;
+    opacity: 0.9;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .reader-studio * {
     transition: none;
   }
+}
+
+/* The same book may share a desktop with the library, TOC and side notes. */
+.reader-studio .reader-main {
+  container: reader-pane / inline-size;
+}
+.reader-studio .reader-toolbar {
+  background: var(--read-raised);
+  gap: var(--space-1);
+  padding-inline: var(--space-3);
+}
+.reader-studio .reader-toolbar-actions-desktop {
+  gap: 0;
+  flex: none;
+}
+.reader-studio .reader-toolbar-title {
+  flex: 1;
+  gap: var(--space-1);
+}
+.reader-studio .reader-title-link {
+  gap: var(--space-2);
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-sm);
+}
+.reader-studio .reader-title-link svg {
+  color: var(--read-muted);
+  flex: none;
+}
+.reader-studio .reader-title-link:hover {
+  color: var(--read-accent);
+}
+.reader-studio
+  .reader-toolbar
+  :is(.reader-sidebar-toggle, .reader-layout-switch, .reader-type-button) {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: var(--h-hit-target);
+  height: var(--h-hit-target);
+  padding-inline: var(--space-2);
+}
+.reader-toolbar .reader-sidebar-toggle[aria-expanded="true"],
+.reader-toolbar .reader-type-button[aria-expanded="true"],
+.reader-toolbar .reader-bookmark-toggle[aria-pressed="true"] {
+  color: var(--read-accent);
+  background: var(--read-accent-soft);
+}
+.reader-studio .reader-toolbar .reader-icon {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.7;
+}
+.reader-toolbar-title .reader-sidebar-toggle,
+.reader-toolbar-actions .reader-layout-switch {
+  margin-right: var(--space-2);
+}
+.reader-toolbar-title .reader-sidebar-toggle + .reader-title-link {
+  border-radius: 0;
+  min-height: var(--h-hit-target);
+  padding-inline-start: var(--space-4);
+}
+@container reader-pane (max-width:900px) {
+  .reader-toolbar
+    :is(.reader-layout-switch, .reader-type-button, .reader-sidebar-toggle, .reader-title-link)
+    span {
+    display: none;
+  }
+}
+@container reader-pane (max-width:645px) {
+  .reader-studio .reader-toolbar .reader-layout-switch {
+    display: none;
+  }
+  .reader-toolbar-title .reader-sidebar-toggle {
+    margin: 0;
+  }
+  .reader-toolbar-title .reader-sidebar-toggle + .reader-title-link {
+    padding-inline: 0;
+    border: 0;
+  }
+}
+@media (max-width: 860px) {
+  .reader-studio .reader-toolbar {
+    gap: 0;
+    padding-inline: max(var(--space-2), env(safe-area-inset-left))
+      max(var(--space-2), env(safe-area-inset-right));
+  }
+  .reader-studio .reader-toolbar-title {
+    gap: 0;
+  }
+  .reader-mobile-book-title > svg {
+    flex: none;
+  }
+}
+
+.reader-studio .reader-settings-sheet .reader-mobile-setting-group {
+  padding-block: var(--space-2);
+}
+.reader-settings-sheet
+  .reader-mobile-setting-options[aria-label="阅读主题"]
+  button:not(.is-active) {
+  border-color: transparent;
+  background: transparent;
+}
+.reader-settings-sheet .reader-mobile-setting-options[aria-label="阅读主题"] button.is-active {
+  border-color: var(--read-accent);
+  background: var(--read-accent-soft);
+}
+.reader-settings-sheet .reader-settings-tabs {
+  display: flex;
+  gap: var(--space-1);
+  border-bottom: 1px solid var(--read-border);
+}
+.reader-studio .reader-settings-tabs button {
+  flex: 1;
+  min-height: var(--h-hit-target);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  color: var(--read-muted);
+}
+.reader-studio .reader-settings-tabs button[aria-pressed="true"] {
+  box-shadow: inset 0 -2px var(--read-accent);
+  color: var(--read-accent);
+  background: transparent;
+}
+.reader-studio .reader-mobile-font-stepper {
+  min-height: var(--h-hit-target);
+  background: var(--read-bg);
+  border-color: transparent;
+}
+.reader-studio .reader-mobile-font-stepper > span {
+  font-variant-numeric: tabular-nums;
+}
+.reader-settings-sheet .reader-mobile-setting-options-two .reader-mobile-setting-option {
+  min-height: var(--h-hit-target);
+  font-weight: 500;
+}
+.reader-settings-sheet .reader-mobile-setting-options-two .reader-mobile-setting-option.is-active {
+  border-color: transparent;
+  color: var(--read-accent);
+  background: var(--read-accent-soft);
 }

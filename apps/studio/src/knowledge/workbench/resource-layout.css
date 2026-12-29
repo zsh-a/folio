@@ -45,6 +45,7 @@
   flex: none;
 }
 .knowledge-toolbar .knowledge-status-trigger {
+  justify-content: center;
   min-height: var(--h-control);
   min-width: var(--h-control);
   border-radius: var(--radius-sm);
@@ -427,27 +428,11 @@
   gap: var(--space-1);
   color: var(--color-muted);
 }
-.knowledge-scope > button:last-child:not(:only-child) {
-  margin-left: auto;
-}
 .knowledge-sidebar .knowledge-scope label {
   display: flex;
-  flex-direction: row;
   align-items: center;
   position: relative;
-  min-width: 0;
   min-height: var(--h-control);
-  gap: var(--space-1);
-  font-size: var(--text-sm);
-  padding: 0 var(--space-2);
-}
-.knowledge-scope label span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.knowledge-scope label svg {
-  flex: none;
 }
 .knowledge-scope label select {
   position: absolute;
@@ -474,16 +459,14 @@
   max-width: min(360px, 32vw);
   min-width: 0;
 }
-.knowledge-toolbar .knowledge-status-line:is(.is-muted, .is-synced) {
-  position: absolute;
-  overflow: hidden;
-  clip-path: inset(50%);
-  width: 1px;
-  height: 1px;
-}
-.knowledge-toolbar .knowledge-status-trigger {
-  min-width: var(--h-control);
-  justify-content: center;
+@media (width <= 68.75em) {
+  .knowledge-toolbar .knowledge-status-line:is(.is-muted, .is-synced) {
+    position: absolute;
+    overflow: hidden;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+  }
 }
 .knowledge-toolbar .knowledge-document-toolbar .knowledge-segmented {
   display: flex;
@@ -508,53 +491,8 @@
 .knowledge-app[data-focus-mode="on"] .knowledge-editor-head {
   margin-bottom: var(--space-6);
 }
-.kn-library-shortcuts {
-  display: flex;
-  align-items: center;
-  padding: 9px 12px 2px;
-  gap: 6px;
-  container: shortcuts/inline-size;
-}
-.kn-library-shortcuts button {
-  cursor: pointer;
-  border: none;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  white-space: nowrap;
-  font: 500 13px var(--font-sans);
-  background: none;
-  padding: 8px;
-  border-radius: var(--radius-sm);
-  color: var(--color-muted);
-}
-.kn-library-shortcuts button + button {
-  flex: 1;
-}
-.kn-library-shortcuts kbd {
-  font: inherit;
-  font-size: 12px;
-  margin-left: auto;
-  color: var(--color-faint);
-}
-.kn-library-shortcuts button:hover {
-  background: var(--color-raised);
-}
-.knowledge-toolbar .knowledge-app-identity:hover,
-.kn-library-shortcuts [aria-pressed="true"] {
-  color: var(--color-accent);
-}
-@container shortcuts (width < 222px) {
-  .kn-library-shortcuts kbd {
-    display: none;
-  }
-}
 @media (max-width: 760px) {
-  .kn-library-shortcuts kbd,
   .kn-updated {
     display: none;
-  }
-  .kn-library-shortcuts button {
-    min-height: 40px;
   }
 }

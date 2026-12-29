@@ -11,6 +11,24 @@ async function selectedIsVisible(list, selector) {
 
 /** Exercise the shortcuts as a user would, without locator.fill silently fixing focus. */
 export async function verifyHomeInteractions(page) {
+  const field = page.getByRole("textbox", { name: "搜索或执行命令", exact: true });
+  const inline = page.locator(".home-results");
+  await field.click();
+  await page.keyboard.insertText("阅读");
+  await inline.locator('[data-command-id="go-reader"]').waitFor();
+  assert.equal(await page.locator("dialog[open]").count(), 0);
+  assert.equal(await field.inputValue(), "阅读");
+  await page.keyboard.press("Escape");
+  await inline.waitFor({ state: "hidden" });
+  assert.equal(await field.inputValue(), "");
+  assert(await field.evaluate((el) => el === document.activeElement));
+  await page.keyboard.insertText("@应用 行情");
+  await inline
+    .getByRole("option", { name: /市场行情/u })
+    .first()
+    .waitFor();
+  await page.getByRole("button", { name: "清空搜索", exact: true }).click();
+  assert.equal(await field.inputValue(), "");
   await page.keyboard.press("Control+Shift+f");
   const search = page.getByRole("dialog", { name: "全局搜索", exact: true });
   await search.waitFor();
@@ -117,6 +135,7 @@ export async function verifyHomeInteractions(page) {
   );
   await page.reload();
   await recent.waitFor();
+  assert.equal(await page.locator(".home-app-card:visible").count(), 4);
   await recent.click();
   await page.waitForURL((url) => url.pathname + url.search === deepLink);
   await page.getByText("开发诊断", { exact: true }).waitFor();

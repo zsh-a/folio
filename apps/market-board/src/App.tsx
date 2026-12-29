@@ -12,7 +12,14 @@ import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-sans/400.css";
 import "@fontsource/ibm-plex-sans/500.css";
 import type { MarketInstrument, MarketRankingItem, MarketSectorPulse } from "@folio/market-data";
-import { ChevronRight, Info, RefreshCw } from "lucide-react";
+import {
+  ChevronRight,
+  ChartNoAxesCombined,
+  CloudOff,
+  FlaskConical,
+  Info,
+  RefreshCw,
+} from "lucide-react";
 import { Focus } from "./overview/Focus";
 import { createDemoSnapshot, createDemoMarketLandscape } from "@folio/market-data";
 import { useFeed } from "./data/useFeed";
@@ -154,7 +161,10 @@ function Workspace({ demo, onDemo }: { demo: boolean; onDemo: () => void }) {
       <header className="ma-header">
         <div className="ma-wordmark">
           <WorkspaceTrigger />
-          <b>Market</b>
+          <b>
+            <ChartNoAxesCombined size={20} aria-hidden="true" />
+            行情
+          </b>
         </div>
         <nav className="ma-view-nav" aria-label="Market 视图">
           {VIEWS.map((item) => (
@@ -181,6 +191,7 @@ function Workspace({ demo, onDemo }: { demo: boolean; onDemo: () => void }) {
             variant="ghost"
             className="ui-icon-btn"
             aria-label="数据来源与市场时段"
+            title="数据来源与市场时段"
             onClick={() => setSourceOpen(true)}
           >
             <Info size={16} />
@@ -190,6 +201,7 @@ function Workspace({ demo, onDemo }: { demo: boolean; onDemo: () => void }) {
               variant="ghost"
               className="ma-refresh ui-icon-btn"
               aria-label="刷新行情"
+              title="刷新行情"
               disabled={refreshing}
               onClick={() => void refresh()}
             >
@@ -235,7 +247,8 @@ function Workspace({ demo, onDemo }: { demo: boolean; onDemo: () => void }) {
           </nav>
         )}
         {demo && (needLand || needAtlas || view === "sectors") ? (
-          <div className="ma-notice">
+          <div className="ma-notice demo">
+            <FlaskConical size={15} aria-hidden="true" />
             示例行情 · 仅供体验
             <Button size="sm" variant="ghost" onClick={switchMode}>
               退出演示
@@ -250,10 +263,14 @@ function Workspace({ demo, onDemo }: { demo: boolean; onDemo: () => void }) {
                   正在获取{missing}…
                 </>
               ) : (
-                <>{missing}暂不可用</>
+                <>
+                  <CloudOff size={16} aria-hidden="true" />
+                  <span>{missing}暂不可用</span>
+                </>
               )}
               <Button size="sm" variant="ghost" onClick={switchMode}>
                 查看演示
+                <ChevronRight size={14} />
               </Button>
             </div>
           )

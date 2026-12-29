@@ -64,14 +64,24 @@ export function WatchRows({
   if (!rows.length) return null;
   return (
     <>
-      <div className="ma-between">
+      <div className="ma-between ma-watch-controls">
         <div className="ma-tabs">
           <select aria-label="自选排序" value={sort} onChange={(e) => setSort(e.target.value)}>
             <option value="manual">自定义顺序</option>
             <option value="day">当日涨跌</option>
             <option value="period">区间涨跌</option>
           </select>
-          <small>勾选对比 · {selected.length}/6</small>
+          <small>对比 {selected.length}/6</small>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => {
+              setIds(selected.length ? [] : ordered.slice(0, 6).map((row) => row.id));
+              setSaved("");
+            }}
+          >
+            {selected.length ? "清空勾选" : ordered.length > 6 ? "勾选前六项" : "全部勾选"}
+          </Button>
         </div>
         <Button
           size="sm"

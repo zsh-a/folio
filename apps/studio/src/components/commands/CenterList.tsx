@@ -64,7 +64,10 @@ export function CenterList({
               data-command-id={command?.id}
               data-command-index={command ? index : undefined}
               className={`command-center-row${command ? " studio-command-row" : ""}`}
-              onMouseMove={() => select(index)}
+              onPointerMove={(event) => {
+                if (event.pointerType === "mouse" && (event.movementX || event.movementY))
+                  select(index);
+              }}
               onFocus={() => select(index)}
               onClick={() => activate(row)}
             >

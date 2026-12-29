@@ -80,7 +80,7 @@
     background: transparent;
   }
   .reader-studio .reader-settings-sheet {
-    width: 412px;
+    width: 390px;
     max-height: calc(100dvh - 86px);
     height: auto;
     border-radius: 16px;
@@ -108,15 +108,18 @@
 .reader-settings-sheet .reader-mobile-setting-options[aria-label="阅读主题"] button {
   flex-direction: column;
   gap: 6px;
-  padding: 9px 2px;
+  padding: 4px 4px 6px;
   font-size: 13px;
 }
 .reader-settings-sheet i[data-paper] {
-  width: 25px;
-  height: 25px;
+  width: 100%;
+  height: 44px;
   display: grid;
   place-items: center;
-  border-radius: 50%;
+  font-family: var(--font-display);
+  font-style: normal;
+  font-size: 22px;
+  border-radius: var(--radius-sm);
   border: 1px solid #8884;
   color: #44514d;
   background: #f7f3eb;

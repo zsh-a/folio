@@ -1,20 +1,41 @@
 @import "@folio/react/tokens.css";
 
 .ui-dialog.studio-settings {
+  --settings-sidebar: min(12rem, 33vw);
+  --settings-gutter: var(--space-7);
+  --settings-rail-bg: color-mix(in srgb, var(--color-sidebar) 65%, var(--color-surface));
   max-width: min(47rem, calc(100vw - 2 * var(--space-4)));
   border-color: var(--color-border);
   font-size: var(--text-base);
 }
 .studio-settings .ui-dialog-frame {
-  height: min(39rem, var(--h-overlay-max));
+  height: min(34rem, var(--h-overlay-max));
   grid-template-rows: auto minmax(0, 1fr);
 }
 .studio-settings .ui-dialog-head {
-  padding-block: var(--space-1);
+  padding: var(--space-3) var(--space-3) var(--space-2) 0;
+  border-bottom: 0;
+  background: linear-gradient(
+    to right,
+    var(--settings-rail-bg) var(--settings-sidebar),
+    var(--color-surface) var(--settings-sidebar)
+  );
+}
+.studio-settings .ui-dialog-title {
+  display: grid;
+  grid-template-columns: var(--settings-sidebar) 1fr;
+  align-items: center;
+  column-gap: var(--settings-gutter);
+  font-size: var(--text-xl);
+  line-height: var(--text-xl--line-height);
+}
+.studio-settings .ui-dialog-title span:first-child {
+  padding-inline-start: var(--space-6);
+  font-size: var(--text-lg);
 }
 .studio-settings .ui-dialog-body {
   display: grid;
-  grid-template-columns: 12rem minmax(0, 1fr);
+  grid-template-columns: var(--settings-sidebar) minmax(0, 1fr);
   padding: 0;
   overflow: hidden;
 }
@@ -22,15 +43,15 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
-  padding: var(--space-3);
+  padding: 0 var(--space-3) var(--space-3);
   gap: var(--space-4);
   overflow: auto;
-  background: var(--color-sidebar);
-  border-inline-end: 1px solid var(--color-border);
+  background: var(--settings-rail-bg);
 }
 .settings-rail [role="tablist"] {
   display: flex;
   flex-direction: column;
+  padding-block: var(--space-1);
   gap: var(--space-1);
 }
 .settings-rail [role="tab"],
@@ -40,20 +61,20 @@
   justify-content: start;
   gap: var(--space-3);
   padding: var(--space-2) var(--space-3);
-  min-height: var(--h-control);
+  min-height: var(--space-8);
   border-radius: var(--radius-sm);
   color: var(--color-muted);
   white-space: nowrap;
   cursor: pointer;
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
   transition:
     background-color var(--duration-fast) var(--ease-standard),
-    color var(--duration-fast),
-    box-shadow var(--duration-fast);
+    color var(--duration-fast);
 }
 .settings-rail .settings-command {
   margin-top: auto;
   gap: var(--space-2);
+  font-size: var(--text-sm);
 }
 .settings-command kbd {
   margin-inline-start: auto;
@@ -64,29 +85,52 @@
 }
 .settings-rail [role="tab"][aria-selected="true"] {
   color: var(--color-accent);
-  background-color: var(--color-surface);
-  box-shadow: var(--shadow-control);
+  background-color: var(--color-accent-dim);
   font-weight: 600;
 }
 .settings-page {
   min-width: 0;
-  padding: var(--space-6) var(--space-7);
+  padding: var(--space-3) var(--settings-gutter) var(--space-6);
   overflow: auto;
   overflow-wrap: anywhere;
   overscroll-behavior: contain;
   scrollbar-width: thin;
   font-variant-numeric: tabular-nums;
 }
-.settings-page > h3 {
-  font-size: var(--text-xl);
-  font-weight: 600;
-  margin: 0 0 var(--space-5);
-}
 .settings-page .settings-intro {
   color: var(--color-muted);
-  font-size: var(--text-sm);
-  margin-block: var(--space-3);
-  line-height: var(--text-base--line-height);
+  font-size: var(--text-base);
+  margin-block: 0 var(--space-3);
+  line-height: var(--text-lg--line-height);
+}
+.settings-reading-sample {
+  /* 预留两行最大排版的空间，切换样式时控件不移位。 */
+  display: grid;
+  align-content: center;
+  min-height: calc(2 * 1.25rem * 2.05 + 2 * var(--space-3));
+  padding: var(--space-3) var(--space-5);
+  margin-block-end: var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  font-family: MiSans, var(--font-sans);
+  font-size: 1.125rem;
+  line-height: 1.8;
+}
+.settings-reading-sample[data-font="serif"] {
+  font-family: "Noto Serif SC Variable", "Songti SC", "Noto Serif CJK SC", Georgia, serif;
+  line-height: 1.9;
+}
+.settings-reading-sample[data-size="small"] {
+  font-size: var(--text-lg);
+}
+.settings-reading-sample[data-size="large"] {
+  font-size: 1.25rem;
+}
+.settings-reading-sample[data-line="compact"] {
+  line-height: 1.6;
+}
+.settings-reading-sample[data-line="loose"] {
+  line-height: 2.05;
 }
 .settings-page .settings-row {
   display: flex;
@@ -96,7 +140,7 @@
   min-height: var(--h-toolbar);
   padding-block: var(--space-3);
   width: 100%;
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-border) 70%, transparent);
   color: var(--color-text);
   text-decoration: none;
   text-align: left;
@@ -116,7 +160,7 @@
 }
 .settings-help,
 .settings-reset {
-  margin-top: var(--space-5);
+  margin-top: var(--space-4);
 }
 .settings-row input {
   accent-color: var(--color-accent);
@@ -167,10 +211,23 @@
 }
 .settings-row .ui-resource-views {
   flex-wrap: wrap;
+  padding: calc(var(--space-1) / 2);
+  background: var(--color-bg);
+  border-radius: var(--radius-sm);
+  min-width: min(100%, 11rem);
+}
+.settings-row .ui-resource-views button {
+  flex: 1;
+  min-width: max-content;
+  padding-inline: var(--space-2);
 }
 .settings-row .ui-resource-views button[aria-pressed="true"] {
-  background: var(--color-accent-dim);
-  color: var(--color-accent);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-control);
+}
+.settings-row > svg {
+  color: var(--color-faint);
 }
 .settings-row svg {
   display: inline;
@@ -190,12 +247,24 @@
     min-height: var(--h-hit-target);
   }
 }
+
 @media (width <= theme(--bp-sm)) {
   .ui-dialog.studio-settings {
     max-width: none;
+    --settings-gutter: var(--space-4);
   }
   .studio-settings .ui-dialog-frame {
-    height: min(40rem, var(--h-overlay-max));
+    height: min(35rem, var(--h-overlay-max));
+  }
+  .studio-settings .ui-dialog-head {
+    background: var(--color-surface);
+    padding: var(--space-1) var(--space-2) 0 0;
+  }
+  .studio-settings .ui-dialog-title {
+    display: block;
+  }
+  .studio-settings .ui-dialog-title span:first-child {
+    padding-inline-start: var(--settings-gutter);
   }
   .studio-settings .ui-dialog-body {
     grid-template-columns: minmax(0, 1fr);
@@ -204,34 +273,51 @@
   .settings-rail {
     flex-direction: row;
     align-items: center;
-    padding: 0;
+    padding: var(--space-1);
     gap: 0;
-    border-inline-end: 0;
+    background: var(--color-surface);
     border-block-end: 1px solid var(--color-border);
   }
   .settings-rail [role="tablist"] {
+    flex: 1;
     flex-direction: row;
-    overflow: auto;
-    padding: var(--space-1);
-    scrollbar-width: none;
+    padding: 0;
+    gap: 0;
   }
-  .settings-rail [role="tab"] {
-    min-height: var(--h-hit-target);
-  }
-  .settings-rail [role="tab"] svg,
-  .settings-command span,
-  .settings-command kbd,
-  .settings-page > h3 {
-    display: none;
-  }
+  .settings-rail [role="tab"],
   .settings-rail .settings-command {
+    justify-content: center;
     min-height: var(--h-hit-target);
     min-width: var(--h-hit-target);
-    justify-content: center;
-    margin-block: 0;
+    padding: 0;
+    font-size: var(--text-sm);
+  }
+  .settings-rail [role="tab"] {
+    flex: 1;
+  }
+  .settings-rail [role="tab"][aria-selected="true"] {
+    background: transparent;
+    position: relative;
+  }
+  .settings-rail [role="tab"][aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    inset: auto var(--space-2) calc(-1 * var(--space-1));
+    height: calc(var(--space-1) / 2);
+    background: currentColor;
+    border-radius: var(--radius-full);
+  }
+  .settings-rail [role="tab"] svg,
+  .studio-settings .ui-dialog-title span + span,
+  .settings-command span,
+  .settings-command kbd {
+    display: none;
   }
   .settings-page {
-    padding: var(--space-5) var(--space-4) max(var(--space-5), env(safe-area-inset-bottom));
+    padding-block: var(--space-5) max(var(--space-5), env(safe-area-inset-bottom));
+  }
+  .settings-reading-sample {
+    padding: var(--space-3);
   }
 }
 @media (height < 500px) {

@@ -1,6 +1,6 @@
 import { importSharedNote } from "../notes/actions";
 import { Button, Dialog, IconButton, SharedContentInbox } from "@folio/react";
-import { Plus, X } from "lucide-react";
+import { X } from "lucide-react";
 import { type CSSProperties } from "react";
 import { KNOWLEDGE_PATH } from "../../shell/host-manifests";
 import { KnowledgeHome } from "../home/KnowledgeHome";
@@ -24,13 +24,13 @@ import { NoteMove } from "./NoteMove";
 import "./paths.css";
 import "./resource-layout.css";
 import "./mobile.css";
+import "./library.css";
 import { useKnowledgeWorkbench } from "./useKnowledgeWorkbench";
 import { KnowledgeToolbar, KnowledgeSaveStatus } from "./KnowledgeToolbar";
 import { KnowledgeSidebar } from "./KnowledgeSidebar";
 export function KnowledgeApp() {
   const controller = useKnowledgeWorkbench();
   const {
-    services,
     mobile,
     active,
     navigate,
@@ -60,15 +60,12 @@ export function KnowledgeApp() {
     folderDelete,
     setFolderDelete,
     moveTarget,
-    setMoveTarget,
     sessions,
     switcher,
     setSwitcher,
     target,
     setTarget,
     editor,
-    input,
-    toolbarSlot,
     content,
     scrollPositions,
     notes,
@@ -79,13 +76,10 @@ export function KnowledgeApp() {
     run,
     select,
     flushEditor,
-    removeFolder,
     treeItems,
     create,
-    openLink,
     syncing,
     locked,
-    paletteActions,
   } = controller;
   if (!ready)
     return error ? (
@@ -142,7 +136,7 @@ export function KnowledgeApp() {
             }));
           }}
           onCreate={create}
-          actions={paletteActions}
+          actions={controller.paletteActions}
         />
         <KnowledgeDialog
           open={addingCollection}
@@ -204,7 +198,7 @@ export function KnowledgeApp() {
             target={moveTarget}
             store={store}
             flush={flushEditor}
-            onClose={() => setMoveTarget(null)}
+            onClose={() => controller.setMoveTarget(null)}
           />
           <KnowledgeDialog
             open={confirmDelete !== null}
@@ -263,7 +257,7 @@ export function KnowledgeApp() {
                 onClick={() => {
                   const path = folderDelete;
                   setFolderDelete(null);
-                  if (path) void removeFolder(path);
+                  if (path) void controller.removeFolder(path);
                 }}
               >
                 确认删除目录
@@ -474,7 +468,7 @@ export function KnowledgeApp() {
                   sessions={sessions}
                   notes={notes}
                   relations={relations}
-                  onOpenLink={(value, offset) => void run(() => openLink(value, offset))}
+                  onOpenLink={(value, offset) => void run(() => controller.openLink(value, offset))}
                   target={target}
                   focusMode={focusMode}
                   contextOpen={controller.contextOpen}
@@ -486,52 +480,16 @@ export function KnowledgeApp() {
                   }
                   citations={
                     note.citations.length ? (
-                      <NoteSources citations={note.citations} search={services.search} />
+                      <NoteSources citations={note.citations} search={controller.services.search} />
                     ) : null
                   }
-                  toolbarSlot={toolbarSlot}
+                  toolbarSlot={controller.toolbarSlot}
                   onSaveStatusChange={controller.setDraftStatus}
                   saveStatus={mobile ? <KnowledgeSaveStatus controller={controller} /> : undefined}
                 />
               </>
-            ) : notes.length ? (
-              <KnowledgeHome controller={controller} />
             ) : (
-              <section className="knowledge-empty">
-                <svg
-                  className="knowledge-empty-art"
-                  aria-hidden="true"
-                  viewBox="0 0 112 86"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinejoin="round"
-                  strokeLinecap="round"
-                >
-                  <path d="M14 20L66 9L79 70L27 80Z" fill="var(--color-accent-dim)" />
-                  <path d="M29 9L80 13L75 76L24 72Z" fill="var(--color-surface)" />
-                  <path
-                    d="M36 24L63 26M35 32L69 35M34 40L55 42M33 59Q40 49 42 58T52 56"
-                    strokeOpacity=".65"
-                  />
-                  <path d="M61 54L91 15L98 20L68 59L58 64Z" fill="var(--color-accent-dim)" />
-                  <path
-                    d="M91 15L94 11Q96 9 99 12L101 14Q103 16 98 20M61 54L68 59M58 64L61 59L63 61Z"
-                    fill="currentColor"
-                  />
-                </svg>
-                <h2>记下此刻的想法</h2>
-                <p>从空白页开始，或导入已有的 Markdown。笔记自动保存在本机。</p>
-                <div className="knowledge-empty-actions">
-                  <Button variant="primary" disabled={busy} onClick={() => void run(create)}>
-                    <Plus size={16} />
-                    写第一篇笔记
-                  </Button>
-                  <Button variant="ghost" onClick={() => input.current?.click()}>
-                    导入 Markdown
-                  </Button>
-                </div>
-              </section>
+              <KnowledgeHome controller={controller} />
             )}
           </div>
         </main>

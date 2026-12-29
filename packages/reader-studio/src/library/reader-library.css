@@ -89,11 +89,10 @@
   place-items: center;
   color: var(--color-muted);
 }
-.reader-book-thumbnail img {
-  width: calc(var(--space-6) + var(--space-1));
-  height: var(--space-8);
-  border-radius: var(--radius-sm);
-  object-fit: cover;
+.reader-book-thumbnail .shelf-cover {
+  width: var(--space-7);
+  border-radius: 2px 4px 4px 2px;
+  box-shadow: var(--shadow-control);
 }
 .reader-book-row-copy {
   display: grid;
@@ -270,5 +269,55 @@
 @media (prefers-reduced-motion: reduce) {
   .reader-toc-disclosure .reader-icon {
     transition: none;
+  }
+}
+
+.reader-quick-filter {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+  flex: none;
+  font-size: var(--text-sm);
+}
+.reader-quick-filter button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: var(--h-control);
+  padding: 0 var(--space-2);
+  color: var(--color-muted);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.reader-quick-filter button:hover {
+  background: var(--read-border);
+}
+.reader-quick-filter button[aria-pressed="true"] {
+  background: var(--read-accent-soft);
+  color: var(--read-accent);
+  font-weight: 600;
+}
+.reader-quick-filter .reader-shelf-open {
+  margin-inline-start: auto;
+}
+.reader-studio .reader-library-quick {
+  gap: var(--space-3);
+}
+.reader-library-quick .reader-sidebar-heading strong {
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+.reader-library-panel .reader-library-resource-search {
+  background: var(--read-bg);
+  border-radius: var(--radius-md);
+}
+.reader-library-panel .reader-library-resource-search:focus-within {
+  background: var(--read-raised);
+}
+@media (pointer: coarse) {
+  .reader-quick-filter button {
+    min-height: var(--h-hit-target);
+    min-width: var(--h-hit-target);
   }
 }
