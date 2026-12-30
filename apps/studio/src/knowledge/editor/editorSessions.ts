@@ -1,3 +1,4 @@
+import { editorSource } from "./editorSource";
 import { EditorState } from "@codemirror/state";
 import { historyField } from "@codemirror/commands";
 
@@ -12,7 +13,7 @@ export class EditorSessions {
   restore(id: string, body: string, config: Parameters<typeof EditorState.create>[0]) {
     const entry = this.entries.get(id);
     // A remotely replaced document must never inherit an old undo stack.
-    if (!entry || entry.state.doc.toString() !== body)
+    if (!entry || editorSource(entry.state.doc) !== body)
       return { state: EditorState.create(config), scroll: 0 };
     return {
       state: EditorState.fromJSON(entry.state.toJSON({ history: historyField }), config, {

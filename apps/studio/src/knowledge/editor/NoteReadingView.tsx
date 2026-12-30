@@ -1,9 +1,15 @@
+import { ReadingWindow } from "./ReadingWindow";
+export { revealReadingHeading } from "./readingAnchors";
 import { showTip, hideTip, linkTip } from "../relations/linkPreview";
 import type { KnowledgeNote } from "@folio/knowledge-core/model";
 import { useEffect, useMemo, useRef } from "react";
 import Markdown, { defaultUrlTransform, type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { internalTarget, remarkKnowledgeLinks } from "@folio/knowledge-core/markdownAnalysis";
+import {
+  internalTarget,
+  remarkKnowledgeLinks,
+  type MarkdownFacts,
+} from "@folio/knowledge-core/markdownAnalysis";
 import { attachmentId, type AttachmentReference } from "@folio/knowledge-core/attachmentModel";
 import { AttachmentInline, RemoteImage } from "../attachments/AttachmentView";
 import type { KnowledgeStore } from "@folio/knowledge-core/store";
@@ -12,7 +18,8 @@ const plugins = [remarkGfm, remarkKnowledgeLinks];
 const transformUrl = (url: string) => (attachmentId(url) ? url : defaultUrlTransform(url));
 interface ReadingProps {
   body: string;
-  refs: AttachmentReference[];
+  facts: MarkdownFacts;
+  pending: boolean;
   store: KnowledgeStore;
   locked: boolean;
   onOpenAttachment: (id: string) => void;
@@ -25,7 +32,9 @@ interface ReadingProps {
 /** Stable renderer types preserve loaded image URLs across autosave and analysis updates. */
 export function NoteReadingView(props: ReadingProps) {
   useEffect(() => hideTip, []);
-  const byOffset = useMemo(() => new Map(props.refs.map((ref) => [ref.from, ref])), [props.refs]);
+  const { pending, facts } = props;
+  const refs = facts.attachments;
+  const byOffset = useMemo(() => new Map(refs.map((ref) => [ref.from, ref])), [refs]);
   const latest = useRef({ ...props, byOffset });
   latest.current = { ...props, byOffset };
   const components = useMemo<Components>(
@@ -115,13 +124,28 @@ export function NoteReadingView(props: ReadingProps) {
   const assets = props.store.getSnapshot().attachments;
   return useMemo(
     () =>
-      props.body ? (
+      pending ? (
+        <p className="knowledge-hint" data-reading-pending role="status">
+          正在排版…
+        </p>
+      ) : facts?.readingBlocks?.length ? (
+        <ReadingWindow
+          body={props.body}
+          components={components}
+          transformUrl={transformUrl}
+          assets={assets}
+          locked={props.locked}
+          refs={refs}
+          blocks={facts.readingBlocks}
+          definitions={facts.referenceDefinitions}
+        />
+      ) : props.body ? (
         <Markdown remarkPlugins={plugins} urlTransform={transformUrl} components={components}>
           {props.body}
         </Markdown>
       ) : (
         <p className="knowledge-hint">开始记录你的第一个想法。</p>
       ),
-    [props.body, props.refs, props.locked, assets, components],
+    [props.body, refs, props.locked, assets, components, pending, facts],
   );
 }

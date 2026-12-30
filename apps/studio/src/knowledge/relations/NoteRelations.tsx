@@ -1,11 +1,12 @@
-import { lazy, Suspense, useMemo, useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Network } from "lucide-react";
 import { Button, Dialog } from "@folio/react";
 import type { KnowledgeStore } from "@folio/knowledge-core/store";
 import type { KnowledgeNote } from "@folio/knowledge-core/model";
 import type { NoteLink } from "@folio/knowledge-core/markdownAnalysis";
 import { Highlight, excerpt } from "../discovery/preview";
-import { discover, type Relations } from "./index";
+import type { Relations } from "./index";
+import { useDiscovery } from "./useDiscovery";
 import "./styles.css";
 
 const LocalGraph = lazy(() => import("./LocalGraph"));
@@ -30,8 +31,9 @@ export function NoteRelations({
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   const incoming = index.incoming.get(note.id) ?? [];
-  const saved = index.notes.find((n) => n.id === note.id) ?? note;
-  const { mentions, related } = useMemo(() => discover(index, saved), [index, saved]);
+  const saved = index.records.get(note.id) ?? note;
+  const suggestions = useDiscovery(index, saved);
+  const { mentions, related } = suggestions ?? { mentions: [], related: [] };
   async function confirm(mention: Mention) {
     setBusy(true);
     try {
@@ -145,7 +147,7 @@ export function NoteRelations({
           ))}
         </details>
       )}
-      {!mentions.length && !incoming.length && !links.length && !related.length && (
+      {suggestions && !mentions.length && !incoming.length && !links.length && !related.length && (
         <p className="knowledge-context-empty">输入 [[，连接相关笔记</p>
       )}
       {graph && (

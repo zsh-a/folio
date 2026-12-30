@@ -1,41 +1,57 @@
 import { useEffect, useMemo, useState } from "react";
 import type { KnowledgeNote } from "@folio/knowledge-core/model";
-import { buildRelations, type IndexedBody } from "./index";
+import { buildRelations, updateRelations, type IndexedBody } from "./index";
 import { analyzeMarkdownAsync } from "../notes/markdownAnalysisClient";
 
-/** Relationship indexing must not parse every saved/cold note on the UI thread. */
-export function useRelations(records: Record<string, KnowledgeNote>) {
-  const [cache] = useState(() => new Map<string, IndexedBody>());
-  const [revision, setRevision] = useState(0);
+/** The active body joins editor analysis at foreground priority. Background
+ * work uses a small queue so unmounting a vault never has to drain all notes. */
+export function useRelations(records: Record<string, KnowledgeNote>, activeId?: string) {
   const notes = useMemo(() => Object.values(records), [records]);
+  const [index, setIndex] = useState(() => buildRelations(notes, new Map()));
+  if (index.notes !== notes) setIndex(updateRelations(index, notes, new Map()));
   useEffect(() => {
     const controller = new AbortController();
-    const ids = new Set(notes.map((note) => note.id));
-    for (const key of cache.keys()) if (!ids.has(key)) cache.delete(key);
-    let frame = 0;
-    for (const note of notes) {
-      if (cache.get(note.id)?.body === note.body) continue;
-      void analyzeMarkdownAsync(note.body, controller.signal, true).then(
-        (facts) => {
-          if (controller.signal.aborted) return;
-          cache.set(note.id, {
-            body: note.body,
-            analysis: facts.analysis,
-            mentionRanges: facts.mentionRanges,
-          });
-          if (!frame)
-            frame = requestAnimationFrame(() => {
-              frame = 0;
-              setRevision((n) => n + 1);
-            });
-        },
-        () => {},
-      );
-    }
+    const { signal } = controller;
+    let batch = new Map<string, IndexedBody>();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const publish = () => {
+      clearTimeout(timer);
+      timer = undefined;
+      if (!batch.size || signal.aborted) return;
+      const updates = batch;
+      batch = new Map();
+      setIndex((previous) => updateRelations(previous, previous.notes, updates));
+    };
+    const parse = async (note: KnowledgeNote) => {
+      const active = note.id === activeId;
+      try {
+        const facts = await analyzeMarkdownAsync(note.body, signal, !active);
+        if (signal.aborted) return;
+        batch.set(note.id, {
+          body: note.body,
+          analysis: facts.analysis,
+          mentionRanges: facts.mentionRanges,
+        });
+        if (active) publish();
+        else timer ??= setTimeout(publish, 100);
+      } catch {
+        // A malformed or cancelled document must not block other relationships.
+      }
+    };
+    const scan = async () => {
+      const active = activeId ? index.records.get(activeId) : undefined;
+      if (active && !index.bodies.has(active.id)) await parse(active);
+      const missing = notes.filter((n) => n !== active && !index.bodies.has(n.id));
+      for (let i = 0; i < missing.length && !signal.aborted; i += 8)
+        await Promise.all(missing.slice(i, i + 8).map(parse));
+      publish();
+    };
+    void scan();
     return () => {
       controller.abort();
-      if (frame) cancelAnimationFrame(frame);
+      clearTimeout(timer);
     };
-  }, [notes, cache]);
-  return useMemo(() => buildRelations(notes, cache), [notes, cache, revision]);
+    // Published analysis does not restart the scan. An edit or navigation does.
+  }, [notes, activeId]);
+  return index;
 }

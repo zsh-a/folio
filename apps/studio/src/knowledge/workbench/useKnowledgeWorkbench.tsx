@@ -220,7 +220,7 @@ export function useKnowledgeWorkbench() {
       live = false;
     };
   }, [store]);
-  const relations = useRelations(state.notes);
+  const relations = useRelations(state.notes, note?.id);
   const library = useLibrary(notes, state.notes, workbench.state);
   const { query, collection, setQuery, setView, setTag } = library;
   const pending = pendingCount(state);

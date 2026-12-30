@@ -8,7 +8,7 @@ export class AnalysisQueue {
   private jobs = new Map<string, Job>();
   private cache = new Map<string, MarkdownFacts>();
   private active: Job | null = null;
-  constructor(private run: (source: string) => Promise<MarkdownFacts>) {}
+  constructor(private run: (source: string, background: boolean) => Promise<MarkdownFacts>) {}
 
   request(source: string, signal?: AbortSignal, background = false): Promise<MarkdownFacts> {
     if (signal?.aborted) return Promise.reject(signal.reason);
@@ -51,7 +51,7 @@ export class AnalysisQueue {
     if (!job) return;
     this.active = job;
     void Promise.resolve()
-      .then(() => this.run(job.source))
+      .then(() => this.run(job.source, job.priority === 0))
       .then(
         (facts) => {
           this.cache.delete(job.source);

@@ -1,5 +1,6 @@
 import {
   useDeferredValue,
+  useMemo,
   useEffect,
   useLayoutEffect,
   useImperativeHandle,
@@ -14,7 +15,8 @@ import { ListChecks, Heading2, Paperclip, Quote, X } from "lucide-react";
 import { type KnowledgeNote, type KnowledgeCollection } from "@folio/knowledge-core/model";
 import { MarkdownEditor, type MarkdownEditorHandle } from "./MarkdownEditor";
 import type { EditorSessions } from "./editorSessions";
-import { analyzeMarkdown, linkKey } from "@folio/knowledge-core/markdownAnalysis";
+import { analyzeMarkdownAsync } from "../notes/markdownAnalysisClient";
+import { linkKey, WINDOWED_MARKDOWN_LENGTH } from "@folio/knowledge-core/markdownAnalysis";
 import type { Relations } from "../relations";
 import { NoteContext } from "./NoteContext";
 import { NoteProperties, NoteMetadata } from "./NoteProperties";
@@ -43,7 +45,7 @@ import { isPlainTextAttachment } from "@folio/knowledge-core/attachmentPlainText
 import type { LocalSaveStatus } from "../sync/syncPopover";
 import { WritingTools } from "./WritingTools";
 import { useMarkdownFacts } from "./useMarkdownFacts";
-import { NoteReadingView } from "./NoteReadingView";
+import { revealReadingHeading, NoteReadingView } from "./NoteReadingView";
 
 export interface EditorHandle {
   startWriting(title: string): void;
@@ -130,10 +132,13 @@ export function NoteEditor({
   const reading = useRef<HTMLElement>(null);
   const host = useRef<HTMLDivElement>(null);
   const rename = useRef<LiveRename>(null);
-  const body = useDeferredValue(draft.body);
-  const { source: analyzedBody, facts } = useMarkdownFacts(body);
+  const deferred = useDeferredValue(draft.body);
+  const body = view === "read" ? draft.body : deferred;
+  const { source: analyzedBody, facts } = useMarkdownFacts(body, view === "read");
+  const pending =
+    view === "read" && body.length >= WINDOWED_MARKDOWN_LENGTH && analyzedBody !== body;
   const { analysis, attachments: refs, characters } = facts;
-  const saveViewPosition = useViewPosition(host, analysis.headings, analyzedBody, view);
+  const saveViewPosition = useViewPosition(host, analysis.headings, analyzedBody, view, pending);
   const attachments = useNoteAttachments(controller, store);
   const { attachmentStatus, setAttachmentStatus, openAttachment, menuAttachment } = attachments;
   async function flushForNavigation() {
@@ -166,28 +171,39 @@ export function NoteEditor({
   );
 
   function reveal(offset: number) {
-    if (view === "read")
-      reading.current?.querySelector(`#note-heading-${offset}`)?.scrollIntoView({ block: "start" });
+    if (view === "read") revealReadingHeading(reading.current, offset);
     else source.current?.reveal(offset);
   }
   useEffect(() => {
     if (!target || target.id !== note.id) return;
+    const abort = new AbortController();
     const heading = target.heading;
-    const found = heading
-      ? analyzeMarkdown(controller.getSnapshot().note.body).headings.find(
-          (item) => linkKey(item.text) === linkKey(heading),
-        )
-      : undefined;
-    if (heading && !found) {
-      setNavigationError(`未找到标题「${heading}」，笔记内容可能已更新。`);
-      return;
-    }
-    setNavigationError("");
-    setView("edit");
-    const frame = requestAnimationFrame(() =>
-      source.current?.reveal(found?.from ?? target.offset ?? 0),
-    );
-    return () => cancelAnimationFrame(frame);
+    let frame = 0;
+    const revealTarget = async () => {
+      const body = controller.getSnapshot().note.body;
+      const found = heading
+        ? (await analyzeMarkdownAsync(body, abort.signal)).analysis.headings.find(
+            (item) => linkKey(item.text) === linkKey(heading),
+          )
+        : undefined;
+      if (abort.signal.aborted || controller.getSnapshot().note.body !== body) return;
+      if (heading && !found) {
+        setNavigationError(`未找到标题「${heading}」，笔记内容可能已更新。`);
+        return;
+      }
+      setNavigationError("");
+      setView("edit");
+      frame = requestAnimationFrame(() =>
+        source.current?.reveal(found?.from ?? target.offset ?? 0),
+      );
+    };
+    void revealTarget().catch(() => {
+      if (!abort.signal.aborted) setNavigationError("无法定位标题，请稍后重试");
+    });
+    return () => {
+      abort.abort();
+      cancelAnimationFrame(frame);
+    };
   }, [target, note.id, controller]);
 
   // The optional reading face stays out of the default entry graph. Both
@@ -197,10 +213,15 @@ export function NoteEditor({
       void import("@fontsource-variable/noto-serif-sc/wght.css").catch(() => {});
   }, [settings.font, view]);
 
-  const templates = notes.filter(
-    (item) => item.id !== note.id && item.tags.some((tag) => tag === "模板" || tag === "template"),
+  const templates = useMemo(
+    () =>
+      notes.filter(
+        (item) =>
+          item.id !== note.id && item.tags.some((tag) => tag === "模板" || tag === "template"),
+      ),
+    [notes, note.id],
   );
-  const attachmentCount = new Set(refs.map((ref) => ref.id)).size;
+  const attachmentCount = useMemo(() => new Set(refs.map((ref) => ref.id)).size, [refs]);
   const file =
     attachmentCount === 1 && characters === 0
       ? store.getSnapshot().attachments?.[refs[0]!.id]
@@ -398,7 +419,7 @@ export function NoteEditor({
             value={draft.body}
             readOnly={locked || !!initialError}
             maxLength={500_000}
-            onChange={(body) => change({ body })}
+            onChange={(body, edits) => change({ body }, edits)}
           />
           {view === "edit" && !draft.body && !locked && !initialError && !focusMode && (
             <div className="kn-insert" role="group" aria-label="快速插入">
@@ -426,7 +447,8 @@ export function NoteEditor({
             <NoteReadingView
               resolve={(value) => relations.resolve(value, note.id)}
               body={body}
-              refs={refs}
+              pending={pending}
+              facts={facts}
               store={store}
               locked={locked}
               onOpenAttachment={openAttachment}

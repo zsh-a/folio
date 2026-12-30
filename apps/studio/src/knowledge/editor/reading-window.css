@@ -1,0 +1,22 @@
+.knowledge-reading-window {
+  position: relative;
+  overflow-anchor: none;
+}
+.knowledge-reading-slice {
+  position: absolute;
+  inset-inline: 0;
+  display: flow-root;
+}
+.knowledge-prose .knowledge-reading-slice[data-index="0"] > :first-child {
+  margin-top: 0;
+}
+.knowledge-prose .knowledge-reading-slice > :last-child {
+  margin-bottom: 0;
+}
+@container kb-doc (width >= 850px) {
+  .knowledge-reading-slice > :is(table, pre, p:has(> .knowledge-image-block:only-child)) {
+    width: calc(100% + 2 * var(--space-8));
+    max-width: none;
+    margin-inline: calc(-1 * var(--space-8));
+  }
+}

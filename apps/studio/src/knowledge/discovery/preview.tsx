@@ -1,20 +1,8 @@
 import { Fragment } from "react";
 import { findTextMatches } from "@folio/core";
 
-// Plain text only. Keep offsets in the original Markdown for editor navigation.
-export function plainPreview(source: string) {
-  return source
-    .replace(/^\s*(?:#{1,6}\s+|>\s*|[-+*]\s+(?:\[[ xX]\]\s*)?|\d+\.\s+|\x60{3}[^\n]*)/gm, "")
-    .replace(
-      /\[\[([^|\]\n]+)(?:\|([^\]\n]+))?\]\]/g,
-      (_, target: string, label?: string) => label ?? target,
-    )
-    .replace(/!?\[([^\]\n]*)\]\([^\n)]*\)/g, "$1")
-    .replace(/(\*\*|__|~~|\x60|\*)([^\n]+?)\1/g, "$2")
-    .replace(/[ \t]+/g, " ")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
-}
+import { plainPreview } from "./plainPreview";
+export { plainPreview };
 export function excerpt(body: string, offset = 0, length = 145) {
   if (body.length <= length) return plainPreview(body);
   // Keep an alias with its target when a match falls inside a long [[id|label]].

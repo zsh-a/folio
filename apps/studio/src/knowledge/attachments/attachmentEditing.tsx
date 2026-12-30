@@ -9,7 +9,7 @@ import {
 } from "@folio/knowledge-core/attachmentModel";
 import { AttachmentInline } from "./AttachmentView";
 import { liveComposition, touchesSyntax } from "../editor/liveSelection";
-import { liveEditorFacts } from "../editor/editorAnalysis";
+import { liveAttachments } from "../editor/editorAnalysis";
 import { analyzedDocument } from "../editor/liveAnalysis";
 
 type Anchor = { id: string; from: number; to: number };
@@ -175,8 +175,8 @@ export function attachmentEditing({
     if (!live()) return Decoration.none;
     let end = -1;
     return Decoration.set(
-      liveEditorFacts(state)
-        .attachments.filter((ref) => {
+      liveAttachments(state)
+        .filter((ref) => {
           if (ref.from < end || touchesSyntax(state, ref.from, ref.to)) return false;
           const line = state.doc.lineAt(ref.from);
           if (!ref.image && (line.from !== ref.from || line.to !== ref.to)) return false;

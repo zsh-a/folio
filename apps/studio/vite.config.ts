@@ -110,7 +110,9 @@ export default defineConfig({
             (entry) =>
               entry.type === "chunk" &&
               entry.isEntry &&
-              (entry.facadeModuleId ?? "").endsWith("/knowledge/notes/markdownAnalysis.worker.ts"),
+              /\/knowledge\/(?:notes\/markdownAnalysis|relations\/relations)\.worker\.ts$/u.test(
+                entry.facadeModuleId ?? "",
+              ),
           );
           if (knowledge) for (const name of Object.keys(bundle)) knowledgeWorkerAssets.add(name);
         },

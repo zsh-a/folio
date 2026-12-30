@@ -10,7 +10,7 @@ let worker: Worker | null = null;
 let unavailable = false;
 let sequence = 0;
 
-async function parse(source: string): Promise<MarkdownFacts> {
+async function parse(source: string, background: boolean): Promise<MarkdownFacts> {
   const cached = cachedMarkdownFacts(source);
   if (cached) return cached;
   if (!unavailable && typeof Worker !== "undefined") {
@@ -43,7 +43,7 @@ async function parse(source: string): Promise<MarkdownFacts> {
         active.addEventListener("message", message);
         active.addEventListener("error", error);
         active.addEventListener("messageerror", error);
-        active.postMessage({ id, source });
+        active.postMessage({ id, source, background });
       });
       return rememberMarkdownFacts(source, facts);
     } catch {

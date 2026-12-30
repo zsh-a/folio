@@ -1,6 +1,6 @@
 import { syntaxTree } from "@codemirror/language";
 import type { EditorState } from "@codemirror/state";
-import { editorAnalysis, liveEditorFacts } from "./editorAnalysis";
+import { visibleEditorFacts } from "./editorAnalysis";
 import { touchesSyntax } from "./liveSelection";
 import { IterMode } from "@lezer/common";
 import { readTable, tablePosition } from "./markdownTables";
@@ -55,8 +55,10 @@ export function planLiveMarks(
   const from = ranges?.[0]?.from ?? 0,
     to = ranges?.at(-1)?.to ?? doc.length;
   // Most typing needs only Lezer's incremental tree; semantic resolution is lazy.
+  let visible: ReturnType<typeof visibleEditorFacts> | undefined;
+  const facts = () => (visible ??= visibleEditorFacts(state, from, to));
   const wiki = doc.sliceString(from, to).includes("[[")
-    ? editorAnalysis(state).links.filter(
+    ? facts().analysis.links.filter(
         (link) => link.kind === "wiki" && link.from >= from && link.to <= to,
       )
     : [];
@@ -224,9 +226,7 @@ export function planLiveMarks(
         if (
           (target.startsWith("attachment:") ||
             (!url &&
-              liveEditorFacts(state).attachments.some(
-                (ref) => ref.from === link.from && ref.to === link.to,
-              ))) &&
+              facts().attachments.some((ref) => ref.from === link.from && ref.to === link.to))) &&
           (node.name === "Image" ||
             (doc.lineAt(link.from).from === link.from && doc.lineAt(link.to).to === link.to))
         )
@@ -236,8 +236,7 @@ export function planLiveMarks(
           const open = delimiters[0],
             close = delimiters[1];
           const resolved =
-            target ||
-            liveEditorFacts(state).editorLinks.find((item) => item.from === link.from)?.url;
+            target || facts().editorLinks.find((item) => item.from === link.from)?.url;
           if (open && close && close.from > open.to && resolved)
             marks.push({ kind: "link-chip", from: open.to, to: close.from, target: resolved });
         }

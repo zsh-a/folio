@@ -1,3 +1,5 @@
+import type { DraftEdit } from "./draft";
+import { editorSource } from "./editorSource";
 import { useCallback, useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { Compartment, EditorState, Transaction } from "@codemirror/state";
 import { EditorLinkDialog } from "./EditorLinkDialog";
@@ -70,7 +72,7 @@ export function MarkdownEditor({
   onAttachmentStatus,
 }: {
   value: string;
-  onChange: (value: string) => void;
+  onChange: (value: string, edits: readonly DraftEdit[]) => void;
   label: string;
   placeholder?: string;
   readOnly?: boolean;
@@ -176,7 +178,8 @@ export function MarkdownEditor({
           current.state.readOnly ||
           from < 0 ||
           to > current.state.doc.length ||
-          (expectedDocument !== undefined && current.state.doc.toString() !== expectedDocument) ||
+          (expectedDocument !== undefined &&
+            editorSource(current.state.doc) !== expectedDocument) ||
           current.state.sliceDoc(from, to) !== expected
         )
           return false;
@@ -208,7 +211,7 @@ export function MarkdownEditor({
       doc: value,
       extensions: [
         ...liveAnalysis(),
-        ...knowledgeEditorExtensions((next) => change.current(next)),
+        ...knowledgeEditorExtensions((next, edits) => change.current(next, edits)),
         selectionTools(setSelectionLink),
         editorContextMenu(setContextTarget, () => setContextTarget(null)),
         inlineLinkTools(
@@ -303,7 +306,7 @@ export function MarkdownEditor({
 
   useEffect(() => {
     const current = view.current;
-    if (current === null || current.state.doc.toString() === value) return;
+    if (current === null || editorSource(current.state.doc) === value) return;
     // An external replacement is not a user edit: put the caret at the end
     // rather than restoring an offset that may no longer exist.
     current.dispatch({

@@ -1,7 +1,8 @@
-import { decodeNote, same, type KnowledgeNote } from "@folio/knowledge-core/model";
+import { same, type KnowledgeNote } from "@folio/knowledge-core/model";
 import type { KnowledgeStore } from "@folio/knowledge-core/store";
+import { DraftJournal, type DraftEdit, type DraftStorage } from "./draftJournal";
+export type { DraftEdit, DraftStorage } from "./draftJournal";
 
-export type DraftStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 /** 草稿存储键格式的唯一声明；插件的「有未处理草稿」守卫也用它。 */
 export function draftStorageKey(noteId: string): string {
   return `folio/knowledge-draft/v1/${noteId}`;
@@ -23,24 +24,23 @@ export class NoteDraft {
   private locked = false;
   private listeners = new Set<() => void>();
   readonly initialError: string;
-  private readonly key: string;
+  private readonly recovery: DraftJournal;
 
   constructor(
     note: KnowledgeNote,
     private store: KnowledgeStore,
-    private storage: DraftStorage,
+    storage: DraftStorage,
   ) {
-    this.key = draftStorageKey(note.id);
+    this.recovery = new DraftJournal(draftStorageKey(note.id), storage);
     this.base = note;
     let proposedTitle: string | null = null;
     let draft = note,
       error = "";
     try {
-      const raw = storage.getItem(this.key);
-      if (raw) {
-        const data = JSON.parse(raw);
-        draft = decodeNote(data.note);
-        this.base = decodeNote(data.base);
+      const data = this.recovery.read();
+      if (data) {
+        draft = data.note;
+        this.base = data.base;
         if (data.proposedTitle !== undefined && data.proposedTitle !== null) {
           if (typeof data.proposedTitle !== "string" || data.proposedTitle.length > 500)
             throw new Error("重命名草稿无效");
@@ -92,10 +92,11 @@ export class NoteDraft {
       this.publish({ note });
     }
   }
-  private backup(note = this.snapshot.note) {
-    this.storage.setItem(
-      this.key,
-      JSON.stringify({ base: this.base, note, proposedTitle: this.snapshot.proposedTitle }),
+  private backup(note = this.snapshot.note, edits?: readonly DraftEdit[]) {
+    this.recovery.write(
+      { base: this.base, note, proposedTitle: this.snapshot.proposedTitle },
+      this.snapshot.note,
+      edits,
     );
   }
   changeTitle = (title: string) => {
@@ -116,7 +117,7 @@ export class NoteDraft {
     this.publish({ proposedTitle: null });
     try {
       if (this.snapshot.dirty) this.backup();
-      else this.storage.removeItem(this.key);
+      else this.recovery.clear();
     } catch {
       this.publish({ error: "草稿清理失败，请检查浏览器存储" });
     }
@@ -125,7 +126,7 @@ export class NoteDraft {
     await this.flush();
     if (this.snapshot.proposedTitle !== null) throw new Error("请先预览确认或取消重命名");
   };
-  change = (patch: Partial<KnowledgeNote>) => {
+  change = (patch: Partial<KnowledgeNote>, edits?: readonly DraftEdit[]) => {
     if (!this.editable) throw new Error(this.initialError || "请先解决同步冲突，编辑草稿已保留");
     const note = {
       ...this.snapshot.note,
@@ -136,7 +137,10 @@ export class NoteDraft {
     this.sequence++;
     let error = this.snapshot.error;
     try {
-      this.backup(note);
+      this.backup(
+        note,
+        patch.body !== undefined && Object.keys(patch).length === 1 ? edits : undefined,
+      );
     } catch {
       error = "浏览器草稿备份失败，正在尝试保存笔记；成功前请保持页面打开";
     }
@@ -180,7 +184,7 @@ export class NoteDraft {
       let error = "";
       try {
         if (this.snapshot.proposedTitle !== null) this.backup(saved);
-        else this.storage.removeItem(this.key);
+        else this.recovery.clear();
       } catch {
         error = "笔记已保存，草稿清理失败；可以继续编辑";
       }

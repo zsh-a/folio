@@ -14,6 +14,7 @@
     "./files": "./src/storage/files.ts",
     "./github": "./src/sync/github.ts",
     "./markdownAnalysis": "./src/notes/markdownAnalysis.ts",
+    "./mention": "./src/notes/mention.ts",
     "./merge": "./src/sync/merge.ts",
     "./model": "./src/session/model.ts",
     "./moveSummary": "./src/notes/moveSummary.ts",

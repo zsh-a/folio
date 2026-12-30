@@ -1,3 +1,4 @@
+import { editorSource } from "./editorSource";
 import { StateEffect, StateField, type Text, type Transaction } from "@codemirror/state";
 import { ViewPlugin, type ViewUpdate } from "@codemirror/view";
 import {
@@ -14,7 +15,9 @@ function mappedFacts(facts: MarkdownFacts, tr: Transaction): MarkdownFacts {
   let definitionChanged = facts.definitionRanges.some((range) =>
     tr.changes.touchesRange(range.from, range.to),
   );
+  let first = tr.startState.doc.length;
   tr.changes.iterChangedRanges((fromA, toA, fromB, toB) => {
+    first = Math.min(first, fromA);
     for (const [doc, from, to] of [
       [tr.startState.doc, fromA, toA],
       [tr.newDoc, fromB, toB],
@@ -28,15 +31,22 @@ function mappedFacts(facts: MarkdownFacts, tr: Transaction): MarkdownFacts {
   });
   if (definitionChanged) return emptyMarkdownFacts;
   const map = <T extends { from: number; to: number }>(items: T[]) =>
-    items
-      .filter((item) => !tr.changes.touchesRange(item.from, item.to))
-      .map((item) => ({
-        ...item,
-        from: tr.changes.mapPos(item.from, 1),
-        to: tr.changes.mapPos(item.to, -1),
-      }));
+    !items.length || items.at(-1)!.to < first
+      ? items
+      : items
+          .filter((item) => !tr.changes.touchesRange(item.from, item.to))
+          .map((item) =>
+            item.to < first
+              ? item
+              : {
+                  ...item,
+                  from: tr.changes.mapPos(item.from, 1),
+                  to: tr.changes.mapPos(item.to, -1),
+                },
+          );
   return {
     ...facts,
+    readingBlocks: undefined,
     analysis: { headings: [], links: map(facts.analysis.links) },
     attachments: map(facts.attachments),
     mentionRanges: [], // Only complete, saved documents participate in relation discovery.
@@ -46,7 +56,7 @@ function mappedFacts(facts: MarkdownFacts, tr: Transaction): MarkdownFacts {
 }
 
 export const liveFacts = StateField.define<MarkdownFacts>({
-  create: (state) => cachedMarkdownFacts(state.doc.toString()) ?? emptyMarkdownFacts,
+  create: (state) => cachedMarkdownFacts(editorSource(state.doc)) ?? emptyMarkdownFacts,
   update(value, tr) {
     let next = tr.docChanged ? mappedFacts(value, tr) : value;
     for (const effect of tr.effects)
@@ -71,7 +81,7 @@ export function liveAnalysis() {
           const controller = (this.controller = new AbortController());
           const doc = this.view.state.doc;
           this.timer = setTimeout(() => {
-            void analyzeMarkdownAsync(doc.toString(), controller.signal).then(
+            void analyzeMarkdownAsync(editorSource(doc), controller.signal).then(
               (facts) => {
                 if (!controller.signal.aborted && this.view.state.doc === doc)
                   this.view.dispatch({ effects: analyzedDocument.of({ doc, facts }) });

@@ -1,3 +1,5 @@
+export { WINDOWED_MARKDOWN_LENGTH } from "./readingBlocks";
+import { readingBlocks, type ReadingBlock } from "./readingBlocks";
 import { unified } from "unified";
 import remarkParse from "remark-parse";
 import remarkGfm from "remark-gfm";
@@ -295,6 +297,7 @@ export function noteCharacterCount(source: string): number {
 }
 
 export interface MarkdownFacts {
+  readonly readingBlocks?: readonly ReadingBlock[] | undefined;
   analysis: NoteAnalysis;
   editorLinks: EditorLink[];
   attachments: AttachmentReference[];
@@ -335,7 +338,9 @@ export function markdownFacts(source: string): MarkdownFacts {
   walk(tree, source, analysis, false, definitions, editorLinks);
   const count = (value: string) => Array.from(value.replace(/\s/gu, "")).length;
   const mentionRanges: MarkdownFacts["mentionRanges"] = [];
+  let hasFootnotes = false;
   function content(node: Root | RootContent, allowWiki = true, allowMention = true): number {
+    if (node.type === "footnoteDefinition") hasFootnotes = true;
     if (
       node.type === "definition" ||
       node.type === "image" ||
@@ -384,11 +389,14 @@ export function markdownFacts(source: string): MarkdownFacts {
         )
       : 0;
   }
+  const characters = content(tree);
   const facts: MarkdownFacts = {
+    // GFM numbers footnotes document-wide, including repeated references.
+    readingBlocks: hasFootnotes ? undefined : readingBlocks(source, tree),
     analysis,
     editorLinks,
     attachments: attachmentReferencesFromTree(tree, definitions),
-    characters: content(tree),
+    characters,
     mentionRanges,
     referenceDefinitions: [...definitions.values()]
       .map((node) => source.slice(node.position!.start.offset!, node.position!.end.offset!))
@@ -459,20 +467,7 @@ export function noteWikiLink(note: Pick<KnowledgeNote, "id" | "title">) {
   return `[[${note.id}|${label}]]`;
 }
 
-export function firstMention(body: string, title: string, ranges: MarkdownFacts["mentionRanges"]) {
-  if (title.trim().length < 2 || /[\]|\r\n[*_~`<>&\\]/u.test(title)) return -1;
-  let offset = body.indexOf(title);
-  for (const { from, to } of ranges) {
-    if (offset === -1) return -1;
-    if (offset < from) offset = body.indexOf(title, from);
-    while (offset >= from && offset + title.length <= to) {
-      if (!/[!\\[]/u.test(body[offset - 1] ?? "") && body[offset + title.length] !== "]")
-        return offset;
-      offset = body.indexOf(title, offset + 1);
-    }
-  }
-  return -1;
-}
+export { firstMention } from "./mention";
 
 export class KnowledgeLinkIndex {
   private cache = new Map<string, { body: string; analysis: NoteAnalysis }>();

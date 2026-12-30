@@ -1,3 +1,5 @@
+import type { DraftEdit } from "./draft";
+import { applyEditorChanges } from "./editorSource";
 import { markdown, markdownLanguage, markdownKeymap } from "@codemirror/lang-markdown";
 import { search, searchKeymap } from "@codemirror/search";
 import { HighlightStyle, syntaxHighlighting, type LanguageSupport } from "@codemirror/language";
@@ -247,7 +249,9 @@ function clickToFocus() {
 // Controlled value updates (sync, restore) must not become new local edits.
 export const externalDocumentChange = Annotation.define<boolean>();
 
-export function knowledgeEditorExtensions(onChange: (value: string) => void): Extension[] {
+export function knowledgeEditorExtensions(
+  onChange: (value: string, edits: readonly DraftEdit[]) => void,
+): Extension[] {
   return [
     knowledgeMarkdownLanguage,
     syntaxHighlighting(knowledgeMarkdownHighlight),
@@ -273,8 +277,14 @@ export function knowledgeEditorExtensions(onChange: (value: string) => void): Ex
       if (
         update.docChanged &&
         !update.transactions.some((transaction) => transaction.annotation(externalDocumentChange))
-      )
-        onChange(update.state.doc.toString());
+      ) {
+        const { value, edits } = applyEditorChanges(
+          update.startState.doc,
+          update.state.doc,
+          update.changes,
+        );
+        onChange(value, edits);
+      }
     }),
   ];
 }

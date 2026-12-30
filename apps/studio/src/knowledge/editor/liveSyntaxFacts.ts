@@ -3,10 +3,13 @@ import type { EditorState } from "@codemirror/state";
 import type { MarkdownFacts } from "@folio/knowledge-core/markdownAnalysis";
 
 /** Mapped analysis is provisional: a new fence/HTML/link can change untouched text's meaning. */
-export function validateLiveFacts(state: EditorState, facts: MarkdownFacts): MarkdownFacts {
+export function validateLiveFacts(
+  state: EditorState,
+  facts: MarkdownFacts,
+  from = 0,
+  to = state.doc.length,
+): MarkdownFacts {
   const tree = syntaxTree(state);
-  const literal =
-    /^(?:FencedCode|CodeBlock|InlineCode|HTMLBlock|HTMLTag|CommentBlock|Comment|LinkReference)$/u;
   const wiki = (link: { from: number; to: number }) => {
     if (
       state.sliceDoc(link.from, link.from + 2) !== "[[" ||
@@ -35,19 +38,29 @@ export function validateLiveFacts(state: EditorState, facts: MarkdownFacts): Mar
     ...facts,
     analysis: {
       ...facts.analysis,
-      links: facts.analysis.links.filter((link) => link.kind !== "wiki" || wiki(link)),
+      links: facts.analysis.links.filter(
+        (link) => link.from >= from && link.to <= to && (link.kind !== "wiki" || wiki(link)),
+      ),
     },
-    attachments: facts.attachments.filter((ref) => {
-      for (let node = tree.resolveInner(ref.from + 1, 1); node; node = node.parent!) {
-        if (literal.test(node.name)) return false;
-        if (
-          (node.name === "Image" || node.name === "Link") &&
-          node.from === ref.from &&
-          node.to === ref.to
-        )
-          return true;
-      }
-      return false;
-    }),
+    attachments: validAttachments(state, facts),
   };
+}
+
+const literal =
+  /^(?:FencedCode|CodeBlock|InlineCode|HTMLBlock|HTMLTag|CommentBlock|Comment|LinkReference)$/u;
+
+export function validAttachments(state: EditorState, facts: MarkdownFacts) {
+  const tree = syntaxTree(state);
+  return facts.attachments.filter((ref) => {
+    for (let node = tree.resolveInner(ref.from + 1, 1); node; node = node.parent!) {
+      if (literal.test(node.name)) return false;
+      if (
+        (node.name === "Image" || node.name === "Link") &&
+        node.from === ref.from &&
+        node.to === ref.to
+      )
+        return true;
+    }
+    return false;
+  });
 }
