@@ -1,5 +1,12 @@
 import { useMemo, useRef, useState } from "react";
-import { AdaptiveOverlay, Button, ChoiceSelect, IconButton, ResourceViews } from "@folio/react";
+import {
+  AdaptiveOverlay,
+  Button,
+  ChoiceSelect,
+  IconButton,
+  ResourceViews,
+  useMediaQuery,
+} from "@folio/react";
 import { ChevronDown, FolderPlus, List, ListTree, SlidersHorizontal, X } from "lucide-react";
 import type { KnowledgeWorkbench } from "./useKnowledgeWorkbench";
 import { localDay } from "../editor/format";
@@ -165,6 +172,7 @@ export function LibraryFilters({ controller: c }: { controller: KnowledgeWorkben
 }
 
 function Activity({ controller: c }: { controller: KnowledgeWorkbench }) {
+  const shortViewport = useMediaQuery("(height < 500px)");
   const days = useMemo(() => {
     const counts = new Map<string, number>();
     for (const note of c.notes) {
@@ -180,7 +188,7 @@ function Activity({ controller: c }: { controller: KnowledgeWorkbench }) {
     });
   }, [c.notes]);
   return (
-    <details className="kn-activity" open={!c.mobile}>
+    <details className="kn-activity" open={!c.mobile && !shortViewport}>
       <summary>
         最后修改 · 最近 24 周 <ChevronDown size={14} />
       </summary>

@@ -11,7 +11,7 @@ import {
 } from "@folio/research-core/management";
 import type { SearchIndex } from "@folio/core";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ChoiceSelect, buttonStyles, SectionLabel } from "@folio/react";
+import { Input, Textarea, ChoiceSelect, buttonStyles, SectionLabel } from "@folio/react";
 import { ResearchPackagePanel } from "./ResearchPackagePanel";
 import { ResearchReview } from "./ResearchReview";
 import { ResearchBackupPanel } from "./ResearchBackupPanel";
@@ -153,13 +153,13 @@ export function ResearchPanel(props: {
           });
         }}
       >
-        <input
+        <Input
           aria-label="新集合名称"
           placeholder="例如：分布式系统读书笔记"
           maxLength={120}
           value={name}
           onChange={(event) => setName(event.target.value)}
-          className="ui-input min-w-0 flex-1"
+          className="min-w-0 flex-1"
         />
         <button className={button} disabled={props.busy || !name.trim()}>
           创建集合
@@ -234,9 +234,9 @@ export function ResearchPanel(props: {
                 });
               }}
             >
-              <input
+              <Input
                 aria-label="集合新名称"
-                className="ui-input min-w-0"
+                className="min-w-0"
                 maxLength={120}
                 value={rename}
                 onChange={(event) => setRename(event.target.value)}
@@ -306,12 +306,12 @@ export function ResearchPanel(props: {
         仅导出已保存的笔记。
       </p>
       {collection && (
-        <input
+        <Input
           aria-label="搜索集合摘录"
           placeholder="在标题、正文和笔记中查找…"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          className="ui-input mb-3 w-full"
+          className="mb-3"
         />
       )}
       {collection && (
@@ -557,7 +557,7 @@ function ExcerptCard(props: {
           });
         }}
       >
-        <textarea
+        <Textarea
           aria-label={`笔记：${props.item.title}`}
           value={note}
           disabled={readError}
@@ -565,7 +565,6 @@ function ExcerptCard(props: {
           rows={2}
           maxLength={12000}
           placeholder="个人笔记：写下你的理解…"
-          className="ui-textarea w-full"
         />
         <div className="mt-2 flex items-center gap-2">
           <button

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { useNavigation, useRuntime } from "@folio/react";
+import { Hint, useNavigation, useRuntime } from "@folio/react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -226,15 +226,16 @@ export function Home({
                   <small>{app.displayTitle ?? app.title}</small>
                   <time>{stamp(entry.visitedAt, today)}</time>
                 </button>
-                <button
-                  className="desk-pin"
-                  aria-label={(pinned ? "取消固定 " : "固定 ") + document.title}
-                  title={pinned ? "取消固定" : "固定到工作区"}
-                  aria-pressed={pinned}
-                  onClick={() => togglePin(entry, document.title, pinned)}
-                >
-                  <Bookmark size={16} fill={pinned ? "currentColor" : "none"} />
-                </button>
+                <Hint content={pinned ? "取消固定" : "固定到工作区"}>
+                  <button
+                    className="desk-pin"
+                    aria-label={(pinned ? "取消固定 " : "固定 ") + document.title}
+                    aria-pressed={pinned}
+                    onClick={() => togglePin(entry, document.title, pinned)}
+                  >
+                    <Bookmark size={16} fill={pinned ? "currentColor" : "none"} />
+                  </button>
+                </Hint>
               </div>
             );
           })}

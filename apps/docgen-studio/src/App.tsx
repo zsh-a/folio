@@ -1,4 +1,6 @@
 import {
+  Input,
+  Spinner,
   ChoiceSelect,
   Button,
   ActionMenu,
@@ -34,7 +36,6 @@ import {
   type PhotoScene,
 } from "@folio/docgen-core";
 import type { GeneratedBill } from "@folio/docgen-core/dom";
-import { Spinner } from "@folio/react";
 import "./styles.css";
 
 interface GeneratedEntry {
@@ -263,8 +264,7 @@ export function App() {
                 *
               </span>
             </label>
-            <input
-              className="ui-input w-full"
+            <Input
               id="docgen-name"
               aria-label="客户姓名"
               aria-required="true"
@@ -295,8 +295,7 @@ export function App() {
                   </span>
                 )}
               </label>
-              <input
-                className="ui-input w-full"
+              <Input
                 id={`docgen-field-${field.key}`}
                 value={address[field.key] ?? ""}
                 placeholder={field.placeholder}
@@ -326,8 +325,8 @@ export function App() {
                 ]}
               />
               {!dateAuto && (
-                <input
-                  className="ui-input flex-1"
+                <Input
+                  className="flex-1"
                   type="date"
                   value={billDate}
                   onChange={(e) => setBillDate(e.target.value)}

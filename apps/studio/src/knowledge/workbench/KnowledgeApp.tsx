@@ -1,5 +1,5 @@
 import { importSharedNote } from "../notes/actions";
-import { Button, IconButton, ContextMenu, SharedContentInbox } from "@folio/react";
+import { Input, Button, IconButton, ContextMenu, SharedContentInbox } from "@folio/react";
 import { X } from "lucide-react";
 import { KNOWLEDGE_PATH } from "../../shell/host-manifests";
 import { NoteSources } from "./NoteSources";
@@ -167,7 +167,7 @@ export function KnowledgeApp() {
                 });
             }}
           >
-            <input
+            <Input
               autoFocus
               aria-label="新知识集合名称"
               placeholder="集合名称"

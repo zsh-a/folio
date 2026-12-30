@@ -95,7 +95,7 @@ function GroupPanel({
                 </button>
                 <Button
                   variant="ghost"
-                  className="ui-icon-btn"
+                  iconOnly
                   aria-label={"重命名 " + g.name}
                   title="重命名"
                   onClick={() => edit({ kind: "rename", group: g })}
@@ -104,7 +104,7 @@ function GroupPanel({
                 </Button>
                 <Button
                   variant="ghost"
-                  className="ui-icon-btn"
+                  iconOnly
                   aria-label={"删除 " + g.name}
                   title={groups.length === 1 ? "至少保留一个分组" : "删除分组"}
                   disabled={groups.length === 1}

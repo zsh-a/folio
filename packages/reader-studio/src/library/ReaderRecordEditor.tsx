@@ -1,4 +1,4 @@
-import { Button } from "@folio/react";
+import { Textarea, Input, Button } from "@folio/react";
 import { useId, useState } from "react";
 import { Pencil, Trash2, X } from "lucide-react";
 import type { ReaderAnnotation, ReaderBookmark } from "@folio/reader-core";
@@ -68,7 +68,7 @@ export function ReaderRecordEditor(props: {
           <label>
             {annotation ? "笔记内容" : "书签名称"}
             {annotation ? (
-              <textarea
+              <Textarea
                 autoFocus
                 aria-label="笔记内容"
                 maxLength={2000}
@@ -76,7 +76,7 @@ export function ReaderRecordEditor(props: {
                 onChange={(event) => setValue(event.target.value)}
               />
             ) : (
-              <input
+              <Input
                 autoFocus
                 aria-label="书签名称"
                 onFocus={(event) => event.currentTarget.select()}

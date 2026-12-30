@@ -47,7 +47,7 @@ try {
   assert.equal(await body.inputValue(), "");
   await page.locator(".ma-header").waitFor();
   await body.fill("第二段来自行情。");
-  const chooser = side.getByRole("dialog", { name: "选择写入位置" });
+  const chooser = page.getByRole("dialog", { name: "选择写入位置", exact: true });
   const search = chooser.getByLabel("查找已有笔记");
   await target.click();
   await search.fill("不存在的标题");

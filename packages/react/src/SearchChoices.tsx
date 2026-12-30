@@ -1,3 +1,4 @@
+import { Input } from "./coss/input";
 import { Combobox, ComboboxItem, ComboboxPrimitive } from "./coss/combobox";
 import { Popover, PopoverTrigger, PopoverPopup } from "./coss/popover";
 import { useOverlayHost } from "./overlayHost";
@@ -80,7 +81,7 @@ export function SearchChoices<T extends { id: string }>({
       <ComboboxPrimitive.InputGroup className="ui-choice-field">
         {icon ?? <Search size={16} aria-hidden />}
         <ComboboxPrimitive.Input
-          className="ui-input"
+          render={<Input nativeInput className="ui-input" />}
           ref={inputRef}
           aria-label={label}
           placeholder={placeholder}

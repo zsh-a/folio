@@ -171,7 +171,7 @@ export function StockDetail({
                 {!narrow && (
                   <Button
                     variant="ghost"
-                    className="ui-icon-btn"
+                    iconOnly
                     title={wide ? "收起" : "全屏"}
                     aria-label={wide ? "收起" : "全屏"}
                     onClick={() => setWide(!wide)}

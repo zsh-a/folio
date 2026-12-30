@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { ReaderBook } from "@folio/reader-core";
-import type { ReaderClip } from "@folio/react";
+import { Input, type ReaderClip } from "@folio/react";
 import { ArrowUpRight, Network, List } from "lucide-react";
 import { currentTxtChapter } from "../content/txtChapters";
 
@@ -34,7 +34,7 @@ export function ClipsPanel({
         <p>选中正文，点「摘录」保存到知识库。这里会显示这本书关联的笔记。</p>
       ) : (
         <>
-          <input
+          <Input
             type="search"
             aria-label="搜索本书摘录"
             placeholder="搜索摘录、批注或笔记标题"

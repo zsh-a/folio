@@ -30,10 +30,6 @@
 .reader-studio .reader-reading-frame > .reader-mobile-nav[data-single]:not(.is-search) {
   grid-template-columns: 56px minmax(0, 1fr) auto;
 }
-.reader-reading-column .reader-section-index {
-  color: var(--read-faint);
-  font-variant-numeric: tabular-nums;
-}
 .reader-studio .reader-prose blockquote {
   font-style: normal;
   border-radius: 0;

@@ -94,15 +94,6 @@
   opacity: 0.45;
 }
 
-.knowledge-add-collection input {
-  min-width: 0;
-  width: 100%;
-  border: 0;
-  background: transparent;
-  color: var(--color-text);
-  font-size: var(--text-sm);
-}
-
 .knowledge-dialog-actions {
   display: flex;
   justify-content: flex-end;
@@ -178,15 +169,6 @@
 .knowledge-overflow-menu {
   width: min(240px, calc(100vw - 2 * var(--space-3)));
   display: grid;
-}
-
-/* 同步状态点沿用 StatusDot，这里只补知识语义色。 */
-.knowledge-app .ui-dot-synced {
-  background: var(--color-accent);
-}
-
-.knowledge-app .ui-dot-pending {
-  background: var(--color-amber);
 }
 
 .knowledge-content {

@@ -120,25 +120,6 @@
   margin-left: auto;
 }
 
-/* ---------- 提示条 ---------- */
-
-.data-notice {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  margin: var(--space-5) var(--space-7) 0;
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid color-mix(in srgb, var(--color-accent) 30%, var(--color-border));
-  border-radius: var(--radius-sm);
-  color: var(--color-accent);
-  background: color-mix(in srgb, var(--color-accent) 8%, transparent);
-  font-size: var(--text-sm);
-}
-
-.data-notice > span {
-  flex: 1;
-}
-
 /* ---------- 资产目录 ---------- */
 
 .data-asset-catalog,
@@ -290,8 +271,7 @@
   background: var(--color-bg);
 }
 
-.data-storage-metrics span,
-.data-stat span {
+.data-storage-metrics span {
   display: block;
   overflow: hidden;
   color: var(--color-faint);
@@ -351,46 +331,6 @@
   padding: 0 var(--space-7) var(--space-8);
 }
 
-.data-empty-icon {
-  display: grid;
-  place-items: center;
-  width: 62px;
-  height: 62px;
-  border: 1px solid color-mix(in srgb, var(--color-accent) 35%, var(--color-border));
-  border-radius: var(--radius-md);
-  color: var(--color-accent);
-  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
-}
-
-.data-empty-state h1 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--text-2xl);
-  font-weight: 500;
-  line-height: var(--text-2xl--line-height);
-}
-
-.data-empty-state > p:not(.data-eyebrow) {
-  max-width: var(--content-max);
-  margin: var(--space-5) 0 0;
-  color: var(--color-muted);
-  font-size: var(--text-base);
-  line-height: var(--text-base--line-height);
-}
-
-.data-empty-button {
-  margin-top: var(--space-7);
-}
-
-.data-empty-hint {
-  margin-top: var(--space-4);
-  color: var(--color-faint);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  line-height: var(--text-xs--line-height);
-  letter-spacing: 0.08em;
-}
-
 /* ---------- 表格工作区 ---------- */
 
 .data-main {
@@ -421,42 +361,6 @@
   font-size: var(--text-xs);
   line-height: var(--text-xs--line-height);
   letter-spacing: 0.08em;
-}
-
-.data-export-actions {
-  display: flex;
-  gap: var(--space-2);
-}
-
-.data-stat-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-3);
-  margin-top: var(--space-7);
-}
-
-.data-stat {
-  min-height: 108px;
-  padding: var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-}
-
-.data-stat strong {
-  display: block;
-  margin-top: var(--space-3);
-  font-size: var(--text-2xl);
-  font-weight: 500;
-  line-height: var(--text-2xl--line-height);
-}
-
-.data-stat small {
-  display: block;
-  margin-top: var(--space-1);
-  color: var(--color-muted);
-  font-size: var(--text-sm);
-  line-height: var(--text-sm--line-height);
 }
 
 .data-toolbar {
@@ -492,17 +396,6 @@
   color: var(--color-text);
   background: transparent;
   font-size: var(--text-base);
-}
-
-.data-toolbar-meta {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--color-faint);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  line-height: var(--text-xs--line-height);
-  letter-spacing: 0.08em;
 }
 
 .data-schema-strip {
@@ -701,8 +594,7 @@
   }
 
   .data-asset-catalog,
-  .data-storage-governance,
-  .data-notice {
+  .data-storage-governance {
     margin-right: var(--space-5);
     margin-left: var(--space-5);
   }
@@ -719,8 +611,7 @@
     text-align: left;
   }
 
-  .data-storage-metrics,
-  .data-stat-grid {
+  .data-storage-metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -829,29 +720,6 @@
 .data-source-line {
   letter-spacing: 0;
 }
-.data-stat-grid {
-  margin-top: var(--space-4);
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-2);
-}
-.data-stat {
-  min-height: 0;
-  padding: var(--space-2);
-  background: none;
-  border: 0;
-  border-left: 1px solid var(--color-border);
-  border-radius: 0;
-}
-.data-stat:first-child {
-  border-left: 0;
-}
-.data-stat strong {
-  margin-top: var(--space-1);
-  font-size: var(--text-lg);
-}
-.data-stat small {
-  display: none;
-}
 .data-toolbar {
   margin-top: var(--space-4);
 }
@@ -882,11 +750,6 @@
   .data-header-status {
     display: none !important;
   }
-  .data-stat > span {
-    font-size: var(--text-xs);
-    letter-spacing: 0;
-    white-space: nowrap;
-  }
 }
 
 .data-main-heading h1 {
@@ -916,9 +779,6 @@
 .data-field-summary {
   color: var(--color-muted);
   font-size: var(--text-xs);
-}
-.data-empty {
-  justify-content: center;
 }
 
 .data-main-heading {

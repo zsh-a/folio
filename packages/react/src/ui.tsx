@@ -88,7 +88,14 @@ export const IconButton = forwardRef<
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(
   function Input({ className = "", ...props }, ref) {
-    return <CossInput ref={ref} className={`ui-input ${className}`.trim()} {...props} />;
+    return (
+      <CossInput
+        nativeInput={props.type === "file"}
+        ref={ref}
+        className={`ui-input ${className}`.trim()}
+        {...props}
+      />
+    );
   },
 );
 

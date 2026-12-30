@@ -6,7 +6,7 @@ import {
   type ResearchExcerpt,
   type ResearchStore,
 } from "@folio/research-core";
-import { Checkbox, ChoiceSelect, buttonStyles, SectionLabel } from "@folio/react";
+import { Input, Textarea, Checkbox, ChoiceSelect, buttonStyles, SectionLabel } from "@folio/react";
 import { linkPreview, relinkExcerpt } from "@folio/research-core/review";
 const button = buttonStyles({ size: "sm" });
 export function ResearchReview(props: {
@@ -79,12 +79,11 @@ export function ResearchReview(props: {
             />
             查找其它已加载来源
           </label>
-          <input
+          <Input
             aria-label="筛选当前来源"
             placeholder="输入当前正文或标题中的关键词…"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            className="ui-input w-full"
           />
           <p>
             仅列出已加载且可精确引用的来源，最多显示 30 个片段。未加载的资料请先在来源工作台打开。
@@ -116,12 +115,11 @@ export function ResearchReview(props: {
                 </div>
                 <div>
                   <SectionLabel>当前来源正文（可选择文字）</SectionLabel>
-                  <textarea
+                  <Textarea
                     aria-label="当前来源正文"
                     readOnly
                     value={document.body}
                     rows={7}
-                    className="ui-textarea w-full"
                     onSelect={(event) =>
                       setRange({
                         start: event.currentTarget.selectionStart,
@@ -134,26 +132,26 @@ export function ResearchReview(props: {
               <div className="flex flex-wrap items-center gap-2">
                 <label>
                   起点（从 0 开始）
-                  <input
+                  <Input
                     aria-label="新引用起点"
                     type="number"
                     min={0}
                     max={document.body!.length}
                     value={range.start}
                     onChange={(event) => setRange({ ...range, start: Number(event.target.value) })}
-                    className="ui-input ml-1 w-20"
+                    className="ml-1 w-20"
                   />
                 </label>
                 <label>
                   终点
-                  <input
+                  <Input
                     aria-label="新引用终点"
                     type="number"
                     min={0}
                     max={document.body!.length}
                     value={range.end}
                     onChange={(event) => setRange({ ...range, end: Number(event.target.value) })}
-                    className="ui-input ml-1 w-20"
+                    className="ml-1 w-20"
                   />
                 </label>
               </div>

@@ -1,6 +1,6 @@
 import { useMemo, useState, useEffect, useSyncExternalStore } from "react";
 import { ArrowUp, Check, Feather } from "lucide-react";
-import { useNavigation, useRuntime, useUpdateParticipant } from "@folio/react";
+import { Hint, useNavigation, useRuntime, useUpdateParticipant } from "@folio/react";
 import { workspaceServices } from "../workspace";
 import { sideDraft } from "../side-notes/draft";
 
@@ -45,15 +45,16 @@ export function QuickNote() {
           }}
         />
         {draft.body ? (
-          <button
-            className="desk-send"
-            aria-label="保存随手记"
-            title="存入笔记 · Ctrl / ⌘ Enter"
-            disabled={!ready}
-            onClick={() => void controller.save()}
-          >
-            <ArrowUp size={18} />
-          </button>
+          <Hint content="存入笔记 · Ctrl / ⌘ Enter">
+            <button
+              className="desk-send"
+              aria-label="保存随手记"
+              disabled={!ready}
+              onClick={() => void controller.save()}
+            >
+              <ArrowUp size={18} />
+            </button>
+          </Hint>
         ) : (
           <kbd>{/Mac/.test(navigator.platform) ? "⌘" : "Ctrl"} ↵</kbd>
         )}

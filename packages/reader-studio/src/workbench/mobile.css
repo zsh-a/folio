@@ -118,10 +118,6 @@
     font-size: 16px;
   }
 
-  .reader-mobile-toc-search label {
-    border-radius: 12px;
-  }
-
   .reader-navigation-sheet .reader-toc-row,
   .reader-navigation-sheet .reader-toc-target {
     min-height: 52px;

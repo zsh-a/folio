@@ -86,10 +86,9 @@
   font-size: var(--text-base);
   margin: var(--space-3) 0;
 }
-.reader-data-option input {
+.reader-data-option [data-slot="checkbox"] {
   width: 20px;
   height: 20px;
-  accent-color: var(--color-accent);
 }
 .reader-data-sheet .reader-data-summary {
   margin: var(--space-1) 0 var(--space-3);

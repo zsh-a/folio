@@ -165,7 +165,9 @@ export function AnnotationPanel({
                             setSelected(next);
                           }}
                         />
-                        <span>{annotation.locator.textAnchor?.exact}</span>
+                        <span className="rd-quote-text">
+                          {annotation.locator.textAnchor?.exact}
+                        </span>
                       </label>
                     ) : (
                       <>

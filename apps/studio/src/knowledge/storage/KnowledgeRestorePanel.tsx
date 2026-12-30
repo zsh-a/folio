@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Button, Radio, RadioGroup } from "@folio/react";
+import { Input, Button, Radio, RadioGroup } from "@folio/react";
 import { contentOf, type KnowledgeContent } from "@folio/knowledge-core/model";
 import { planKnowledgeRestore, readKnowledgeBackup, type RestoreMode } from "./backup";
 import type { KnowledgeStore } from "@folio/knowledge-core/store";
@@ -69,9 +69,8 @@ export function KnowledgeRestorePanel({
       </p>
       <label>
         知识库 ZIP 文件
-        <input
+        <Input
           type="file"
-          className="ui-input"
           accept=".zip,application/zip"
           aria-label="选择知识库备份"
           disabled={busy}

@@ -1,5 +1,5 @@
 import { useRef, useState, type RefObject } from "react";
-import { Button, Dialog } from "@folio/react";
+import { Input, Button, Dialog } from "@folio/react";
 import type { MarkdownEditorHandle } from "../editor/MarkdownEditor";
 import type { AttachmentReference } from "@folio/knowledge-core/attachmentModel";
 import { imageReferenceMarkdown } from "./imageReference";
@@ -69,8 +69,7 @@ export function ImageSettingsDialog({
       >
         <label>
           图片说明
-          <input
-            className="ui-input"
+          <Input
             aria-label="图片说明"
             autoFocus
             maxLength={1000}
@@ -80,8 +79,7 @@ export function ImageSettingsDialog({
         </label>
         <label>
           显示宽度
-          <input
-            className="ui-input"
+          <Input
             aria-label="显示宽度"
             type="number"
             min={32}

@@ -1,4 +1,4 @@
-import { Button } from "@folio/react";
+import { Input, Button } from "@folio/react";
 import { useId, useState } from "react";
 import { X } from "lucide-react";
 import type { ReaderBook } from "@folio/reader-core";
@@ -117,9 +117,8 @@ function BookTitleForm(props: { book: ReaderBook; onClose: () => void }) {
     >
       <label>
         读物名称
-        <input
+        <Input
           autoFocus
-          className="ui-input"
           aria-label="读物名称"
           maxLength={300}
           value={title}

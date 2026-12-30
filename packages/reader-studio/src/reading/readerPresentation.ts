@@ -1,4 +1,3 @@
-import { Archive, FileText, Leaf, Moon, Sun } from "lucide-react";
 import type { ReaderBook } from "@folio/reader-core";
 import type { ReaderTheme } from "../state/model";
 
@@ -17,24 +16,10 @@ export function formatBadge(format: ReaderBook["source"]["format"]): string {
   return format === "markdown" ? "MD" : format.toUpperCase();
 }
 
-export function themeIcon(theme: ReaderTheme) {
-  if (theme === "night") return <Moon className="reader-icon" />;
-  if (theme === "sage") return <Leaf className="reader-icon" />;
-  return <Sun className="reader-icon" />;
-}
-
 export function themeLabel(theme: ReaderTheme): string {
   if (theme === "night") return "夜间";
   if (theme === "sage") return "松石";
   return theme === "day" ? "白昼" : "纸张";
-}
-
-export function sourceIcon(format: ReaderBook["source"]["format"]) {
-  return format === "cbz" ? (
-    <Archive className="reader-icon" />
-  ) : (
-    <FileText className="reader-icon" />
-  );
 }
 
 export function clamp(value: number, min: number, max: number): number {

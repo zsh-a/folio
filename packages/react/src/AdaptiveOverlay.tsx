@@ -1,7 +1,6 @@
 import type { ComponentProps } from "react";
 import { useAdaptiveLayout } from "./AdaptiveLayout";
 import { Dialog } from "./ui";
-import "./adaptive-overlay.css";
 
 type OverlayProps = Omit<ComponentProps<typeof Dialog>, "placement"> & { title: string };
 

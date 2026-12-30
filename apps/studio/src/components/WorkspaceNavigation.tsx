@@ -201,14 +201,15 @@ export function WorkspaceNavigation({
                     </svg>
                     <strong>Folio</strong>
                   </Link>
-                  <button
-                    type="button"
-                    aria-label="收起导航栏"
-                    title="收起导航栏"
-                    onClick={() => setCollapsed(true)}
-                  >
-                    <PanelLeftClose />
-                  </button>
+                  <Hint content="收起导航栏">
+                    <button
+                      type="button"
+                      aria-label="收起导航栏"
+                      onClick={() => setCollapsed(true)}
+                    >
+                      <PanelLeftClose />
+                    </button>
+                  </Hint>
                 </div>
                 <Hint content="搜索" side="right" disabled={!desk || full}>
                   <button
@@ -363,26 +364,24 @@ export function WorkspaceNavigation({
                 <House size={17} />
                 Folio
               </Link>
-              <button
-                aria-label="打开命令面板"
-                title="命令面板"
-                onClick={() => action(onOpenPalette)}
-              >
-                <Command />
-              </button>
-              {(compact || mobile) && (
-                <button
-                  aria-label="打开全局搜索"
-                  title="全局搜索"
-                  onClick={() => action(onOpenSearch)}
-                >
-                  <Search />
+              <Hint content="命令面板">
+                <button aria-label="打开命令面板" onClick={() => action(onOpenPalette)}>
+                  <Command />
                 </button>
+              </Hint>
+              {(compact || mobile) && (
+                <Hint content="全局搜索">
+                  <button aria-label="打开全局搜索" onClick={() => action(onOpenSearch)}>
+                    <Search />
+                  </button>
+                </Hint>
               )}
               {(compact || mobile) && (
-                <button aria-label="工作区选项" title="设置" onClick={() => action(onSettings)}>
-                  <Settings />
-                </button>
+                <Hint content="设置">
+                  <button aria-label="工作区选项" onClick={() => action(onSettings)}>
+                    <Settings />
+                  </button>
+                </Hint>
               )}
               <PopoverClose aria-label="收起工作区导航">
                 <X />

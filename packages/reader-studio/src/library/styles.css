@@ -12,7 +12,7 @@
   margin-block: var(--space-4);
 }
 
-.reader-book-title-form input {
+.reader-book-title-form .ui-input {
   min-width: 0;
   min-height: 44px;
 }

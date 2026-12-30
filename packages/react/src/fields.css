@@ -12,11 +12,6 @@
     border-color var(--duration-fast),
     box-shadow var(--duration-fast);
 }
-.ui-input:not([data-slot="input-control"]),
-.ui-textarea:not([data-slot="textarea-control"]) {
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-}
 :is(.ui-input, .ui-textarea):hover {
   border-color: color-mix(in srgb, var(--color-border-strong) 65%, var(--color-border));
 }

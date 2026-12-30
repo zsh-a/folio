@@ -1,4 +1,4 @@
-import { ChoiceSelect, Button } from "@folio/react";
+import { Input, ChoiceSelect, Button } from "@folio/react";
 import { Download, Languages, PanelRight, Plus, ScanText, Type, X } from "lucide-react";
 import { ModelCacheSummary, ModelStatusNote } from "./ModelStatus";
 import { RegionInspector } from "./RegionInspector";
@@ -180,7 +180,7 @@ export function MangaToolsPanel({
           <>
             <label className="manga-config-wide">
               <span>OCR 模型</span>
-              <input
+              <Input
                 aria-label="OCR 模型"
                 value={state.settings.ocrModel}
                 onChange={(event) => manga.setSettings({ ocrModel: event.target.value })}
@@ -285,7 +285,7 @@ export function MangaToolsPanel({
         <div className="manga-glossary-form">
           <label>
             <span>原文术语</span>
-            <input
+            <Input
               value={glossarySource}
               placeholder="例如：勇者"
               onChange={(event) => onGlossarySourceChange(event.target.value)}
@@ -299,7 +299,7 @@ export function MangaToolsPanel({
           </label>
           <label>
             <span>固定译法</span>
-            <input
+            <Input
               value={glossaryTarget}
               placeholder="例如：勇者大人"
               onChange={(event) => onGlossaryTargetChange(event.target.value)}
@@ -326,7 +326,7 @@ export function MangaToolsPanel({
           ) : (
             state.glossary.map((entry) => (
               <div className="manga-glossary-entry" key={entry.id}>
-                <input
+                <Input
                   value={entry.source}
                   aria-label={`术语原文：${entry.source}`}
                   onChange={(event) =>
@@ -336,7 +336,7 @@ export function MangaToolsPanel({
                 <span className="manga-glossary-arrow" aria-hidden="true">
                   →
                 </span>
-                <input
+                <Input
                   value={entry.target}
                   aria-label={`术语译文：${entry.target}`}
                   onChange={(event) =>

@@ -246,7 +246,8 @@ export function LibraryPanel(props: {
         {full && !!personal.length && searchBox}
         <Button
           variant={full ? "primary" : "ghost"}
-          className={full ? "rd-import" : "ui-icon-btn"}
+          iconOnly={!full}
+          className={full ? "rd-import" : ""}
           aria-label="添加本地读物"
           title="添加本地读物"
           onClick={() => fileInput.current?.click()}

@@ -94,6 +94,8 @@ body:has([role="dialog"][aria-modal="true"][data-open])
 /* 对话框体是具名容器（ui-body）：内部表单随容器而非视口降级。 */
 .ui-dialog-body {
   container: ui-body / inline-size;
+  /* Full-height drawers must not divide spare height between form rows. */
+  align-content: start;
   padding: var(--space-3) var(--space-6) var(--space-6);
   min-height: 0;
   overflow: auto;
@@ -196,7 +198,13 @@ body:has([role="dialog"][aria-modal="true"][data-open])
 @container ui-body (width < 400px) {
   /* 表单 label 上置堆叠：行内「label 文字 + 控件」改竖排；
    * 单选/复选行（label 内联语义）保持原样。 */
-  label:has(> input:not([type="radio"], [type="checkbox"]), > .ui-choice, > textarea) {
+  label:has(
+    > .ui-input,
+    > .ui-textarea,
+    > .ui-choice,
+    > input:not([type="radio"], [type="checkbox"]),
+    > textarea
+  ) {
     display: flex;
     flex-direction: column;
     align-items: stretch;

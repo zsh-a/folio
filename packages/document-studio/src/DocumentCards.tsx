@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { ChoiceSelect, Button, useLocationSearch } from "@folio/react";
+import { Textarea, Input, ChoiceSelect, Button, useLocationSearch } from "@folio/react";
 import { resolveDocumentCitation } from "./documentCitation";
 import {
   Check,
@@ -274,7 +274,7 @@ export function DocumentOcrReviewCard(props: {
                 ? ""
                 : ` · ${Math.round(block.confidence * 100)}% confidence`}
             </small>
-            <textarea
+            <Textarea
               rows={2}
               value={props.drafts[block.id] ?? block.text}
               aria-label={`编辑 ${block.label} 的 OCR 文本`}
@@ -329,7 +329,7 @@ export function TranslationReviewCard(props: {
               {String(index + 1).padStart(2, "0")} · {block.label}
             </span>
             <small>{block.text}</small>
-            <textarea
+            <Textarea
               rows={2}
               value={props.drafts[block.id] ?? block.translatedText}
               aria-label={`编辑 ${block.label} 的译文`}
@@ -495,7 +495,7 @@ function DocumentOcrSettingsCard(props: {
       </label>
       <label>
         <span>模型地址</span>
-        <input
+        <Input
           aria-label="文档 OCR 模型地址"
           value={props.settings.model}
           disabled={props.disabled}

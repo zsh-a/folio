@@ -44,16 +44,8 @@
   color: var(--color-muted);
 }
 
-.knowledge-status .ui-dot-sync-local {
-  background: var(--color-faint);
-}
-
 .knowledge-status .ui-dot-sync-pending {
   background: var(--color-amber);
-}
-
-.knowledge-status .ui-dot-sync-done {
-  background: var(--color-success);
 }
 
 .knowledge-status .ui-dot-sync-running {

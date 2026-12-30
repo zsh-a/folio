@@ -61,12 +61,6 @@
   gap: var(--space-4);
   padding: 0;
 }
-.knowledge-add-collection input {
-  min-height: var(--h-control);
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-}
 .knowledge-add-collection .ui-btn {
   align-self: flex-end;
 }

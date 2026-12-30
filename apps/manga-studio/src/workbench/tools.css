@@ -162,11 +162,6 @@
   gap: var(--space-1);
 }
 
-.manga-glossary-entry input {
-  width: 100%;
-  min-width: 0;
-}
-
 .manga-glossary-arrow {
   color: var(--color-faint);
   font-family: var(--font-mono);

@@ -1,5 +1,5 @@
 import { useId, useMemo, useState } from "react";
-import { Button } from "@folio/react";
+import { Textarea, Button } from "@folio/react";
 import { textVersion } from "@folio/core";
 import {
   type KnowledgeCollection,
@@ -145,7 +145,7 @@ function ConflictRow({ conflict, busy, onResolve }: ConflictProps) {
           {mode === "edit" && editable ? (
             <div className="knowledge-conflict-editor">
               <label htmlFor={id}>合并正文：{identity}</label>
-              <textarea
+              <Textarea
                 id={id}
                 value={draft ?? automatic?.body ?? local.body}
                 onChange={(event) => setDraft(event.target.value)}

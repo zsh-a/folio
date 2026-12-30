@@ -11,8 +11,7 @@
     grid-template-columns: var(--w-sidebar) minmax(0, 1fr);
   }
 
-  .manga-mobile-tools-button,
-  .manga-mobile-tools-close {
+  .manga-mobile-tools-button {
     display: inline-flex;
   }
 
@@ -94,10 +93,6 @@
     width: min(86vw, 430px);
     min-width: 280px;
     margin: 0 auto;
-  }
-
-  .manga-footer-meta {
-    display: none;
   }
 }
 

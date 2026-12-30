@@ -192,10 +192,6 @@
     min-width: 44px;
     min-height: 44px;
   }
-
-  .reader-navigation-sheet .reader-mobile-toc-search label {
-    min-height: 44px;
-  }
   .reader-toc-row .reader-toc-disclosure {
     width: 44px;
     flex-basis: 44px;

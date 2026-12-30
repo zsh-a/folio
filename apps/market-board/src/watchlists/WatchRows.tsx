@@ -240,7 +240,7 @@ export function WatchRows({
               {edit && sort === "manual" && !needle && (
                 <Button
                   variant="ghost"
-                  className="ui-icon-btn"
+                  iconOnly
                   aria-label={"上移 " + name}
                   disabled={!i}
                   onClick={() => onMove(id, ordered[i - 1]!.id)}
@@ -251,7 +251,7 @@ export function WatchRows({
               {edit && (
                 <Button
                   variant="ghost"
-                  className="ui-icon-btn"
+                  iconOnly
                   aria-label={"移除自选 " + name}
                   aria-pressed
                   onClick={() => setRemove({ id, name })}

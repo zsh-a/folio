@@ -434,23 +434,8 @@
   text-align: center;
 }
 
-.reader-mobile-sheet-empty > .reader-icon,
-.reader-mobile-empty-icon {
+.reader-mobile-sheet-empty > .reader-icon {
   color: var(--color-accent);
-}
-
-.reader-mobile-saved-empty {
-  padding: var(--space-6);
-}
-
-.reader-mobile-empty-icon {
-  display: grid;
-  width: var(--h-control-lg);
-  height: var(--h-control-lg);
-  place-items: center;
-  border: 1px solid color-mix(in srgb, var(--color-accent) 30%, var(--color-border));
-  border-radius: 50%;
-  background: var(--color-accent-dim);
 }
 
 .reader-mobile-sheet-empty strong {

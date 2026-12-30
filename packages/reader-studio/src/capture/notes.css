@@ -1,30 +1,11 @@
-.reader-navigation-sheet .reader-mobile-sheet-tabs {
-  display: flex;
-  gap: 3px;
-  overflow-x: auto;
-}
-.reader-navigation-sheet .reader-mobile-sheet-tabs button {
-  flex: 1 0 auto;
-  min-width: 42px;
-  white-space: nowrap;
-  gap: 4px;
-  padding: 6px;
-}
 .reader-navigation-sheet .rd-annotations,
 .reader-navigation-sheet .rd-clips {
   font-size: 14px;
   line-height: 1.65;
   color: var(--read-text);
 }
-.rd-clips input,
-.rd-annotations input[type="search"] {
+.rd-clips .ui-input {
   background: var(--read-raised);
-  border: 1px solid var(--read-border);
-  width: 100%;
-  height: 40px;
-  border-radius: 9px;
-  font-size: 14px;
-  padding: 0 12px;
   color: inherit;
 }
 .rd-note-tools,
@@ -72,18 +53,15 @@
   cursor: pointer;
   padding: 10px;
 }
-.rd-select-quote:has(:checked) {
+.rd-select-quote:has([data-slot="checkbox"][data-checked]) {
   background: var(--read-accent-soft);
 }
-.rd-select-quote span {
+.rd-quote-text {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
   overflow: hidden;
   overflow-wrap: anywhere;
-}
-.rd-select-quote input {
-  flex: none;
 }
 .rd-clips article {
   border-bottom: 1px solid var(--read-border);
@@ -157,9 +135,4 @@
   cursor: pointer;
   font-size: 14px;
   color: var(--read-accent);
-}
-@container (width<320px) {
-  .reader-navigation-sheet .reader-mobile-sheet-tabs small {
-    display: none;
-  }
 }

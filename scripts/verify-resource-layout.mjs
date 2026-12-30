@@ -58,6 +58,33 @@ try {
   assert.equal(await page.locator("aside.knowledge-context:visible").count(), 0);
   await openLibrary(page);
   assert(!(await title().isVisible()), "library is a destination, not a second sidebar");
+  // Filter rows must retain their natural size when the panel becomes a tall drawer.
+  await page.setViewportSize({ width: 820, height: 860 });
+  await page.getByRole("button", { name: "筛选笔记", exact: true }).click();
+  const filters = page.getByRole("dialog", { name: "筛选笔记", exact: true });
+  await filters.waitFor();
+  assert.equal(await filters.getAttribute("data-presentation"), "drawer");
+  const heading = await filters.locator(".ui-dialog-title").boundingBox();
+  const frame = await filters.boundingBox();
+  for (const name of ["筛选笔记集合", "筛选标签"]) {
+    const field = await filters.getByRole("combobox", { name, exact: true }).boundingBox();
+    assert(field.height <= 48 && field.height >= 30, name + " has control height");
+    assert(
+      Math.abs(heading.x - field.x) < 2 && frame.width - field.width >= 24,
+      name + " aligns with header",
+    );
+  }
+  const activity = await filters.locator(".kn-activity").boundingBox();
+  const actions = await filters.locator(".kn-filter-actions").boundingBox();
+  assert(actions.y + actions.height - activity.y < 280, "filter actions follow the activity chart");
+  await page.setViewportSize({ width: 844, height: 390 });
+  await filters.locator(".kn-activity:not([open])").waitFor();
+  const view = filters.getByRole("button", { name: /^查看 /u });
+  const box = await view.boundingBox();
+  assert(box.y + box.height <= 390, "results are visible in landscape");
+  await view.click();
+  await filters.waitFor({ state: "hidden" });
+  await page.setViewportSize({ width: 1440, height: 900 });
   await search().fill("needle");
   await results().nth(1).waitFor();
   assert.equal(await results().first().getAttribute("aria-label"), "needle");

@@ -185,7 +185,8 @@ export function ReadingTypeButton({ iconOnly = false }: { iconOnly?: boolean }) 
   return (
     <Button
       variant="ghost"
-      className={iconOnly ? "reader-type-button ui-icon-btn" : "reader-type-button"}
+      iconOnly={iconOnly}
+      className="reader-type-button"
       aria-label="打开阅读设置"
       title="阅读设置 (S)"
       aria-expanded={settingsOpen}

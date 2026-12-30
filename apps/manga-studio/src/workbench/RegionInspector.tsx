@@ -1,4 +1,4 @@
-import { ChoiceSelect, Button } from "@folio/react";
+import { Textarea, Input, ChoiceSelect, Button } from "@folio/react";
 import { X } from "lucide-react";
 import { findGlossaryMatches } from "../project/glossary";
 import type { MangaGlossaryEntry, TextRegion } from "../project/model";
@@ -32,7 +32,7 @@ export function RegionInspector({
       </div>
       <label>
         <span>原文 / OCR 输出</span>
-        <textarea
+        <Textarea
           aria-label="原文 OCR 输出"
           value={region.sourceText}
           onChange={(event) => manga.patchRegion(region.id, { sourceText: event.target.value })}
@@ -41,7 +41,7 @@ export function RegionInspector({
       </label>
       <label>
         <span>译文 / 可直接编辑</span>
-        <textarea
+        <Textarea
           aria-label="译文"
           value={region.translatedText}
           onChange={(event) => manga.patchRegion(region.id, { translatedText: event.target.value })}
@@ -67,7 +67,7 @@ export function RegionInspector({
         </label>
         <label>
           <span>置信度</span>
-          <input value={percent(region.confidence)} readOnly aria-label="OCR 置信度" />
+          <Input value={percent(region.confidence)} readOnly aria-label="OCR 置信度" />
         </label>
       </div>
       <div

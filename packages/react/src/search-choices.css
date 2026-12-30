@@ -39,6 +39,7 @@
   color: var(--color-muted);
 }
 .ui-choice-field > svg {
+  z-index: 1;
   position: absolute;
   left: var(--space-3);
   pointer-events: none;

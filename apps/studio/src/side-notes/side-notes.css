@@ -108,7 +108,7 @@
   flex: none;
 }
 
-.side-notes-source span {
+.side-notes-source > span:not([data-slot]) {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -192,6 +192,6 @@
   min-height: var(--h-row);
   border-radius: var(--radius-md);
 }
-.side-notes-source:not(:has(:checked)) svg {
+.side-notes-source:has([data-slot="checkbox"][data-unchecked]) > svg {
   opacity: 0.5;
 }

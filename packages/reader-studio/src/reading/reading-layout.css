@@ -61,9 +61,6 @@
 .reader-library-sheet .reader-library-panel {
   min-height: 0;
 }
-.reader-mobile-search-close {
-  display: none;
-}
 .reader-pdf-canvas-shell,
 .reader-pdf-canvas-shell.is-ready {
   min-height: 0;
@@ -128,9 +125,6 @@
   display: block;
   margin: 0;
 }
-.reader-page-content .reader-section-index {
-  display: none;
-}
 .reader-page-content .reader-section-body {
   display: contents;
 }
@@ -189,10 +183,6 @@
     --read-overlay-top: calc(var(--h-topbar) + env(safe-area-inset-top));
     --read-overlay-bottom: calc(var(--h-toolbar) + var(--space-3) + env(safe-area-inset-bottom));
     background: var(--color-bg);
-  }
-  .reader-mobile-search-close {
-    display: inline-grid;
-    flex: 0 0 var(--h-control-lg);
   }
   .reader-search input {
     font-size: var(--text-lg);
@@ -258,9 +248,6 @@
   .reader-section {
     display: block;
     margin-bottom: var(--space-7);
-  }
-  .reader-section-index {
-    display: none;
   }
   .reader-section-label {
     font-size: var(--text-sm);
@@ -561,7 +548,6 @@ p.reader-prose.reader-txt-measure {
   pointer-events: none;
 }
 
-.reader-scroll-text-flow .reader-section-index,
 .reader-scroll-text-flow .reader-section-label {
   display: none;
 }
