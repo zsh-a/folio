@@ -1,4 +1,4 @@
-import { Fragment, useMemo, type ReactNode } from "react";
+import { Fragment, useMemo, useRef, type ReactNode } from "react";
 import {
   ContextMenu as CossContextMenu,
   ContextMenuItem,
@@ -33,6 +33,9 @@ export function ContextMenu(props: {
   onClose: () => void;
 }) {
   const { x, y, trigger, onClose } = props;
+  // Escape returns to the opener. A command can move focus to a new
+  // editor or dialog, which the menu's deferred focus must not override.
+  const returnToTrigger = useRef(false);
   const anchor = useMemo(
     () => ({
       getBoundingClientRect: () => new DOMRect(x, y, 0, 0),
@@ -43,8 +46,9 @@ export function ContextMenu(props: {
   return (
     <CossContextMenu
       open
-      onOpenChange={(open) => {
+      onOpenChange={(open, details) => {
         if (open) return;
+        returnToTrigger.current = details.reason === "escape-key";
         onClose();
       }}
     >
@@ -53,7 +57,7 @@ export function ContextMenu(props: {
         onBackdropPress={onClose}
         align="start"
         portalProps={{ container: overlayHost(trigger) }}
-        finalFocus={() => (trigger.isConnected ? trigger : false)}
+        finalFocus={() => (returnToTrigger.current && trigger.isConnected ? trigger : false)}
         aria-label={props.label}
         className="ui-popover ui-menu ui-context-menu"
         onContextMenu={(event) => event.preventDefault()}
