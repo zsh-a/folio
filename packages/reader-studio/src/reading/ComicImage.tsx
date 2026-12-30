@@ -1,7 +1,8 @@
+import { thumbnailSource } from "./thumbnailSource";
 import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ReaderBook, ReaderLocator, ReaderSection } from "@folio/reader-core";
 import { readSectionImage } from "../content/readerContent";
-import { readerImage } from "../content/imageVariants";
+import { mediaCache, readerImage } from "../content/imageVariants";
 import { PdfProgressThumbnail } from "../navigation/PdfProgressThumbnail";
 import { comicCrop } from "./comicCrop";
 import { renderComicPdf } from "./comicPdf";
@@ -42,19 +43,22 @@ export function useComicPages(book: ReaderBook, locator?: ReaderLocator) {
 }
 
 function loadPage(
-  bookId: string,
+  book: ReaderBook,
   page: ComicPage,
   edge: number,
   signal: AbortSignal,
   preload = false,
 ) {
   return readerImage(
-    bookId,
+    book.id,
     `${page.section.id}:${page.index}`,
     edge,
     (request) => readSectionImage(page.section, page.index, request),
     signal,
     preload,
+    edge === 256
+      ? thumbnailSource(book, `image-${page.section.order}-${page.index}-256`)
+      : undefined,
   );
 }
 
@@ -68,7 +72,7 @@ export function useComicPreload(
   const targets = indexes.join(",");
   const preheat = useEffectEvent(async (page: ComicPage, signal: AbortSignal) => {
     if (page.section.kind === "pdf-page") await renderComicPdf(book, page.section, edge, signal);
-    else if (edge > 0) await loadPage(book.id, page, edge, signal, true);
+    else if (edge > 0) await loadPage(book, page, edge, signal, true);
   });
   useEffect(() => {
     const controller = new AbortController();
@@ -88,9 +92,9 @@ interface Props {
   page: ComicPage;
   position: number;
   thumb?: boolean;
-  zoom?: number;
+  priority?: number;
+  pixels?: number;
   crop?: boolean;
-  /** Zero fetches the original image or a zoomed PDF raster. */
   edge: number;
   alt: string;
   onSize?: (position: number, ratio: number, originalRatio: number) => void;
@@ -115,7 +119,18 @@ export function ComicImage(props: Props) {
   );
 }
 
-function Surface({ book, page, edge, position, alt, onSize, crop, thumb, zoom = 1 }: Props) {
+function Surface({
+  book,
+  page,
+  edge,
+  position,
+  alt,
+  onSize,
+  crop,
+  thumb,
+  priority = 3,
+  pixels,
+}: Props) {
   const pdf = page.section.kind === "pdf-page";
   const canvas = useRef<HTMLCanvasElement>(null);
   const image = useRef<HTMLImageElement>(null);
@@ -124,16 +139,41 @@ function Surface({ book, page, edge, position, alt, onSize, crop, thumb, zoom = 
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [bounds, setBounds] = useState<ReturnType<typeof comicCrop>>(null);
-  // Quantize raster size so fine zoom adjustments can reuse the previous page.
-  const resolution = pdf && edge === 0 ? Math.min(4096, Math.ceil(zoom * 4) * 512) : edge;
+  useEffect(() => {
+    const surface = canvas.current;
+    if (surface)
+      return () => {
+        mediaCache.free(surface);
+        surface.width = surface.height = 0;
+      };
+  }, []);
   const load = useEffectEvent(async (signal: AbortSignal) => {
+    // A sharper previous surface can stay in the overscan window if it fits
+    // the current budget. Avoid spending a render slot downsampling it.
+    if (
+      pdf &&
+      canvas.current &&
+      ratio &&
+      priority < 2 &&
+      canvas.current.width * canvas.current.height <= (pixels ?? 0) &&
+      Math.max(canvas.current.width, canvas.current.height) >= edge
+    )
+      return;
     if (pdf && canvas.current) {
-      const size = await renderComicPdf(book, page.section, resolution, signal, canvas.current);
+      const size = await renderComicPdf(
+        book,
+        page.section,
+        edge,
+        signal,
+        canvas.current,
+        priority,
+        pixels,
+      );
       signal.throwIfAborted();
       setRatio(size);
       return;
     }
-    const blob = await loadPage(book.id, page, resolution, signal);
+    const blob = await loadPage(book, page, edge, signal, priority < 2);
     signal.throwIfAborted();
     if (!blob) throw new Error("找不到这张图片");
     const next = URL.createObjectURL(blob);
@@ -160,7 +200,7 @@ function Surface({ book, page, edge, position, alt, onSize, crop, thumb, zoom = 
       if (!controller.signal.aborted) setFailed(true);
     });
     return () => controller.abort();
-  }, [page.section, resolution, attempt]);
+  }, [page.section, edge, attempt]);
   useEffect(
     () => () => {
       if (url) URL.revokeObjectURL(url);

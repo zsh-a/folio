@@ -1,7 +1,13 @@
+import type { BinaryStore } from "@folio/storage-opfs";
+import {
+  canIndexText,
+  occurrence,
+  releaseTextIndex,
+  searchDeferredText,
+} from "../search/deferredSearch";
 import { releaseReaderImages } from "./imageVariants";
 import { textVersion } from "@folio/core";
 import {
-  makeSearchSnippet,
   normalizeSearchQuery,
   searchTextRanges,
   type ReaderBook,
@@ -24,6 +30,8 @@ export interface ContentSearchHit extends SearchHit {
   readonly version: string;
 }
 export interface ReaderContentProvider {
+  /** Transfer a projected book's live source to the reader without opening it twice. */
+  takeSource?(signal: AbortSignal): Promise<ReaderBook>;
   read(index: number, signal: AbortSignal, purpose: "display" | "text"): Promise<SectionContent>;
   image?(index: number, imageIndex: number, signal: AbortSignal): Promise<Blob>;
   search?(
@@ -190,6 +198,7 @@ export function subscribeSectionContent(
 }
 export function releaseReaderContent(book: ReaderBook): void {
   releaseReaderImages(book.id);
+  releaseTextIndex(book);
   const sessions = new Set(
     book.sections.flatMap((section) => {
       const binding = bindings.get(section);
@@ -249,6 +258,7 @@ export async function searchReaderContent(
   query: string,
   signal?: AbortSignal,
   limit = 81,
+  store?: BinaryStore,
 ): Promise<ContentSearchHit[]> {
   signal?.throwIfAborted();
   if (!normalizeSearchQuery(query)) return [];
@@ -256,27 +266,26 @@ export async function searchReaderContent(
   binding?.session.assertOpen();
   if (binding?.session.provider.search)
     return binding.session.provider.search(book.id, query, signal, limit);
+  if (
+    binding &&
+    book.source.format === "epub" &&
+    book.rendition?.comic &&
+    book.sections.every(
+      (section) =>
+        section.contentInfo?.textLength === 0 && (section.contentInfo.imageCount ?? 0) > 0,
+    )
+  )
+    return [];
+  if (binding && canIndexText(book))
+    return searchDeferredText(book, query, signal, limit, store, readSectionContent);
   const hits: ContentSearchHit[] = [];
   for (const section of book.sections) {
     const content = await readSectionContent(section, signal);
     try {
       const ranges = searchTextRanges(content.text, query, limit - hits.length);
       const version = ranges.length ? textVersion(content.text) : "";
-      for (const range of ranges) {
-        const excerptStart = Math.max(0, range.start - 80);
-        hits.push({
-          bookId: book.id,
-          sectionId: section.id,
-          label: section.label,
-          score: 1,
-          matchStart: range.start,
-          matchLength: range.length,
-          ...makeSearchSnippet(content.text, range.start, range.length),
-          excerpt: content.text.slice(excerptStart, range.start + range.length + 80),
-          excerptStart,
-          version,
-        });
-      }
+      for (const range of ranges)
+        hits.push(occurrence(book, section, content.text, range, version));
     } finally {
       content.dispose?.();
     }
@@ -315,7 +324,13 @@ export function releaseBookResources(book: ReaderBook): void {
   }
 }
 
-/** Bind cold snapshots without opening every source during library startup. */
+export function takeDeferredSource(book: ReaderBook, signal: AbortSignal) {
+  const first = book.sections[0];
+  return first && bindings.get(first)?.session.provider.takeSource?.(signal);
+}
+
+/** The placeholder owns the live source until the active reader takes it.
+ * Search, thumbnail requests and foreground restoration join the same open. */
 export function attachDeferredSource(
   sections: readonly ReaderSection[],
   open: (signal: AbortSignal) => Promise<ReaderBook>,
@@ -323,6 +338,8 @@ export function attachDeferredSource(
   const controller = new AbortController();
   let opening: Promise<ReaderBook> | undefined;
   let opened: ReaderBook | undefined;
+  let matches = false;
+  let transferred = false;
   const source = () =>
     (opening ??= open(controller.signal)
       .then((book) => {
@@ -330,13 +347,9 @@ export function attachDeferredSource(
           releaseBookResources(book);
           controller.signal.throwIfAborted();
         }
-        if (
-          book.sections.length !== sections.length ||
-          book.sections.some((section, i) => section.id !== sections[i]?.id)
-        ) {
-          releaseBookResources(book);
-          throw new Error("源文件章节索引不一致");
-        }
+        matches =
+          book.sections.length === sections.length &&
+          book.sections.every((section, i) => section.id === sections[i]?.id);
         opened = book;
         return book;
       })
@@ -344,19 +357,39 @@ export function attachDeferredSource(
         opening = undefined;
         throw error;
       }));
+  const sectionAt = async (index: number, signal: AbortSignal) => {
+    signal.throwIfAborted();
+    controller.signal.throwIfAborted();
+    const book = await source();
+    signal.throwIfAborted();
+    controller.signal.throwIfAborted();
+    if (!matches) throw new Error("源文件章节索引不一致");
+    return book.sections[index]!;
+  };
   return attachReaderContent(sections, {
+    async takeSource(signal) {
+      signal.throwIfAborted();
+      const abort = () => controller.abort(signal.reason);
+      signal.addEventListener("abort", abort, { once: true });
+      try {
+        const book = await source();
+        signal.throwIfAborted();
+        controller.signal.throwIfAborted();
+        if (transferred) throw new Error("正文源已交接");
+        transferred = true;
+        return book;
+      } finally {
+        signal.removeEventListener("abort", abort);
+      }
+    },
     async image(index, imageIndex, signal) {
-      const book = await source();
-      return readSectionImage(book.sections[index]!, imageIndex, signal);
+      return readSectionImage(await sectionAt(index, signal), imageIndex, signal);
     },
     async read(index, signal, purpose) {
-      signal.throwIfAborted();
-      controller.signal.throwIfAborted();
-      const book = await source();
-      signal.throwIfAborted();
-      return readSectionContent(book.sections[index]!, signal, purpose);
+      return readSectionContent(await sectionAt(index, signal), signal, purpose);
     },
     dispose() {
+      if (transferred) return;
       controller.abort();
       if (opened) releaseBookResources(opened);
     },

@@ -63,3 +63,18 @@
     gap: var(--space-1);
   }
 }
+.reader-epub-opening {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.reader-epub-opening:has(img) {
+  background: var(--read-canvas, var(--read-bg));
+}
+.reader-epub-opening p {
+  max-width: 42rem;
+  margin: var(--space-5) auto;
+  padding: 0 var(--space-5);
+  font: 400 17px/1.9 var(--font-sans);
+  white-space: pre-line;
+}

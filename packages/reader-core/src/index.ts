@@ -43,6 +43,7 @@ export {
   makeSnippet,
   makeSearchSnippet,
   normalizeSearchQuery,
+  normalizeSearchText,
   searchBook,
   searchIndexedDocuments,
   searchLibrary,

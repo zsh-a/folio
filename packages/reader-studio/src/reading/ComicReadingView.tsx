@@ -1,3 +1,5 @@
+import { comicRasterPlan } from "./mediaBudget";
+import { useComicMotion } from "./useComicMotion";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ReaderBook } from "@folio/reader-core";
 import { Button } from "@folio/react";
@@ -80,6 +82,7 @@ export function ComicReadingView({ book, toggle }: { book: ReaderBook; toggle: (
     const percent = (end + 1) / pages.length;
     if (progress && progress.percentage !== percent) reader.setLocator(progress.locator, percent);
   }, [book.id, pages, width, end, current]);
+  const motion = useComicMotion(continuous);
   const pendingScroll = useRef<number | null>(null);
   const cancelScroll = useCallback(() => {
     if (pendingScroll.current !== null) cancelAnimationFrame(pendingScroll.current);
@@ -173,6 +176,7 @@ export function ComicReadingView({ book, toggle }: { book: ReaderBook; toggle: (
     };
   }, [capture, cancelScroll]);
   const onScroll = () => {
+    if (viewport.current) motion.sample(viewport.current.scrollTop);
     if (pendingScroll.current === null) pendingScroll.current = requestAnimationFrame(capture);
   };
   const zoomAtCenter = useComicGestures(viewport, {
@@ -185,17 +189,35 @@ export function ComicReadingView({ book, toggle }: { book: ReaderBook; toggle: (
     interact: cancelScroll,
     disabled: !!panel || !pages.length,
   });
-  const edge =
-    width <= 860 && fit === "page" && !continuous && height * window.devicePixelRatio <= 1024
-      ? 1024
-      : 2048;
+  const currentFrame = frames[continuous ? current : 0];
+  const visible =
+    continuous && currentFrame
+      ? frames.slice(
+          pageAt(frames, currentFrame.top - height * 2),
+          pageAt(frames, currentFrame.top + currentFrame.height + height * 2) + 1,
+        )
+      : frames;
+  const point = locator?.pageAnchor ?? locator?.imageAnchor;
+  const top = currentFrame
+    ? Math.max(0, currentFrame.top + currentFrame.height * (point?.y ?? 0) - probe)
+    : 0;
+  const plan = (frame: (typeof frames)[number]) =>
+    comicRasterPlan(
+      frame.width,
+      frame.height,
+      width,
+      window.devicePixelRatio,
+      visible.length,
+      !continuous || (frame.top < top + height + 80 && frame.top + frame.height > top - 80),
+      motion.fast,
+    );
   const next = end + 1;
   const adjacent = forward ? [next, next + 1, start - 1] : [start - 1, start - 2, next];
   useComicPreload(
     book,
     pages,
     continuous || !width ? [] : adjacent.filter((i) => i >= 0 && i < pages.length),
-    edge,
+    currentFrame ? plan(currentFrame).edge : 1024,
   );
 
   if (!pages.length)
@@ -205,14 +227,6 @@ export function ComicReadingView({ book, toggle }: { book: ReaderBook; toggle: (
         <Button onClick={() => patch({ comic: false })}>返回正文阅读</Button>
       </div>
     );
-  const currentFrame = frames[current];
-  const visible =
-    continuous && currentFrame
-      ? frames.slice(
-          pageAt(frames, currentFrame.top - height * 2),
-          pageAt(frames, currentFrame.top + currentFrame.height + height * 2) + 1,
-        )
-      : frames;
   return (
     <section className="reader-comic" aria-label="漫画阅读器">
       <div
@@ -227,6 +241,9 @@ export function ComicReadingView({ book, toggle }: { book: ReaderBook; toggle: (
           {!!width &&
             visible.map((frame) => {
               const page = pages[frame.index]!;
+              const { edge, priority, pixels } = plan(frame);
+              const original =
+                zoom > 1 && priority > 1 && !motion.fast && page.section.kind !== "pdf-page";
               return (
                 <div
                   key={frame.index}
@@ -243,9 +260,10 @@ export function ComicReadingView({ book, toggle }: { book: ReaderBook; toggle: (
                     book={book}
                     page={page}
                     position={frame.index}
-                    zoom={zoom}
                     crop={crop}
-                    edge={zoom > 1 ? 0 : edge}
+                    edge={original ? 0 : edge}
+                    priority={priority}
+                    pixels={pixels}
                     alt={`第 ${frame.index + 1} 页 · ${page.section.label}`}
                     onSize={report}
                   />

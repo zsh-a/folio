@@ -5,148 +5,135 @@ import { readerRuntime } from "../runtime/readerRuntimeCore";
 import { fileFromSource } from "../persistence/restore";
 import { loadPdfSource } from "../adapters/pdfSource";
 import { pdfRenderQueue } from "../reading/renderQueue";
+import { mediaCache, sharedImage } from "../content/imageVariants";
+import { thumbnailSource } from "../reading/thumbnailSource";
 
-interface PdfThumbnailCacheEntry {
-  readonly image: ImageData;
-  readonly cssWidth: number;
-  readonly cssHeight: number;
-}
-
-const PDF_THUMBNAIL_WIDTH = 60;
-const PDF_THUMBNAIL_HEIGHT = 76;
-
-const pdfThumbnailCache = new WeakMap<ReaderBook, Map<string, PdfThumbnailCacheEntry>>();
-
-function pdfThumbnailCacheFor(book: ReaderBook): Map<string, PdfThumbnailCacheEntry> {
-  const cached = pdfThumbnailCache.get(book);
-  if (cached !== undefined) return cached;
-  const next = new Map<string, PdfThumbnailCacheEntry>();
-  pdfThumbnailCache.set(book, next);
-  return next;
-}
-
-function paintPdfThumbnail(canvas: HTMLCanvasElement, entry: PdfThumbnailCacheEntry): void {
-  canvas.width = entry.image.width;
-  canvas.height = entry.image.height;
-  canvas.style.width = `${entry.cssWidth}px`;
-  canvas.style.height = `${entry.cssHeight}px`;
-  canvas.getContext("2d")?.putImageData(entry.image, 0, 0);
-}
-
-function rememberPdfThumbnail(book: ReaderBook, key: string, entry: PdfThumbnailCacheEntry): void {
-  const cached = pdfThumbnailCacheFor(book);
-  cached.delete(key);
-  cached.set(key, entry);
-  while (cached.size > 24) cached.delete(cached.keys().next().value!);
-}
-
-export function PdfProgressThumbnail(props: {
+interface Props {
   book: ReaderBook;
   pageNumber: number;
   visible: boolean;
   cover?: boolean;
   width?: number;
   height?: number;
-}) {
+}
+
+async function thumbnail(
+  { book, pageNumber, cover }: Props,
+  width: number,
+  height: number,
+  signal: AbortSignal,
+) {
+  let owned: import("pdfjs-dist").PDFDocumentProxy | undefined;
+  let document = readerPdfDocument(book);
+  const runtime = readerRuntime();
+  if (!document && cover) {
+    const source = book.source.objectUrl ?? (runtime && (await fileFromSource(runtime, book)));
+    signal.throwIfAborted();
+    if (source) document = owned = await loadPdfSource(source, signal);
+  }
+  if (!document) return;
+  const canvas = window.document.createElement("canvas");
+  try {
+    const page = await document.getPage(pageNumber);
+    try {
+      signal.throwIfAborted();
+      const bounds = page.getViewport({ scale: 1 });
+      const viewport = page.getViewport({
+        scale: Math.min(width / bounds.width, height / bounds.height),
+      });
+      canvas.width = Math.ceil(viewport.width);
+      canvas.height = Math.ceil(viewport.height);
+      const task = page.render({ canvas, viewport });
+      const cancel = () => task.cancel();
+      signal.addEventListener("abort", cancel, { once: true });
+      try {
+        await task.promise;
+      } finally {
+        signal.removeEventListener("abort", cancel);
+      }
+      signal.throwIfAborted();
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, "image/webp", 0.87),
+      );
+      if (blob) return { blob, width: canvas.width, height: canvas.height };
+    } finally {
+      page.cleanup();
+    }
+  } finally {
+    canvas.width = canvas.height = 0;
+    await owned?.destroy();
+  }
+}
+
+export function PdfProgressThumbnail(props: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [documentVersion, setDocumentVersion] = useState(0);
   const [status, setStatus] = useState<"loading" | "ready" | "fallback">("loading");
-
   useEffect(() => {
-    const handleDocumentReady = () => setDocumentVersion((version) => version + 1);
-    window.addEventListener(READER_PDF_DOCUMENT_EVENT, handleDocumentReady);
-    return () => window.removeEventListener(READER_PDF_DOCUMENT_EVENT, handleDocumentReady);
-  }, []);
-
+    if (status !== "fallback" || !props.visible) return;
+    const ready = () => {
+      if (readerPdfDocument(props.book)) setDocumentVersion((n) => n + 1);
+    };
+    window.addEventListener(READER_PDF_DOCUMENT_EVENT, ready);
+    return () => window.removeEventListener(READER_PDF_DOCUMENT_EVENT, ready);
+  }, [props.book, status, props.visible]);
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (canvas === null || !props.visible) return;
-    const deviceScale = Math.min(window.devicePixelRatio || 1, 2);
-    const cacheKey = `${props.pageNumber}:${deviceScale}:${props.width ?? PDF_THUMBNAIL_WIDTH}:${props.height ?? PDF_THUMBNAIL_HEIGHT}`;
-    const cached = pdfThumbnailCacheFor(props.book).get(cacheKey);
-    if (cached !== undefined) {
-      paintPdfThumbnail(canvas, cached);
-      setStatus("ready");
-      return;
-    }
-    let cancelled = false;
-    let renderTask: { cancel: () => void; promise: Promise<unknown> } | undefined;
-    let page: { cleanup: () => void } | undefined;
+    if (!canvas || !props.visible) return;
+    const scale = Math.min(window.devicePixelRatio || 1, 2);
+    const width = Math.ceil((props.width ?? 60) * scale),
+      height = Math.ceil((props.height ?? 76) * scale);
+    const key = `pdf-${props.pageNumber}-${width}-${height}`;
+    const controller = new AbortController();
+    const { signal } = controller;
     setStatus("loading");
-    const render = async () => {
-      let owned: import("pdfjs-dist").PDFDocumentProxy | undefined;
+    const paint = async () => {
+      const blob = await sharedImage(
+        props.book.id + "\0" + key,
+        signal,
+        0,
+        (request) => pdfRenderQueue(request, () => thumbnail(props, width, height, request)),
+        thumbnailSource(props.book, key),
+      );
+      if (signal.aborted) return;
+      if (!blob) return setStatus("fallback");
+      const url = URL.createObjectURL(blob);
       try {
-        let document = readerPdfDocument(props.book);
-        const runtime = readerRuntime();
-        let source: Blob | string | undefined = props.book.source.objectUrl;
-        if (!document && props.cover && !source && runtime) {
-          const file = await fileFromSource(runtime, props.book);
-          if (cancelled) return;
-          source = file;
-        }
-        if (!document && props.cover && source) {
-          owned = await loadPdfSource(source, controller.signal);
-          document = owned;
-          if (cancelled) return;
-        }
-        if (!document) {
-          setStatus("fallback");
-          return;
-        }
-        const loadedPage = await document.getPage(props.pageNumber);
-        page = loadedPage;
-        if (cancelled) return;
-        const baseViewport = loadedPage.getViewport({ scale: 1 });
-        const cssScale = Math.min(
-          (props.width ?? PDF_THUMBNAIL_WIDTH) / baseViewport.width,
-          (props.height ?? PDF_THUMBNAIL_HEIGHT) / baseViewport.height,
-        );
-        const viewport = loadedPage.getViewport({ scale: cssScale * deviceScale });
-        const context = canvas.getContext("2d");
-        if (context === null) throw new Error("Canvas 2D 不可用");
-        canvas.width = Math.ceil(viewport.width);
-        canvas.height = Math.ceil(viewport.height);
-        canvas.style.width = `${Math.ceil(viewport.width / deviceScale)}px`;
-        canvas.style.height = `${Math.ceil(viewport.height / deviceScale)}px`;
-        renderTask = loadedPage.render({ canvas, canvasContext: context, viewport });
-        await renderTask.promise;
-        if (cancelled) return;
-        rememberPdfThumbnail(props.book, cacheKey, {
-          image: context.getImageData(0, 0, canvas.width, canvas.height),
-          cssWidth: Math.ceil(viewport.width / deviceScale),
-          cssHeight: Math.ceil(viewport.height / deviceScale),
-        });
+        const image = new Image();
+        image.src = url;
+        await image.decode();
+        signal.throwIfAborted();
+        canvas.width = image.naturalWidth;
+        canvas.height = image.naturalHeight;
+        canvas.style.width = Math.ceil(canvas.width / scale) + "px";
+        canvas.style.height = Math.ceil(canvas.height / scale) + "px";
+        mediaCache.reserve(canvas);
+        canvas.getContext("2d")?.drawImage(image, 0, 0);
         setStatus("ready");
-      } catch {
-        if (!cancelled) setStatus("fallback");
       } finally {
-        page?.cleanup();
-        await owned?.destroy();
+        URL.revokeObjectURL(url);
       }
     };
-    const controller = new AbortController();
-    const frame = window.requestAnimationFrame(
-      () => void pdfRenderQueue(controller.signal, render).catch(() => {}),
-    );
+    const frame = window.requestAnimationFrame(() => {
+      void paint().catch(() => {
+        if (!signal.aborted) setStatus("fallback");
+      });
+    });
     return () => {
-      cancelled = true;
       window.cancelAnimationFrame(frame);
       controller.abort();
-      renderTask?.cancel();
-      page?.cleanup();
-      canvas.width = 0;
-      canvas.height = 0;
+      mediaCache.free(canvas);
+      canvas.width = canvas.height = 0;
     };
   }, [
-    documentVersion,
+    props.visible,
+    props.cover,
     props.book,
     props.pageNumber,
-    props.visible,
     props.width,
     props.height,
-    props.cover,
+    documentVersion,
   ]);
-
   return (
     <>
       <canvas

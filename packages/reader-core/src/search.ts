@@ -128,13 +128,17 @@ export function makeSearchSnippet(
   };
 }
 
+export function normalizeSearchText(text: string): string {
+  return normalizeTextWithOffsets(text, false).value;
+}
+
 export function buildSearchIndex(
   book: ReaderIndexBook,
   onProgress: (value: number) => void = () => undefined,
 ): ReadonlyArray<ReaderIndexDocument> {
   const total = Math.max(1, book.sections.length);
   return book.sections.map((section, index) => {
-    const normalizedText = normalizeTextWithOffsets(section.text, false).value;
+    const normalizedText = normalizeSearchText(section.text);
     onProgress((index + 1) / total);
     return {
       bookId: book.id,

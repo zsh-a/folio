@@ -101,7 +101,7 @@ export async function searchReaderDetailed(
   for (const book of books) {
     signal?.throwIfAborted();
     if (hasDeferredContent(book))
-      results.push(await searchReaderContent(book, query, signal, limit + 1));
+      results.push(await searchReaderContent(book, query, signal, limit + 1, runtime.binary));
     else {
       const result = searchIndexedDetailed(runtime, [book], query, limit + 1);
       results.push(result.hits);

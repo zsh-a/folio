@@ -1,9 +1,12 @@
+import { trackDerivedSources } from "./content/derivedCache";
+import { useIdleTextIndex } from "./search/useIdleTextIndex";
 import { useReaderImports } from "./library/useReaderImports";
 import { useReaderDocumentHandoff } from "./library/useReaderDocumentHandoff";
+import { ImportEpubPreview } from "./library/ImportEpubPreview";
 import { ImportPdfPreview } from "./library/ImportPdfPreview";
 import { useReadingShortcuts } from "./workbench/useReadingShortcuts";
 import { currentTxtChapter } from "./content/txtChapters";
-import { useAdaptiveLayout, SharedContentInbox } from "@folio/react";
+import { useAdaptiveLayout, useRuntimeActivity, SharedContentInbox } from "@folio/react";
 import { activeBook, readerUsesPagedText, readerUsesComic } from "./state/model";
 import {
   hasDeferredContent,
@@ -95,6 +98,15 @@ export function App(props: { workspaceCollections?: boolean } = {}) {
     setNotice,
   );
   useReadingActivity(view.shelf || preview ? undefined : active);
+  const foreground = useRuntimeActivity();
+  useIdleTextIndex(runtime, !foreground || view.shelf || !!preview);
+  useEffect(() => {
+    if (runtime && status === "ready")
+      trackDerivedSources(
+        runtime.binary,
+        library.flatMap((book) => (book.source.ref ? [book.source.ref.hash] : [])),
+      );
+  }, [library, runtime, status]);
   const { handoffDocument, handoffRecovery, documentHandoffBusy } = useReaderDocumentHandoff(
     runtime,
     status,
@@ -259,7 +271,7 @@ export function App(props: { workspaceCollections?: boolean } = {}) {
         const documents: SearchDocument[] = [];
         for (const book of library) {
           if (!hasDeferredContent(book)) continue;
-          const hits = await searchReaderContent(book, query, signal);
+          const hits = await searchReaderContent(book, query, signal, 81, runtime.binary);
           for (const hit of hits) {
             const scope = JSON.stringify(["reader", book.id, hit.sectionId]);
             const params = new URLSearchParams({ book: book.id, section: hit.sectionId });
@@ -413,7 +425,11 @@ export function App(props: { workspaceCollections?: boolean } = {}) {
         <ReaderRecoveryBanner recovery={recovery} />
       )}
       {preview && importJob ? (
-        <ImportPdfPreview preview={preview} job={importJob} onCancel={cancelImport} />
+        preview.book.source.format === "epub" ? (
+          <ImportEpubPreview book={preview.book} onCancel={cancelImport} />
+        ) : (
+          <ImportPdfPreview preview={preview} job={importJob} onCancel={cancelImport} />
+        )
       ) : view.shelf ? (
         <main
           className="reader-library-manager"

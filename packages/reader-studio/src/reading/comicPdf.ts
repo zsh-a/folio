@@ -1,10 +1,20 @@
+import { MAX_PAGE_PIXELS } from "./mediaBudget";
+import { mediaCache } from "../content/imageVariants";
 import type { ReaderBook, ReaderSection } from "@folio/reader-core";
 import { readerPdfDocument } from "../adapters/readerPdfAdapter";
 import { reportPageRatio } from "./pdfGeometry";
 import { pdfRenderQueue } from "./renderQueue";
 
-export function comicPdfScale(width: number, height: number, edge: number) {
-  return Math.min(edge / Math.max(width, height), Math.sqrt(4_000_000 / (width * height)));
+export function comicPdfScale(
+  width: number,
+  height: number,
+  edge: number,
+  pixels = MAX_PAGE_PIXELS,
+) {
+  return Math.min(
+    edge / Math.max(width, height),
+    Math.sqrt(Math.min(MAX_PAGE_PIXELS, pixels) / (width * height)),
+  );
 }
 
 /** Reuse the open document; preheating needs only the page dictionary.
@@ -15,6 +25,8 @@ export function renderComicPdf(
   edge: number,
   signal: AbortSignal,
   canvas?: HTMLCanvasElement,
+  priority = 2,
+  pixels = MAX_PAGE_PIXELS,
 ) {
   return pdfRenderQueue(
     signal,
@@ -28,7 +40,7 @@ export function renderComicPdf(
         const ratio = width / height;
         reportPageRatio(section, ratio);
         if (!canvas) return ratio;
-        const viewport = page.getViewport({ scale: comicPdfScale(width, height, edge) });
+        const viewport = page.getViewport({ scale: comicPdfScale(width, height, edge, pixels) });
         const buffer = document.createElement("canvas");
         const context = canvas.getContext("2d");
         if (!context) throw new Error("画布不可用");
@@ -42,6 +54,7 @@ export function renderComicPdf(
           signal.throwIfAborted();
           canvas.width = buffer.width;
           canvas.height = buffer.height;
+          mediaCache.reserve(canvas);
           context.drawImage(buffer, 0, 0);
           return ratio;
         } finally {
@@ -52,6 +65,6 @@ export function renderComicPdf(
         page.cleanup();
       }
     },
-    () => (canvas ? 2 : -1),
+    () => (canvas ? priority : -1),
   );
 }

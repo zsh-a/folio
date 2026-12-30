@@ -835,6 +835,7 @@ export async function prepareReaderRestore(
               new File([durable], book.source.name, { type: book.source.mime }),
               book.id,
               signal,
+              { hash: source.hash },
             )
           : book;
       allocated.push(parsed);

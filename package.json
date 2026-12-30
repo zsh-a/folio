@@ -46,6 +46,7 @@
     "docgen": "cd apps/docgen-studio && vp dev",
     "build:cloudflare": "bun run build:wasm && vp -C apps/studio build",
     "deploy:cloudflare": "wrangler deploy --config wrangler.jsonc",
+    "bench:reader": "node scripts/benchmark-reader.mjs",
     "bench:search": "node scripts/benchmark-search.mjs",
     "test:pwa:android": "node scripts/verify-android-pwa.mjs",
     "test:pwa:apps": "bun scripts/verify-pwa-apps.mjs",

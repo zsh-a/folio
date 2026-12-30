@@ -1,4 +1,4 @@
-import { TextWriter, type FileEntry } from "@zip.js/zip.js";
+import { TextWriter, Uint8ArrayWriter, type FileEntry } from "@zip.js/zip.js";
 import type { ReaderSection } from "@folio/reader-core";
 import { safeUrl, sanitizeHtml } from "./readerMarkup";
 import { localName } from "./readerXml";
@@ -31,7 +31,10 @@ export function revokeObjectUrls(urls: ReadonlyArray<string>): void {
 }
 
 export async function readArchiveText(entry: FileEntry): Promise<string> {
-  return entry.getData(new TextWriter());
+  if (entry.uncompressedSize > 256 * 1024) return entry.getData(new TextWriter());
+  return new TextDecoder().decode(
+    await entry.getData(new Uint8ArrayWriter(), { useWebWorkers: false }),
+  );
 }
 
 /** Only unwrap simple image containers. A path, overlay, transform or clip can

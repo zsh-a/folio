@@ -1,3 +1,5 @@
+import { activateReaderBook } from "../persistence/restore";
+import { releaseBookResources } from "../content/readerContent";
 import { searchReaderDetailed } from "../search/readerSearch";
 import type { ReaderBook } from "@folio/reader-core";
 import { useEffect, useRef, useState } from "react";
@@ -5,7 +7,6 @@ import {
   createReaderRuntime,
   ensureReaderMetadata,
   indexBook,
-  restoreReaderBooks,
   type ReaderRestoreDiagnostics,
   type ReaderRuntime,
 } from "../runtime";
@@ -110,34 +111,37 @@ export function useReaderSearch(runtime: ReaderRuntime | null): void {
   useEffect(() => {
     if (runtime === null) return;
     const controller = new AbortController();
-    const handle = window.setTimeout(async () => {
-      if (query.trim() === "") {
-        reader.setSearch(query, [], null);
-        reader.setSearchBusy(false);
-        reader.setSearchError(null);
-        reader.setSearchTruncated(false);
-        return;
-      }
-      reader.setSearchBusy(true);
-      try {
-        const result = await searchReaderDetailed(
-          runtime,
-          scope === "book" ? library.filter((book) => book.id === activeId) : library,
-          query,
-          controller.signal,
-          searchLimit,
-        );
-        if (controller.signal.aborted) return;
-        reader.setSearch(query, result.hits, getReaderState().searchBookId);
-        reader.setSearchBusy(result.indexing);
-        reader.setSearchTruncated(result.truncated ?? false);
-      } catch (reason) {
-        if (controller.signal.aborted) return;
-        reader.setSearchError(
-          `搜索失败：${reason instanceof Error ? reason.message : "正文读取异常"}。请重试。`,
-        );
-      }
-    }, 160);
+    const handle = window.setTimeout(
+      async () => {
+        if (query.trim() === "") {
+          reader.setSearch(query, [], null);
+          reader.setSearchBusy(false);
+          reader.setSearchError(null);
+          reader.setSearchTruncated(false);
+          return;
+        }
+        reader.setSearchBusy(true);
+        try {
+          const result = await searchReaderDetailed(
+            runtime,
+            scope === "book" ? library.filter((book) => book.id === activeId) : library,
+            query,
+            controller.signal,
+            searchLimit,
+          );
+          if (controller.signal.aborted) return;
+          reader.setSearch(query, result.hits, getReaderState().searchBookId);
+          reader.setSearchBusy(result.indexing);
+          reader.setSearchTruncated(result.truncated ?? false);
+        } catch (reason) {
+          if (controller.signal.aborted) return;
+          reader.setSearchError(
+            `搜索失败：${reason instanceof Error ? reason.message : "正文读取异常"}。请重试。`,
+          );
+        }
+      },
+      searchLimit > 80 ? 0 : 160,
+    );
     return () => {
       controller.abort();
       window.clearTimeout(handle);
@@ -185,12 +189,18 @@ export function useReaderBoot(): ReaderBootState {
         !pendingBinaryBooks.delete(id)
       )
         return;
+      const projected = getReaderState().library.find((book) => book.id === id);
+      if (!projected) return;
       restoringBinary = true;
-      void restoreReaderBooks(nextRuntime, [id], binaryRestoreController.signal, (book) => {
-        if (!cancelled) reader.replaceBook(book);
-      })
+      void activateReaderBook(nextRuntime, projected, binaryRestoreController.signal)
         .then(({ books, issues }) => {
-          if (cancelled) return;
+          // A removal or reimport can finish while the old source is opening.
+          const current = getReaderState().library.find((book) => book.id === id);
+          if (cancelled || current?.sections !== projected.sections) {
+            books.forEach(releaseBookResources);
+            return;
+          }
+          if (books[0]) reader.replaceBook(books[0]);
           if (books.length === 0 && issues.length === 0)
             reader.setSourceError(id, "源文件恢复记录缺失，请重新导入原文件。");
           if (issues.length > 0) {

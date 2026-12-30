@@ -1,6 +1,12 @@
 import { attachReaderContent, type SectionContent } from "../content/readerContent";
-import { sectionReadingWeight } from "@folio/reader-core";
-import { BlobReader, ZipReader, type Entry, type FileEntry } from "@zip.js/zip.js";
+import { epubIndex, epubIndexCache, type EpubIndexSource } from "./epubIndex";
+import {
+  BlobReader,
+  Uint8ArrayReader,
+  ZipReader,
+  type Entry,
+  type FileEntry,
+} from "@zip.js/zip.js";
 import type { ReaderBook, ReaderOpenInput, ReaderSection, ReaderTocItem } from "@folio/reader-core";
 import { makeBook } from "./readerAdapterShared";
 import { escapeHtml } from "./readerMarkup";
@@ -236,8 +242,20 @@ export async function archiveCover(file: File, format: "epub" | "cbz", signal: A
   }
 }
 
-export async function openEpub(input: ReaderOpenInput): Promise<ReaderBook> {
-  const reader = new ZipReader(new BlobReader(input.file));
+export async function openEpub(
+  input: ReaderOpenInput,
+  source?: EpubIndexSource & { onPreview?: ((book: ReaderBook) => void) | undefined },
+): Promise<ReaderBook> {
+  input.signal?.throwIfAborted();
+  const cache = await epubIndexCache(source);
+  input.signal?.throwIfAborted();
+  // Many small XHTML files in a compact archive otherwise require thousands
+  // of asynchronous Blob reads. Keep warm and large archives file-backed.
+  const reader = new ZipReader(
+    !cache?.data && input.file.size <= 2 * 1024 * 1024
+      ? new Uint8ArrayReader(new Uint8Array(await input.file.arrayBuffer()))
+      : new BlobReader(input.file),
+  );
   const allocatedUrls: string[] = [];
   let succeeded = false;
   let deferred = false;
@@ -258,55 +276,60 @@ export async function openEpub(input: ReaderOpenInput): Promise<ReaderBook> {
       expandedSize >= 256 * 1024 ||
       spineItems.length > 32 ||
       [...manifest.values()].some((item) => item.mediaType.startsWith("image/"));
-    const images: FileEntry[][] = [];
-    const sections: ReaderSection[] = [];
-    let comic = true;
-    for (const [order, { item, pageSide }] of chapters.entries()) {
-      if (input.signal?.aborted) throw new DOMException("Aborted", "AbortError");
-      const chapter = await readEpubSection(files, item, order, !deferred, input.signal);
-      allocatedUrls.push(...chapter.urls);
-      images.push(chapter.imageEntries);
-      // Fixed layout alone says nothing about captions, overlays or reading order.
-      comic &&= chapter.imageOnly;
-      const section =
-        pageSide && chapter.imageEntries.length === 1
-          ? { ...chapter.section, pageSide }
-          : chapter.section;
-      sections.push(
-        deferred
-          ? {
-              ...section,
-              text: "",
-              html: undefined,
-              contentInfo: {
-                textLength: section.text.length,
-                imageCount: chapter.imageEntries.length,
-                readingWeight: chapter.imageOnly
-                  ? chapter.imageEntries.length * 1000
-                  : sectionReadingWeight(section),
-              },
-            }
-          : section,
-      );
+    const title = metadataValue(packageDocument, "title");
+    const preview = (section: ReaderSection, image?: FileEntry) => {
+      // Only share the first leaf, never the live ZIP or a partial table of
+      // contents with the library. The real publication owns the archive.
+      const opening = image
+        ? attachReaderContent([{ ...section, kind: "image" }], {
+            read: async () => ({ text: "" }),
+            image: (_i, _j, signal) => archiveImage(image, signal),
+          })
+        : [{ ...section, html: undefined }];
+      source?.onPreview?.(makeBook(input, opening, title ? { title } : {}));
+    };
+    const index = deferred
+      ? await epubIndex(
+          files,
+          chapters,
+          cache,
+          input.signal,
+          source?.onPreview ? preview : undefined,
+        )
+      : undefined;
+    const sections: ReaderSection[] = index?.sections ?? [];
+    let comic = index?.comic ?? true;
+    if (!index) {
+      for (const [order, { item, pageSide }] of chapters.entries()) {
+        const chapter = await readEpubSection(files, item, order, true, input.signal);
+        allocatedUrls.push(...chapter.urls);
+        comic &&= chapter.imageOnly;
+        sections.push(
+          pageSide && chapter.imageEntries.length === 1
+            ? { ...chapter.section, pageSide }
+            : chapter.section,
+        );
+      }
     }
     if (sections.length === 0) throw new Error("EPUB spine 没有可读章节");
 
     const toc = await epubToc(files, manifest, sections);
 
-    const title = metadataValue(packageDocument, "title");
     const author = metadataValue(packageDocument, "creator");
     const language = metadataValue(packageDocument, "language");
-    const publicationSections = deferred
+    const publicationSections = index
       ? attachReaderContent(sections, {
           budget: { bytes: 48 * 1024 * 1024, entries: 16 },
-          image(index, imageIndex, signal) {
-            return archiveImage(images[index]?.[imageIndex], signal);
+          image(position, imageIndex, signal) {
+            const href = index.rows[position]?.images[imageIndex];
+            return archiveImage(href === undefined ? undefined : files.get(href), signal);
           },
-          async read(index, signal, purpose): Promise<SectionContent> {
-            const metadata = sections[index]!;
+          async read(position, signal, purpose): Promise<SectionContent> {
+            if (purpose === "text" && index.rows[position]!.imageOnly) return { text: "" };
+            const metadata = sections[position]!;
             const chapter = await readEpubSection(
               files,
-              chapters[index]!.item,
+              chapters[position]!.item,
               metadata.order,
               purpose === "display",
               signal,

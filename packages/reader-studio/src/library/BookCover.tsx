@@ -1,3 +1,4 @@
+import { thumbnailSource } from "../reading/thumbnailSource";
 import type { ReaderBook } from "@folio/reader-core";
 import { useEffect, useRef, useState } from "react";
 import { readerRuntime } from "../runtime/readerRuntimeCore";
@@ -30,13 +31,15 @@ export function BookCover({ book }: { book: ReaderBook }) {
       book.id,
       "cover",
       512,
-      async () => {
+      async (request) => {
         const { archiveCover } = await import("../adapters/readerArchiveAdapters");
         const file = await fileFromSource(runtime, book);
-        if (!file || signal.aborted) return;
-        return archiveCover(file, format, signal);
+        if (!file || request.aborted) return;
+        return archiveCover(file, format, request);
       },
       signal,
+      false,
+      thumbnailSource(book, "cover-512"),
     )
       .then((blob) => {
         if (!blob || signal.aborted) return;

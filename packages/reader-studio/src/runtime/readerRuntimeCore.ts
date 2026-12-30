@@ -1,3 +1,4 @@
+import { stopDerivedCache } from "../content/derivedCache";
 import { artifactStore, ArtifactStoreTag, type ArtifactStore } from "@folio/core";
 import { isOpfsSupported, MemoryStore, OpfsStore, type BinaryStore } from "@folio/storage-opfs";
 import type { SqliteDb, SqliteModule } from "@folio/storage-sqlite";
@@ -76,6 +77,7 @@ export async function createReaderRuntime(): Promise<ReaderRuntime> {
         (closing ??= (async () => {
           runtime.closing = true;
           runtime.disposed = true;
+          stopDerivedCache(runtime.binary);
           runtime.indexSession?.close();
           runtime.parseSession?.close();
           await readerMetadataPromises.get(runtime);

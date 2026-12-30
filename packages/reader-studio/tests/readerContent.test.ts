@@ -6,6 +6,7 @@ import { restoreSectionSnapshots } from "../src/persistence/restore";
 import {
   attachReaderContent,
   attachDeferredSource,
+  takeDeferredSource,
   readSectionContent,
   loadSectionContent,
   subscribeSectionContent,
@@ -50,6 +51,39 @@ describe("publication content sessions", () => {
     releaseReaderContent(book);
     expect(close).toHaveBeenCalledTimes(1);
     await expect(readSectionContent(sections[0]!)).rejects.toThrow("已关闭");
+  });
+
+  it("transfers the source to the active reader without reopening or closing its provider", async () => {
+    const dispose = vi.fn();
+    const opened = {
+      ...createDemoBook(),
+      sections: attachReaderContent(metadata(), {
+        read: async (index) => ({ text: String(index) }),
+        dispose,
+      }),
+    };
+    const open = vi.fn(async () => opened);
+    const book = { ...opened, sections: attachDeferredSource(metadata(), open) };
+    const [chapter, active] = await Promise.all([
+      readSectionContent(book.sections[1]!),
+      takeDeferredSource(book, new AbortController().signal),
+    ]);
+    expect(open).toHaveBeenCalledTimes(1);
+    expect(chapter.text).toBe("1");
+    expect(active).toBe(opened);
+    releaseReaderContent(book);
+    expect(dispose).not.toHaveBeenCalled();
+    expect((await readSectionContent(active!.sections[2]!)).text).toBe("2");
+    releaseReaderContent(active!);
+    expect(dispose).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not map stale projected indexes onto a changed spine", async () => {
+    const opened = { ...createDemoBook(), sections: metadata(2) };
+    const book = { ...opened, sections: attachDeferredSource(metadata(3), async () => opened) };
+    await expect(readSectionContent(book.sections[1]!)).rejects.toThrow("索引不一致");
+    expect(await takeDeferredSource(book, new AbortController().signal)).toBe(opened);
+    releaseReaderContent(book);
   });
 
   it("deduplicates reads, pins visible resources and releases each resource once", async () => {

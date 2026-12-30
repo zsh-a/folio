@@ -1,3 +1,5 @@
+import { mediaCache } from "../content/imageVariants";
+import { MAX_PAGE_PIXELS, mediaPixelBudget } from "./mediaBudget";
 import { memo, useEffect, useRef, useState } from "react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { searchTextRanges, type ReaderBook, type ReaderSection } from "@folio/reader-core";
@@ -28,6 +30,10 @@ export const PdfPageView = memo(function PdfPageView(props: {
   const pageNumber = props.section.pageNumber ?? props.section.order + 1;
   const pageShellRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (canvas) return () => mediaCache.free(canvas);
+  }, []);
   const textRef = useRef<HTMLDivElement>(null);
   const [textRevision, setTextRevision] = useState(0);
   const textStrings = useRef<ReadonlyArray<string>>([]);
@@ -84,6 +90,7 @@ export const PdfPageView = memo(function PdfPageView(props: {
     const canvas = canvasRef.current;
     if (canvas === null) return;
     if (!nearViewport || contentWidth <= 0) {
+      mediaCache.free(canvas);
       canvas.width = 0;
       canvas.height = 0;
       textStrings.current = [];
@@ -113,10 +120,10 @@ export const PdfPageView = memo(function PdfPageView(props: {
         // Account for the visible strip, both prefetch margins and up to two
         // simultaneous back buffers. The vector text and link layers stay at CSS scale.
         const aspect = baseViewport.width / baseViewport.height;
-        const pixelBudget = window.innerWidth <= 860 ? 12 * 1024 ** 2 : 32 * 1024 ** 2;
+        const pixelBudget = mediaPixelBudget(window.innerWidth);
         const pageHeight = targetWidth / aspect;
         const surfaces = 3 + Math.ceil((window.innerHeight + 2 * prefetchMargin) / pageHeight);
-        const pagePixels = Math.min(4_000_000, pixelBudget / surfaces);
+        const pagePixels = Math.min(MAX_PAGE_PIXELS, pixelBudget / surfaces);
         const deviceScale = Math.min(
           clamp(window.devicePixelRatio || 1, 1, 2),
           Math.sqrt(pagePixels / (targetWidth * pageHeight)),
@@ -132,6 +139,7 @@ export const PdfPageView = memo(function PdfPageView(props: {
         if (cancelled) return;
         canvas.width = buffer.width;
         canvas.height = buffer.height;
+        mediaCache.reserve(canvas);
         canvas.getContext("2d")?.drawImage(buffer, 0, 0);
         buffer.width = buffer.height = 0;
         setHasBitmap(true);

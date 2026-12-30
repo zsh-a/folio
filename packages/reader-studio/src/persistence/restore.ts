@@ -5,6 +5,7 @@ import {
   hasDeferredContent,
   releaseReaderContent,
   attachDeferredSource,
+  takeDeferredSource,
 } from "../content/readerContent";
 import { validTxtRanges } from "../content/txtIndex";
 import { artifactPath, type ArtifactRef } from "@folio/core";
@@ -65,7 +66,10 @@ export async function fileFromSource(
   return new File([sourceBlob], book.source.name, { type: book.source.mime });
 }
 
-function restoreIssue(persisted: PersistedBook, reason: unknown): ReaderRestoreIssue {
+function restoreIssue(
+  persisted: Pick<PersistedBook, "id" | "title" | "source">,
+  reason: unknown,
+): ReaderRestoreIssue {
   const message =
     reason instanceof Error && reason.message.length > 0 ? reason.message : String(reason);
   return {
@@ -172,7 +176,9 @@ async function restoreBook(
     try {
       const file = await fileFromSource(runtime, persisted);
       if (file !== undefined) {
-        const reopened = await parseReaderFile(runtime, file, persisted.id, signal);
+        const reopened = await parseReaderFile(runtime, file, persisted.id, signal, {
+          hash: persisted.source.ref.hash,
+        });
         return {
           book: {
             ...reopened,
@@ -373,6 +379,22 @@ function projectDeferredBook(runtime: ReaderRuntime, persisted: PersistedBook): 
       }),
     },
   };
+}
+
+/** Do not reread the library or reopen a ZIP that its projected view is already using. */
+export async function activateReaderBook(
+  runtime: ReaderRuntime,
+  book: ReaderBook,
+  signal: AbortSignal,
+): Promise<ReaderBookRestoreBatch> {
+  const pending = takeDeferredSource(book, signal);
+  if (!pending) return restoreReaderBooks(runtime, [book.id], signal);
+  try {
+    return { books: [await pending], issues: [] };
+  } catch (reason) {
+    signal.throwIfAborted();
+    return { books: [], issues: [restoreIssue(book, reason)] };
+  }
 }
 
 /** Rehydrate only the binary sources after the cached Reader projection is visible. */

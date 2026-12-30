@@ -14,20 +14,27 @@ import {
   type DocumentHandoff,
   type DocumentTranslationPackage,
 } from "@folio/document-core";
+import { openEpub } from "../adapters/readerArchiveAdapters";
 import { formatForFile, openReaderContentPackage, openReaderFile } from "../adapters/adapters";
 import { readerBookToDocumentContent } from "../document-adapter";
 import { createReaderParseSession, ReaderParseWorkerError } from "../adapters/parse-session";
 import type { ReaderRuntime } from "../runtime/readerRuntimeCore";
+
+interface SourceIndex {
+  hash: string;
+  onPreview?: ImportFeedback["onPreview"];
+}
 
 export async function parseReaderFile(
   runtime: ReaderRuntime,
   file: File,
   id: string,
   signal?: AbortSignal,
+  source?: SourceIndex,
 ): Promise<ReaderBook> {
   return storeStructuredContent(
     runtime,
-    await parseReaderSource(runtime, file, id, signal),
+    await parseReaderSource(runtime, file, id, signal, source),
     signal,
   );
 }
@@ -37,12 +44,15 @@ async function parseReaderSource(
   file: File,
   id: string,
   signal?: AbortSignal,
+  source?: SourceIndex,
 ): Promise<ReaderBook> {
   const format = formatForFile(file);
   if (format === "txt" && file.size >= LAZY_TXT_MIN_BYTES) {
     return openLazyTxt({ file, id, format, ...(signal ? { signal } : {}) });
   }
   // Resource providers own live archive/PDF handles and cannot cross structured clone.
+  if (format === "epub" && source)
+    return openEpub({ file, id, format, signal }, { store: runtime.binary, ...source });
   if (format === "pdf" || format === "epub" || format === "cbz") {
     return openReaderFile(file, id, signal);
   }
@@ -122,7 +132,10 @@ export async function importReaderFile(
     );
     signal?.throwIfAborted();
     const id = `book-${hash.slice(0, 16)}`;
-    parsed ??= await parseReaderFile(runtime, file, id, signal);
+    parsed ??= await parseReaderFile(runtime, file, id, signal, {
+      hash,
+      onPreview: feedback?.onPreview,
+    });
     signal?.throwIfAborted();
     return {
       ...parsed,
