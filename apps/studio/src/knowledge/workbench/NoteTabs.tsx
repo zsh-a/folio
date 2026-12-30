@@ -1,157 +1,142 @@
-import { ChevronDown, Pin, X } from "lucide-react";
+import { AdaptiveOverlay, Button, IconButton } from "@folio/react";
+import { Files, Pin, Search, X } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
-import type { KnowledgeNote } from "@folio/knowledge-core/model";
-import { visibleNoteTabs } from "./noteTabsModel";
-import { MAX_TABS } from "./workbench";
+import { adjacentNoteTab, visibleNoteTabs } from "./noteTabsModel";
+import { closeNote, openNote, togglePinned, MAX_TABS } from "./workbench";
+import type { KnowledgeWorkbench } from "./useKnowledgeWorkbench";
 
-/** Open documents share the app toolbar; each tab can be pinned and closed. */
-export function NoteTabs({
-  notes,
-  ids,
-  pinned,
-  activeId,
-  onSelect,
-  onOpen,
-  onClose,
-  onTogglePin,
-}: {
-  notes: Record<string, KnowledgeNote>;
-  ids: string[];
-  pinned: readonly string[];
-  activeId: string | undefined;
-  onSelect: (id: string) => void;
-  onOpen: (id: string) => void;
-  onClose: (id: string) => void;
-  onTogglePin: (id: string) => void;
-}) {
+/** Preserve the user's working set without reserving a tab strip above the page. */
+export function NoteTabs({ controller: c }: { controller: KnowledgeWorkbench }) {
+  const trigger = useRef<HTMLButtonElement>(null);
   const strip = useRef<HTMLElement>(null);
-  const [overflow, setOverflow] = useState(false);
-  const tabs = visibleNoteTabs(ids, notes, activeId);
-  const labels = tabs.map((id) => notes[id]!.title).join("\0");
+  const [open, setOpen] = useState(false);
+  const { workbench, note, state } = c;
+  const { tabs, pinned } = workbench.state;
+  const ids = visibleNoteTabs(tabs, state.notes, note?.id);
   useLayoutEffect(() => {
-    const element = strip.current;
-    if (!element) return;
-    const reveal = () => {
-      setOverflow(element.scrollWidth > element.clientWidth + 1);
-      element
-        .querySelector(".knowledge-tab.active")
-        ?.scrollIntoView({ block: "nearest", inline: "nearest" });
-    };
-    const observer = new ResizeObserver(reveal);
-    observer.observe(element);
-    reveal();
-    return () => observer.disconnect();
-  }, [activeId, ids, labels]);
+    if (!open) return;
+    strip.current
+      ?.querySelector<HTMLElement>('[aria-current="page"]')
+      ?.scrollIntoView({ block: "nearest" });
+  }, [open, note?.id]);
+  function close(id: string) {
+    void c.run(async () => {
+      await c.flushEditor();
+      const next = adjacentNoteTab(ids, id);
+      workbench.setState((current) => closeNote(current, id));
+      c.sessions.delete(id);
+      if (id === note?.id) {
+        if (next) await c.select(next);
+        else {
+          setOpen(false);
+          await c.showHome();
+        }
+      }
+    });
+  }
+  if (!ids.length) return null;
   return (
-    <div className="knowledge-tab-navigation">
-      <nav
-        ref={strip}
-        className="knowledge-tabs"
-        aria-label="打开的笔记"
-        onKeyDown={(event) => {
-          if (
-            event.altKey ||
-            event.ctrlKey ||
-            event.metaKey ||
-            !(event.target instanceof Element) ||
-            !event.target.matches("[data-note-tab]")
-          )
-            return;
-          const controls = [
-            ...event.currentTarget.querySelectorAll<HTMLButtonElement>("[data-note-tab]"),
-          ];
-          const index = controls.indexOf(event.target as HTMLButtonElement);
-          const next =
-            event.key === "Home"
-              ? 0
-              : event.key === "End"
-                ? tabs.length - 1
-                : event.key === "ArrowRight"
-                  ? (index + 1) % tabs.length
-                  : event.key === "ArrowLeft"
-                    ? (index - 1 + tabs.length) % tabs.length
-                    : -1;
-          if (next < 0) return;
-          event.preventDefault();
-          controls[next]?.focus();
-          onSelect(tabs[next]!);
-        }}
+    <>
+      <IconButton
+        ref={trigger}
+        label="切换笔记"
+        title="切换笔记 · Ctrl/⌘+O 搜索"
+        onClick={() => setOpen(true)}
+        aria-expanded={open}
+        aria-haspopup="dialog"
       >
-        {tabs.map((id) => {
-          const name = notes[id]!.title || "未命名笔记";
-          const isPinned = pinned.includes(id);
-          const preview = !ids.includes(id);
-          return (
-            <div
-              key={id}
-              className={`knowledge-tab ${activeId === id ? "active" : ""}`}
-              data-preview={preview || undefined}
-            >
-              <button
-                type="button"
-                data-note-tab={id}
-                aria-current={activeId === id ? "page" : undefined}
-                onClick={() => onSelect(id)}
-                onDoubleClick={() => onOpen(id)}
-                onAuxClick={(event) => {
-                  if (event.button === 1) onClose(id);
-                }}
-                title={preview ? `${name} · 预览，双击固定到标签栏` : name}
+        <Files size={17} />
+      </IconButton>
+      <AdaptiveOverlay
+        open={open}
+        onClose={() => setOpen(false)}
+        anchorRef={trigger}
+        title="切换笔记"
+        className="kn-open-notes"
+      >
+        <nav
+          ref={strip}
+          className="knowledge-tabs"
+          aria-label="打开的笔记"
+          onKeyDown={(event) => {
+            if (event.altKey || event.ctrlKey || event.metaKey) return;
+            const buttons = [
+              ...event.currentTarget.querySelectorAll<HTMLButtonElement>("[data-note-tab]"),
+            ];
+            const i = buttons.indexOf(event.target as HTMLButtonElement);
+            if (i < 0) return;
+            const next =
+              event.key === "Home"
+                ? 0
+                : event.key === "End"
+                  ? buttons.length - 1
+                  : event.key === "ArrowUp" || event.key === "ArrowLeft"
+                    ? (i + buttons.length - 1) % buttons.length
+                    : event.key === "ArrowDown" || event.key === "ArrowRight"
+                      ? (i + 1) % buttons.length
+                      : -1;
+            if (next < 0) return;
+            event.preventDefault();
+            buttons[next]?.focus();
+          }}
+        >
+          {ids.map((id) => {
+            const title = state.notes[id]!.title || "未命名笔记";
+            const active = note?.id === id;
+            const fixed = pinned.includes(id);
+            const preview = !tabs.includes(id);
+            return (
+              <div
+                className={`knowledge-tab ${active ? "active" : ""}`}
+                data-preview={preview || undefined}
+                key={id}
               >
-                <span>{name}</span>
-              </button>
-              <button
-                type="button"
-                className="knowledge-tab-pin"
-                aria-label={`${isPinned ? "取消固定" : "固定"}标签 ${name}`}
-                aria-pressed={isPinned}
-                disabled={preview && pinned.length >= MAX_TABS}
-                title={
-                  preview && pinned.length >= MAX_TABS
-                    ? "固定标签已达上限，请先取消一个固定标签"
-                    : isPinned
-                      ? "取消固定"
-                      : "固定"
-                }
-                onClick={() => onTogglePin(id)}
-              >
-                <Pin size={11} fill={isPinned ? "currentColor" : "none"} />
-              </button>
-              <button
-                type="button"
-                className="knowledge-tab-close"
-                aria-label={`关闭标签 ${name}`}
-                title="关闭"
-                onClick={() => onClose(id)}
-              >
-                <X size={12} />
-              </button>
-            </div>
-          );
-        })}
-      </nav>
-      {overflow && (
-        <label className="knowledge-tab-picker" title={`打开的笔记（${tabs.length}）`}>
-          <ChevronDown size={16} aria-hidden="true" />
-          <select
-            aria-label="切换已打开的笔记"
-            value={activeId ?? ""}
-            onChange={(event) => onSelect(event.target.value)}
-          >
-            {!activeId && (
-              <option value="" disabled>
-                选择笔记
-              </option>
-            )}
-            {tabs.map((id) => (
-              <option key={id} value={id}>
-                {notes[id]!.title || "未命名笔记"}
-                {!ids.includes(id) ? " · 预览" : pinned.includes(id) ? " · 已固定" : ""}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
-    </div>
+                <Button
+                  variant="ghost"
+                  data-note-tab={id}
+                  aria-label={title}
+                  aria-current={active ? "page" : undefined}
+                  onClick={() => {
+                    setOpen(false);
+                    c.go(() => c.select(id, true));
+                  }}
+                >
+                  <span>{title}</span>
+                  {preview && <small>预览</small>}
+                </Button>
+                <IconButton
+                  className="knowledge-tab-pin"
+                  label={`${fixed ? "取消固定" : "固定"}标签 ${title}`}
+                  aria-pressed={fixed}
+                  disabled={preview && pinned.length >= MAX_TABS}
+                  onClick={() =>
+                    workbench.setState((current) => togglePinned(openNote(current, id), id))
+                  }
+                >
+                  <Pin size={14} fill={fixed ? "currentColor" : "none"} />
+                </IconButton>
+                <IconButton
+                  className="knowledge-tab-close"
+                  label={`关闭标签 ${title}`}
+                  onClick={() => close(id)}
+                >
+                  <X size={15} />
+                </IconButton>
+              </div>
+            );
+          })}
+        </nav>
+        <Button
+          variant="ghost"
+          onClick={() => {
+            setOpen(false);
+            c.setSwitcher({ query: "" });
+          }}
+        >
+          <Search size={15} />
+          搜索与切换笔记
+        </Button>
+      </AdaptiveOverlay>
+    </>
   );
 }

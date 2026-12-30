@@ -9,17 +9,17 @@
 .knowledge-app {
   --font-sans: "MiSans", "PingFang SC", "Microsoft YaHei", sans-serif;
   --font-reading: "Noto Serif SC Variable", "Songti SC", "Noto Serif CJK SC", Georgia, serif;
-  --prose-title: clamp(29px, 2.25vw, 34px);
+  --prose-title: clamp(30px, 2.6vw, 38px);
   --prose-row: var(--text-base);
   /* 标题、属性与正文共用文档列，宽媒体可使用两侧留白。 */
   --prose-font-size: 18px;
-  --prose-width: 760px;
+  --prose-width: 792px;
+  --kn-gutter: clamp(20px, 5vw, 56px);
+  --kn-library-width: min(100%, 944px);
   --prose-measure: calc(var(--prose-width) - 2 * var(--space-8));
   --reading-compact: 1.6;
   --reading-standard: 1.8;
   --reading-loose: 2.05;
-  /* 侧栏收起后的图标栏宽度：容得下 --h-control-lg 触控区。 */
-  --w-sidebar-rail: 56px;
 }
 
 .knowledge-app {
@@ -27,34 +27,8 @@
   display: flex;
   height: 100%;
   min-height: 0;
-  background: var(--color-bg);
-  font-family: var(--font-sans);
-}
-
-/* 侧栏的标题与操作在同一行内伸缩。
-   形态过渡：clamp 流体宽度以 --duration-slow 连续跟随，断点之间不跳变。
-   宽度优先取用户拖出来的 --w-sidebar-override（SidebarResizer 写入），
-   否则回到 --w-sidebar 流体默认；50% 封顶保住正文写作面。 */
-.knowledge-sidebar {
-  position: relative;
-  container: kb-library / inline-size;
-  width: min(var(--w-sidebar-override, var(--w-sidebar)), 50%);
-  flex: 0 0 min(var(--w-sidebar-override, var(--w-sidebar)), 50%);
-  display: flex;
-  flex-direction: column;
-  padding: 0 var(--space-2) var(--space-2);
-  border-right: 1px solid var(--color-border);
   background: var(--color-surface);
-  min-height: 0;
-  transition:
-    width var(--duration-slow) var(--ease-standard),
-    flex-basis var(--duration-slow) var(--ease-standard),
-    padding var(--duration-slow) var(--ease-standard);
-}
-
-/* 拖拽宽度时关掉形态过渡：宽度要跟手，不做补间。 */
-.knowledge-sidebar[data-resizing] {
-  transition: none;
+  font-family: var(--font-sans);
 }
 
 /* 面板宽度手柄：8px 抓取区压在面板边缘发丝线上，hover/拖动时强调线亮起；
@@ -82,65 +56,6 @@
 .knowledge-panel-resize:focus-visible::after,
 .knowledge-panel-resize[data-resizing]::after {
   background: var(--color-accent);
-}
-
-/* 侧栏手柄贴右缘：8px 区一半压在发丝线上。 */
-.knowledge-sidebar > .knowledge-panel-resize {
-  inset-inline-end: calc(-1 * var(--space-1));
-}
-
-/* ---------- 桌面侧栏形态：expanded / rail / hidden ----------
-   桌面保留侧栏偏好；紧凑模式在列表与正文之间切换。
-   rail 只留图标栏，其余子元素整体隐藏，不做逐个适配。 */
-.knowledge-sidebar-rail {
-  display: none;
-  flex: 1;
-  min-height: 0;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-1);
-}
-
-/* 视图组与隐藏按钮压到底部，顶部留展开/搜索/新建。 */
-.knowledge-sidebar-rail-views {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  margin-top: auto;
-}
-
-.knowledge-app:not([data-layout="compact"]) {
-  &[data-sidebar="expanded"] .knowledge-sidebar > .knowledge-panel-resize {
-    display: block;
-  }
-
-  &[data-sidebar="rail"] .knowledge-sidebar {
-    width: var(--w-sidebar-rail);
-    flex-basis: var(--w-sidebar-rail);
-    padding-inline: var(--space-1);
-    gap: var(--space-2);
-  }
-
-  &[data-sidebar="rail"] .knowledge-sidebar > :not(.knowledge-sidebar-rail) {
-    display: none;
-  }
-
-  &[data-sidebar="rail"] .knowledge-sidebar-rail {
-    display: flex;
-  }
-
-  &[data-sidebar="hidden"] .knowledge-sidebar {
-    width: 0;
-    flex-basis: 0;
-    padding: 0;
-    border-right-width: 0;
-    overflow: hidden;
-  }
-}
-
-/* 眉标统一走 .ui-section-label；行内场景仅中和列表内边距。 */
-.ui-section-label.knowledge-eyebrow {
-  padding: 0;
 }
 
 /* 统一 disclosure 标记：手绘 chevron 置于小节头行首，收起转向右侧；
@@ -193,11 +108,6 @@
   justify-content: flex-end;
   gap: var(--space-2);
   margin-top: var(--space-5);
-}
-
-.knowledge-select {
-  flex: 1;
-  min-width: 0;
 }
 
 .knowledge-add-collection {
@@ -266,11 +176,7 @@
 
 /* 右键/更多操作菜单：只留定位与宽度，材质和行语言统一走 ui-popover + ui-menu。 */
 .knowledge-overflow-menu {
-  position: fixed;
   width: min(240px, calc(100vw - 2 * var(--space-3)));
-}
-
-.knowledge-overflow-menu:popover-open {
   display: grid;
 }
 

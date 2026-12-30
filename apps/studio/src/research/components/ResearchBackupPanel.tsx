@@ -1,4 +1,4 @@
-import { buttonStyles } from "@folio/react";
+import { Checkbox, buttonStyles } from "@folio/react";
 import { localStore } from "@folio/browser-storage";
 import { useRef, useState } from "react";
 import type { ResearchLibrary, ResearchStore } from "@folio/research-core";
@@ -49,11 +49,7 @@ export function ResearchBackupPanel(props: {
       </p>
       <div className="flex flex-wrap items-center gap-3">
         <label className="flex items-center gap-2">
-          <input
-            type="checkbox"
-            checked={includeDrafts}
-            onChange={(event) => setIncludeDrafts(event.target.checked)}
-          />
+          <Checkbox checked={includeDrafts} onCheckedChange={setIncludeDrafts} />
           包含未保存草稿
         </label>
         <button

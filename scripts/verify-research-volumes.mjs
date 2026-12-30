@@ -1,3 +1,4 @@
+import { readChoices, selectChoice } from "./lib/choice.mjs";
 import { openTopBar } from "./lib/topbar.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -100,7 +101,7 @@ try {
   await saved(page);
   for (const query of ["A迁移证据", "B迁移证据"]) {
     await page.getByRole("button", { name: "工作区搜索", exact: true }).click();
-    await page.getByRole("textbox", { name: "全局搜索", exact: true }).fill(query);
+    await page.getByRole("combobox", { name: "全局搜索", exact: true }).fill(query);
     await page.getByRole("tab", { name: /^阅读器/u }).click();
     await page.getByRole("listbox", { name: "搜索结果" }).getByRole("option").first().waitFor();
     await page.getByRole("button", { name: "保存当前结果", exact: true }).click();
@@ -108,14 +109,23 @@ try {
   }
   await page.getByRole("button", { name: /资料集合 ·/u }).click();
   await page.getByText("Reader 完整资料包", { exact: true }).click();
-  await page.getByLabel("打包集合：分卷资料").check();
-  await page.getByLabel("单卷源文件上限", { exact: true }).selectOption(String(1024 * 1024));
+  await page.getByRole("checkbox", { name: "打包集合：分卷资料", exact: true }).check();
+  await selectChoice(
+    page.getByRole("combobox", { name: "单卷源文件上限", exact: true }),
+    String(1024 * 1024),
+  );
   await page.getByRole("button", { name: "检查资料包", exact: true }).click();
   await page.getByLabel("资料包导出预览").waitFor();
-  assert.equal(await page.getByLabel("选择资料包分卷").locator("option").count(), 2);
+  assert.equal(
+    (await readChoices(page.getByRole("combobox", { name: "选择资料包分卷", exact: true }))).length,
+    2,
+  );
   const buffers = [];
   for (const index of [0, 1]) {
-    await page.getByLabel("选择资料包分卷").selectOption(String(index));
+    await selectChoice(
+      page.getByRole("combobox", { name: "选择资料包分卷", exact: true }),
+      String(index),
+    );
     if (streaming) {
       await page.getByRole("button", { name: "直接保存当前卷", exact: true }).click();
       await page
@@ -152,7 +162,10 @@ try {
       assert.ok((await page.getByLabel("上次分卷任务").innerText()).includes("1 卷已有输出记录"));
       await page.getByRole("button", { name: "核验并继续上次任务", exact: true }).click();
       await page.getByLabel("资料包导出预览").waitFor();
-      assert.equal(await page.getByLabel("选择资料包分卷").inputValue(), "1");
+      assert.equal(
+        await page.getByRole("combobox", { name: "选择资料包分卷", exact: true }).inputValue(),
+        "1",
+      );
     }
   }
   assert.equal(
@@ -184,15 +197,24 @@ try {
         .waitFor();
     } else assert.equal(statuses.includes("待恢复"), false);
     if (resumeTask && step === 0) {
-      await restored.getByLabel("按卷查看来源").selectOption("1");
+      await selectChoice(
+        restored.getByRole("combobox", { name: "按卷查看来源", exact: true }),
+        "1",
+      );
       assert.equal(await restored.getByLabel("分卷来源恢复状态").locator("li").count(), 1);
       assert.ok(
         (await restored.getByLabel("分卷来源恢复状态").innerText()).includes("待恢复第 1 卷"),
       );
-      await restored.getByLabel("按卷查看来源").selectOption("2");
+      await selectChoice(
+        restored.getByRole("combobox", { name: "按卷查看来源", exact: true }),
+        "2",
+      );
       assert.equal(await restored.getByLabel("分卷来源恢复状态").locator("li").count(), 1);
       assert.ok((await restored.getByLabel("分卷来源恢复状态").innerText()).includes("已恢复"));
-      await restored.getByLabel("按卷查看来源").selectOption("0");
+      await selectChoice(
+        restored.getByRole("combobox", { name: "按卷查看来源", exact: true }),
+        "0",
+      );
     }
   }
   for (const label of ["A", "B"]) {

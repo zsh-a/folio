@@ -89,7 +89,7 @@ SQLite 当前仍使用内存数据库与整库快照。并发 persist 在导出�
 
 Media 在自身数据初始化完成后发布搜索文档；宿主不导入它们的内部 store，也不解释字幕对象结构。领域应用通过共享的 SearchIndex 契约贡献内容。
 
-应用导航和首页读取通用运行数量投影。Media、Manga 通过 `usePublishRunningCount` 主动上报，宿主不依赖其 store 或领域状态结构。
+应用导航读取通用运行数量投影。首页从共享搜索索引读取内容与修改时间，并通过 `@folio/reader-studio/resume` 读取本地进度，不加载阅读器或文档正文。Media、Manga 通过 `usePublishRunningCount` 主动上报，宿主不依赖其 store 或领域状态结构。
 
 `RuntimeActivity` 单独表达当前应用是否激活。隐藏应用仍可保留组件状态和后台计算，Market 自动轮询则在应用隐藏时暂停。活动状态不会隐式取消计算任务。
 

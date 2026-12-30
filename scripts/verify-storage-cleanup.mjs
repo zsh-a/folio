@@ -39,8 +39,8 @@ const orphanCreated = await page.evaluate(async () => {
 
 await openWorkspaceOptions(page);
 await page.getByRole("button", { name: "打开命令面板" }).click();
-await page.getByPlaceholder("输入命令…").fill("清理未追踪 Artifact");
-await page.getByRole("button", { name: /清理未使用的本地文件/u }).click();
+await page.getByLabel("搜索命令", { exact: true }).fill("清理未追踪 Artifact");
+await page.getByRole("option", { name: /清理未使用的本地文件/u }).click();
 await page.getByText("Artifact 存储清理").waitFor();
 await page.getByText(/仅清理没有血缘记录/u).waitFor();
 if (orphanCreated) {
@@ -67,8 +67,8 @@ if (orphanCreated) {
 await page.getByRole("button", { name: orphanCreated ? "完成" : "关闭" }).click();
 await openWorkspaceOptions(page);
 await page.getByRole("button", { name: "打开命令面板" }).click();
-await page.getByPlaceholder("输入命令…").fill("整理过期缓存与历史");
-await page.getByRole("button", { name: /整理过期缓存与历史/u }).click();
+await page.getByLabel("搜索命令", { exact: true }).fill("整理过期缓存与历史");
+await page.getByRole("option", { name: /整理过期缓存与历史/u }).click();
 await page.getByText("缓存与任务历史整理").waitFor();
 await page.getByText(/默认保留 30 天缓存/u).waitFor();
 

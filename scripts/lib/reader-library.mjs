@@ -39,7 +39,7 @@ export async function openShelf(page) {
 export async function libraryTool(page, name) {
   const panel = page.locator(".reader-library-quick");
   await panel.getByRole("button", { name: "书库操作", exact: true }).click();
-  await panel
+  await page
     .getByRole("menu", { name: "书库操作", exact: true })
     .getByRole("menuitem", { name, exact: true })
     .click();

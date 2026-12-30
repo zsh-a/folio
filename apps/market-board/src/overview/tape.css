@@ -1,0 +1,151 @@
+.ma-tape {
+  display: flex;
+  grid-column: 1/-1;
+  align-items: center;
+  gap: var(--space-4);
+  padding-block: var(--space-3);
+  border-block-end: 1px solid var(--color-border);
+}
+.ma-tape-group {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  min-width: 0;
+  flex: none;
+  max-width: 21%;
+}
+.ma-tape-group .ui-choice {
+  width: auto;
+  max-width: 100%;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: var(--text-base);
+  font-weight: 600;
+  padding-inline: var(--space-1);
+}
+.ma-tape-group .ui-btn {
+  padding-inline: var(--space-1);
+  font-size: var(--text-xs);
+}
+.ma-tape-list {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  gap: var(--space-3);
+}
+.ma-tape-list > button {
+  scroll-snap-align: start;
+  flex: none;
+}
+.ma-tape-list > button:not(.ui-btn) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  min-width: 0;
+  width: clamp(184px, 22cqw, 290px);
+  align-items: center;
+  text-align: left;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  background: none;
+  cursor: pointer;
+}
+.ma-tape-list > button:hover {
+  background: var(--color-hover);
+}
+.ma-tape-list > button[aria-pressed="true"] {
+  background: var(--color-accent-dim);
+}
+.ma-tape-list > button:focus-visible {
+  outline-offset: -2px;
+}
+.ma-tape-list span:first-child {
+  font-weight: 500;
+  font-size: var(--text-sm);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ma-tape-list strong {
+  letter-spacing: -0.025em;
+  font-size: var(--text-xl);
+  line-height: 1.2;
+  font-weight: 500;
+}
+.ma-tape-list em {
+  font-style: normal;
+  text-align: end;
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+.ma-tape-curve {
+  width: clamp(52px, 5vw, 82px);
+  height: var(--space-6);
+}
+.ma-tape-curve svg {
+  width: 100%;
+  height: 100%;
+}
+@container market (width<=720px) {
+  .ma-tape {
+    display: grid;
+    grid-template-columns: 100%;
+    gap: 0;
+    padding-block: 0 var(--space-2);
+  }
+  .ma-tape-group {
+    max-width: 100%;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .ma-tape-group .ui-choice {
+    max-width: 65%;
+    font-size: var(--text-sm);
+  }
+  .ma-tape-group .ui-btn {
+    font-size: var(--text-sm);
+  }
+  .ma-tape-list {
+    gap: var(--space-1);
+    scrollbar-width: none;
+  }
+  .ma-tape-list > button:not(.ui-btn) {
+    width: clamp(132px, calc(50% - var(--space-2)), 180px);
+    padding: var(--space-1);
+    gap: var(--space-1);
+  }
+  .ma-tape-list strong {
+    font-size: var(--text-lg);
+  }
+  .ma-tape-list em {
+    font-size: var(--text-xs);
+  }
+  .ma-tape-list .ma-tape-curve {
+    width: var(--space-8);
+    height: var(--space-4);
+    justify-self: end;
+  }
+}
+
+.ma-tape-list > button:not(.ui-btn) + button:not(.ui-btn) {
+  position: relative;
+}
+.ma-tape-list > button:not(.ui-btn) + button:not(.ui-btn)::before {
+  content: "";
+  position: absolute;
+  inset-block: var(--space-2);
+  inset-inline-start: calc(var(--space-1) * -1);
+  width: 1px;
+  background: var(--color-border);
+}
+@container market (width<=720px) {
+  .ma-tape-list {
+    gap: var(--space-2);
+  }
+}

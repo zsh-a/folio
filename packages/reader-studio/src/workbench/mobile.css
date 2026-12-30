@@ -56,7 +56,7 @@
     padding: max(16px, env(safe-area-inset-top)) 0 0;
   }
 
-  .reader-modal-layer:is(.reader-mobile-sheet-layer, .reader-navigation-layer)[open] {
+  .reader-modal-layer:is(.reader-mobile-sheet-layer, .reader-navigation-layer)[data-open] {
     top: var(--modal-viewport-top, 0px);
     bottom: auto;
     /* VisualViewport can still report portrait height during rotation. */
@@ -111,7 +111,7 @@
     padding-inline: 16px;
   }
 
-  .reader-mobile-sheet :is(input:not([type="range"], [type="checkbox"]), select, textarea),
+  .reader-mobile-sheet :is(input:not([type="range"], [type="checkbox"]), .ui-choice, textarea),
   .reader-navigation-sheet input,
   .reader-search-panel input,
   .reader-note-sheet textarea {

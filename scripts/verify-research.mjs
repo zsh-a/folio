@@ -1,3 +1,4 @@
+import { readChoices, selectChoice } from "./lib/choice.mjs";
 import { openTopBar } from "./lib/topbar.mjs";
 import { openActionMenu } from "./lib/app-controls.mjs";
 /* Isolated browser: Reader/Document/Media evidence → collection → notes → export → restore. */
@@ -15,7 +16,7 @@ page.on("pageerror", (error) => errors.push(error.message));
 async function openSearch(query) {
   await openTopBar(page);
   await page.getByRole("button", { name: "打开全局搜索" }).click();
-  await page.getByRole("textbox", { name: "全局搜索", exact: true }).fill(query);
+  await page.getByRole("combobox", { name: "全局搜索", exact: true }).fill(query);
 }
 async function saveCurrent() {
   await page.getByRole("button", { name: "保存当前结果", exact: true }).click();
@@ -77,7 +78,9 @@ try {
   assert.equal(await page.locator('[aria-label="集合摘录"] article').count(), 1);
   await page.getByRole("textbox", { name: /^笔记：/u }).fill("核对了章节中的原始证据");
   // Draft survives filtering, panel changes, page reload, and collection moves.
-  const originalCollection = await page.getByLabel("当前集合", { exact: true }).inputValue();
+  const originalCollection = await page
+    .getByRole("combobox", { name: "当前集合", exact: true })
+    .getAttribute("data-value");
   await page.getByLabel("搜索集合摘录").fill("no matching excerpt");
   await page.getByLabel("搜索集合摘录").fill("");
   assert.equal(
@@ -104,12 +107,17 @@ try {
   await page.getByLabel("新集合名称").fill("临时目标");
   await page.getByRole("button", { name: "创建集合", exact: true }).click();
   await page.getByRole("status").filter({ hasText: "已保存到本地" }).waitFor();
-  const destination = await page.getByLabel("当前集合", { exact: true }).inputValue();
-  await page.getByLabel("当前集合", { exact: true }).selectOption(originalCollection);
-  await page.getByLabel(/^移动目标：/u).selectOption(destination);
+  const destination = await page
+    .getByRole("combobox", { name: "当前集合", exact: true })
+    .getAttribute("data-value");
+  await selectChoice(
+    page.getByRole("combobox", { name: "当前集合", exact: true }),
+    originalCollection,
+  );
+  await selectChoice(page.getByRole("combobox", { name: /^移动目标：/u }), destination);
   await page.getByRole("button", { name: "移动摘录", exact: true }).click();
   await page.locator('[aria-label="集合摘录"] article').waitFor({ state: "hidden" });
-  await page.getByLabel("当前集合", { exact: true }).selectOption(destination);
+  await selectChoice(page.getByRole("combobox", { name: "当前集合", exact: true }), destination);
   assert.equal(
     await page.getByRole("textbox", { name: /^笔记：/u }).inputValue(),
     "核对了章节中的原始证据",
@@ -117,7 +125,7 @@ try {
   await page.getByRole("button", { name: "删除集合", exact: true }).click();
   await page.getByRole("button", { name: "取消", exact: true }).click();
   assert.equal(await page.locator('[aria-label="集合摘录"] article').count(), 1);
-  await page.getByLabel(/^移动目标：/u).selectOption(originalCollection);
+  await selectChoice(page.getByRole("combobox", { name: /^移动目标：/u }), originalCollection);
   await page.getByRole("button", { name: "移动摘录", exact: true }).click();
   await page.locator('[aria-label="集合摘录"] article').waitFor({ state: "hidden" });
   await page.getByRole("button", { name: "删除集合", exact: true }).click();
@@ -125,7 +133,10 @@ try {
   await page
     .getByRole("button", { name: "确认删除集合", exact: true })
     .waitFor({ state: "hidden" });
-  assert.equal(await page.getByLabel("当前集合", { exact: true }).inputValue(), originalCollection);
+  assert.equal(
+    await page.getByRole("combobox", { name: "当前集合", exact: true }).getAttribute("data-value"),
+    originalCollection,
+  );
   await page.getByRole("button", { name: "重命名集合", exact: true }).click();
   await page.getByLabel("集合新名称").fill("跨格式研究");
   await page.getByRole("button", { name: "保存名称", exact: true }).click();
@@ -182,7 +193,7 @@ try {
     .locator('.media-studio input[type="file"]')
     .setInputFiles({ name: "research.wav", mimeType: "audio/wav", buffer: wav() });
   await openActionMenu(page, "字幕设置");
-  await page.getByLabel("识别方式", { exact: true }).selectOption("demo");
+  await selectChoice(page.getByRole("combobox", { name: "识别方式", exact: true }), "demo");
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "生成字幕", exact: true }).click();
   // Progressive previews already render inputs, but the editor is inert until the final cues arrive.
@@ -279,16 +290,19 @@ try {
     true,
   );
   // Citation maintenance uses an explicit current-text selection and preserves the initial snapshot.
-  await page.getByLabel("引用状态筛选").selectOption("changed");
+  await selectChoice(page.getByRole("combobox", { name: "引用状态筛选", exact: true }), "changed");
   assert.equal(await page.locator('[aria-label="集合摘录"] article').count(), 1);
   await page.getByRole("button", { name: "核验当前集合", exact: true }).click();
   await page.getByRole("status").filter({ hasText: "已核验 3 条" }).waitFor();
   await mediaArticle.getByRole("button", { name: "核对与重新关联", exact: true }).click();
   await mediaArticle.getByLabel("筛选当前来源").fill("这段字幕已经改写");
-  const sourceSelect = mediaArticle.getByLabel("选择当前来源片段");
-  const choice = await sourceSelect.locator("option").nth(1).getAttribute("value");
+  const sourceSelect = mediaArticle.getByRole("combobox", {
+    name: "选择当前来源片段",
+    exact: true,
+  });
+  const choice = (await readChoices(sourceSelect))[1].value;
   assert.ok(choice);
-  await sourceSelect.selectOption(choice);
+  await selectChoice(sourceSelect, choice);
   const currentText = await mediaArticle.getByLabel("当前来源正文", { exact: true }).inputValue();
   assert.ok(currentText.includes("这段字幕已经改写"));
   assert.equal(
@@ -299,7 +313,7 @@ try {
   await mediaArticle.getByLabel("新引用终点").fill(String(Math.min(currentText.length, 80)));
   await mediaArticle.getByRole("button", { name: "确认重新关联", exact: true }).click();
   await page.getByRole("status").filter({ hasText: "已保存到本地" }).waitFor();
-  await page.getByLabel("引用状态筛选").selectOption("all");
+  await selectChoice(page.getByRole("combobox", { name: "引用状态筛选", exact: true }), "all");
   await mediaArticle.locator('[data-citation-status="exact"]').waitFor();
   assert.ok(
     (await mediaArticle.locator("blockquote").first().innerText()).includes("音频证据时间点"),

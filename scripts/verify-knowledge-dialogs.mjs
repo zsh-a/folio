@@ -148,8 +148,7 @@ try {
 
   // --- 恢复备份：打开/关闭
   await page.getByRole("button", { name: "更多操作", exact: true }).click();
-  if (await page.getByRole("menuitem", { name: "笔记库管理", exact: true }).isVisible())
-    await page.getByRole("menuitem", { name: "笔记库管理", exact: true }).click();
+  await page.getByRole("menuitem", { name: "笔记库管理", exact: true }).click();
   await page.getByRole("menuitem", { name: "恢复 ZIP 备份", exact: true }).click();
   const restore = page.getByRole("dialog", { name: "恢复备份" });
   await restore.waitFor();
@@ -170,6 +169,7 @@ try {
     await page.setViewportSize(viewport);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await openSync();
+    await dialog.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
     const bounds = await dialog.boundingBox();
     assert.ok(bounds.x >= 0 && bounds.y >= 0);
     assert.ok(bounds.x + bounds.width <= viewport.width + 1);
@@ -190,7 +190,7 @@ try {
   assert(menuLabels.length <= 9, "mobile menu keeps its first level short");
   for (const label of [
     "移动笔记",
-    "导出这篇笔记",
+    "定位当前笔记",
     "收藏当前笔记",
     "版本历史",
     "删除",
@@ -205,7 +205,7 @@ try {
       .evaluate((el) => el === document.activeElement),
   );
   await overflow.getByRole("menuitem", { name: "笔记库管理", exact: true }).click();
-  for (const label of ["新建笔记", "搜索与切换笔记", "导出知识库", "恢复 ZIP 备份"])
+  for (const label of ["新建笔记", "搜索与切换笔记", "导出这篇笔记", "导出知识库", "恢复 ZIP 备份"])
     await overflow.getByRole("menuitem", { name: label, exact: true }).waitFor();
   await page.keyboard.press("Escape");
   assert(
@@ -223,7 +223,7 @@ try {
     page.getByRole("button", { name: "更多操作", exact: true }),
   );
   await page.getByRole("button", { name: "更多写作工具", exact: true }).click();
-  const tools = page.getByRole("dialog", { name: "写作与阅读设置", exact: true });
+  const tools = page.getByRole("dialog", { name: "写作工具", exact: true });
   await tools.waitFor();
   assert.equal(await tools.getByRole("menuitem").count(), 0);
   assert.equal(await tools.getByRole("button", { name: "源码", exact: true }).count(), 1);

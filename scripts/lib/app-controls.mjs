@@ -2,7 +2,7 @@ export async function openActionMenu(page, label) {
   const panel = page
     .getByRole("dialog", { name: label, exact: true })
     .or(page.getByRole("menu", { name: label, exact: true }))
-    .and(page.locator("[popover]:popover-open, .ui-action-menu-panel[data-open]"));
+    .and(page.locator("[data-open]"));
   if (!(await panel.isVisible()))
     await page.getByRole("button", { name: label, exact: true }).click();
   await panel.waitFor();

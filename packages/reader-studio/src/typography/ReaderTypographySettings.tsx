@@ -1,6 +1,6 @@
-import { Button } from "@folio/react";
+import { Checkbox, ChoiceSelect, Button } from "@folio/react";
 import type { CSSProperties } from "react";
-import type { ReaderPageAnimation, ReaderSettings } from "../state/model";
+import type { ReaderSettings } from "../state/model";
 import { DEFAULT_READER_SETTINGS } from "../state/model";
 import { reader } from "../state/store";
 import { readerTypographyStyle, READER_TYPOGRAPHY_PRESETS } from "./readerTypography";
@@ -88,71 +88,72 @@ export function ReaderTypographySettings({
           <div className="reader-typography-fields">
             <label>
               TXT 分页段落
-              <select
-                aria-label="TXT 分页段落"
+              <ChoiceSelect
+                label="TXT 分页段落"
                 value={settings.txtParagraphStyle ?? "indent"}
-                onChange={(event) =>
+                onValueChange={(next) =>
                   reader.setSettings({
-                    txtParagraphStyle: event.target.value === "spaced" ? "spaced" : "indent",
+                    txtParagraphStyle: next === "spaced" ? "spaced" : "indent",
                   })
                 }
-              >
-                <option value="indent">首行缩进 · 整行排版</option>
-                <option value="spaced">段间留白 · 使用段间距</option>
-              </select>
+                options={[
+                  { value: "indent", label: "首行缩进 · 整行排版" },
+                  { value: "spaced", label: "段间留白 · 使用段间距" },
+                ]}
+              />
               <small>首行缩进两字，段落间不加空白，让普通正文页的行数更一致。</small>
             </label>
             <label>
               翻页动画
-              <select
-                aria-label="翻页动画"
+              <ChoiceSelect
+                label="翻页动画"
                 value={settings.pageAnimation ?? "slide"}
-                onChange={(event) =>
-                  reader.setSettings({ pageAnimation: event.target.value as ReaderPageAnimation })
-                }
-              >
-                <option value="slide">平滑滑动</option>
-                <option value="fade">淡出淡入</option>
-                <option value="paper">仿真翻页</option>
-                <option value="none">无动画</option>
-              </select>
+                onValueChange={(next) => reader.setSettings({ pageAnimation: next })}
+                options={[
+                  { value: "slide", label: "平滑滑动" },
+                  { value: "fade", label: "淡出淡入" },
+                  { value: "paper", label: "仿真翻页" },
+                  { value: "none", label: "无动画" },
+                ]}
+              />
               <small>用于分页模式的点击、按钮和键盘翻页；跟随系统减少动态效果设置。</small>
             </label>
             <label>
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={settings.pageSpread ?? false}
-                onChange={(event) => reader.setSettings({ pageSpread: event.target.checked })}
+                onCheckedChange={(checked) => reader.setSettings({ pageSpread: checked })}
               />
               大屏双页（空间不足时自动单页）
             </label>
             <label>
               正文字重
-              <select
-                aria-label="正文字重"
+              <ChoiceSelect
+                label="正文字重"
                 value={settings.fontFamily === "kai" ? 400 : (settings.fontWeight ?? 400)}
                 disabled={settings.fontFamily === "kai"}
-                onChange={(event) => reader.setSettings({ fontWeight: Number(event.target.value) })}
-              >
-                <option value={350}>350 · 轻一些</option>
-                <option value={400}>400 · 标准</option>
-                <option value={500}>500 · 厚一些</option>
-              </select>
+                onValueChange={(next) => reader.setSettings({ fontWeight: next })}
+                options={[
+                  { value: 350, label: "350 · 轻一些" },
+                  { value: 400, label: "400 · 标准" },
+                  { value: 500, label: "500 · 厚一些" },
+                ]}
+              />
             </label>
             <label>
               正文对齐
-              <select
-                aria-label="正文对齐"
+              <ChoiceSelect
+                label="正文对齐"
                 value={settings.textAlign ?? "start"}
-                onChange={(event) =>
+                onValueChange={(next) =>
                   reader.setSettings({
-                    textAlign: event.target.value === "justify" ? "justify" : "start",
+                    textAlign: next === "justify" ? "justify" : "start",
                   })
                 }
-              >
-                <option value="start">自然对齐</option>
-                <option value="justify">两端对齐</option>
-              </select>
+                options={[
+                  { value: "start", label: "自然对齐" },
+                  { value: "justify", label: "两端对齐" },
+                ]}
+              />
             </label>
             <label>
               行高 <output>{settings.lineHeight.toFixed(2)}</output>

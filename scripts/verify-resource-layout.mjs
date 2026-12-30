@@ -1,3 +1,4 @@
+import { openLibrary } from "./lib/knowledge-source.mjs";
 import assert from "node:assert/strict";
 import { launchEphemeralBrowser, collectPageErrors, ensureShots } from "./lib/browser.mjs";
 import { openWorkspaceOptions, closeTopBar } from "./lib/topbar.mjs";
@@ -18,7 +19,7 @@ const noteInfo = () => page.getByRole("dialog", { name: "笔记信息", exact: t
 async function action(name) {
   await page.getByRole("button", { name: "更多操作", exact: true }).click();
   const item = page.getByRole("menuitem", { name, exact: true });
-  if (!(await item.isVisible()))
+  if (name === "新建集合")
     await page.getByRole("menuitem", { name: "笔记库管理", exact: true }).click();
   await item.click();
 }
@@ -55,11 +56,8 @@ try {
   await create("needle", "# Exact title\n\nTitle matches outrank body matches.");
   await create("Zeta", "# Last visited\n\nA recent note.");
   assert.equal(await page.locator("aside.knowledge-context:visible").count(), 0);
-  const resize = page.getByRole("separator", { name: "调整侧边栏宽度", exact: true });
-  for (let i = 0; i < 3; i++) await resize.press("ArrowLeft");
-  await page.waitForTimeout(220);
-  const sidebar = await page.locator(".knowledge-sidebar").boundingBox();
-  assert(Math.abs(sidebar.width - 240) < 2, "sidebar reaches its compact 240px width");
+  await openLibrary(page);
+  assert(!(await title().isVisible()), "library is a destination, not a second sidebar");
   await search().fill("needle");
   await results().nth(1).waitFor();
   assert.equal(await results().first().getAttribute("aria-label"), "needle");
@@ -82,6 +80,8 @@ try {
   await page.waitForFunction(
     () => document.querySelector('[aria-label="笔记标题"]')?.value === "Alpha",
   );
+  await openLibrary(page);
+  assert.equal(await search().inputValue(), "needle");
   await search().press("Escape");
   assert.equal(await search().inputValue(), "");
   await scope().getByRole("button", { name: "最近", exact: true }).click();
@@ -99,24 +99,22 @@ try {
   await action("新建集合");
   await page.getByLabel("新知识集合名称", { exact: true }).fill("Research");
   await page.getByRole("button", { name: "创建集合", exact: true }).click();
-  const collection = page.getByLabel("筛选笔记集合", { exact: true });
-  await page.waitForFunction(
-    () => !!document.querySelector('select[aria-label="筛选笔记集合"]')?.value,
-  );
-  const collectionId = await collection.inputValue();
-  assert(collectionId, "new collection becomes the current scope");
+  const collection = page.getByRole("button", { name: "取消集合筛选", exact: true });
+  await collection.waitFor();
+  assert.equal((await collection.innerText()).trim(), "Research");
   await search().fill("missing");
   await page
     .locator(".knowledge-list-empty-actions")
     .getByRole("button", { name: "清除搜索", exact: true })
     .click();
   assert.equal(
-    await collection.inputValue(),
-    collectionId,
+    (await collection.innerText()).trim(),
+    "Research",
     "clearing query preserves collection scope",
   );
-  assert.equal(await search().evaluate((el) => el === document.activeElement), true);
-  await page.getByRole("button", { name: "重置全部筛选", exact: true }).click();
+  assert(await search().evaluate((el) => el === document.activeElement));
+  await collection.click();
+  await list().getByRole("button", { name: "Alpha", exact: true }).click();
   await page.getByRole("button", { name: "编辑笔记属性", exact: true }).click();
   await page.getByRole("button", { name: "添加标签", exact: true }).click();
   await page.getByLabel("笔记标签", { exact: true }).fill("Modern");
@@ -128,11 +126,11 @@ try {
   await page.getByRole("button", { name: "编辑笔记属性", exact: true }).click();
   await page.getByRole("button", { name: "移除标签 Modern", exact: true }).waitFor();
   await page.getByRole("button", { name: "收起上下文栏", exact: true }).click();
-  await page.getByRole("button", { name: "进入专注模式", exact: true }).click();
-  assert.equal(await page.locator(".knowledge-sidebar").isVisible(), false);
-  assert.equal(await page.getByRole("button", { name: "编辑", exact: true }).isVisible(), true);
-  await page.getByRole("button", { name: "切换笔记列表", exact: true }).click();
-  assert.equal(await page.locator(".knowledge-app").getAttribute("data-sidebar"), "expanded");
+  await action("专注模式");
+  await page.locator('.knowledge-app[data-focus-mode="on"]').waitFor();
+  assert(!(await page.locator(".knowledge-library").isVisible()));
+  await page.keyboard.press("Escape");
+  await page.locator('.knowledge-app[data-focus-mode="on"]').waitFor({ state: "hidden" });
   for (const theme of ["light", "dark"]) {
     await workspaceTheme(theme);
     await fits();
@@ -145,20 +143,19 @@ try {
       .waitFor();
     await fits();
     if (width <= 720) {
-      assert.equal(await page.locator(".knowledge-sidebar").evaluate((el) => el.inert), true);
-      await page.getByRole("button", { name: "切换笔记列表", exact: true }).click();
+      await openLibrary(page);
       await search().fill("needle");
+      assert(await page.locator(".knowledge-main").evaluate((el) => el.inert));
       await search().press("Escape");
-      assert.equal(await page.locator(".knowledge-sidebar").evaluate((el) => el.inert), false);
-      await search().press("Escape");
-      assert.equal(await page.locator(".knowledge-sidebar").evaluate((el) => el.inert), true);
+      await list().getByRole("button", { name: "Alpha", exact: true }).click();
+      await title().waitFor();
+      assert(await page.locator(".knowledge-library").evaluate((el) => el.inert));
     }
     if (width <= 720) {
-      await page.getByRole("button", { name: "更多写作工具", exact: true }).click();
       await page.getByRole("button", { name: "大纲、链接与属性", exact: true }).click();
     } else await page.getByRole("button", { name: "展开上下文栏", exact: true }).click();
     await noteInfo().waitFor();
-    assert(await noteInfo().evaluate((el) => el.matches(":modal")));
+    assert(await noteInfo().evaluate((el) => el.matches("[data-open][aria-modal=true]")));
     assert.equal(
       await noteInfo().getAttribute("data-presentation"),
       width <= 720 ? "sheet" : "drawer",
@@ -226,7 +223,7 @@ try {
   const diagrams = page.getByRole("dialog", { name: "我的图表", exact: true });
   const drawingSearch = diagrams.getByLabel("搜索图表", { exact: true });
   await drawingSearch.fill("unmatched-diagram-fixture");
-  // Keep the same query, caret and field when switching native top-layer modes.
+  // Keep the same query, caret and field when switching overlay layouts.
   await drawingSearch.evaluate((input) => input.setSelectionRange(3, 7));
   for (const [width, height, placement] of [
     [1440, 900, "popover"],
@@ -236,7 +233,7 @@ try {
     [1366, 768, "popover"],
   ]) {
     await page.setViewportSize({ width, height });
-    await page.locator(`dialog.diagram-library[data-presentation="${placement}"]`).waitFor();
+    await page.locator(`.diagram-library[data-presentation="${placement}"]`).waitFor();
     const bounds = await diagrams.boundingBox();
     assert(
       bounds.x >= 0 &&
@@ -246,7 +243,12 @@ try {
     );
     assert(
       await diagrams.evaluate(
-        (el, mode) => el.matches(mode === "popover" ? ":popover-open" : ":modal"),
+        (el, mode) =>
+          el.matches(
+            mode === "popover"
+              ? "[data-open]:not([aria-modal=true])"
+              : "[data-open][aria-modal=true]",
+          ),
         placement,
       ),
     );

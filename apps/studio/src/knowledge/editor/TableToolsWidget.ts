@@ -1,3 +1,4 @@
+import { widgetChoice, destroyWidgetChoice } from "./widgetChoice";
 import { EditorView, WidgetType } from "@codemirror/view";
 import { tableAt, type MarkdownTable } from "./markdownTables";
 import { selectTableCell, tableAction, type TableAction } from "./tableCommands";
@@ -59,19 +60,25 @@ export class TableToolsWidget extends WidgetType {
       button.addEventListener("click", () => act(action));
       root.append(button);
     }
-    const select = document.createElement("select");
-    select.setAttribute("aria-label", "当前列对齐");
-    for (const [value, label] of [
-      ["left", "左对齐"],
-      ["center", "居中"],
-      ["right", "右对齐"],
-    ])
-      select.add(new Option(label, value));
-    select.value = this.align;
-    select.disabled = this.readOnly;
-    select.addEventListener("change", () => act(select.value as TableAction));
-    root.append(select);
+    root.append(
+      widgetChoice(root, {
+        label: "当前列对齐",
+        value: this.align,
+        options: [
+          { value: "left", label: "左对齐" },
+          { value: "center", label: "居中" },
+          { value: "right", label: "右对齐" },
+        ],
+        disabled: this.readOnly,
+        onValueChange(value) {
+          if (value === "left" || value === "center" || value === "right") act(value);
+        },
+      }),
+    );
     return root;
+  }
+  destroy(dom: HTMLElement) {
+    destroyWidgetChoice(dom);
   }
   ignoreEvent() {
     return true;

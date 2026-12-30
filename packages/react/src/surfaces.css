@@ -1,0 +1,377 @@
+@import "./tokens.css";
+/* ---------- 对话框 / 浮层 ---------- */
+
+/* Base UI marks background branches. Also prevent script-driven focus from
+   escaping, without disabling the backdrop or its keyboard focus guards. */
+body:has([role="dialog"][aria-modal="true"][data-open])
+  :is([data-base-ui-inert][aria-hidden="true"], [data-base-ui-inert] [aria-hidden="true"]):not(
+    [role="presentation"],
+    [data-base-ui-focus-guard]
+  ) {
+  interactivity: inert;
+}
+
+.ui-overlay-host,
+.ui-overlay-portal,
+.ui-overlay-viewport:has(> [data-presentation="inline"]:not([hidden])) {
+  display: contents;
+}
+.ui-overlay-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-dialog);
+  background: var(--color-scrim);
+  backdrop-filter: blur(2px);
+  transition: opacity var(--duration-base) var(--ease-standard);
+}
+.ui-overlay-viewport {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-dialog);
+  pointer-events: none;
+}
+.ui-overlay-backdrop:is([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+}
+.ui-overlay-viewport > [data-ending-style] {
+  pointer-events: none;
+}
+
+.ui-dialog {
+  height: fit-content;
+  pointer-events: auto;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  box-sizing: border-box;
+  /* 内部 inline-size 容器不参与固有宽度计算，外层必须明确宽度。 */
+  width: 100%;
+  max-width: min(560px, calc(100vw - 2 * var(--space-4)));
+  max-height: var(--h-overlay-max);
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow:
+    var(--shadow-dialog),
+    inset 0 1px 0 var(--edge-light);
+  transition:
+    opacity var(--duration-base) var(--ease-standard),
+    transform var(--duration-base) var(--ease-standard);
+}
+.ui-dialog:is([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+  transform: translateY(var(--space-1)) scale(0.985);
+}
+.ui-dialog[data-swiping] {
+  transition: none;
+  transform: translate(var(--drawer-swipe-movement-x, 0px), var(--drawer-swipe-movement-y, 0px));
+}
+
+.ui-dialog-frame {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  max-height: var(--h-overlay-max);
+}
+
+.ui-dialog-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4) var(--space-3) var(--space-6);
+}
+
+.ui-dialog-title {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+
+/* 对话框体是具名容器（ui-body）：内部表单随容器而非视口降级。 */
+.ui-dialog-body {
+  container: ui-body / inline-size;
+  padding: var(--space-3) var(--space-6) var(--space-6);
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.ui-dialog:focus {
+  outline: none;
+}
+.ui-dialog-close {
+  flex: none;
+  margin-inline-start: auto;
+}
+.ui-dialog.ui-dialog-drawer {
+  --h-overlay-max: 100dvh;
+  inset: 0 0 0 auto;
+  width: min(420px, 100vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  border-left: 1px solid var(--color-border);
+  border-radius: 0;
+}
+.ui-dialog-drawer .ui-dialog-frame {
+  height: 100%;
+  min-height: 0;
+}
+.ui-dialog-drawer .ui-dialog-head {
+  min-height: var(--h-topbar);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-5);
+}
+.ui-dialog-drawer .ui-dialog-title {
+  font-size: var(--text-base);
+}
+.ui-dialog-drawer .ui-dialog-body {
+  min-height: 0;
+  padding: 0 0 max(var(--space-3), env(safe-area-inset-bottom));
+  overscroll-behavior: contain;
+}
+.ui-dialog-drawer:is([data-starting-style], [data-ending-style]) {
+  transform: translateX(var(--space-8));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-overlay-backdrop,
+  .ui-dialog,
+  .ui-popover {
+    transition: none;
+  }
+}
+
+@media (width <= theme(--bp-sm)) {
+  .ui-dialog-head {
+    padding: var(--space-2) var(--space-2) var(--space-1) var(--space-5);
+  }
+  .ui-dialog-body {
+    padding: var(--space-2) var(--space-5) max(var(--space-5), env(safe-area-inset-bottom));
+  }
+  .ui-dialog-sheet {
+    --h-overlay-max: calc(
+      var(--modal-viewport-height, 100dvh) - env(safe-area-inset-top) - var(--space-3)
+    );
+    bottom: max(
+      0px,
+      calc(100dvh - var(--modal-viewport-height, 100dvh) - var(--modal-viewport-top, 0px))
+    );
+    width: 100%;
+    max-width: none;
+    margin: auto auto 0;
+    border-right: 0;
+    border-bottom: 0;
+    border-left: 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+}
+
+/* 矮窗口（height < 500px）：普通对话框变全屏 sheet，侧栏保持靠右。 */
+@media (height < 500px) {
+  .ui-dialog:not(.ui-dialog-drawer, .ui-dialog-popover),
+  .ui-dialog-sheet {
+    --h-overlay-max: calc(100dvh - env(safe-area-inset-top) - var(--space-2));
+    width: 100%;
+    max-width: none;
+    height: var(--h-overlay-max);
+    max-height: none;
+    margin: auto auto 0;
+    border-right: 0;
+    border-bottom: 0;
+    border-left: 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+
+  .ui-dialog-body {
+    padding-bottom: max(var(--space-5), env(safe-area-inset-bottom));
+  }
+}
+
+@container ui-body (width < 400px) {
+  /* 表单 label 上置堆叠：行内「label 文字 + 控件」改竖排；
+   * 单选/复选行（label 内联语义）保持原样。 */
+  label:has(> input:not([type="radio"], [type="checkbox"]), > .ui-choice, > textarea) {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-2);
+  }
+}
+
+/* Base UI positions the portal and owns its opening, closing and collision lifecycle. */
+.ui-action-positioner,
+[data-slot="context-menu-positioner"],
+[data-slot="popover-positioner"],
+[data-slot="menu-positioner"] {
+  z-index: var(--layer-menu);
+}
+.ui-popover {
+  margin: 0;
+  max-height: min(var(--h-overlay-max), var(--available-height, 100dvh));
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-menu);
+  color: var(--color-text);
+  box-shadow:
+    var(--shadow-menu),
+    inset 0 1px 0 var(--edge-light);
+  backdrop-filter: blur(16px);
+  transform-origin: var(--transform-origin);
+  transition:
+    opacity var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-standard);
+}
+.ui-popover:is([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+  transform: translateY(-2px);
+}
+.ui-popover > [data-slot="popover-viewport"],
+.ui-popover > [data-slot="popover-viewport"] > [data-current] {
+  display: contents;
+}
+.ui-menu > button[data-highlighted] {
+  background: var(--color-hover);
+}
+.ui-menu > button[data-disabled] {
+  opacity: 0.45;
+  cursor: default;
+}
+/* 菜单密度：紧凑行、图标槽、内缩发丝线、手绘勾选；触屏回到触控高度。 */
+.ui-menu {
+  gap: 2px;
+  padding: var(--menu-inset);
+}
+
+.ui-menu > button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--h-menu-row);
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  text-align: left;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.ui-menu > button:hover {
+  background: var(--color-hover);
+}
+.ui-menu > button:not(:disabled):not(.is-danger):active {
+  background: var(--color-accent-dim);
+  color: var(--color-accent);
+  transition-duration: var(--duration-press);
+}
+
+.ui-menu > button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.ui-menu > button:disabled:hover {
+  background: transparent;
+}
+
+.ui-menu > button > svg:first-child {
+  flex: 0 0 var(--space-4);
+  width: var(--space-4);
+  height: var(--space-4);
+  color: color-mix(in srgb, currentColor 70%, transparent);
+}
+
+.ui-menu > button[aria-pressed="true"],
+.ui-menu > button[aria-checked="true"],
+.ui-menu > button[aria-current] {
+  color: var(--color-accent);
+}
+
+/* 勾选与折叠标记同一套手绘几何，不再用文本字形。 */
+.ui-menu > button[aria-pressed="true"]::after,
+.ui-menu > button[aria-checked="true"]::after {
+  content: "";
+  width: 10px;
+  height: 5px;
+  margin-left: auto;
+  border-left: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg) translateY(-1px);
+}
+
+.ui-menu > button:focus-visible {
+  outline: none;
+  background: var(--color-accent-dim);
+  color: var(--color-accent);
+}
+
+.ui-menu > button.is-danger {
+  color: var(--color-danger);
+}
+
+.ui-menu > button.is-danger:hover {
+  background: color-mix(in srgb, var(--color-danger) 12%, transparent);
+}
+
+.ui-menu kbd {
+  margin-left: auto;
+  padding-left: var(--space-3);
+  color: var(--color-faint);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+/* 分隔线内缩到边距，不再横贯整卡。 */
+.ui-menu-separator,
+.ui-menu .has-separator:not(:first-child)::before {
+  content: "";
+  display: block;
+  height: 1px;
+  margin: var(--space-1) var(--space-2);
+  border: 0;
+  background: var(--color-border);
+}
+
+.ui-menu .has-separator:not(:first-child) {
+  position: relative;
+  margin-top: var(--space-2);
+}
+
+.ui-menu .has-separator:not(:first-child)::before {
+  position: absolute;
+  inset: calc(-1 * var(--space-1)) var(--space-2) auto;
+  margin: 0;
+}
+
+@media (pointer: coarse), (hover: none), (width <= theme(--bp-md)) {
+  .ui-menu > button {
+    min-height: var(--h-control-lg);
+  }
+}
+
+.ui-menu > .ui-menu-back {
+  font-weight: 600;
+  color: var(--color-muted);
+}
+@media (forced-colors: active) {
+  .ui-menu > button:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

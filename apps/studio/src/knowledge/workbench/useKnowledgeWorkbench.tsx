@@ -1,4 +1,6 @@
 import {
+  hasOpenOverlay,
+  type ContextMenuAction,
   useAdaptiveLayout,
   useRuntime,
   useRuntimeActivity,
@@ -23,6 +25,7 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
+  useEffectEvent,
   useMemo,
   useRef,
   useState,
@@ -46,12 +49,11 @@ import { resolveNoteLink, splitNoteTarget } from "@folio/knowledge-core/markdown
 import { useRelations } from "../relations/useRelations";
 import { useAdaptiveWorkbench } from "./useAdaptiveWorkbench";
 import { useWorkbench } from "./useWorkbench";
-import { openNote, revealFolder, setSidebar, toggleFavorite } from "./workbench";
+import { openNote, revealFolder, toggleFavorite } from "./workbench";
 import { knowledgePaletteActions } from "./knowledgePalette";
 import { type TreeDrag, type TreeTarget } from "./NoteFileTree";
-import { type TreeMenuItem } from "./TreeMenu";
 import { normalizeFolderPath, notePath, parentPath, pathKey } from "@folio/knowledge-core/paths";
-import { showUndoToast } from "./undoToast";
+import { showUndoToast } from "@folio/react";
 import { type MoveTarget } from "./NoteMove";
 export function useKnowledgeWorkbench() {
   const services = useRuntime(),
@@ -85,6 +87,7 @@ export function useKnowledgeWorkbench() {
     x: number;
     y: number;
     target: TreeTarget;
+    trigger: HTMLElement;
   } | null>(null);
   const [treeEdit, setTreeEdit] = useState<{
     kind: "create" | "rename";
@@ -116,8 +119,6 @@ export function useKnowledgeWorkbench() {
   const selectedId = useRouterState({
     select: (s) => (s.location.search as { note?: string }).note,
   });
-  // 显式返回首页时保留标签；直达 /knowledge（无 ?note）仍显示最近更新的笔记。
-  const [atHome, setAtHome] = useState(false);
   const notes = useMemo(
     () =>
       Object.values(state.notes).sort(
@@ -145,7 +146,6 @@ export function useKnowledgeWorkbench() {
       setPanel(request);
       void finish(selectedId);
     } else if (request === "new") {
-      setAtHome(false);
       setCreation({ title: "" });
       void (async () => {
         await editor.current?.flush();
@@ -166,11 +166,7 @@ export function useKnowledgeWorkbench() {
     }
   }, [active, request, selectedId, ready, store, services, navigate]);
   const note =
-    selectedId && Object.hasOwn(state.notes, selectedId)
-      ? state.notes[selectedId]
-      : selectedId || atHome
-        ? undefined
-        : notes[0];
+    selectedId && Object.hasOwn(state.notes, selectedId) ? state.notes[selectedId] : undefined;
   const creating = creation && (!creation.id || creation.composing || !note) ? creation : null;
   useLayoutEffect(() => {
     if (!creation?.id || creating) return;
@@ -179,26 +175,23 @@ export function useKnowledgeWorkbench() {
   }, [creation, creating, note?.id]);
 
   const workbench = useWorkbench(ready ? note?.id : undefined);
-  const sidebar = workbench.state.sidebar;
   const adaptive = useAdaptiveWorkbench({
     layout,
     workbench,
     noteId: note?.id,
-    selectedId,
     focusMode,
     creating: !!creating,
-    home: atHome,
     ready,
     active,
   });
-  const { mobile, listOpen, setListOpen, contextOpen, setContextOpen } = adaptive;
+  const { listOpen, contextOpen, setContextOpen } = adaptive;
   const toggleContext = () => {
     setFocusMode(false);
     setContextOpen(!contextOpen);
   };
   useLayoutEffect(() => {
-    if (focusMode || request === "new") setListOpen(false);
-  }, [focusMode, request, setListOpen]);
+    if (listOpen) setFocusMode(false);
+  }, [listOpen]);
   useLayoutEffect(() => {
     if (active && note && content.current)
       content.current.scrollTop = scrollPositions.current.get(note.id) ?? 0;
@@ -220,84 +213,6 @@ export function useKnowledgeWorkbench() {
       live = false;
     };
   }, [store]);
-  const embedded = useHasCommandCenter();
-  useEffect(() => {
-    if (!active || !ready) return;
-    const key = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.isComposing) return;
-      const pressed = event.key.toLowerCase();
-      const chord = (event.ctrlKey || event.metaKey) && (pressed === "k" || pressed === "o");
-      if (!chord) {
-        // 正文优先处理格式快捷键；其他区域的 ⌘/Ctrl+B 切换侧栏。
-        if (
-          (event.ctrlKey || event.metaKey) &&
-          pressed === "b" &&
-          !event.altKey &&
-          !event.shiftKey &&
-          !(event.target instanceof Element && event.target.closest(".knowledge-body")) &&
-          !document.querySelector("dialog[open]")
-        ) {
-          event.preventDefault();
-          event.stopPropagation();
-          setFocusMode(false);
-          if (mobile) setListOpen(!listOpen);
-          else
-            workbench.setState((current) =>
-              setSidebar(current, current.sidebar === "expanded" ? "hidden" : "expanded"),
-            );
-          return;
-        }
-        if (
-          event.key === "Escape" &&
-          mobile &&
-          listOpen &&
-          !treeEdit &&
-          !treeMenu &&
-          !document.querySelector("dialog[open], [popover]:popover-open")
-        ) {
-          if (
-            event.target instanceof HTMLInputElement &&
-            event.target.type === "search" &&
-            event.target.value
-          )
-            return;
-          event.preventDefault();
-          event.stopPropagation();
-          setListOpen(false);
-          return;
-        }
-        // Esc 退出专注模式；浮层/对话框/⋯ 菜单在前时让它们先收（本监听在捕获阶段）。
-        if (event.key === "Escape" && focusMode) {
-          if (
-            document.querySelector("dialog[open]") ||
-            document.querySelector("[popover]:popover-open") ||
-            document.querySelector(".knowledge-tools-menu[data-open='true']")
-          )
-            return;
-          event.preventDefault();
-          setFocusMode(false);
-        }
-        return;
-      }
-      if (document.querySelector("dialog.knowledge-switcher[open]")) {
-        // 命令面板开着时再按一次收起；不让位给全局面板。
-        event.preventDefault();
-        event.stopPropagation();
-        setSwitcher(null);
-        return;
-      }
-      // In the full workspace Ctrl+K belongs to the shared center. Ctrl+O and
-      // the standalone Notes app retain the dedicated note picker and preview.
-      if (pressed === "k" && embedded) return;
-      if (!document.querySelector("dialog[open]")) {
-        event.preventDefault();
-        event.stopPropagation();
-        setSwitcher({ query: "" });
-      }
-    };
-    window.addEventListener("keydown", key, { capture: true });
-    return () => window.removeEventListener("keydown", key, { capture: true });
-  }, [active, ready, focusMode, mobile, listOpen, setListOpen, treeEdit, treeMenu, embedded]);
   const relations = useRelations(state.notes);
   const library = useLibrary(notes, state.notes, workbench.state);
   const { query, collection, setQuery, setView, setTag } = library;
@@ -321,9 +236,7 @@ export function useKnowledgeWorkbench() {
   const select = async (id: string, open = false) => {
     await editor.current?.flush();
     if (open) workbench.setState((current) => openNote(current, id));
-    setAtHome(false);
     await navigate({ to: KNOWLEDGE_PATH, search: { note: id } });
-    setListOpen(false);
     setConfirmDelete(null);
   };
   const flushEditor = useCallback(async () => {
@@ -385,25 +298,33 @@ export function useKnowledgeWorkbench() {
       treeToast(removed.links, removed.undo, "已删除目录");
     });
   }
-  const treeItems = (target: TreeTarget): TreeMenuItem[] =>
+  const treeItems = (target: TreeTarget): ContextMenuAction[] =>
     target.kind === "root"
       ? [
           {
+            id: "add-folder",
             label: "新建目录",
             icon: <FolderPlus size={15} />,
             run: () => setTreeEdit({ kind: "create", parent: "", path: "" }),
           },
-          { label: "新建笔记", icon: <Plus size={15} />, run: () => void run(create) },
+          {
+            id: "add-note",
+            label: "新建笔记",
+            icon: <Plus size={15} />,
+            run: () => void run(create),
+          },
         ]
       : target.kind === "folder"
         ? [
             {
+              id: "add-folder-note",
               label: "在此目录新建笔记",
               icon: <Plus size={15} />,
               disabled: busy,
               run: () => void run(() => create("", target.path)),
             },
             {
+              id: "add-subfolder",
               label: "新建子目录",
               icon: <FolderPlus size={15} />,
               run: () => {
@@ -412,17 +333,20 @@ export function useKnowledgeWorkbench() {
               },
             },
             {
+              id: "rename-folder",
               label: "重命名目录",
               icon: <Pencil size={15} />,
               run: () =>
                 setTreeEdit({ kind: "rename", parent: parentPath(target.path), path: target.path }),
             },
             {
+              id: "move-folder",
               label: "移动到…",
               icon: <Folder size={15} />,
               run: () => setMoveTarget({ folder: target.path }),
             },
             {
+              id: "delete-folder",
               label: "删除目录",
               icon: <Trash2 size={15} />,
               danger: true,
@@ -437,20 +361,22 @@ export function useKnowledgeWorkbench() {
           ]
         : [
             {
+              id: "open",
               label: "打开",
               icon: <FileText size={15} />,
               run: () =>
                 go(async () => {
                   await select(target.id);
-                  requestAnimationFrame(() => editor.current?.editTitle());
                 }),
             },
             {
-              label: "在新标签打开",
+              id: "add-tab",
+              label: "加入打开列表",
               icon: <SquareArrowOutUpRight size={15} />,
               run: () => go(() => select(target.id, true)),
             },
             {
+              id: "rename",
               label: "重命名",
               icon: <Pencil size={15} />,
               run: () =>
@@ -460,16 +386,19 @@ export function useKnowledgeWorkbench() {
                 }),
             },
             {
+              id: "move",
               label: "移动到…",
               icon: <Folder size={15} />,
               run: () => setMoveTarget({ noteId: target.id }),
             },
             {
+              id: "favorite",
               label: workbench.state.favorites.includes(target.id) ? "取消收藏" : "收藏",
               icon: <Star size={15} />,
               run: () => workbench.setState((current) => toggleFavorite(current, target.id)),
             },
             {
+              id: "delete",
               label: "删除",
               icon: <Trash2 size={15} />,
               danger: true,
@@ -486,7 +415,6 @@ export function useKnowledgeWorkbench() {
     library.clearFilters();
   };
   const create = async (title = "", folder = "") => {
-    setListOpen(false);
     setCreation({ title });
     try {
       const id = await actions.create(collection || null, title, folder);
@@ -495,6 +423,7 @@ export function useKnowledgeWorkbench() {
       setQuery("");
       setTag("");
       setView("all");
+      if (folder) library.setSummary(false);
       setCreation((current) => current && { ...current, id });
     } catch (reason) {
       setCreation(null);
@@ -588,9 +517,7 @@ export function useKnowledgeWorkbench() {
   const locked = !!note && state.conflicts.some((c) => c.kind === "note" && c.key === note.id);
   const favorite = !!note && workbench.state.favorites.includes(note.id);
   async function showHome() {
-    setListOpen(false);
     setFocusMode(false);
-    setAtHome(true);
     await navigate({ to: KNOWLEDGE_PATH, search: {} });
     if (content.current) content.current.scrollTop = 0;
   }
@@ -599,6 +526,56 @@ export function useKnowledgeWorkbench() {
       await flushEditor();
       await showHome();
     });
+  function toggleList() {
+    if (note) openHome();
+    else if (adaptive.previousId && Object.hasOwn(state.notes, adaptive.previousId))
+      go(() => select(adaptive.previousId!));
+    else search.current?.focus();
+  }
+  const embedded = useHasCommandCenter();
+  const onShortcut = useEffectEvent((event: KeyboardEvent) => {
+    if (event.defaultPrevented || event.isComposing || event.keyCode === 229) return;
+    const key = event.key.toLowerCase();
+    const mod = event.ctrlKey || event.metaKey;
+    if (
+      mod &&
+      (key === "o" || key === "k") &&
+      document.querySelector(".knowledge-switcher[data-open]")
+    ) {
+      event.preventDefault();
+      event.stopPropagation();
+      setSwitcher(null);
+      return;
+    }
+    if (hasOpenOverlay()) return;
+    if (mod && (key === "o" || (key === "k" && !embedded))) {
+      event.preventDefault();
+      event.stopPropagation();
+      setSwitcher({ query: "" });
+      return;
+    }
+    if (
+      mod &&
+      key === "b" &&
+      !event.altKey &&
+      !event.shiftKey &&
+      !(event.target instanceof Element && event.target.closest(".knowledge-body"))
+    ) {
+      event.preventDefault();
+      event.stopPropagation();
+      toggleList();
+      return;
+    }
+    if (event.key === "Escape" && focusMode) {
+      event.preventDefault();
+      setFocusMode(false);
+    }
+  });
+  useEffect(() => {
+    if (!active || !ready) return;
+    window.addEventListener("keydown", onShortcut, { capture: true });
+    return () => window.removeEventListener("keydown", onShortcut, { capture: true });
+  }, [active, ready]);
   const paletteActions = knowledgePaletteActions({
     note,
     locked,
@@ -613,17 +590,13 @@ export function useKnowledgeWorkbench() {
     run,
     create,
     openDaily,
-    editTitle: () => {
-      setListOpen(false);
-      editor.current?.editTitle();
-    },
+    editTitle: () => editor.current?.editTitle(),
     flushEditor,
     exportNote,
     importResearch,
     exportAll,
     openPanel: setPanel,
-    closeDrawer: () => setListOpen(false),
-    toggleList: mobile ? () => setListOpen(!listOpen) : undefined,
+    toggleList,
     moveNote: (id) => setMoveTarget({ noteId: id }),
     confirmDelete: setConfirmDelete,
     importMarkdown: () => input.current?.click(),
@@ -690,7 +663,6 @@ export function useKnowledgeWorkbench() {
     notes,
     note,
     workbench,
-    sidebar,
     relations,
     pending,
     run,

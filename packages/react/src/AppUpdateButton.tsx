@@ -1,8 +1,10 @@
+import { useDismissDialog } from "./OverlaySurface";
 import { Button } from "./ui";
 import { checkForAppUpdate, useAppUpdateState } from "./appUpdateState";
 
 export function AppUpdateButton({ className = "" }: { className?: string }) {
   const update = useAppUpdateState();
+  const dismiss = useDismissDialog();
   if (update.phase === "unavailable") return null;
   return (
     <Button
@@ -10,11 +12,8 @@ export function AppUpdateButton({ className = "" }: { className?: string }) {
       type="button"
       className={className}
       disabled={update.phase === "checking"}
-      onClick={(event) => {
-        // The global notice must remain reachable after checking from a modal
-        // installation panel or a top-layer workspace menu.
-        event.currentTarget.closest("dialog")?.close();
-        event.currentTarget.closest<HTMLElement>("[popover]")?.hidePopover();
+      onClick={() => {
+        dismiss?.();
         checkForAppUpdate();
       }}
     >

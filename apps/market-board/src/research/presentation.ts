@@ -52,3 +52,11 @@ export function downloadResearchCsv(csv: string, name: string) {
   anchor.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+/** Currency amounts retain a single economic unit throughout chart, table and CSV. */
+export function comparable(tracks: EconomicTrack[], focus: string | null) {
+  const currencies = new Set(tracks.map((track) => track.series.currency).filter(Boolean));
+  return currencies.size > 1
+    ? tracks.filter((track) => track.series.country === (focus ?? tracks[0]?.series.country))
+    : tracks;
+}

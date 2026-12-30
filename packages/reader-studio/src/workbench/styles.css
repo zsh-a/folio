@@ -52,7 +52,7 @@
 
 /* Keep browser defaults below coss utilities even in the standalone Reader. */
 @layer base {
-  :where(.reader-studio button, .reader-studio input, .reader-studio select) {
+  :where(.reader-studio button, .reader-studio input) {
     color: inherit;
     font: inherit;
   }
@@ -140,33 +140,6 @@
 .reader-install-card .folio-offline-panel p {
   margin: 0;
   font-size: var(--text-sm);
-}
-
-.reader-toast {
-  position: absolute;
-  top: 62px;
-  right: var(--space-6);
-  /* 信息提示不拦截点击，仅自身按钮可交互。 */
-  pointer-events: none;
-  z-index: 50;
-  max-width: min(360px, 72vw);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-floating);
-  padding: var(--space-2) var(--space-3);
-  color: var(--color-text);
-  font-size: var(--text-sm);
-}
-
-.reader-toast span {
-  display: block;
-  line-height: 1.5;
-}
-
-.reader-toast button {
-  margin-top: var(--space-2);
-  pointer-events: auto;
 }
 
 .reader-import-errors {
@@ -634,66 +607,16 @@
   color: var(--color-accent);
 }
 
-.reader-mobile-font-option {
-  position: relative;
-  min-height: 76px;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
-.reader-mobile-font-option strong {
-  color: var(--color-text);
-  font-size: var(--text-2xl);
-  font-weight: 500;
-  line-height: 1;
-}
-
-.reader-mobile-font-option > span {
-  color: var(--color-muted);
-  font-size: var(--text-base);
-}
-
-.reader-mobile-font-option > .reader-icon:last-child {
-  position: absolute;
-  top: var(--space-2);
-  right: var(--space-2);
-}
-
 .reader-intro-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--read-accent);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.reader-intro-author {
-  margin: 0;
-  color: var(--read-muted);
-  font-size: var(--text-base);
-}
-
-.reader-intro-line {
   display: flex;
-  align-items: center;
+  align-items: baseline;
+  flex-wrap: wrap;
   gap: var(--space-3);
-  justify-content: center;
-  margin-top: var(--space-6);
-  color: var(--read-faint);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  color: var(--read-muted);
+  font-size: var(--text-sm);
 }
-
-.reader-intro-line span {
-  display: block;
-  width: var(--space-8);
-  height: 1px;
-  background: var(--read-border-strong);
+.reader-intro-kicker span {
+  color: var(--read-accent);
 }
 
 .reader-boot {

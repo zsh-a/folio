@@ -1,3 +1,4 @@
+import { Toast } from "@folio/react";
 import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
 import { Bookmark, History, X } from "lucide-react";
 import {
@@ -11,12 +12,11 @@ import {
   bundledEconomicRepository,
   economicCsv,
   queryEconomicTracks,
-  type EconomicTrack,
 } from "@folio/market-data/economy";
 import { MACRO_EVENTS, type MacroEvent } from "@folio/market-data/macro/events";
 import { parseResearchState, researchCutoff, researchStateUrl, type ResearchState } from "./state";
 import { researchMetrics } from "./presets";
-import { countryColorSlot, downloadResearchCsv, eventWindow } from "./presentation";
+import { comparable, countryColorSlot, downloadResearchCsv, eventWindow } from "./presentation";
 import { useResearchPalette } from "./useResearchPalette";
 import { useSavedResearch } from "./useSavedResearch";
 import { useEconomicRepository } from "./useEconomicRepository";
@@ -36,13 +36,6 @@ const context = {
   minDate: bundledEconomicRepository.minDate,
   maxDate: bundledEconomicRepository.maxDate,
 };
-/** Currency amounts retain a single economic unit throughout chart, table and CSV. */
-function comparable(tracks: EconomicTrack[], focus: string | null) {
-  const currencies = new Set(tracks.map((track) => track.series.currency).filter(Boolean));
-  return currencies.size > 1
-    ? tracks.filter((track) => track.series.country === (focus ?? tracks[0]?.series.country))
-    : tracks;
-}
 export default function ResearchView() {
   const search = useLocationSearch(),
     navigation = useNavigation(),
@@ -51,6 +44,7 @@ export default function ResearchView() {
   const state = useMemo(() => parseResearchState(search, context), [search]);
   const repository = useEconomicRepository(state.countries);
   const [pending, startTransition] = useTransition();
+  const [tools, setTools] = useState(false);
   const [library, setLibrary] = useState(false),
     [inspected, setInspected] = useState<string | null>(null);
   const [hover, setHover] = useState<string | null>(null),
@@ -200,13 +194,12 @@ export default function ResearchView() {
     }
   };
   useEffect(() => {
-    if (!notice && !copied) return;
+    if (!copied) return;
     const timer = window.setTimeout(() => {
-      setNotice("");
       setCopied(false);
     }, 3500);
     return () => clearTimeout(timer);
-  }, [notice, copied]);
+  }, [copied]);
   useEffect(() => {
     if (!active) {
       setLibrary(false);
@@ -255,9 +248,17 @@ export default function ResearchView() {
         onShare={() => void share()}
         copied={copied}
       />
-      <div className="research-analysis">
+      <div className="research-analysis" data-tools={tools || undefined}>
         {state.countries.length ? (
           <>
+            <Button
+              className="research-tools-toggle"
+              variant="ghost"
+              aria-expanded={tools}
+              onClick={() => setTools(!tools)}
+            >
+              {tools ? "收起工具" : "布局与联动"}
+            </Button>
             <div className="research-section-head">
               <ResourceViews
                 label="图表布局"
@@ -488,11 +489,10 @@ export default function ResearchView() {
         lockedDate={locked}
         onLock={setLocked}
       />
-      {notice && (
-        <div className="research-toast" role="status">
-          {notice}
-        </div>
-      )}
+      <Toast
+        notice={notice ? { message: notice, tone: "info", timeout: 3500 } : null}
+        onDismiss={() => setNotice("")}
+      />
     </div>
   );
 }

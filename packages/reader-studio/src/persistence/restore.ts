@@ -43,9 +43,9 @@ import {
   restoredSearchSession,
 } from "./codec";
 
-async function fileFromSource(
+export async function fileFromSource(
   runtime: ReaderRuntime,
-  book: PersistedBook,
+  book: Pick<PersistedBook, "source">,
 ): Promise<File | undefined> {
   const ref = book.source.ref;
   if (ref === undefined) return undefined;

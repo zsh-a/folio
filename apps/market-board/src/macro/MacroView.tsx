@@ -1,3 +1,4 @@
+import { Toast } from "@folio/react";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import {
   ArrowDownToLine,
@@ -15,9 +16,9 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import {
+  ChoiceSelect,
   Button,
   Dialog,
-  Select,
   Spinner,
   useLocationSearch,
   useNavigation,
@@ -127,13 +128,12 @@ export default function MacroView() {
     return () => window.clearTimeout(timer);
   }, [playing, active, state, navigation, search]);
   useEffect(() => {
-    if (!notice && !copied) return;
+    if (!copied) return;
     const timer = window.setTimeout(() => {
-      setNotice("");
       setCopied(false);
     }, 3500);
     return () => window.clearTimeout(timer);
-  }, [notice, copied]);
+  }, [copied]);
   const exportCsv = () => {
     const url = URL.createObjectURL(
       new Blob([macroCsv(snapshot, state)], { type: "text/csv;charset=utf-8" }),
@@ -305,35 +305,29 @@ export default function MacroView() {
               onFocus={setFocusedCountry}
             />
             <div className="macro-range-controls">
-              <Select
-                aria-label="起始年份"
+              <ChoiceSelect
+                label="起始年份"
                 value={state.range[0]}
-                onChange={(event) => {
+                onValueChange={(next) => {
                   setPlaying(false);
-                  update({ range: [Number(event.target.value), state.range[1]], event: null });
+                  update({ range: [next, state.range[1]], event: null });
                 }}
-              >
-                {years
+                options={years
                   .filter((year) => year < state.range[1])
-                  .map((year) => (
-                    <option key={year}>{year}</option>
-                  ))}
-              </Select>
+                  .map((value) => ({ value, label: String(value) }))}
+              />
               <span>—</span>
-              <Select
-                aria-label="结束年份"
+              <ChoiceSelect
+                label="结束年份"
                 value={state.range[1]}
-                onChange={(event) => {
+                onValueChange={(next) => {
                   setPlaying(false);
-                  update({ range: [state.range[0], Number(event.target.value)], event: null });
+                  update({ range: [state.range[0], next], event: null });
                 }}
-              >
-                {years
+                options={years
                   .filter((year) => year > state.range[0])
-                  .map((year) => (
-                    <option key={year}>{year}</option>
-                  ))}
-              </Select>
+                  .map((value) => ({ value, label: String(value) }))}
+              />
               <Button
                 variant="ghost"
                 size="sm"
@@ -472,11 +466,10 @@ export default function MacroView() {
         onClose={() => setClusterEvents([])}
         onSelect={selectEvent}
       />
-      {notice && (
-        <div className="macro-toast" role="status">
-          {notice}
-        </div>
-      )}
+      <Toast
+        notice={notice ? { message: notice, tone: "info", timeout: 3500 } : null}
+        onDismiss={() => setNotice("")}
+      />
     </div>
   );
 }

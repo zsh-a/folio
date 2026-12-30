@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type RefObject } from "react";
 
-import { useAppInstallation } from "@folio/react";
+import { hasOpenOverlay, useAppInstallation } from "@folio/react";
 
 export interface ReaderFullscreenState {
   readonly isFullscreen: boolean;
@@ -42,11 +42,7 @@ export function useReaderFullscreen(
       setIsFullscreen(document.fullscreenElement === targetRef.current);
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (
-        event.defaultPrevented ||
-        document.querySelector("dialog:modal, [popover]:popover-open") !== null
-      )
-        return;
+      if (event.defaultPrevented || hasOpenOverlay()) return;
       if (event.key !== "Escape" || document.fullscreenElement !== targetRef.current) return;
       event.preventDefault();
       if (typeof document.exitFullscreen === "function") {

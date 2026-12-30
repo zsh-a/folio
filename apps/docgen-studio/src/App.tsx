@@ -1,4 +1,5 @@
 import {
+  ChoiceSelect,
   Button,
   ActionMenu,
   EmptyState,
@@ -231,36 +232,27 @@ export function App() {
           <div className="docgen-selectors">
             <label>
               地区
-              <select
-                className="ui-select"
-                aria-label="账单地区"
+              <ChoiceSelect
+                label="账单地区"
                 value={regionId}
-                onChange={(event) => selectRegion(event.target.value as RegionId)}
-              >
-                {REGIONS.map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.label}
-                  </option>
-                ))}
-              </select>
+                onValueChange={(next) => selectRegion(next)}
+                options={REGIONS.map(({ id, label }) => ({ value: id, label }))}
+              />
             </label>
             <label>
               模板
-              <select
-                className="ui-select"
-                aria-label="账单模板"
+              <ChoiceSelect
+                label="账单模板"
                 value={docType}
-                onChange={(event) => {
-                  setDocType(event.target.value);
+                onValueChange={(next) => {
+                  setDocType(next);
                   setErrors({});
                 }}
-              >
-                {listTemplates(regionId).map((t) => (
-                  <option key={t.docType} value={t.docType}>
-                    {t.label}
-                  </option>
-                ))}
-              </select>
+                options={listTemplates(regionId).map(({ docType, label }) => ({
+                  value: docType,
+                  label,
+                }))}
+              />
             </label>
           </div>
           <p className="docgen-template-description">{region?.description}</p>
@@ -324,14 +316,15 @@ export function App() {
           <div>
             <label className="mb-1 block text-sm text-muted">账单日期</label>
             <div className="flex items-center gap-2">
-              <select
-                className="ui-select"
+              <ChoiceSelect
                 value={dateAuto ? "auto" : "manual"}
-                onChange={(e) => setDateAuto(e.target.value === "auto")}
-              >
-                <option value="auto">自动（当天）</option>
-                <option value="manual">手动</option>
-              </select>
+                onValueChange={(next) => setDateAuto(next === "auto")}
+                label="账单日期"
+                options={[
+                  { value: "auto", label: "自动（当天）" },
+                  { value: "manual", label: "手动" },
+                ]}
+              />
               {!dateAuto && (
                 <input
                   className="ui-input flex-1"
@@ -350,19 +343,15 @@ export function App() {
             <label htmlFor="photo-scene" className="mb-1 block text-sm text-muted">
               拍摄场景
             </label>
-            <select
+            <ChoiceSelect
               id="photo-scene"
-              className="ui-select w-full"
+              className="w-full"
               value={photoScene}
               disabled={generating}
-              onChange={(event) => setPhotoScene(event.target.value as PhotoScene)}
-            >
-              {PHOTO_SCENES.map((scene) => (
-                <option key={scene.id} value={scene.id}>
-                  {scene.label}
-                </option>
-              ))}
-            </select>
+              onValueChange={(next) => setPhotoScene(next)}
+              label="拍摄场景"
+              options={PHOTO_SCENES.map(({ id, label }) => ({ value: id, label }))}
+            />
           </div>
 
           <div className="docgen-form-actions">

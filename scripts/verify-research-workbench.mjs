@@ -1,3 +1,4 @@
+import { selectChoice } from "./lib/choice.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { baseUrl, ensureShots, launchEphemeralBrowser } from "./lib/browser.mjs";
@@ -44,7 +45,7 @@ await context.route("**/*", async (route) => {
 });
 const workbench = () => page.locator(".research-workbench");
 const panel = (metric) => page.locator(`.research-panel[data-metric="${metric}"]`);
-const dialog = () => page.locator("dialog[open]");
+const dialog = () => page.locator("[role=dialog][data-open]");
 const query = () => new URL(page.url()).searchParams;
 const three = () =>
   requests.filter((url) =>
@@ -319,7 +320,7 @@ try {
       ),
     );
     await closeDialog();
-    await page.getByLabel("统一观察方式", { exact: true }).selectOption("latest");
+    await selectChoice(page.getByRole("combobox", { name: "统一观察方式", exact: true }), "latest");
     await waitParam("rAsOf", "latest");
     assert.equal(await workbench().getAttribute("data-cutoff"), "2025-08-15");
     assert.equal(
@@ -356,7 +357,7 @@ try {
         .allTextContents(),
       ["USA"],
     );
-    await page.getByLabel("聚焦经济体", { exact: true }).selectOption("CHN");
+    await selectChoice(page.getByRole("combobox", { name: "聚焦经济体", exact: true }), "CHN");
     await waitParam("rFocus", "CHN");
     assert.deepEqual(
       await panel("debt:privateCreditStock")
@@ -481,7 +482,10 @@ try {
       nav = page.getByRole("navigation", { name: "宏观研究视图", exact: true });
     await nav.getByRole("button", { name: /债务/u }).click();
     await page.locator(".debt-atlas").waitFor();
-    await page.getByLabel("债务趋势指标", { exact: true }).selectOption("creditGap");
+    await selectChoice(
+      page.getByRole("combobox", { name: "债务趋势指标", exact: true }),
+      "creditGap",
+    );
     await page.waitForFunction(
       () => new URLSearchParams(location.search).get("debtMetric") === "creditGap",
     );

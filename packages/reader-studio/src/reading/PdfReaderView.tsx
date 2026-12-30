@@ -4,7 +4,7 @@ import {
   unregisterReaderPdfDocument,
 } from "../adapters/readerPdfAdapter";
 import { useSectionContent } from "../content/useSectionContent";
-import { Skeleton } from "@folio/react";
+import { ChoiceSelect, Skeleton } from "@folio/react";
 import { CircleAlert, ChevronLeft, ChevronRight, Minus, Plus } from "lucide-react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -15,6 +15,8 @@ import { useReader } from "../state/useReader";
 import { createRenderQueue } from "./renderQueue";
 import { usePdfViewport, usePdfGestures } from "./usePdfViewport";
 import { PdfPageLinks } from "./PdfPageLinks";
+
+const zoomSteps = [0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4];
 
 export function PdfReaderView(props: {
   book: ReaderBook;
@@ -225,25 +227,25 @@ export function PdfReaderView(props: {
           >
             <Minus className="reader-icon" />
           </button>
-          <select
-            aria-label="PDF 缩放"
+          <ChoiceSelect
+            label="PDF 缩放"
             value={mode === "custom" ? String(zoom) : mode}
-            onChange={(event) => {
-              const value = event.target.value;
+            onValueChange={(next) => {
+              const value = next;
               setZoom(value === "page" || value === "width" ? value : Number(value));
             }}
-          >
-            <option value="width">适合宽度</option>
-            <option value="page">适合整页</option>
-            {mode === "custom" && ![0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4].includes(zoom) && (
-              <option value={String(zoom)}>{Math.round(zoom * 100)}%</option>
-            )}
-            {[0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4].map((value) => (
-              <option key={value} value={String(value)}>
-                {value * 100}%
-              </option>
-            ))}
-          </select>
+            options={[
+              { value: "width", label: "适合宽度" },
+              { value: "page", label: "适合整页" },
+              ...(mode === "custom" && !zoomSteps.includes(zoom)
+                ? [zoom, ...zoomSteps]
+                : zoomSteps
+              ).map((step) => ({
+                value: String(step),
+                label: `${Math.round(step * 10000) / 100}%`,
+              })),
+            ]}
+          />
           <button
             type="button"
             className="reader-pdf-zoom-step"

@@ -1,3 +1,4 @@
+import { UIProvider } from "@folio/react";
 import { ReaderNavigation } from "./pwa/ReaderNavigation";
 import "@fontsource/ibm-plex-sans/latin-400.css";
 import "@fontsource/ibm-plex-sans/latin-500.css";
@@ -13,10 +14,12 @@ import { AppUpdateProvider } from "@folio/react";
 /** Mount Reader without booting the workspace-wide Studio Runtime. */
 export function mountReader(container: HTMLElement): void {
   createRoot(container).render(
-    <AppUpdateProvider>
-      <ReaderNavigation>
-        <App workspaceCollections />
-      </ReaderNavigation>
-    </AppUpdateProvider>,
+    <UIProvider>
+      <AppUpdateProvider>
+        <ReaderNavigation>
+          <App workspaceCollections />
+        </ReaderNavigation>
+      </AppUpdateProvider>
+    </UIProvider>,
   );
 }

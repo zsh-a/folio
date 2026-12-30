@@ -1,4 +1,4 @@
-import { Button, ActionMenu, AppToolbar, EmptyState } from "@folio/react";
+import { Checkbox, ChoiceSelect, Button, ActionMenu, AppToolbar, EmptyState } from "@folio/react";
 import {
   Spinner,
   useLocationSnapshot,
@@ -183,70 +183,72 @@ function Studio() {
             )}
             <label>
               识别模型
-              <select
+              <ChoiceSelect
                 value={settings.model}
-                onChange={(event) => studio.setSettings({ model: event.target.value })}
+                onValueChange={(next) => studio.setSettings({ model: next })}
                 title="识别模型"
-                aria-label="识别模型"
-              >
-                <option value="Xenova/whisper-tiny">whisper-tiny</option>
-                <option value="Xenova/whisper-base">whisper-base</option>
-              </select>
+                label="识别模型"
+                options={[
+                  { value: "Xenova/whisper-tiny", label: "whisper-tiny" },
+                  { value: "Xenova/whisper-base", label: "whisper-base" },
+                ]}
+              />
             </label>
             <label>
               识别方式
-              <select
+              <ChoiceSelect
                 value={settings.engine}
-                onChange={(event) =>
-                  studio.setSettings({ engine: event.target.value as typeof settings.engine })
-                }
+                onValueChange={(next) => studio.setSettings({ engine: next })}
                 title="识别引擎"
-                aria-label="识别方式"
-              >
-                <option value="whisper">引擎：Whisper</option>
-                <option value="demo">引擎：演示</option>
-              </select>
+                label="识别方式"
+                options={[
+                  { value: "whisper", label: "引擎：Whisper" },
+                  { value: "demo", label: "引擎：演示" },
+                ]}
+              />
             </label>
             <label>
               音频语言
-              <select
+              <ChoiceSelect
                 value={settings.language}
-                onChange={(event) => studio.setSettings({ language: event.target.value })}
+                onValueChange={(next) => studio.setSettings({ language: next })}
                 title="音频语言（Whisper 不做自动检测，未指定按英语转写）"
-                aria-label="音频语言"
-              >
-                <option value="auto">语言：未指定(en)</option>
-                <option value="zh">语言：中文</option>
-                <option value="en">语言：English</option>
-                <option value="ja">语言：日本語</option>
-                <option value="ko">语言：한국어</option>
-                <option value="de">语言：Deutsch</option>
-                <option value="fr">语言：Français</option>
-                <option value="es">语言：Español</option>
-                <option value="ru">语言：Русский</option>
-              </select>
+                label="音频语言"
+                options={[
+                  { value: "auto", label: "语言：未指定(en)" },
+                  { value: "zh", label: "语言：中文" },
+                  { value: "en", label: "语言：English" },
+                  { value: "ja", label: "语言：日本語" },
+                  { value: "ko", label: "语言：한국어" },
+                  { value: "de", label: "语言：Deutsch" },
+                  { value: "fr", label: "语言：Français" },
+                  { value: "es", label: "语言：Español" },
+                  { value: "ru", label: "语言：Русский" },
+                ]}
+              />
             </label>
             <label className="flex items-center gap-1">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={settings.translate}
-                onChange={(event) => studio.setSettings({ translate: event.target.checked })}
+                onCheckedChange={(checked) => studio.setSettings({ translate: checked })}
               />
               双语翻译
             </label>
             {settings.translate && (
-              <select
+              <ChoiceSelect
                 value={settings.direction}
-                onChange={(event) =>
+                onValueChange={(next) =>
                   studio.setSettings({
-                    direction: event.target.value as typeof settings.direction,
+                    direction: next,
                   })
                 }
                 title="opus-mt 翻译方向"
-              >
-                <option value="en-zh">英→中</option>
-                <option value="zh-en">中→英</option>
-              </select>
+                label="翻译方向"
+                options={[
+                  { value: "en-zh", label: "英→中" },
+                  { value: "zh-en", label: "中→英" },
+                ]}
+              />
             )}
           </ActionMenu>
           <span className="media-history-actions">

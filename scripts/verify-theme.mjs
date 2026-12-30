@@ -26,7 +26,7 @@ const openSyncSettings = async (target) => {
   const trigger = target.locator(".knowledge-status-trigger");
   const popover = target.locator(".knowledge-sync-popover");
   await trigger.click();
-  if (!(await popover.evaluate((el) => el.matches(":popover-open")))) await trigger.click();
+  await popover.waitFor();
   await popover.getByRole("button", { name: /^(设置同步|同步设置…)$/u }).click();
   const dialog = target.getByRole("dialog", { name: "同步设置", exact: true });
   await dialog.waitFor();
@@ -69,7 +69,7 @@ try {
     .click();
   await page.keyboard.press("Escape");
   await closeTopBar(page);
-  await page.getByRole("button", { name: "写第一篇笔记", exact: true }).click();
+  await page.getByRole("button", { name: "新建笔记", exact: true }).click();
   await page.getByLabel("笔记标题", { exact: true }).fill("主题与同步");
   await page.locator('.knowledge-editor[data-reading-size="large"]').waitFor();
   await openWorkspaceOptions(page);
@@ -91,8 +91,9 @@ try {
     ]) {
       await page.setViewportSize(viewport);
       await page.emulateMedia({ reducedMotion: "reduce" });
-      // Verify the overlay at this size before using the app's own toolbar.
-      const bar = await openTopBar(page);
+      // The phone document has its own toolbar; global navigation lives on the list.
+      const bar =
+        viewport.width <= 720 ? page.locator(".knowledge-toolbar") : await openTopBar(page);
       assert.ok(await bar.evaluate((el) => el.scrollWidth <= el.clientWidth + 1));
       const dialog = await openSyncSettings(page);
       assert.ok(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth + 1));

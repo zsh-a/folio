@@ -45,7 +45,7 @@ SQL 语句失败时整批回滚。SQL 成功后，若底层快照落盘回执失
 | 草稿         | `folio/knowledge-draft/v1/<id>`（`draftStorageKey`） | key 版本段                       | 报错并保留原数据 |
 | 工作台偏好   | `folio/knowledge-workbench/v1`（`WORKBENCH_KEY`）    | key 版本段 + payload `version:1` | 回默认值         |
 | 阅读设置     | `folio.knowledge.reading`（`READING_SETTINGS_KEY`）  | 仅 payload `version:1`           | 回默认值         |
-| 手机视图     | `folio.knowledge.mobile-view`（`MOBILE_VIEW_KEY`）   | `read` 或 `edit`，源码按编辑保存 | 回编辑模式       |
+| 首页随手记   | `folio/side-notes/v1/home`                           | 独立本机草稿，保存后清除         | 保留原数据并提示 |
 | 自动同步偏好 | `folio/knowledge-auto-sync`                          | 无版本                           | 空值即默认       |
 
 三种失效策略是按数据性质分层的，改动需同步本表：**领域数据 fail-closed**——主 KV 解码失败即停止加载，不用空库顶替（见「迁移与失败恢复」）；**UI 偏好 fail-open**——布局/标签/阅读设置解码失败回默认，不阻塞启动；**草稿报错可续**——损坏草稿报错但不影响笔记本体。

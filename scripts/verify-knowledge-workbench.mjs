@@ -1,4 +1,4 @@
-import { setSource } from "./lib/knowledge-source.mjs";
+import { setSource, readNote, openLibrary, openTabs } from "./lib/knowledge-source.mjs";
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
@@ -18,7 +18,7 @@ const saved = () =>
     .locator('[data-testid="knowledge-status"] .knowledge-status-line')
     .filter({ hasText: /^(已保存|已同步)/u })
     .waitFor({ state: "attached" });
-const palette = () => page.locator("dialog.knowledge-switcher");
+const palette = () => page.locator("[role=dialog].knowledge-switcher");
 const rail = () => page.locator("aside.knowledge-context:visible");
 async function create(name, content) {
   const previous = new URL(page.url()).searchParams.get("note");
@@ -31,6 +31,7 @@ async function create(name, content) {
   return new URL(page.url()).searchParams.get("note");
 }
 async function tab(name) {
+  await openTabs(page);
   await page
     .getByRole("navigation", { name: "打开的笔记", exact: true })
     .getByRole("button", { name, exact: true })
@@ -41,6 +42,7 @@ async function tab(name) {
   );
 }
 async function mode(button) {
+  if (button === "阅读") return readNote(page);
   await page.getByRole("button", { name: button, exact: true }).click();
   await page.waitForTimeout(150);
 }
@@ -51,7 +53,7 @@ async function source(on) {
     on ? "on" : null,
   );
 }
-// 专用笔记选择器：Ctrl/Cmd+O 打开；操作入口在最后一个分组。
+// 专用笔记选择器：Ctrl/Cmd+O 打开；完整匹配的操作排在同名笔记之前。
 async function openPalette() {
   await page.keyboard.press("Control+o");
   await palette().waitFor({ state: "visible" });
@@ -59,12 +61,10 @@ async function openPalette() {
 async function command(label) {
   await openPalette();
   await palette().getByLabel("搜索笔记或操作").fill(label);
-  const groups = palette().locator(".knowledge-switcher-group");
-  assert.ok(
-    await groups.last().getByText("操作", { exact: true }).count(),
-    "操作 is the last group",
-  );
-  await groups.last().getByRole("option", { name: label, exact: false }).click();
+  const first = palette().locator(".knowledge-switcher-group").first();
+  await first.getByText("操作", { exact: true }).waitFor();
+  await first.locator('[role="option"][data-highlighted]').filter({ hasText: label }).waitFor();
+  await page.keyboard.press("Enter");
   await palette().waitFor({ state: "hidden" });
 }
 try {
@@ -86,18 +86,12 @@ try {
   await body().press("Control+End");
   await body().pressSequentially(" Extra sentence.");
   await saved();
-  // 编辑、阅读常驻；源码收进写作菜单。
-  assert.equal(
-    await page.locator('.knowledge-segmented[role="group"][aria-label="视图模式"]').count(),
-    1,
-  );
-  const pressed = (button) =>
-    page.getByRole("button", { name: button, exact: true }).getAttribute("aria-pressed");
-  assert.equal(await pressed("编辑"), "true");
-  assert.equal(await pressed("阅读"), "false");
+  assert.equal(await page.getByRole("group", { name: "视图模式" }).count(), 0);
+  assert.equal(await title().evaluate((el) => el.readOnly), false);
+  assert.equal(await page.locator(".knowledge-document").getAttribute("data-view"), "edit");
   await mode("阅读");
-  assert.equal(await pressed("阅读"), "true");
-  assert.equal(await pressed("编辑"), "false");
+  assert.equal(await title().evaluate((el) => el.readOnly), true);
+  assert.equal(await page.locator(".knowledge-document").getAttribute("data-view"), "read");
   assert.equal(await page.locator(".knowledge-prose").count(), 1);
   await mode("编辑");
   await body().focus();
@@ -149,6 +143,7 @@ try {
   // 收藏态以下面「收藏」视图的结果行数为准。
   await page.getByRole("button", { name: "更多操作", exact: true }).click();
   await page.getByRole("menuitem", { name: "收藏当前笔记", exact: true }).click();
+  await openLibrary(page);
   await page
     .getByRole("group", { name: "笔记范围" })
     .getByRole("button", { name: "收藏", exact: true })
@@ -158,6 +153,7 @@ try {
     .getByRole("group", { name: "笔记范围" })
     .getByRole("button", { name: "全部", exact: true })
     .click();
+  await tab("Alpha");
   // 上下文栏默认收起，展开后按大纲与链接分别导航。
   assert.equal(await rail().count(), 0);
   await page.getByRole("button", { name: "展开上下文栏", exact: true }).click();
@@ -203,10 +199,10 @@ try {
   await tab("Alpha");
   // 命令面板：两个快捷键都可用；IME 确认（Enter + isComposing）不得新建笔记。
   await page.keyboard.press("Control+k");
-  const center = page.locator("dialog.studio-command-center");
+  const center = page.locator("[role=dialog].studio-command-center");
   await center.waitFor({ state: "visible" });
   assert.equal(await palette().isVisible(), false);
-  const commandQuery = center.getByRole("textbox", { name: "搜索命令" });
+  const commandQuery = center.getByRole("combobox", { name: "搜索命令" });
   await commandQuery.fill(">新建笔记");
   await center.locator('[data-command-id="knowledge:new"]').waitFor();
   await commandQuery.fill("@笔记 Alpha");
@@ -278,9 +274,19 @@ try {
   const tools = page.locator(".knowledge-tools-menu");
   await tools.waitFor({ state: "visible" });
   assert.equal(await tools.getByRole("button", { name: "专注模式", exact: true }).count(), 0);
-  await tools.getByRole("button", { name: "打字机模式", exact: true }).waitFor();
-  await tools.getByText("阅读字体", { exact: true }).waitFor();
-  await tools.getByText("行高", { exact: true }).waitFor();
+  const typewriter = tools.getByRole("switch", { name: "打字机模式", exact: true });
+  await typewriter.click();
+  assert(await typewriter.isChecked());
+  await typewriter.click();
+  assert(!(await typewriter.isChecked()));
+  assert.equal(await tools.getByRole("group", { name: "阅读字体" }).count(), 0);
+  await page.getByRole("button", { name: "阅读设置", exact: true }).click();
+  const typography = page.getByRole("dialog", { name: "阅读设置", exact: true });
+  await typography.getByRole("group", { name: "阅读字体" }).waitFor();
+  await typography.getByText("行高", { exact: true }).waitFor();
+  await tools.waitFor({ state: "hidden" });
+  await page.getByRole("button", { name: "更多写作工具" }).click();
+  await typography.waitFor({ state: "hidden" });
   assert.equal(
     await tools.getByRole("button", { name: "源码", exact: true }).count(),
     1,
@@ -300,16 +306,17 @@ try {
   await page.waitForURL((url) => url.searchParams.get("note")?.startsWith("daily-"));
   const daily = new URL(page.url()).searchParams.get("note");
   assert.ok(daily.startsWith("daily-"));
-  await body().fill("My daily record");
+  await body().fill("今日日记 My daily record");
   await saved();
   await tab("Alpha");
   await command("今日日记");
   await page.waitForURL((url) => url.searchParams.get("note") === daily);
   assert.equal(new URL(page.url()).searchParams.get("note"), daily);
-  assert.equal((await body().innerText()).trim(), "My daily record");
+  assert.equal((await body().innerText()).trim(), "今日日记 My daily record");
   await page.reload({ waitUntil: "networkidle" });
   await tab("Alpha");
   // 刷新后收藏仍在：同样以侧栏「收藏」筛选命中数为准。
+  await openLibrary(page);
   await page
     .getByRole("group", { name: "笔记范围" })
     .getByRole("button", { name: "收藏", exact: true })
@@ -337,7 +344,7 @@ try {
   await page.waitForFunction(
     () => document.querySelector('[aria-label="笔记标题"]')?.value === "Alpha",
   );
-  await mode("编辑");
+  await page.locator('.knowledge-document[data-view="edit"]').waitFor();
   // 笔记补全：[[Al 提供补全；转义/代码块中的链接不补全。
   for (const text of ["\\[[Al", "```md\n[[Al"]) {
     await body().fill(text);
@@ -397,7 +404,7 @@ try {
     await rail().getByRole("button", { name: heading, exact: true }).waitFor();
   }
   // 目录树行的日期是相对时间（本次跑批都是今天新建：刚刚/N 分钟前/N 小时前），不再是绝对日期。
-  const cardTimes = await page.locator(".knowledge-file-note time").allTextContents();
+  const cardTimes = await page.locator(".knowledge-result time").allTextContents();
   assert.ok(cardTimes.length >= 2, "tree rows show their dates");
   for (const text of cardTimes)
     assert.match(text, /^(刚刚|\d+ 分钟前|\d+ 小时前)$/u, `relative card time: ${text}`);
@@ -419,12 +426,11 @@ try {
     const drawer = page.getByRole("dialog", { name: "笔记信息", exact: true });
     if (!(await drawer.isVisible())) {
       if (viewport.width <= 720) {
-        await page.getByRole("button", { name: "更多写作工具", exact: true }).click();
         await page.getByRole("button", { name: "大纲、链接与属性", exact: true }).click();
       } else await page.getByRole("button", { name: "展开上下文栏", exact: true }).click();
     }
     await drawer.waitFor();
-    assert(await drawer.evaluate((element) => element.matches(":modal")));
+    assert(await drawer.evaluate((element) => element.matches("[data-open][aria-modal=true]")));
     await drawer.getByRole("button", { name: "关联阅读", exact: true }).waitFor();
     await page.keyboard.press("Escape");
     await drawer.waitFor({ state: "hidden" });
@@ -434,14 +440,12 @@ try {
       await mobilePicker.getByLabel("搜索笔记或操作").fill("Alpha");
       await mobilePicker.getByLabel("搜索笔记或操作").press("Escape");
       await mobilePicker.waitFor({ state: "hidden" });
-      await page.getByRole("button", { name: "切换笔记列表", exact: true }).click();
-      await page.getByRole("button", { name: "收起列表", exact: true }).click();
-      // Mobile keeps edit/read directly available and puts source mode in writing settings.
-      const modes = page.getByRole("group", { name: "视图模式", exact: true });
-      assert.equal(await modes.getByRole("button", { name: "源码", exact: true }).count(), 0);
-      await modes.getByRole("button", { name: "阅读", exact: true }).waitFor();
+      await openLibrary(page);
+      await page.locator('.knowledge-result[aria-current="page"]').click();
+      assert.equal(await page.getByRole("group", { name: "视图模式" }).count(), 0);
       await page.getByRole("button", { name: "更多写作工具" }).click();
       const mobileTools = page.locator(".knowledge-tools-menu");
+      await mobileTools.getByRole("button", { name: "只读阅读", exact: true }).waitFor();
       assert.equal(await mobileTools.getByRole("button", { name: "源码", exact: true }).count(), 1);
       await page.keyboard.press("Escape");
       await mobileTools.waitFor({ state: "hidden" });

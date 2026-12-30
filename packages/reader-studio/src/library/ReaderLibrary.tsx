@@ -1,5 +1,6 @@
 import {
   Archive,
+  ArrowRight,
   BookOpen,
   Info,
   LibraryBig,
@@ -11,21 +12,25 @@ import {
   X,
 } from "lucide-react";
 import { shelfPreference, saveShelfPreference } from "./shelfPreferences";
+import { ReaderWelcome } from "../workbench/ReaderWelcome";
 import { ReadingDesk } from "./ReadingDesk";
 
-import { lazy, Suspense, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import {
+  hasOpenOverlay,
   Button,
   IconButton,
   ActionMenu,
   ActionMenuItem,
   ContextMenu,
   ResourceSearch,
+  WorkspaceTrigger,
+  useNavigation,
   useAdaptiveLayout,
   type ContextMenuAction,
 } from "@folio/react";
 import { readerAcceptAttribute, type ReaderBook } from "@folio/reader-core";
-import { readingStatus } from "../state/model";
+import { shelfBooks } from "./shelfBooks";
 import type { ReaderRuntime } from "../runtime";
 import { reader } from "../state/store";
 import { useReader } from "../state/useReader";
@@ -50,10 +55,13 @@ export function LibraryPanel(props: {
   runtime: ReaderRuntime;
   onImport: (files: ReadonlyArray<File>) => void;
   onShelf?: () => void;
+  onRead?: () => void;
   mode?: "quick" | "manage";
   onClose?: () => void;
 }) {
   const layout = useAdaptiveLayout();
+  const navigation = useNavigation();
+  const sample = () => navigation.navigate(navigation.getSnapshot().pathname + "?action=sample");
   const library = useReader((state) => state.library);
   const activeBookId = useReader((state) => state.activeBookId);
   const sidebarOpen = useReader((state) => state.sidebarOpen);
@@ -86,14 +94,31 @@ export function LibraryPanel(props: {
     sequence: number;
   } | null>(null);
   const [backupOpen, setBackupOpen] = useState(false);
+  useEffect(() => {
+    if (!full) return;
+    const key = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.isComposing || hasOpenOverlay()) return;
+      if (!panelRef.current?.getClientRects().length) return;
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "f") {
+        event.preventDefault();
+        searchInput.current?.focus();
+      } else if (event.key === "Escape") {
+        if (titleFilter) setTitleFilter("");
+        else if (managing) setManaging(false);
+        else props.onClose?.();
+      }
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [full, titleFilter, managing, props.onClose]);
   const menuBook = library.find((book) => book.id === context?.id);
   const dialogBook = library.find((book) => book.id === bookDialog?.id) ?? null;
   const missingSource = (book: ReaderBook) =>
     Boolean(sourceErrors[book.id]) ||
     (book.source.format === "pdf" && !book.source.ref && !book.source.objectUrl);
   const openBook = (id: string) => {
-    reader.openBook(id);
-    props.onClose?.();
+    reader.openBook(id, undefined, id !== activeBookId);
+    props.onRead?.();
     if (sidebarOpen && layout !== "expanded") reader.toggleSidebar();
   };
   const showBookDialog = (id: string, mode: BookDialogMode, trigger?: HTMLElement) => {
@@ -140,50 +165,18 @@ export function LibraryPanel(props: {
         },
       ]
     : [];
-  const personal = library.filter((b) => !b.tags.includes("DEMO"));
-  const sortedLibrary = personal
-    .filter(
-      (book) =>
-        (filter === "all" ||
-          (filter === "wanted"
-            ? book.shelf?.wanted
-            : readingStatus(progressByBook[book.id]?.percentage) === filter)) &&
-        (!favoritesOnly || book.favorite) &&
-        `${book.title}\n${book.author ?? ""}`
-          .toLocaleLowerCase()
-          .includes(titleFilter.trim().toLocaleLowerCase()),
-    )
-    .sort((left, right) => {
-      if (sortMode === "title") return left.title.localeCompare(right.title, "zh-CN");
-      if (sortMode === "imported") return right.importedAt - left.importedAt;
-      if (sortMode === "favorite") {
-        const difference = Number(Boolean(right.favorite)) - Number(Boolean(left.favorite));
-        if (difference) return difference;
-      }
-      if (sortMode === "progress") {
-        return (
-          (progressByBook[right.id]?.percentage ?? 0) - (progressByBook[left.id]?.percentage ?? 0)
-        );
-      }
-      return (
-        (progressByBook[right.id]?.updatedAt ?? right.updatedAt) -
-        (progressByBook[left.id]?.updatedAt ?? left.updatedAt)
-      );
-    });
-  // Cards above the collection are shortcuts, never a second selection model.
-  const browsing =
-    full &&
-    grid &&
-    !managing &&
-    !titleFilter.trim() &&
-    sortMode === "recent" &&
-    filter === "all" &&
-    !favoritesOnly;
-  const resume = browsing
-    ? (sortedLibrary.find((b) => b.id === activeBookId) ??
-      sortedLibrary.find((b) => (progressByBook[b.id]?.percentage ?? 0) > 0))
-    : undefined;
-  const visibleBooks = sortedLibrary.filter((b) => b !== resume);
+  const { personal, sortedLibrary, resume, visibleBooks } = shelfBooks({
+    library,
+    activeBookId,
+    progressByBook,
+    full,
+    grid,
+    managing,
+    titleFilter,
+    sortMode,
+    filter,
+    favoritesOnly,
+  });
   const searchBox = (
     <ResourceSearch
       ref={searchInput}
@@ -200,7 +193,7 @@ export function LibraryPanel(props: {
         } else if (event.key === "ArrowDown") {
           event.preventDefault();
           panelRef.current
-            ?.querySelector<HTMLButtonElement>(".reader-book-entry > button")
+            ?.querySelector<HTMLButtonElement>(".reader-resume, .reader-book-entry > button")
             ?.focus();
         }
       }}
@@ -243,13 +236,14 @@ export function LibraryPanel(props: {
       }}
     >
       <div className="reader-sidebar-heading">
+        {full && <WorkspaceTrigger />}
         <div>
           <strong id={full ? "reader-library-manager-title" : "reader-library-title"}>
-            {full ? "我的书房" : "书库"}
+            {full ? "书架" : "书库"}
           </strong>
           <span className="reader-library-count">{personal.length} 本</span>
         </div>
-        {full && searchBox}
+        {full && !!personal.length && searchBox}
         <Button
           variant={full ? "primary" : "ghost"}
           className={full ? "rd-import" : "ui-icon-btn"}
@@ -263,7 +257,9 @@ export function LibraryPanel(props: {
         <ActionMenu label="书库操作" variant="menu">
           {library.some((b) => b.tags.includes("DEMO")) && (
             <ActionMenuItem
-              onClick={() => openBook(library.find((b) => b.tags.includes("DEMO"))!.id)}
+              onClick={
+                full ? sample : () => openBook(library.find((b) => b.tags.includes("DEMO"))!.id)
+              }
             >
               <BookOpen />
               阅读示例
@@ -307,31 +303,13 @@ export function LibraryPanel(props: {
         </ActionMenu>
         <IconButton
           onClick={() => (full ? props.onClose?.() : reader.toggleSidebar())}
+          title={full ? "回到阅读" : "收起书库"}
           label={full ? "关闭书库管理" : "收起书库"}
         >
-          <X className="reader-icon" />
+          {full ? <ArrowRight className="reader-icon" /> : <X className="reader-icon" />}
         </IconButton>
       </div>
-      {full ? (
-        <ShelfOptions
-          {...{
-            filter,
-            setFilter,
-            sortMode,
-            setSortMode,
-            grid,
-            setGrid,
-            favoritesOnly,
-            setFavoritesOnly,
-            managing,
-          }}
-          toggleManage={() => {
-            setManaging(!managing);
-            setSelected(new Set());
-            setContext(null);
-          }}
-        />
-      ) : (
+      {!full && (
         <>
           {searchBox}
           <QuickShelf
@@ -370,6 +348,46 @@ export function LibraryPanel(props: {
           onClose={() => setBackupOpen(false)}
         />
       </Suspense>
+      {full && !personal.length && (
+        <ReaderWelcome
+          onImport={(files) => {
+            props.onImport(files);
+            props.onClose?.();
+          }}
+          onSample={sample}
+        />
+      )}
+      {resume && (
+        <ReadingDesk
+          book={resume}
+          progress={progressByBook[resume.id]}
+          onOpen={() => openBook(resume.id)}
+          onMenu={(trigger) => {
+            const box = trigger.getBoundingClientRect();
+            setContext({ id: resume.id, trigger, x: box.left, y: box.bottom });
+          }}
+        />
+      )}
+      {full && !!personal.length && (
+        <ShelfOptions
+          {...{
+            filter,
+            setFilter,
+            sortMode,
+            setSortMode,
+            grid,
+            setGrid,
+            favoritesOnly,
+            setFavoritesOnly,
+            managing,
+          }}
+          toggleManage={() => {
+            setManaging(!managing);
+            setSelected(new Set());
+            setContext(null);
+          }}
+        />
+      )}
       {managing && (
         <BatchSelection
           selectedBooks={selectedBooks}
@@ -386,19 +404,7 @@ export function LibraryPanel(props: {
         className="reader-library-list"
         onKeyDown={(event) => moveShelfFocus(event, searchInput.current)}
       >
-        {resume && (
-          <ReadingDesk
-            book={resume}
-            progress={progressByBook[resume.id]}
-            onOpen={() => openBook(resume.id)}
-            onClose={() => props.onClose?.()}
-            onMenu={(trigger) => {
-              const box = trigger.getBoundingClientRect();
-              setContext({ id: resume.id, trigger, x: box.left, y: box.bottom });
-            }}
-          />
-        )}
-        {(browsing || !full) && !personal.length && !titleFilter.trim() && (
+        {!full && !personal.length && !titleFilter.trim() && (
           <button
             type="button"
             className="reader-shelf-import"
@@ -409,19 +415,8 @@ export function LibraryPanel(props: {
             <span>选择文件，或拖到书架上</span>
           </button>
         )}
-        {full && visibleBooks.length > 0 && (
-          <h3>
-            {titleFilter.trim()
-              ? "搜索结果"
-              : favoritesOnly
-                ? "收藏"
-                : resume
-                  ? "更多读物"
-                  : filter === "all"
-                    ? "全部读物"
-                    : "筛选结果"}{" "}
-            · {visibleBooks.length}
-          </h3>
+        {full && visibleBooks.length > 0 && titleFilter.trim() && (
+          <h3>搜索结果 · {visibleBooks.length}</h3>
         )}
         {visibleBooks.map((book) => (
           <ReaderLibraryBook
@@ -441,33 +436,32 @@ export function LibraryPanel(props: {
             onRename={(trigger) => showBookDialog(book.id, "rename", trigger)}
           />
         ))}
-        {sortedLibrary.length === 0 &&
-          !((browsing || !full) && !personal.length && !titleFilter.trim()) && (
-            <div className="reader-library-empty" role="status">
-              <strong>
-                {titleFilter.trim()
-                  ? `未找到与「${titleFilter.trim().slice(0, 30)}」匹配的读物`
-                  : "此分类还没有读物。"}
-              </strong>
-              {(titleFilter || favoritesOnly || filter !== "all") && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    setTitleFilter("");
-                    if (!titleFilter) {
-                      setFilter("all");
-                      setFavoritesOnly(false);
-                    }
-                    searchInput.current?.focus();
-                  }}
-                >
-                  {titleFilter ? "清除搜索" : "显示全部"}
-                </Button>
-              )}
-            </div>
-          )}
+        {sortedLibrary.length === 0 && (!!personal.length || (!full && !!titleFilter.trim())) && (
+          <div className="reader-library-empty" role="status">
+            <strong>
+              {titleFilter.trim()
+                ? `未找到与「${titleFilter.trim().slice(0, 30)}」匹配的读物`
+                : "此分类还没有读物。"}
+            </strong>
+            {(titleFilter || favoritesOnly || filter !== "all") && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setTitleFilter("");
+                  if (!titleFilter) {
+                    setFilter("all");
+                    setFavoritesOnly(false);
+                  }
+                  searchInput.current?.focus();
+                }}
+              >
+                {titleFilter ? "清除搜索" : "显示全部"}
+              </Button>
+            )}
+          </div>
+        )}
       </div>
       {context && menuBook && (
         <ContextMenu

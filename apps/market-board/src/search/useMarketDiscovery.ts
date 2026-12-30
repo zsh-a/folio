@@ -116,7 +116,13 @@ export function useMarketDiscovery(
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
-      if (event.key === "/" && target?.tagName !== "INPUT" && target?.tagName !== "TEXTAREA") {
+      if (
+        event.key !== "/" ||
+        event.defaultPrevented ||
+        target?.closest("dialog, .ma-stock-page, [contenteditable]")
+      )
+        return;
+      if (target?.tagName !== "INPUT" && target?.tagName !== "TEXTAREA") {
         event.preventDefault();
         setSearchOpen(true);
         searchRef.current?.focus();

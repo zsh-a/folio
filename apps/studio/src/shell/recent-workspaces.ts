@@ -19,7 +19,7 @@ const identityParams: Record<string, string> = {
   markets: "instrument",
 };
 
-function identity(appId: string, href: string) {
+export function workspaceIdentity(appId: string, href: string) {
   const key = identityParams[appId];
   const value = key && new URL(href, "https://workspace.invalid").searchParams.get(key);
   return value ? `${appId}:${value}` : appId;
@@ -29,6 +29,7 @@ function identity(appId: string, href: string) {
 export function readRecentWorkspaces(
   raw: string | null,
   apps: readonly AppDefinition[],
+  limit = 5,
 ): readonly RecentWorkspace[] {
   try {
     const values: unknown = JSON.parse(raw ?? "[]");
@@ -58,14 +59,14 @@ export function readRecentWorkspaces(
           url.origin !== "https://workspace.invalid" ||
           url.searchParams.has("action") ||
           (url.pathname !== app.path && !url.pathname.startsWith(`${app.path}/`)) ||
-          seen.has(identity(appId, href))
+          seen.has(workspaceIdentity(appId, href))
         )
           return false;
-        seen.add(identity(appId, href));
+        seen.add(workspaceIdentity(appId, href));
         return true;
       })
       .sort((a, b) => b.visitedAt - a.visitedAt)
-      .slice(0, 5);
+      .slice(0, limit);
   } catch {
     return [];
   }
@@ -80,12 +81,12 @@ export function rememberWorkspace(
   previous: readonly RecentWorkspace[],
   entry: RecentWorkspace,
 ): readonly RecentWorkspace[] {
-  const id = identity(entry.appId, entry.href);
+  const id = workspaceIdentity(entry.appId, entry.href);
   return [
     entry,
     ...previous.filter((item) => {
       if (item.appId !== entry.appId) return true;
-      const previousId = identity(item.appId, item.href);
+      const previousId = workspaceIdentity(item.appId, item.href);
       return previousId !== item.appId && previousId !== id;
     }),
   ].slice(0, 5);
@@ -96,13 +97,14 @@ export function recentWorkspaceDocument(
   app: AppDefinition,
   documents: readonly SearchDocument[],
 ): SearchDocument {
-  const id = identity(entry.appId, entry.href);
+  const id = workspaceIdentity(entry.appId, entry.href);
   const document =
     documents.find((item) => item.kind !== "app" && item.route === entry.href) ??
     (id !== entry.appId
       ? documents.find(
           (item) =>
-            item.route?.startsWith(app.path + "?") && identity(entry.appId, item.route) === id,
+            item.route?.startsWith(app.path + "?") &&
+            workspaceIdentity(entry.appId, item.route) === id,
         )
       : undefined);
   return {

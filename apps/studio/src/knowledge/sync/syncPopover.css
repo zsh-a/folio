@@ -66,20 +66,14 @@
 }
 
 .knowledge-sync-popover {
-  position: fixed;
+  display: flex;
   width: min(280px, calc(100vw - 2 * var(--space-4)));
-  max-height: var(--h-overlay-max);
+  max-height: min(var(--available-height), var(--h-overlay-max));
   overflow: auto;
   overscroll-behavior: contain;
   padding-bottom: max(var(--space-4), env(safe-area-inset-bottom));
   flex-direction: column;
   gap: var(--space-3);
-}
-
-/* display 只在展开态生效：关闭态必须让位给原生 [popover] 的 display:none，
- * 否则不可见的浮层会参与命中测试、吞掉下方点击。 */
-.knowledge-sync-popover:popover-open {
-  display: flex;
 }
 
 .knowledge-sync-facts {
@@ -168,12 +162,8 @@
 }
 
 @media (pointer: coarse) {
-  .knowledge-sync-popover > :is(button, .knowledge-checkbox) {
+  .knowledge-sync-popover :is(button, .knowledge-checkbox) {
     min-height: 48px;
     flex: none;
-  }
-  .knowledge-sync-popover .knowledge-checkbox input {
-    width: 20px;
-    height: 20px;
   }
 }

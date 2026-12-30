@@ -326,49 +326,99 @@ async function readEpubSection(
   }
 }
 
+async function epubPackage(entries: Entry[]) {
+  const files = entryMap(entries);
+  const container = files.get("META-INF/container.xml");
+  if (container === undefined) throw new Error("EPUB 缺少 META-INF/container.xml");
+  const containerDocument = new DOMParser().parseFromString(
+    await readArchiveText(container),
+    "application/xml",
+  );
+  const rootfile = [...containerDocument.getElementsByTagName("*")].find(
+    (element) => localName(element) === "rootfile",
+  );
+  const packagePath = rootfile?.getAttribute("full-path");
+  if (!packagePath) throw new Error("EPUB 未找到 OPF package");
+  const packageEntry = files.get(normalizeArchivePath(packagePath));
+  if (packageEntry === undefined) throw new Error(`EPUB OPF 不存在：${packagePath}`);
+  const packageDocument = new DOMParser().parseFromString(
+    await readArchiveText(packageEntry),
+    "application/xml",
+  );
+  const packageBase = normalizeArchivePath(packagePath).split("/").slice(0, -1).join("/");
+  const manifest = new Map<
+    string,
+    { id: string; href: string; mediaType: string; properties: string }
+  >();
+  for (const element of [...packageDocument.getElementsByTagName("*")].filter(
+    (candidate) => localName(candidate) === "item",
+  )) {
+    const id = element.getAttribute("id");
+    const href = element.getAttribute("href");
+    if (id && href)
+      manifest.set(id, {
+        id,
+        href: resolveArchivePath(packageBase, href),
+        mediaType: element.getAttribute("media-type") ?? "",
+        properties: element.getAttribute("properties") ?? "",
+      });
+  }
+  return { files, manifest, packageDocument };
+}
+
+async function epubCover(
+  files: Map<string, FileEntry>,
+  manifest: Awaited<ReturnType<typeof epubPackage>>["manifest"],
+  allocatedUrls?: string[],
+) {
+  const coverItem =
+    [...manifest.values()].find((item) => item.properties.includes("cover-image")) ??
+    [...manifest.values()].find(
+      (item) => item.mediaType.startsWith("image/") && /cover/iu.test(item.href),
+    );
+  if (coverItem !== undefined) {
+    const coverEntry = files.get(coverItem.href);
+    if (coverEntry !== undefined)
+      return archiveObjectUrl(
+        coverEntry,
+        coverItem.mediaType || archiveMime(coverEntry.filename),
+        allocatedUrls,
+      );
+  }
+  return undefined;
+}
+
+function comicImages(entries: Entry[]) {
+  return entries
+    .filter(
+      (entry): entry is FileEntry => !entry.directory && IMAGE_EXTENSIONS.test(entry.filename),
+    )
+    .sort((a, b) => a.filename.localeCompare(b.filename, undefined, { numeric: true }));
+}
+
+/** Read the jacket only. A shelf visit must not parse the entire spine or activate a book. */
+export async function archiveCover(file: File, format: "epub" | "cbz") {
+  const reader = new ZipReader(new BlobReader(file));
+  try {
+    const entries = await reader.getEntries();
+    if (format === "cbz") {
+      const first = comicImages(entries)[0];
+      return first ? await archiveObjectUrl(first, archiveMime(first.filename)) : undefined;
+    }
+    const { files, manifest } = await epubPackage(entries);
+    return await epubCover(files, manifest);
+  } finally {
+    await reader.close();
+  }
+}
+
 export async function openEpub(input: ReaderOpenInput): Promise<ReaderBook> {
   const reader = new ZipReader(new BlobReader(input.file));
   const allocatedUrls: string[] = [];
   let succeeded = false;
   let deferred = false;
   try {
-    const entries = await reader.getEntries();
-    const files = entryMap(entries);
-    const container = files.get("META-INF/container.xml");
-    if (container === undefined) throw new Error("EPUB 缺少 META-INF/container.xml");
-    const containerDocument = new DOMParser().parseFromString(
-      await readArchiveText(container),
-      "application/xml",
-    );
-    const rootfile = [...containerDocument.getElementsByTagName("*")].find(
-      (element) => localName(element) === "rootfile",
-    );
-    const packagePath = rootfile?.getAttribute("full-path");
-    if (!packagePath) throw new Error("EPUB 未找到 OPF package");
-    const packageEntry = files.get(normalizeArchivePath(packagePath));
-    if (packageEntry === undefined) throw new Error(`EPUB OPF 不存在：${packagePath}`);
-    const packageDocument = new DOMParser().parseFromString(
-      await readArchiveText(packageEntry),
-      "application/xml",
-    );
-    const packageBase = normalizeArchivePath(packagePath).split("/").slice(0, -1).join("/");
-    const manifest = new Map<
-      string,
-      { id: string; href: string; mediaType: string; properties: string }
-    >();
-    for (const element of [...packageDocument.getElementsByTagName("*")].filter(
-      (candidate) => localName(candidate) === "item",
-    )) {
-      const id = element.getAttribute("id");
-      const href = element.getAttribute("href");
-      if (id && href)
-        manifest.set(id, {
-          id,
-          href: resolveArchivePath(packageBase, href),
-          mediaType: element.getAttribute("media-type") ?? "",
-          properties: element.getAttribute("properties") ?? "",
-        });
-    }
+    const { files, packageDocument, manifest } = await epubPackage(await reader.getEntries());
     const spineItems = [...packageDocument.getElementsByTagName("*")]
       .filter((candidate) => localName(candidate) === "itemref")
       .map((candidate) => candidate.getAttribute("idref"))
@@ -407,21 +457,7 @@ export async function openEpub(input: ReaderOpenInput): Promise<ReaderBook> {
 
     const toc = await epubToc(files, manifest, sections);
 
-    let coverUrl: string | undefined;
-    const coverItem =
-      [...manifest.values()].find((item) => item.properties.includes("cover-image")) ??
-      [...manifest.values()].find(
-        (item) => item.mediaType.startsWith("image/") && /cover/iu.test(item.href),
-      );
-    if (coverItem !== undefined) {
-      const coverEntry = files.get(coverItem.href);
-      if (coverEntry !== undefined)
-        coverUrl = await archiveObjectUrl(
-          coverEntry,
-          coverItem.mediaType || archiveMime(coverEntry.filename),
-          allocatedUrls,
-        );
-    }
+    const coverUrl = await epubCover(files, manifest, allocatedUrls);
     const title = metadataValue(packageDocument, "title");
     const author = metadataValue(packageDocument, "creator");
     const language = metadataValue(packageDocument, "language");
@@ -593,12 +629,7 @@ export async function openCbz(input: ReaderOpenInput): Promise<ReaderBook> {
   let succeeded = false,
     deferred = false;
   try {
-    const entries = await reader.getEntries();
-    const images = entries
-      .filter(
-        (entry): entry is FileEntry => !entry.directory && IMAGE_EXTENSIONS.test(entry.filename),
-      )
-      .sort((a, b) => a.filename.localeCompare(b.filename, undefined, { numeric: true }));
+    const images = comicImages(await reader.getEntries());
     if (!images.length) throw new Error("CBZ 中没有可读图片");
     deferred = images.length > 8 || input.file.size >= 256 * 1024;
     const sections: ReaderSection[] = [];

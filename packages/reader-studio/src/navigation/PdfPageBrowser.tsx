@@ -2,7 +2,7 @@ import { Button } from "@folio/react";
 import { useEffect, useId, useRef, useState } from "react";
 import { Check, ChevronLeft, ChevronRight, LocateFixed } from "lucide-react";
 import type { ReaderBook } from "@folio/reader-core";
-import { PdfProgressThumbnail } from "./ReaderProgressScrubber";
+import { PdfProgressThumbnail } from "./PdfProgressThumbnail";
 import { useReader } from "../state/useReader";
 
 const PAGE_GROUP = 18;

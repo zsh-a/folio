@@ -104,7 +104,7 @@
   color: var(--color-muted);
   font-size: var(--text-sm);
 }
-.docgen-selectors select {
+.docgen-selectors .ui-choice {
   min-width: 0;
   width: 100%;
 }
@@ -172,7 +172,7 @@
   .docgen-layout[data-view="preview"] .docgen-form {
     display: none;
   }
-  .docgen-form :is(input, select, button) {
+  .docgen-form :is(input, button) {
     min-height: var(--h-control-lg);
   }
   .docgen-preview-toolbar .docgen-tab {

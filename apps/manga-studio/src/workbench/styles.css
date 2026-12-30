@@ -429,8 +429,7 @@
   margin-top: var(--space-3);
 }
 
-/* 输入控件与 .ui-input / .ui-select 同规格。 */
-.manga-studio select,
+/* 输入控件与 .ui-input / .ui-choice 同规格。 */
 .manga-studio input,
 .manga-studio textarea {
   min-width: 0;
@@ -453,13 +452,11 @@
   resize: vertical;
 }
 
-.manga-studio select:hover,
 .manga-studio input:hover,
 .manga-studio textarea:hover {
   border-color: var(--color-border-strong);
 }
 
-.manga-studio select:disabled,
 .manga-studio input:read-only {
   color: var(--color-faint);
   opacity: 0.8;

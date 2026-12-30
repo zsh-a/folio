@@ -1,3 +1,4 @@
+import { selectChoice } from "./lib/choice.mjs";
 import { setSource } from "./lib/knowledge-source.mjs";
 import assert from "node:assert/strict";
 import { launchEphemeralBrowser, collectPageErrors, ensureShots } from "./lib/browser.mjs";
@@ -70,7 +71,10 @@ try {
   });
   await caret(fixture.length);
   assert.equal(await tools().count(), 2);
-  await tools().first().getByLabel("代码块语言", { exact: true }).selectOption("typescript");
+  await selectChoice(
+    tools().first().getByRole("combobox", { name: "代码块语言", exact: true }),
+    "typescript",
+  );
   assert.equal((await state()).text, fixture.replace("```js", "```typescript"));
   await undo();
   assert.equal((await state()).text, fixture);
@@ -119,7 +123,10 @@ try {
   await tools().nth(1).getByRole("button", { name: "复制代码", exact: true }).click();
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), "name: folio\n");
   assert.deepEqual(await state(), beforeCopy);
-  await tools().first().getByLabel("代码块语言", { exact: true }).selectOption("");
+  await selectChoice(
+    tools().first().getByRole("combobox", { name: "代码块语言", exact: true }),
+    "",
+  );
   assert.equal((await state()).text, fixture.replace("```js", "```text"));
   await undo();
   await page.evaluate(() => {
@@ -193,7 +200,12 @@ try {
   await caret((await state()).text.length);
   await tools().getByRole("button", { name: "复制代码", exact: true }).click();
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), "未闭合🙂\n");
-  assert.equal(await tools().getByLabel("代码块语言", { exact: true }).inputValue(), "unknown");
+  assert.equal(
+    await tools()
+      .getByRole("combobox", { name: "代码块语言", exact: true })
+      .getAttribute("data-value"),
+    "unknown",
+  );
   await setSource(page);
   assert.equal(await tools().count(), 0);
   await page.getByRole("button", { name: "编辑", exact: true }).click();
@@ -222,8 +234,11 @@ try {
       effects: StateEffect.appendConfig.of(Prec.highest(EditorState.readOnly.of(true))),
     });
   });
-  await tools().first().getByLabel("代码块语言", { exact: true }).waitFor();
-  assert.equal(await tools().first().getByLabel("代码块语言", { exact: true }).isDisabled(), true);
+  await tools().first().getByRole("combobox", { name: "代码块语言", exact: true }).waitFor();
+  assert.equal(
+    await tools().first().getByRole("combobox", { name: "代码块语言", exact: true }).isDisabled(),
+    true,
+  );
   assert.deepEqual(errors, []);
   console.log(
     "Knowledge content tools PASSED: lazy syntax highlighting, precise language edits/undo, nested and unclosed code copying, link popover/form fidelity, IME confirmation, stale targets, read-only and mobile.",

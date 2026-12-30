@@ -6,6 +6,7 @@ import { citationRoute } from "@folio/research-core";
 import { draftStorageKey, type DraftStorage } from "../knowledge/editor/draft";
 
 export type SourceApp = "reader" | "markets";
+type DraftContext = SourceApp | "home";
 export type Source = { label: string; route: string };
 interface Draft {
   target: string;
@@ -24,7 +25,7 @@ interface Snapshot {
 }
 
 const blank = (): Draft => ({ target: "", title: "", body: "" });
-function restore(raw: string, app: SourceApp): Draft {
+function restore(raw: string, app: DraftContext): Draft {
   const data: unknown = JSON.parse(raw);
   if (
     !data ||
@@ -61,7 +62,7 @@ export class SideDraft {
   private listeners = new Set<() => void>();
   constructor(
     private store: KnowledgeStore,
-    private app: SourceApp,
+    private app: DraftContext,
     private storage: DraftStorage = localStore,
   ) {
     this.key = "folio/side-notes/v1/" + app;
@@ -171,7 +172,11 @@ export class SideDraft {
         return;
       }
     }
-    const next: Snapshot = { draft: { ...blank(), target: id }, busy: false, saved: saved! };
+    const next: Snapshot = {
+      draft: { ...blank(), target: this.app === "home" ? "" : id },
+      busy: false,
+      saved: saved!,
+    };
     try {
       this.storage.removeItem(this.key);
     } catch {
@@ -181,8 +186,8 @@ export class SideDraft {
   }
 }
 
-const drafts = new WeakMap<KnowledgeStore, Partial<Record<SourceApp, SideDraft>>>();
-export function sideDraft(store: KnowledgeStore, app: SourceApp) {
+const drafts = new WeakMap<KnowledgeStore, Partial<Record<DraftContext, SideDraft>>>();
+export function sideDraft(store: KnowledgeStore, app: DraftContext) {
   const current = drafts.get(store) ?? {};
   drafts.set(store, current);
   return (current[app] ??= new SideDraft(store, app));

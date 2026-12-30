@@ -1,3 +1,4 @@
+import { readChoices, selectChoice } from "./lib/choice.mjs";
 import { openTopBar } from "./lib/topbar.mjs";
 import assert from "node:assert/strict";
 import { readFile, mkdir } from "node:fs/promises";
@@ -92,7 +93,7 @@ try {
   await saved(page);
   for (const query of ["Markdown迁移证据", "EPUB迁移证据"]) {
     await page.getByRole("button", { name: "工作区搜索", exact: true }).click();
-    await page.getByRole("textbox", { name: "全局搜索", exact: true }).fill(query);
+    await page.getByRole("combobox", { name: "全局搜索", exact: true }).fill(query);
     await page.getByRole("tab", { name: /^阅读器/u }).click();
     await page.getByRole("listbox", { name: "搜索结果" }).getByRole("option").first().waitFor();
     await page.getByRole("button", { name: "保存当前结果", exact: true }).click();
@@ -107,16 +108,16 @@ try {
   await saved(page);
   await first.getByRole("textbox", { name: /^笔记：/u }).fill("需要保留的未保存草稿");
   await first.getByRole("button", { name: "核对与重新关联", exact: true }).click();
-  await first.getByLabel("查找其它已加载来源").check();
+  await first.getByRole("checkbox", { name: "查找其它已加载来源", exact: true }).check();
   await first.getByLabel("筛选当前来源").fill("EPUB迁移证据");
-  const select = first.getByLabel("选择当前来源片段");
-  await select.selectOption(await select.locator("option").nth(1).getAttribute("value"));
+  const select = first.getByRole("combobox", { name: "选择当前来源片段", exact: true });
+  await selectChoice(select, (await readChoices(select))[1].value);
   await first.getByLabel("新引用终点").fill("12");
   await first.getByRole("button", { name: "确认重新关联", exact: true }).click();
   await saved(page);
   await page.getByText("Reader 完整资料包", { exact: true }).click();
-  await page.getByLabel("打包集合：跨浏览器资料").check();
-  await page.getByLabel("资料包包含草稿").check();
+  await page.getByRole("checkbox", { name: "打包集合：跨浏览器资料", exact: true }).check();
+  await page.getByRole("checkbox", { name: "资料包包含草稿", exact: true }).check();
   await page.getByRole("button", { name: "检查资料包", exact: true }).click();
   await page.getByLabel("资料包导出预览").waitFor();
   assert.ok((await page.getByLabel("资料包导出预览").innerText()).includes("2 本 Reader"));

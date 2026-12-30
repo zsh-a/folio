@@ -37,7 +37,7 @@ export function webManifest(app: PwaApp) {
     display: "standalone",
     orientation: "any",
     background_color: "#f6f6f7",
-    theme_color: "#08745d",
+    theme_color: "#f6f6f7",
     ...(app.key === "reader" || app.key === "knowledge"
       ? {
           description:
@@ -73,7 +73,7 @@ export function webManifest(app: PwaApp) {
           },
           shortcuts:
             app.key === "reader"
-              ? [{ name: "打开书库", url: `${app.startUrl}?action=library` }]
+              ? [{ name: "打开书架", url: `${app.startUrl}?view=shelf` }]
               : [{ name: "新建笔记", url: `${app.startUrl}?action=new` }],
         }
       : {}),

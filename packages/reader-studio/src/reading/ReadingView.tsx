@@ -1,6 +1,6 @@
 import { hasDeferredContent } from "../content/readerContent";
 import { useSectionContent } from "../content/useSectionContent";
-import { Check } from "lucide-react";
+import { LibraryBig, NotebookPen } from "lucide-react";
 import {
   memo,
   useCallback,
@@ -29,7 +29,7 @@ import {
   scrollToReaderSection,
   type ReaderScrollPosition,
 } from "./readingPosition";
-import { formatBadge, percent } from "./readerPresentation";
+import { formatBadge } from "./readerPresentation";
 import { readerTypographyStyle } from "../typography/readerTypography";
 import { useReaderFonts } from "../typography/useReaderFonts";
 import { VirtualPublicationSections, SECTION_WINDOW_THRESHOLD } from "./VirtualPublicationSections";
@@ -38,13 +38,13 @@ import { PagedReadingView } from "./PagedReadingView";
 import { getReaderState, reader } from "../state/store";
 import { useReader } from "../state/useReader";
 import { READER_CAPTURE_PROGRESS_EVENT } from "../workbench/useReaderRuntime";
-import { useReaderMobile } from "../workbench/useReaderMobile";
 import { ComicReadingView } from "./ComicReadingView";
 import { settleReaderLayout } from "./readingRestore";
 
 interface ReadingViewProps {
   book: ReaderBook;
   onToggleMobileChrome: () => void;
+  onShelf: () => void;
   onImport: (files: ReadonlyArray<File>) => void;
 }
 
@@ -69,7 +69,7 @@ export function ReadingView(props: ReadingViewProps) {
 }
 
 function ContinuousReadingView(props: ReadingViewProps) {
-  const mobile = useReaderMobile();
+  const press = useRef<{ x: number; y: number; time: number } | null>(null);
   const { docked } = useReadingNavigation();
   const settings = useReader((state) => state.settings);
   const activeSectionId = useReader((state) => state.activeSectionId);
@@ -83,9 +83,9 @@ function ContinuousReadingView(props: ReadingViewProps) {
     props.book.sections.find((section) => section.id === activeSectionId),
   );
   const containerRef = useRef<HTMLDivElement>(null);
-  const pdfTapTimer = useRef<number | undefined>(undefined);
+  const centerTapTimer = useRef<number | undefined>(undefined);
   useEffect(() => {
-    const cancelTap = () => window.clearTimeout(pdfTapTimer.current);
+    const cancelTap = () => window.clearTimeout(centerTapTimer.current);
     window.addEventListener("folio-reader-pdf-gesture", cancelTap);
     return () => {
       cancelTap();
@@ -139,7 +139,11 @@ function ContinuousReadingView(props: ReadingViewProps) {
     if (layoutCalibrationRef.current || !activeContent.ready) return;
     // Search and modal surfaces occlude the caret probes. Measuring through
     // them can replace a valid text anchor with a different paragraph/page.
-    if (getReaderState().searchOpen || document.querySelector("dialog:modal") !== null) return;
+    if (
+      getReaderState().searchOpen ||
+      document.querySelector("[role=dialog][aria-modal=true][data-open]") !== null
+    )
+      return;
     const container = containerRef.current;
     if (container === null || props.book.sections.length === 0) return;
     const percentage = readerScrollPercentage(container, settings.layout);
@@ -165,7 +169,11 @@ function ContinuousReadingView(props: ReadingViewProps) {
   }, [activeSectionId, props.book, settings.layout, activeContent.ready]);
   useEffect(() => {
     const capture = () => {
-      if (getReaderState().searchOpen || document.querySelector("dialog:modal") !== null) return;
+      if (
+        getReaderState().searchOpen ||
+        document.querySelector("[role=dialog][aria-modal=true][data-open]") !== null
+      )
+        return;
       // Rapid consecutive jumps must retain the requested destination, not
       // capture the previous DOM before its navigation frame has committed.
       if (
@@ -271,7 +279,13 @@ function ContinuousReadingView(props: ReadingViewProps) {
               ? (locatorPosition ?? sectionPosition ?? { top: 0, left: maxLeft * progress })
               : (locatorPosition ?? { top: 0, left: maxLeft * progress })
             : {
-                top: locatorPosition?.top ?? maxTop * progress,
+                top:
+                  progress === 0 &&
+                  activeSection === props.book.sections[0] &&
+                  !activeLocator?.textAnchor &&
+                  props.book.source.format !== "pdf"
+                    ? 0
+                    : (locatorPosition?.top ?? maxTop * progress),
                 left: props.book.source.format === "pdf" ? (locatorPosition?.left ?? 0) : 0,
               }
           : horizontalPaging
@@ -443,6 +457,16 @@ function ContinuousReadingView(props: ReadingViewProps) {
             container.scrollTo({ top, behavior: "instant" });
           }
         }}
+        onPointerDown={(event) => {
+          press.current =
+            event.isPrimary && event.button === 0
+              ? { x: event.clientX, y: event.clientY, time: event.timeStamp }
+              : null;
+          window.clearTimeout(centerTapTimer.current);
+        }}
+        onPointerCancel={() => {
+          press.current = null;
+        }}
         onClick={(event) => {
           const anchor =
             event.target instanceof Element
@@ -469,7 +493,17 @@ function ContinuousReadingView(props: ReadingViewProps) {
               return;
             }
           }
-          if (!mobile && !event.currentTarget.closest(".mobile-chrome-hidden")) return;
+          const down = press.current;
+          press.current = null;
+          // Portalled PDF controls bubble through React, not the page DOM.
+          if (
+            !(event.target instanceof Node && event.currentTarget.contains(event.target)) ||
+            !down ||
+            event.timeStamp - down.time > 480 ||
+            Math.hypot(event.clientX - down.x, event.clientY - down.y) > 9 ||
+            event.detail > 1
+          )
+            return;
           if (
             event.target instanceof Element &&
             event.target.closest("a, button, input, textarea, select")
@@ -484,11 +518,16 @@ function ContinuousReadingView(props: ReadingViewProps) {
           ) {
             return;
           }
-          if (props.book.source.format === "pdf") {
-            window.clearTimeout(pdfTapTimer.current);
-            pdfTapTimer.current = window.setTimeout(() => {
-              if (window.getSelection()?.isCollapsed !== false) props.onToggleMobileChrome();
-            }, 300);
+          if (
+            props.book.source.format === "pdf" ||
+            (event.nativeEvent instanceof PointerEvent && event.nativeEvent.pointerType === "mouse")
+          ) {
+            centerTapTimer.current = window.setTimeout(
+              () => {
+                if (window.getSelection()?.isCollapsed !== false) props.onToggleMobileChrome();
+              },
+              props.book.source.format === "pdf" ? 300 : 200,
+            );
           } else props.onToggleMobileChrome();
         }}
         onWheel={beginUserScroll}
@@ -540,7 +579,7 @@ function ContinuousReadingView(props: ReadingViewProps) {
         }}
       >
         <div className="reader-reading-column">
-          <ReadingIntro book={props.book} progress={progress} />
+          <ReadingIntro book={props.book} />
           {props.book.source.format === "pdf" ? (
             <PdfReaderView
               book={props.book}
@@ -563,7 +602,7 @@ function ContinuousReadingView(props: ReadingViewProps) {
               searchQuery={searchQuery}
             />
           )}
-          <ReadingEnd book={props.book} />
+          <ReadingEnd onShelf={props.onShelf} />
         </div>
       </div>
       {docked && <ChapterRail book={props.book} />}
@@ -572,7 +611,7 @@ function ContinuousReadingView(props: ReadingViewProps) {
   );
 }
 
-function ReadingIntro(props: { book: ReaderBook; progress: number }) {
+function ReadingIntro(props: { book: ReaderBook }) {
   const hasChapters = props.book.source.format === "txt" && Boolean(props.book.toc?.length);
   const unit =
     props.book.source.format === "pdf"
@@ -583,17 +622,11 @@ function ReadingIntro(props: { book: ReaderBook; progress: number }) {
   const count = hasChapters ? props.book.toc!.length : props.book.sections.length;
   return (
     <section className="reader-reading-intro">
-      <div className="reader-intro-kicker">
-        <span className="ui-dot ui-dot-running" /> {formatBadge(props.book.source.format)} · {count}{" "}
-        {unit}
-      </div>
       <h1>{props.book.title}</h1>
-      <p className="reader-intro-author">{props.book.author ?? "本地出版物"}</p>
-      <div className="reader-intro-line">
-        <span />
-        {props.progress > 0 ? `从 ${percent(props.progress)} 继续` : "从头开始阅读"}
-        <span />
-      </div>
+      <p className="reader-intro-kicker">
+        {props.book.author && <span>{props.book.author}</span>}
+        {formatBadge(props.book.source.format)} · {count} {unit}
+      </p>
     </section>
   );
 }
@@ -607,18 +640,25 @@ const PublicationSections = memo(function PublicationSections(props: {
     <SectionView
       key={section.id}
       section={section}
+      bookTitle={props.book.title}
       active={section.id === props.activeSectionId}
       searchQuery={props.searchQuery}
     />
   ));
 });
 
-function ReadingEnd(props: { book: ReaderBook }) {
+function ReadingEnd({ onShelf }: { onShelf: () => void }) {
+  const navigation = useReadingNavigation();
   return (
-    <div className="reader-reading-end">
-      <Check className="reader-icon" />
-      <strong>读到这里</strong>
-      <span>{props.book.title} · 进度已保存在当前设备</span>
-    </div>
+    <footer className="reader-reading-end">
+      <button type="button" onClick={() => navigation.openPanel("notes")}>
+        <NotebookPen size={16} />
+        本书笔记
+      </button>
+      <button type="button" onClick={onShelf}>
+        <LibraryBig size={16} />
+        回到书架
+      </button>
+    </footer>
   );
 }

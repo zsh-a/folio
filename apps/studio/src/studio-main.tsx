@@ -1,3 +1,4 @@
+import { UIProvider } from "@folio/react";
 import "@folio/react/base.css";
 import "@fontsource/ibm-plex-sans/400.css";
 import "@fontsource/ibm-plex-sans/500.css";
@@ -15,8 +16,10 @@ import { AppUpdateProvider } from "@folio/react";
 /** Mount the complete multi-tool Studio shell for browser/desktop routes. */
 export function mountStudio(container: HTMLElement): void {
   createRoot(container).render(
-    <AppUpdateProvider>
-      <RouterProvider router={router} />
-    </AppUpdateProvider>,
+    <UIProvider>
+      <AppUpdateProvider>
+        <RouterProvider router={router} />
+      </AppUpdateProvider>
+    </UIProvider>,
   );
 }

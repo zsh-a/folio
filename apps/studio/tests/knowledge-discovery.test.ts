@@ -20,7 +20,7 @@ describe("knowledge discovery", () => {
     const search = (query: string) =>
       searchPalette([target, source], [{ id: "new", label: "新建笔记", run: () => {} }], query);
     const exact = search("新建笔记");
-    expect(exact.results[exact.preferred]?.kind).toBe("action");
+    expect(exact.results.map((row) => row.kind)).toEqual(["action", "note"]);
     expect(search(">新建").results).toMatchObject([{ kind: "action" }]);
     expect(search("#书").results).toMatchObject([{ kind: "note", note: target }]);
     expect(search("#不存在").results).toEqual([]);

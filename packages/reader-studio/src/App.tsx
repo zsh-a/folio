@@ -1,3 +1,4 @@
+import { hasOpenOverlay } from "@folio/react";
 import { currentTxtChapter } from "./content/txtChapters";
 import {
   useAdaptiveLayout,
@@ -43,6 +44,8 @@ import {
   type ImportFailure,
   type ImportJob,
 } from "./workbench/ReaderChrome";
+import { useReaderView } from "./workbench/useReaderView";
+import { LibraryPanel } from "./library/ReaderLibrary";
 import { ReaderWorkspace } from "./workbench/ReaderWorkspace";
 import { activeBook } from "./state/model";
 import { formatBadge, readerImportErrorMessage } from "./reading/readerPresentation";
@@ -101,7 +104,8 @@ export function App(props: { workspaceCollections?: boolean } = {}) {
   const status = useReader((state) => state.status);
   const stateError = useReader((state) => state.error);
   const active = useReader((state) => activeBook(state));
-  useReadingActivity(active);
+  const view = useReaderView();
+  useReadingActivity(view.shelf ? undefined : active);
   const settings = useReader((state) => state.settings);
   const library = useReader((state) => state.library);
   const searchOpen = useReader((state) => state.searchOpen);
@@ -128,7 +132,23 @@ export function App(props: { workspaceCollections?: boolean } = {}) {
       document.querySelector<HTMLElement>(".reader-reading-scroll")?.focus({ preventScroll: true }),
     );
   }, []);
-  useEffect(() => setMobileChromeVisible(true), [active?.id, searchOpen, sidebarOpen]);
+  const immersive =
+    view.focus || (routeSearch.book === active?.id && Boolean(active) && !routeSearch.section);
+  useEffect(() => {
+    const focus =
+      immersive &&
+      active &&
+      !(
+        settings.books?.[active.id]?.comic ??
+        (active.source.format === "cbz" || active.rendition?.layout === "pre-paginated")
+      );
+    revealArmed.current = !focus;
+    setMobileChromeVisible(!focus);
+  }, [active?.id, immersive]);
+  useEffect(() => {
+    if (searchOpen || sidebarOpen) setMobileChromeVisible(true);
+  }, [searchOpen, sidebarOpen]);
+
   const appliedRouteRef = useRef("");
   const citationNavigation = useLocationSnapshot().revision;
   const mobileSidebarInitializedRef = useRef(false);
@@ -140,19 +160,16 @@ export function App(props: { workspaceCollections?: boolean } = {}) {
   }, [status, hostServices]);
 
   useEffect(() => {
-    document.title = active === undefined ? "Folio Reader" : `${active.title} · Folio Reader`;
-  }, [active?.id, active?.title]);
+    document.title = view.shelf
+      ? "书架 · Folio Reader"
+      : active === undefined
+        ? "Folio Reader"
+        : `${active.title} · Folio Reader`;
+  }, [active?.id, active?.title, view.shelf]);
 
   useEffect(() => {
     if (status !== "ready" || mobileSidebarInitializedRef.current) return;
     mobileSidebarInitializedRef.current = true;
-    const url = new URL(location.href);
-    if (url.searchParams.get("action") === "library") {
-      if (!getReaderState().sidebarOpen) reader.toggleSidebar();
-      url.searchParams.delete("action");
-      history.replaceState(history.state, "", url);
-      return;
-    }
     if (layout !== "expanded" && getReaderState().sidebarOpen) {
       reader.toggleSidebar();
     }
@@ -183,7 +200,11 @@ export function App(props: { workspaceCollections?: boolean } = {}) {
       if (section) await loadSectionContent(section);
       if (cancelled || getReaderState().navigationSequence !== sequence) return;
       appliedRouteRef.current = routeKey;
-      reader.openBook(book.id, routeSearch.section);
+      reader.openBook(
+        book.id,
+        routeSearch.section,
+        Boolean(routeSearch.section) || getReaderState().activeBookId !== book.id,
+      );
       const params = new URLSearchParams(routeSearch.raw);
       if (section && params.has("cite")) {
         const resolved = resolveReaderCitation(book.id, section, params);
@@ -286,13 +307,9 @@ export function App(props: { workspaceCollections?: boolean } = {}) {
   }, [hostServices?.search, runtime, status, library]);
 
   useEffect(() => {
-    if (!inForeground) return;
+    if (!inForeground || view.shelf) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (
-        event.defaultPrevented ||
-        document.querySelector("dialog:modal, [popover]:popover-open") !== null
-      )
-        return;
+      if (event.defaultPrevented || hasOpenOverlay()) return;
       if ((event.metaKey || event.ctrlKey) && event.key.toLocaleLowerCase() === "f") {
         event.preventDefault();
         if (getReaderState().searchScope !== "library") reader.setSearchScope("library");
@@ -303,6 +320,7 @@ export function App(props: { workspaceCollections?: boolean } = {}) {
         if (document.fullscreenElement !== null) return;
         if (searchOpen) reader.setSearchOpen(false);
         else if (sidebarOpen) reader.toggleSidebar();
+        else setMobileChromeVisible(true);
       }
       const editable =
         event.target instanceof Element &&
@@ -345,7 +363,7 @@ export function App(props: { workspaceCollections?: boolean } = {}) {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [inForeground, searchOpen, sidebarOpen, toggleReadingTools]);
+  }, [inForeground, view.shelf, searchOpen, sidebarOpen, toggleReadingTools]);
 
   const cancelImport = useCallback(() => {
     importAbortRef.current?.abort();
@@ -645,9 +663,6 @@ export function App(props: { workspaceCollections?: boolean } = {}) {
           setMobileChromeVisible(false);
         if (e.deltaY < -12) setMobileChromeVisible(true);
       }}
-      onKeyDown={(e) => {
-        if (e.key === "Escape" && !e.defaultPrevented) setMobileChromeVisible(true);
-      }}
       data-ui-overlay-host=""
       data-reader-layout={layout}
       data-read-theme={settings.theme}
@@ -655,7 +670,7 @@ export function App(props: { workspaceCollections?: boolean } = {}) {
     >
       <ReaderEffects runtime={runtime} />
       <a className="reader-skip-link" href="#reader-content">
-        跳到正文
+        {view.shelf ? "跳到书架" : "跳到正文"}
       </a>
       <ReaderHeader
         controlsHost={libraryControlsHost}
@@ -663,6 +678,7 @@ export function App(props: { workspaceCollections?: boolean } = {}) {
         onExit={() => window.location.assign("/")}
         onImport={(files) => void importFiles(files)}
         notice={notice}
+        onDismissNotice={() => setNotice(null)}
         importJob={importJob}
         onCancelImport={cancelImport}
         onRetryFailed={retryFailedImports}
@@ -693,15 +709,33 @@ export function App(props: { workspaceCollections?: boolean } = {}) {
       {recovery !== null && recovery.skippedBooks.length > 0 && (
         <ReaderRecoveryBanner recovery={recovery} />
       )}
-      <ReaderWorkspace
-        onLibraryControlsMount={setLibraryControlsHost}
-        searchRef={searchRef}
-        workspaceCollections={props.workspaceCollections ?? false}
-        runtime={runtime}
-        onImport={(files) => void importFiles(files)}
-        onNotice={setNotice}
-        onToggleMobileChrome={toggleReadingTools}
-      />
+      {view.shelf ? (
+        <main
+          className="reader-library-manager"
+          id="reader-content"
+          aria-labelledby="reader-library-manager-title"
+        >
+          <LibraryPanel
+            mode="manage"
+            runtime={runtime}
+            onImport={(files) => void importFiles(files)}
+            onRead={view.read}
+            onClose={view.resume}
+          />
+        </main>
+      ) : (
+        <ReaderWorkspace
+          sample={view.sample}
+          onShelf={view.openShelf}
+          onLibraryControlsMount={setLibraryControlsHost}
+          searchRef={searchRef}
+          workspaceCollections={props.workspaceCollections ?? false}
+          runtime={runtime}
+          onImport={(files) => void importFiles(files)}
+          onNotice={setNotice}
+          onToggleMobileChrome={toggleReadingTools}
+        />
+      )}
     </div>
   );
 }

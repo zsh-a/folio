@@ -1,6 +1,13 @@
 import { localStore } from "@folio/browser-storage";
 import { marketInstrumentName, type QuoteSnapshot } from "@folio/market-data";
-import { Button, ResourceSearch, Dialog, ChoiceSelect } from "@folio/react";
+import {
+  Checkbox,
+  Button,
+  ResourceSearch,
+  Dialog,
+  ChoiceSelect,
+  ResourceViews,
+} from "@folio/react";
 import { ArrowUp, Star } from "lucide-react";
 import { useRef, useState } from "react";
 import { price, qualityLabel, signed, tone } from "../data/marketFormat";
@@ -35,6 +42,7 @@ export function WatchRows({
   onOpen: (q: QuoteSnapshot) => void;
   onWatch: (id: string) => void;
 }) {
+  const [sessions, setSessions] = useState("20");
   const compare = !compact || mode === "compare";
   const edit = !compact || mode === "edit";
   const results = useRef<HTMLDivElement>(null);
@@ -67,7 +75,11 @@ export function WatchRows({
   const selected = (ids ?? rows.slice(0, 4).map((r) => r.id)).filter((id) =>
     rows.some((r) => r.id === id),
   );
-  const comparison = compare ? rows.filter((r) => selected.includes(r.id)) : [];
+  const comparison = compare
+    ? rows
+        .filter((r) => selected.includes(r.id))
+        .map((row) => ({ ...row, points: row.points.slice(-Number(sessions)) }))
+    : [];
   const chart = alignPrices(comparison, true);
   const ordered =
     sort === "manual"
@@ -88,7 +100,6 @@ export function WatchRows({
   };
   const actions = (
     <>
-      {" "}
       <small>对比 {selected.length}/6</small>
       <Button
         size="sm"
@@ -142,7 +153,6 @@ export function WatchRows({
                 options={sortOptions}
               />
             </div>
-            {actions}
           </div>
         )}
         {compact && (
@@ -184,12 +194,11 @@ export function WatchRows({
             >
               {compare && (
                 <label className="ma-select-quote">
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     aria-label={"对比 " + name}
                     checked={selected.includes(id)}
                     disabled={!selected.includes(id) && selected.length >= 6}
-                    onChange={() => toggleCompare(id)}
+                    onCheckedChange={() => toggleCompare(id)}
                   />
                 </label>
               )}
@@ -253,6 +262,7 @@ export function WatchRows({
             </div>
           ))}
         </div>
+        {!compact && <div className="ma-compare-actions">{actions}</div>}
         {remove && (
           <Dialog open title="移除自选" onClose={() => setRemove(null)} className="ma-group-dialog">
             <p>从当前分组移除「{remove.name}」？其他分组不受影响。</p>
@@ -276,8 +286,16 @@ export function WatchRows({
         <div className="ma-watch-compare" ref={results}>
           <section>
             <div className="ma-between">
-              <h2>区间涨跌</h2>
-              <small>共同交易日 · 本币</small>
+              <h2>
+                区间涨跌 <small>共同交易日 · 本币</small>
+              </h2>
+              <ResourceViews
+                className="ma-range"
+                label="自选对比区间"
+                value={sessions}
+                onValueChange={setSessions}
+                views={["10", "20"].map((id) => ({ id, label: id + "日" }))}
+              />
             </div>
             {chart.dates.length >= 2 ? (
               <>
@@ -329,9 +347,11 @@ export function WatchRows({
                 </tbody>
               </table>
             </div>
-            <p className="ma-caption">
-              近 20 日按两两共同收盘日计算本币收益率的皮尔逊相关系数。少于 5 组或无波动时留空。
-            </p>
+            <details className="ma-caption">
+              <summary>相关性怎么算？</summary>
+              按各标的最近 {sessions} 日中的两两共同收盘日计算本币收益率的皮尔逊相关系数。少于 5
+              组或无波动时留空。
+            </details>
           </section>
         </div>
       )}

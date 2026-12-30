@@ -1,28 +1,5 @@
 /* ---------- 面板（历史 / 同步 / 恢复） ---------- */
 
-.knowledge-panel {
-  margin: var(--space-5) var(--space-6);
-  padding: var(--space-6);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-}
-
-.knowledge-panel > header {
-  display: flex;
-  gap: var(--space-3);
-  align-items: center;
-  color: var(--color-accent);
-}
-
-.knowledge-panel h2 {
-  margin: 0;
-  font-size: var(--text-lg);
-  line-height: var(--text-lg--line-height);
-  color: var(--color-text);
-  font-weight: 500;
-}
-
 .knowledge-panel p {
   font-size: var(--text-sm);
   color: var(--color-muted);
@@ -36,7 +13,7 @@
   color: var(--color-faint);
 }
 
-.knowledge-panel label {
+.knowledge-panel label:not(.knowledge-checkbox, .ui-field-heading label) {
   font-size: var(--text-xs);
   color: var(--color-muted);
 }
@@ -65,16 +42,93 @@
 .knowledge-sync fieldset {
   display: grid;
   gap: var(--space-4);
+  grid-template-columns: minmax(0, 1fr);
   border: 0;
   padding: 0;
   margin: 0;
   min-width: 0;
 }
 
-.knowledge-sync-help-link,
-.knowledge-sync-quiet a {
-  color: var(--color-accent);
-  font-size: var(--text-xs);
+.knowledge-sync > form {
+  margin-top: var(--space-5);
+}
+.knowledge-sync .ui-input {
+  min-height: calc(var(--h-control) + var(--space-1));
+}
+.knowledge-repo {
+  display: grid;
+  gap: var(--space-2);
+}
+.knowledge-sync .folio-secret-field + .knowledge-sync-quiet {
+  margin-top: calc(-1 * var(--space-2));
+}
+.knowledge-sync-options {
+  padding-block: var(--space-2) var(--space-3);
+  border-block: 1px solid var(--color-border);
+}
+.knowledge-sync-options .knowledge-checkbox {
+  width: 100%;
+  justify-content: space-between;
+  min-height: var(--h-control);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+.knowledge-sync-options .knowledge-checkbox:has(:disabled) {
+  color: var(--color-muted);
+  cursor: default;
+}
+.knowledge-sync-options .knowledge-checkbox + p {
+  padding-inline-end: var(--space-7);
+}
+.knowledge-sync-options p + label {
+  margin-top: var(--space-2);
+}
+.knowledge-sync-advanced > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-muted);
+  cursor: pointer;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+.knowledge-sync-advanced > summary::-webkit-details-marker {
+  display: none;
+}
+.knowledge-sync-advanced > summary::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+.knowledge-sync-advanced[open] > summary::before {
+  transform: rotate(45deg);
+}
+.knowledge-sync-advanced[open] > summary {
+  margin-bottom: var(--space-2);
+  color: var(--color-text);
+}
+.knowledge-sync-advanced > label {
+  display: block;
+  margin-top: var(--space-3);
+}
+.knowledge-sync form > .knowledge-panel-actions {
+  margin-bottom: 0;
+  justify-content: flex-end;
+}
+@media (width <= 45em), (pointer: coarse) {
+  .knowledge-sync form > .knowledge-panel-actions .ui-btn {
+    width: 100%;
+    min-height: var(--h-hit-target);
+  }
+  .knowledge-sync-advanced > summary,
+  .knowledge-sync-options .knowledge-checkbox {
+    min-height: var(--h-hit-target);
+  }
 }
 .knowledge-sync-field-error {
   color: var(--color-danger);
@@ -131,15 +185,6 @@
   margin: 0;
 }
 
-.knowledge-sync .folio-connection-manage > label {
-  display: block;
-  margin-top: var(--space-3);
-}
-
-.knowledge-sync .knowledge-panel-actions {
-  flex-wrap: wrap;
-}
-
 .knowledge-restore-options {
   display: grid;
   gap: var(--space-2);
@@ -156,22 +201,9 @@
   min-height: var(--h-control-lg);
 }
 
-.knowledge-restore-options input[type="radio"] {
-  flex: 0 0 auto;
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  padding: 0;
-  accent-color: var(--color-accent);
-}
-
 .knowledge-checkbox {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
   min-height: var(--h-control-lg);
-}
-
-.knowledge-checkbox input {
-  accent-color: var(--color-accent);
 }

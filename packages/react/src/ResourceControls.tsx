@@ -1,3 +1,4 @@
+import { Hint } from "./Feedback";
 import { ToggleGroup, ToggleGroupItem } from "./coss/toggle-group";
 import { InputPrimitive } from "./coss/input";
 import { Button } from "./coss/button";
@@ -59,20 +60,21 @@ export const ResourceSearch = forwardRef<HTMLInputElement, ResourceSearchProps>(
           }}
         />
         {value && (
-          <Button
-            variant="ghost"
-            size="icon-xs"
-            type="button"
-            aria-label={clearLabel}
-            title={clearLabel}
-            disabled={props.disabled || props.readOnly}
-            onClick={() => {
-              onValueChange("");
-              input.current?.focus();
-            }}
-          >
-            <X size={14} aria-hidden="true" />
-          </Button>
+          <Hint content={clearLabel}>
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              type="button"
+              aria-label={clearLabel}
+              disabled={props.disabled || props.readOnly}
+              onClick={() => {
+                onValueChange("");
+                input.current?.focus();
+              }}
+            >
+              <X size={14} aria-hidden="true" />
+            </Button>
+          </Hint>
         )}
       </div>
     );
@@ -88,7 +90,7 @@ export function ResourceViews<T extends string>({
   className = "",
 }: {
   label: string;
-  views: readonly { id: T; label: string; count?: number }[];
+  views: readonly { id: T; label: string; preview?: ReactNode; count?: number }[];
   value: T;
   onValueChange: (value: T) => void;
   className?: string;
@@ -103,38 +105,31 @@ export function ResourceViews<T extends string>({
         if (next !== undefined) onValueChange(next);
       }}
     >
-      {views.map((view) => (
-        <ToggleGroupItem
-          key={view.id}
-          value={view.id}
-          tabIndex={view.id === value ? 0 : -1}
-          onFocus={(event) => {
-            if (view.id !== value && event.currentTarget.matches(":focus-visible")) {
-              onValueChange(view.id);
-            }
-          }}
-        >
-          {view.label}
-          {view.count !== undefined && <span>{view.count}</span>}
-        </ToggleGroupItem>
-      ))}
+      {views.map((view) => {
+        const item = (
+          <ToggleGroupItem
+            key={view.id}
+            value={view.id}
+            aria-label={view.preview ? view.label : undefined}
+            tabIndex={view.id === value ? 0 : -1}
+            onFocus={(event) => {
+              if (view.id !== value && event.currentTarget.matches(":focus-visible")) {
+                onValueChange(view.id);
+              }
+            }}
+          >
+            {view.preview ?? view.label}
+            {view.count !== undefined && <span>{view.count}</span>}
+          </ToggleGroupItem>
+        );
+        return view.preview ? (
+          <Hint key={view.id} content={view.label}>
+            {item}
+          </Hint>
+        ) : (
+          item
+        );
+      })}
     </ToggleGroup>
-  );
-}
-
-export function ResourceHeader({
-  title,
-  actions,
-  className = "",
-}: {
-  title: ReactNode;
-  actions?: ReactNode;
-  className?: string;
-}) {
-  return (
-    <div className={`ui-resource-header ${className}`.trim()}>
-      <div className="ui-resource-heading">{title}</div>
-      {actions && <div className="ui-resource-actions">{actions}</div>}
-    </div>
   );
 }

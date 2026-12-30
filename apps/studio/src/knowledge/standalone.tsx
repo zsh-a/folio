@@ -1,7 +1,6 @@
+import { UIProvider } from "@folio/react";
 import { preparePwaAssets, registerPwaWorker } from "../pwa/register";
 import { captureInstallPrompt } from "../pwa/install";
-import { InstallControl } from "../pwa/InstallControl";
-import { pwaForApp } from "../pwa/apps";
 import "@fontsource/ibm-plex-sans/400.css";
 import "@fontsource/ibm-plex-sans/500.css";
 import "@fontsource/ibm-plex-sans/600.css";
@@ -52,9 +51,7 @@ function NotesRuntime({ children }: { children: ReactNode }) {
   if (services === null) {
     return (
       <div className="knowledge-boot">
-        <p className="font-mono text-xs text-faint">
-          笔记库初始化中…（scheduler · worker pool · opfs）
-        </p>
+        <p className="font-mono text-xs text-faint">正在打开笔记…</p>
       </div>
     );
   }
@@ -68,15 +65,7 @@ function NotesRuntime({ children }: { children: ReactNode }) {
 function NotesRoot() {
   return (
     <NotesRuntime>
-      <div className="notes-standalone-frame">
-        <div className="notes-standalone-toolbar">
-          <span>Folio 笔记</span>
-          <InstallControl app={pwaForApp("knowledge")!} />
-        </div>
-        <div className="notes-standalone-content">
-          <Outlet />
-        </div>
-      </div>
+      <Outlet />
     </NotesRuntime>
   );
 }
@@ -106,9 +95,11 @@ const root = createRoot(rootElement);
 void preparePwaAssets()
   .then(() => {
     root.render(
-      <AppUpdateProvider>
-        <RouterProvider router={notesRouter} />
-      </AppUpdateProvider>,
+      <UIProvider>
+        <AppUpdateProvider>
+          <RouterProvider router={notesRouter} />
+        </AppUpdateProvider>
+      </UIProvider>,
     );
   })
   .catch((reason: unknown) => {

@@ -303,7 +303,7 @@ export async function assertViewport(page) {
         node.getClientRects().length && getComputedStyle(node).visibility !== "hidden";
     if (document.documentElement.scrollWidth > innerWidth + 1)
       issues.push("document horizontal overflow");
-    const dialog = document.querySelector("dialog[open]");
+    const dialog = document.querySelector("[role=dialog][data-open]");
     const roots = dialog
       ? [dialog]
       : [

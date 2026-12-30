@@ -1,7 +1,8 @@
 import { sessionStore } from "@folio/browser-storage";
 import { useEffect, useRef, useState } from "react";
-import { BookmarkPlus, Copy, Highlighter, X } from "lucide-react";
+import { X } from "lucide-react";
 import {
+  ChoiceSelect,
   Button,
   useResearchCapture,
   useRuntimeActivity,
@@ -15,10 +16,11 @@ import { loadReaderSelection } from "./readingPosition";
 import { captureReaderSelection } from "../navigation/readerCapture";
 import { ReaderSheet } from "../workbench/ReaderSheet";
 import { persistReaderSnapshot } from "../persistence/readerPersistenceQueue";
-import { inks, useReaderMarks } from "./useReaderMarks";
+import { SelectionTools } from "./SelectionTools";
+import { useReaderMarks } from "./useReaderMarks";
 import { useReadingNavigation } from "../navigation/ReaderNavigation";
 import { readAnnotations } from "../capture/readAnnotations";
-import { getReaderState, reader } from "../state/store";
+import { getReaderState } from "../state/store";
 import { decodeTextCitation } from "@folio/core";
 
 const PENDING_CAPTURE_KEY = "folio-reader-pending-capture";
@@ -40,8 +42,6 @@ export function ReaderSelectionCapture(props: {
   const { excerpt, setExcerpt } = useReadingNavigation();
   const [additional, setAdditional] = useState<ResearchCapture[]>([]);
   const [toNote, setToNote] = useState(false);
-  const [palette, setPalette] = useState(false);
-  const [point, setPoint] = useState<{ left: number; top: number }>();
   const [receipt, setReceipt] = useState<CaptureReceipt | null>(null);
   const [targets, setTargets] =
     useState<Awaited<ReturnType<ResearchCaptureService["destinations"]>>>();
@@ -63,18 +63,6 @@ export function ReaderSelectionCapture(props: {
     let sequence = 0;
     const update = () => {
       const request = ++sequence;
-      setPalette(false);
-      const live = window.getSelection();
-      if (live?.rangeCount && !live.isCollapsed) {
-        const box = live.getRangeAt(0).getBoundingClientRect();
-        const left = Math.max(174, Math.min(innerWidth - 174, box.left + box.width / 2));
-        // A restored or extended selection can begin or end outside the viewport.
-        const top = box.top > 127 ? box.top - 63 : box.bottom + 8;
-        setPoint({
-          left: innerWidth < 360 ? innerWidth / 2 : left,
-          top: Math.max(64, Math.min(innerHeight - 122, top)),
-        });
-      }
       setSelection(null);
       setNoteLocator(null);
       setSelectionError(null);
@@ -148,10 +136,10 @@ export function ReaderSelectionCapture(props: {
     }
   }, [service, active, props.book.id]);
   useEffect(() => {
-    if (!receipt) return;
+    if (!receipt || selection) return;
     const timer = setTimeout(() => setReceipt(null), 9000);
     return () => clearTimeout(timer);
-  }, [receipt]);
+  }, [receipt, selection]);
   useEffect(() => {
     if (!excerpt || !active) return;
     const abort = new AbortController();
@@ -206,8 +194,10 @@ export function ReaderSelectionCapture(props: {
       setSelection(null);
     }
   };
-  const save = async () => {
-    if (!capture || !service || saving.current) return;
+  const save = async (quick?: ResearchCapture) => {
+    const source = quick ?? capture;
+    if (!source || !service || saving.current) return;
+    if (quick) setReceipt(null);
     saving.current = true;
     setBusy(true);
     setError(null);
@@ -215,25 +205,35 @@ export function ReaderSelectionCapture(props: {
       if (!getReaderState().library.some((book) => book.id === props.book.id))
         throw new Error("来源读物已移除，请重新打开后摘录。");
       await persistReaderSnapshot(props.runtime, { durableLibrary: true, strict: true });
-      if (toNote) {
+      if (toNote || quick) {
+        // Resolve the target at the point of use; the last note might have been
+        // removed or another excerpt saved since the selection was made.
+        const recent = quick ? (await service.destinations(props.book.id))[0] : undefined;
+        const destination = quick
+          ? recent?.lastUsed
+            ? recent.id
+            : undefined
+          : target || undefined;
+        const noteTitle = quick ? props.book.title + " · 读书笔记" : title.trim();
+        const items = quick ? [quick] : [source, ...additional];
         const result = await service.record(
-          [capture, ...additional].map((item, i) => ({
-            title: target ? item.document.title : title.trim(),
+          items.map((item, i) => ({
+            title: destination ? item.document.title : noteTitle,
             sourceTitle: item.document.title,
             summary: selectedText(item),
             source: props.book.title,
             route: item.document.route!,
             text: item.citation.exact,
             citation: item.citation,
-            note: i === 0 ? note : item.note,
+            note: !quick && i === 0 ? note : item.note,
           })),
-          target || undefined,
+          destination,
         );
         setReceipt(result);
       } else {
         const result = await service.save(
           collectionId ? { id: collectionId } : { id: newId.current, name: name.trim() },
-          { ...capture, note },
+          { ...source, note },
         );
         props.onNotice(
           result === "duplicate" ? "此选段已在集合中，已有笔记保留。" : "已加入资料集合",
@@ -244,7 +244,9 @@ export function ReaderSelectionCapture(props: {
       setSelection(null);
       window.getSelection()?.removeAllRanges();
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : String(reason));
+      const message = reason instanceof Error ? reason.message : String(reason);
+      if (quick) props.onNotice(message);
+      else setError(message);
     } finally {
       saving.current = false;
       setBusy(false);
@@ -308,84 +310,16 @@ export function ReaderSelectionCapture(props: {
         </span>
       )}
       {noteLocator && !capture && (
-        <div
-          className="reader-selection-capture reader-selection-actions"
-          role="group"
-          aria-label="选段操作"
-          style={point ? { ...point, bottom: "auto" } : undefined}
-          onPointerDown={(event) => event.preventDefault()}
-        >
-          {palette ? (
-            <>
-              {(Object.keys(inks) as Array<keyof typeof inks>).map((ink) => (
-                <button
-                  key={ink}
-                  data-ink={ink}
-                  aria-label={inks[ink] + "标记"}
-                  onClick={() => {
-                    reader.addAnnotation("", noteLocator, ink);
-                    dismiss();
-                    props.onNotice("已标记，可在目录的笔记中查看");
-                  }}
-                >
-                  <span />
-                  {inks[ink]}
-                </button>
-              ))}
-              <button aria-label="返回选段操作" onClick={() => setPalette(false)}>
-                <X size={16} />
-              </button>
-            </>
-          ) : (
-            <>
-              <button onClick={() => setPalette(true)}>
-                <Highlighter size={15} />
-                标记
-              </button>
-              <button
-                aria-label="写笔记"
-                onClick={() => {
-                  props.onAddAnnotation(noteLocator);
-                  dismiss();
-                }}
-              >
-                批注
-              </button>
-              {selection && service && (
-                <button
-                  className="reader-clip"
-                  aria-label="摘录到知识库"
-                  onClick={() => open(true)}
-                >
-                  摘录
-                </button>
-              )}
-              <button
-                aria-label="复制选段"
-                title="复制选段"
-                onClick={() =>
-                  void (
-                    navigator.clipboard?.writeText(noteLocator.textAnchor?.exact ?? "") ??
-                    Promise.reject(new Error("Clipboard unavailable"))
-                  ).then(
-                    () => {
-                      dismiss();
-                      props.onNotice("已复制选段");
-                    },
-                    () => props.onNotice("无法访问剪贴板，请使用系统复制"),
-                  )
-                }
-              >
-                <Copy size={16} />
-              </button>
-              {selection && (
-                <button aria-label="加入资料集合" title="加入资料集合" onClick={() => open(false)}>
-                  <BookmarkPlus size={16} />
-                </button>
-              )}
-            </>
-          )}
-        </div>
+        <SelectionTools
+          locator={noteLocator}
+          busy={busy}
+          onNote={props.onAddAnnotation}
+          onNotice={props.onNotice}
+          onDismiss={dismiss}
+          openCollection={selection ? () => open(false) : undefined}
+          openNote={selection && service ? () => open(true) : undefined}
+          onQuickSave={selection && service ? () => void save(selection) : undefined}
+        />
       )}
       <ReaderSheet
         open={Boolean(capture && service)}
@@ -449,20 +383,19 @@ export function ReaderSelectionCapture(props: {
               <>
                 <label>
                   保存到
-                  <select
-                    aria-label="摘录目标笔记"
+                  <ChoiceSelect
+                    label="摘录目标笔记"
                     value={target}
                     disabled={busy || !targets}
-                    onChange={(event) => setTarget(event.target.value)}
-                  >
-                    {targets?.map((item) => (
-                      <option key={item.id} value={item.id}>
-                        {item.lastUsed ? "继续追加 · " : ""}
-                        {item.title}
-                      </option>
-                    ))}
-                    <option value="">新建独立笔记</option>
-                  </select>
+                    onValueChange={(next) => setTarget(next)}
+                    options={[
+                      ...(targets ?? []).map((item) => ({
+                        value: item.id,
+                        label: `${item.lastUsed ? "继续追加 · " : ""}${item.title}`,
+                      })),
+                      { value: "", label: "新建独立笔记" },
+                    ]}
+                  />
                 </label>
                 {!target && (
                   <label>
@@ -481,19 +414,16 @@ export function ReaderSelectionCapture(props: {
               <>
                 <label>
                   资料集合
-                  <select
-                    aria-label="摘录目标集合"
+                  <ChoiceSelect
+                    label="摘录目标集合"
                     value={collectionId}
                     disabled={busy}
-                    onChange={(event) => setCollectionId(event.target.value)}
-                  >
-                    {service.collections.map((item) => (
-                      <option key={item.id} value={item.id}>
-                        {item.name}
-                      </option>
-                    ))}
-                    <option value="">新建资料集合</option>
-                  </select>
+                    onValueChange={(next) => setCollectionId(next)}
+                    options={[
+                      ...service.collections.map((item) => ({ value: item.id, label: item.name })),
+                      { value: "", label: "新建资料集合" },
+                    ]}
+                  />
                 </label>
                 {!collectionId && (
                   <label>

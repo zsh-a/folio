@@ -1,3 +1,4 @@
+import { selectChoice } from "./lib/choice.mjs";
 import { openActionMenu } from "./lib/app-controls.mjs";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
@@ -35,10 +36,10 @@ try {
     false,
     "GPU engine was eagerly loaded",
   );
-  await page.getByLabel("账单地区", { exact: true }).selectOption("singapore");
+  await selectChoice(page.getByRole("combobox", { name: "账单地区", exact: true }), "singapore");
   await page.getByRole("button", { name: "随机地址", exact: true }).click();
   await page.locator("aside input").first().fill("Sample Person");
-  await page.getByLabel("拍摄场景", { exact: true }).selectOption("studio");
+  await selectChoice(page.getByRole("combobox", { name: "拍摄场景", exact: true }), "studio");
   await page.getByRole("button", { name: "生成预览", exact: true }).click();
   await page.locator('img[alt="账单预览"]').waitFor({ timeout: 60000 });
   await page.getByRole("button", { name: "实拍 JPG", exact: true }).click();

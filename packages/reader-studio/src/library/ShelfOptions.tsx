@@ -1,4 +1,4 @@
-import { Button, IconButton, ResourceViews, ChoiceSelect } from "@folio/react";
+import { Checkbox, Button, IconButton, ResourceViews, ChoiceSelect } from "@folio/react";
 import { LibraryBig, LayoutGrid, List, Star, X } from "lucide-react";
 import type { ReaderBook } from "@folio/reader-core";
 import type { ReaderReadingStatus } from "../state/model";
@@ -73,11 +73,11 @@ export function ShelfOptions({
           {grid ? <List size={18} /> : <LayoutGrid size={18} />}
         </IconButton>
         <label className="rd-favorite" title="仅收藏">
-          <input
+          <Checkbox
             aria-label="仅收藏"
-            type="checkbox"
+
             checked={favoritesOnly}
-            onChange={(event) => setFavoritesOnly(event.target.checked)}
+            onCheckedChange={setFavoritesOnly}
           />
           <Star size={16} fill={favoritesOnly ? "currentColor" : "none"} />
         </label>

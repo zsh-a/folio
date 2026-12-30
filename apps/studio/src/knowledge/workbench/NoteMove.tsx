@@ -6,7 +6,7 @@ import { NoteChangeReview } from "../editor/NoteChangeReview";
 import { NoteFileTree } from "./NoteFileTree";
 import { notePath, normalizeNotePath, parentPath, pathKey } from "@folio/knowledge-core/paths";
 import type { KnowledgeStore } from "@folio/knowledge-core/store";
-import { showUndoToast } from "./undoToast";
+import { showUndoToast } from "@folio/react";
 import "./paths.css";
 
 export type MoveTarget = { noteId: string } | { folder: string };

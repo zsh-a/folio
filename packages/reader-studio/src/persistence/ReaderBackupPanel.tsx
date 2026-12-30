@@ -1,4 +1,4 @@
-import { Button } from "@folio/react";
+import { Checkbox, ChoiceSelect, Button } from "@folio/react";
 import { useEffect, useRef, useState } from "react";
 import { Archive, Download, Upload, X } from "lucide-react";
 import { indexBook, type ReaderRuntime } from "../runtime";
@@ -167,13 +167,12 @@ export function ReaderBackupPanel(props: {
             </summary>
             {library.map((book) => (
               <label className="reader-data-option" key={book.id}>
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={selected.has(book.id)}
                   disabled={busy}
-                  onChange={(event) => {
+                  onCheckedChange={(checked) => {
                     const next = new Set(selected);
-                    if (event.target.checked) next.add(book.id);
+                    if (checked) next.add(book.id);
                     else next.delete(book.id);
                     setSelected(next);
                     setVolume(0);
@@ -187,18 +186,16 @@ export function ReaderBackupPanel(props: {
           {volumes.length > 1 && (
             <label>
               独立备份卷
-              <select
-                aria-label="选择备份卷"
+              <ChoiceSelect
+                label="选择备份卷"
                 value={activeVolume}
                 disabled={busy}
-                onChange={(event) => setVolume(Number(event.target.value))}
-              >
-                {volumes.map((books, index) => (
-                  <option key={index} value={index}>
-                    第 {index + 1}/{volumes.length} 卷 · {books.length} 本
-                  </option>
-                ))}
-              </select>
+                onValueChange={(next) => setVolume(next)}
+                options={volumes.map((books, index) => ({
+                  value: index,
+                  label: `第 ${index + 1}/${volumes.length} 卷 · ${books.length} 本`,
+                }))}
+              />
               <small>逐卷生成并下载，每一卷均可独立恢复。</small>
             </label>
           )}
@@ -296,20 +293,18 @@ export function ReaderBackupPanel(props: {
               </p>
             )}
             <label className="reader-data-option">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={restoreSettings}
                 disabled={busy}
-                onChange={(event) => setRestoreSettings(event.target.checked)}
+                onCheckedChange={setRestoreSettings}
               />
               同时使用备份中的排版设置
             </label>
             <label className="reader-data-option">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={restoreHistory}
                 disabled={busy}
-                onChange={(event) => setRestoreHistory(event.target.checked)}
+                onCheckedChange={setRestoreHistory}
               />
               使用备份中的搜索与跳转历史（替换本机历史）
             </label>

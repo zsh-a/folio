@@ -56,7 +56,7 @@ try {
     await footerFits(60);
     await button("调整阅读进度").click();
     const sheet = progress();
-    assert(await sheet.evaluate((el) => el.matches(":modal")));
+    assert(await sheet.evaluate((el) => el.matches("[data-open][aria-modal=true]")));
     await slider().click({ trial: true });
     const range = await slider().boundingBox();
     assert(

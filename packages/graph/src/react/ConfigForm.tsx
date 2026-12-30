@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { Checkbox, ChoiceSelect, Input } from "@folio/react";
 import type { ConfigField, OperationDef } from "../model";
 
 /**
@@ -12,7 +12,11 @@ export function ConfigForm(props: {
 }) {
   const fields = props.op.config ?? [];
   if (fields.length === 0) {
-    return <div style={{ fontSize: 10, color: "var(--color-faint)" }}>该节点无可配置项</div>;
+    return (
+      <div style={{ fontSize: "var(--text-xs)", color: "var(--color-faint)" }}>
+        该节点无可配置项
+      </div>
+    );
   }
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -28,17 +32,6 @@ export function ConfigForm(props: {
   );
 }
 
-const inputStyle: CSSProperties = {
-  width: "100%",
-  background: "var(--color-bg)",
-  border: "1px solid var(--color-border)",
-  borderRadius: "var(--radius-sm)",
-  color: "var(--color-text)",
-  fontSize: 11,
-  padding: "3px 6px",
-  outline: "none",
-};
-
 function Field(props: {
   readonly field: ConfigField;
   readonly value: unknown;
@@ -47,39 +40,27 @@ function Field(props: {
   const { field, value } = props;
   return (
     <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-      <span style={{ fontSize: 10, color: "var(--color-faint)" }}>{field.label}</span>
+      <span style={{ fontSize: "var(--text-xs)", color: "var(--color-faint)" }}>{field.label}</span>
       {field.kind === "boolean" ? (
-        <input
-          type="checkbox"
-          checked={value === true}
-          onChange={(e) => props.onChange(e.target.checked)}
-          style={{ width: 13, height: 13, accentColor: "var(--color-accent)" }}
-        />
+        <Checkbox checked={value === true} onCheckedChange={props.onChange} />
       ) : field.kind === "select" ? (
-        <select
-          value={String(value ?? "")}
-          onChange={(e) => props.onChange(e.target.value)}
-          style={inputStyle}
-        >
-          {(field.options ?? []).map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
+        <ChoiceSelect
+          value={typeof value === "string" ? value : ""}
+          onValueChange={(next) => props.onChange(next)}
+          label={field.label}
+          options={field.options ?? []}
+        />
       ) : field.kind === "number" ? (
-        <input
+        <Input
           type="number"
           value={typeof value === "number" ? value : Number(value ?? field.default)}
           onChange={(e) => props.onChange(e.target.valueAsNumber)}
-          style={inputStyle}
         />
       ) : (
-        <input
+        <Input
           type="text"
-          value={String(value ?? "")}
+          value={typeof value === "string" ? value : ""}
           onChange={(e) => props.onChange(e.target.value)}
-          style={inputStyle}
         />
       )}
     </label>

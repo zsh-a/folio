@@ -4,41 +4,21 @@
   --cols: minmax(0, 1fr) 21% 23% 18%;
   display: flex;
   flex-direction: column;
-  grid-area: 1/2/4/3;
+  grid-area: 2/2/4/3;
   align-self: start;
   position: sticky;
-  top: calc(-1 * var(--space-5));
-  margin-block-start: calc(-1 * var(--space-5));
-  margin-right: calc(-1 * var(--ma-gutter));
-  padding: var(--space-5) var(--space-4) var(--space-2);
+  top: 0;
+  max-height: calc(100cqh - var(--h-topbar) - var(--space-4));
+  padding-left: var(--space-4);
   border-left: 1px solid var(--color-border);
-  height: calc(100cqh - var(--h-topbar));
-  background: color-mix(in srgb, var(--color-sidebar) 52%, var(--color-surface));
-}
-.ma-assets header {
-  padding-inline: var(--space-2);
-  min-height: var(--h-control);
-}
-.ma-assets header .ui-btn {
-  max-width: 58%;
-  font-size: var(--text-xs);
-  color: var(--color-muted);
-  gap: var(--space-1);
-  padding-inline: var(--space-1);
-}
-.ma-assets header .ui-btn span {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.ma-assets h2 {
-  font-size: var(--text-base);
-}
-.ma-assets h2 small {
-  margin-inline-start: var(--space-1);
 }
 .ma-assets .ma-regions {
-  margin-block: var(--space-3);
+  width: 100%;
+  margin-bottom: var(--space-2);
+}
+.ma-assets .ma-regions button {
+  padding-inline: var(--space-1);
+  flex: 1;
 }
 .ma-quote-columns,
 .market-atlas .ma-quote-main {
@@ -71,7 +51,7 @@
   justify-self: end;
 }
 .ma-quote-grid {
-  flex: 1;
+  flex: 1 1 auto;
   min-height: 0;
   overflow: auto;
   scrollbar-width: none;
@@ -86,7 +66,7 @@
   background: var(--color-hover);
 }
 .ma-quote-card.selected {
-  background: var(--color-selected);
+  background: color-mix(in srgb, var(--color-accent-dim) 70%, transparent);
 }
 .market-atlas .ma-quote-main {
   flex: 1;
@@ -152,18 +132,19 @@
   color: var(--color-faint);
 }
 .ma-assets .ma-card-star.watched {
-  color: var(--color-text);
+  color: var(--color-accent);
 }
 .ma-assets .ma-card-star.watched svg {
   fill: currentColor;
 }
-@container market (width<=62em) {
+@container market (width<=930px) {
   .ma-assets {
     position: static;
     grid-area: auto;
     margin: 0;
     padding: 0;
     height: auto;
+    max-height: none;
     background: none;
     border: none;
   }

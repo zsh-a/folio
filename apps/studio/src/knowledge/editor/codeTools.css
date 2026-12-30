@@ -10,7 +10,6 @@
   font-size: var(--text-xs);
   font-style: normal;
 }
-.knowledge-code-tools select,
 .knowledge-code-tools button {
   height: var(--h-control);
   padding-inline: var(--space-2);
@@ -22,7 +21,7 @@
   font: inherit;
   cursor: pointer;
 }
-.knowledge-code-tools :is(select, button):hover {
+.knowledge-code-tools button:hover {
   background: var(--color-raised);
   color: var(--color-text);
 }
@@ -50,7 +49,7 @@
   clear: both;
 }
 @media (hover: hover) and (pointer: fine) {
-  .knowledge-code-tools button {
+  .knowledge-code-tools > button {
     opacity: 0;
   }
   .knowledge-live-code-start:hover .knowledge-code-tools button,
@@ -58,17 +57,16 @@
   .knowledge-code-tools:focus-within button {
     opacity: 1;
   }
-  .knowledge-code-tools select {
+  .knowledge-code-tools .ui-choice {
     opacity: 0.7;
   }
-  .knowledge-live-code-start:hover .knowledge-code-tools select,
-  .knowledge-code-tools:focus-within select {
+  .knowledge-live-code-start:hover .knowledge-code-tools .ui-choice,
+  .knowledge-code-tools:focus-within .ui-choice {
     opacity: 1;
   }
 }
 @media (pointer: coarse) {
   .knowledge-code-tools,
-  .knowledge-code-tools select,
   .knowledge-code-tools button {
     height: var(--h-hit-target);
   }

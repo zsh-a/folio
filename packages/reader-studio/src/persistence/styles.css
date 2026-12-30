@@ -6,7 +6,6 @@
 .reader-progress-dock,
 .reader-chapter-rail,
 .reader-import-progress,
-.reader-toast,
 .reader-save-notice,
 .reader-recovery-banner {
   color: var(--color-text);

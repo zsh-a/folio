@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Button, useLocationSearch } from "@folio/react";
+import { ChoiceSelect, Button, useLocationSearch } from "@folio/react";
 import { resolveDocumentCitation } from "./documentCitation";
 import {
   Check,
@@ -26,8 +26,6 @@ import {
   type DocumentFormat,
   type DocumentJob,
   type DocumentOcrAdapter,
-  type DocumentOcrDevice,
-  type DocumentOcrLanguage,
   type DocumentOcrSettings,
   type DocumentStageState,
   type DocumentTranslationPackage,
@@ -450,49 +448,50 @@ function DocumentOcrSettingsCard(props: {
       </div>
       <label>
         <span>识别模型</span>
-        <select
-          aria-label="文档 OCR 模型"
+        <ChoiceSelect
+          label="文档 OCR 模型"
           value={props.settings.adapter}
           disabled={props.disabled}
-          onChange={(event) => {
-            const adapter = event.target.value as DocumentOcrAdapter;
+          onValueChange={(next) => {
+            const adapter = next;
             props.onChange({
               adapter,
               model: DOCUMENT_OCR_MODELS[adapter],
               sourceLanguage: adapter === "manga.onnx" ? "ja" : "en",
             });
           }}
-        >
-          <option value="vision.onnx">TrOCR / Latin 印刷体</option>
-          <option value="manga.onnx">Manga OCR / 日本語</option>
-        </select>
+          options={[
+            { value: "vision.onnx", label: "TrOCR / Latin 印刷体" },
+            { value: "manga.onnx", label: "Manga OCR / 日本語" },
+          ]}
+        />
       </label>
       <label>
         <span>源语言</span>
-        <select
-          aria-label="文档 OCR 源语言"
+        <ChoiceSelect
+          label="文档 OCR 源语言"
           value={props.settings.sourceLanguage}
           disabled={props.disabled}
-          onChange={(event) =>
-            props.onChange({ sourceLanguage: event.target.value as DocumentOcrLanguage })
-          }
-        >
-          <option value="en">English / Latin</option>
-          <option value="ja">日本語 / Japanese</option>
-        </select>
+          onValueChange={(next) => props.onChange({ sourceLanguage: next })}
+          options={[
+            { value: "en", label: "English / Latin" },
+            { value: "ja", label: "日本語 / Japanese" },
+          ]}
+        />
       </label>
       <label>
         <span>运行设备</span>
-        <select
-          aria-label="文档 OCR 运行设备"
+        <ChoiceSelect
+          label="文档 OCR 运行设备"
           value={props.settings.device}
           disabled={props.disabled}
-          onChange={(event) => props.onChange({ device: event.target.value as DocumentOcrDevice })}
-        >
-          <option value="auto">Auto / 自动降级</option>
-          <option value="webgpu">WebGPU / 优先 GPU</option>
-          <option value="wasm">WASM / 兼容模式</option>
-        </select>
+          onValueChange={(next) => props.onChange({ device: next })}
+          options={[
+            { value: "auto", label: "Auto / 自动降级" },
+            { value: "webgpu", label: "WebGPU / 优先 GPU" },
+            { value: "wasm", label: "WASM / 兼容模式" },
+          ]}
+        />
       </label>
       <label>
         <span>模型地址</span>

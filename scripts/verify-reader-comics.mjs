@@ -1,3 +1,4 @@
+import { selectChoice } from "./lib/choice.mjs";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { requireFrom } from "./lib/paths.mjs";
@@ -156,8 +157,8 @@ try {
       await page.setViewportSize({ width: 600, height: 900 });
     }
     await openSettings();
-    await page.getByLabel("漫画阅读方向", { exact: true }).selectOption("rtl");
-    await page.getByLabel("漫画画面适配", { exact: true }).selectOption("width");
+    await selectChoice(page.getByRole("combobox", { name: "漫画阅读方向", exact: true }), "rtl");
+    await selectChoice(page.getByRole("combobox", { name: "漫画画面适配", exact: true }), "width");
     await closeSettings();
     await page.getByRole("button", { name: "下一页", exact: true }).click();
     assert.match(await page.locator(".reader-comic-viewport img").getAttribute("alt"), /第 6 页/);
@@ -170,8 +171,18 @@ try {
     await page.locator(".reader-comic-viewport img").waitFor();
     assert.match(await page.locator(".reader-comic-viewport img").getAttribute("alt"), /第 6 页/);
     await openSettings();
-    assert.equal(await page.getByLabel("漫画阅读方向", { exact: true }).inputValue(), "rtl");
-    assert.equal(await page.getByLabel("漫画画面适配", { exact: true }).inputValue(), "width");
+    assert.equal(
+      await page
+        .getByRole("combobox", { name: "漫画阅读方向", exact: true })
+        .getAttribute("data-value"),
+      "rtl",
+    );
+    assert.equal(
+      await page
+        .getByRole("combobox", { name: "漫画画面适配", exact: true })
+        .getAttribute("data-value"),
+      "width",
+    );
     await closeSettings();
     const pagesButton = page.getByRole("button", {
       name: width === 375 ? "浏览漫画页" : "6 / 8 页",
@@ -198,7 +209,7 @@ try {
     assert.match(await page.locator(".reader-comic-viewport img").getAttribute("alt"), /第 2 页/);
     if (width === 375) {
       await openSettings();
-      await page.getByLabel("漫画画面适配", { exact: true }).selectOption("page");
+      await selectChoice(page.getByRole("combobox", { name: "漫画画面适配", exact: true }), "page");
       await closeSettings();
       await page.setViewportSize({ width: 844, height: 390 });
       await page.waitForFunction(() => {
@@ -259,7 +270,12 @@ try {
     .getByLabel("导入阅读文件", { exact: true })
     .setInputFiles({ name: "fixed-comic.epub", mimeType: "application/epub+zip", buffer: fixed });
   await fixedPage.locator(".reader-comic-viewport img").first().waitFor();
-  assert.equal(await fixedPage.getByLabel("漫画阅读方向", { exact: true }).inputValue(), "rtl");
+  assert.equal(
+    await fixedPage
+      .getByRole("combobox", { name: "漫画阅读方向", exact: true })
+      .getAttribute("data-value"),
+    "rtl",
+  );
   assert.equal(
     await fixedPage.locator(".reader-comic-viewport img").count(),
     2,

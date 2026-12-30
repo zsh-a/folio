@@ -1,10 +1,11 @@
 import { useMemo, useState } from "react";
-import { PwaInstallDialog } from "../../pwa/InstallControl";
+import { PwaInstallDialog } from "../../pwa/PwaInstallDialog";
 import { pwaForApp } from "../../pwa/apps";
 import { AppToolbar, Button, IconButton } from "@folio/react";
 import {
   BookOpenText,
-  House,
+  CalendarDays,
+  SquarePen,
   ChevronLeft,
   Download,
   Folder,
@@ -15,8 +16,6 @@ import {
   Minimize2,
   PanelRightClose,
   PanelRightOpen,
-  PanelLeftClose,
-  PanelLeftOpen,
   Plus,
   RefreshCw,
   Search,
@@ -27,39 +26,31 @@ import {
 } from "lucide-react";
 import { SyncStatus } from "../sync/syncPopover";
 import { pendingSyncItems } from "../sync/syncFeedback";
-import { closeNote, openNote, setSidebar, toggleFavorite, togglePinned } from "./workbench";
-import { adjacentNoteTab, visibleNoteTabs } from "./noteTabsModel";
-import { useLocateNote } from "./useLocateNote";
+import { toggleFavorite } from "./workbench";
+import { locateNote } from "./useLocateNote";
 import { NoteTabs } from "./NoteTabs";
 import { NoteActionsMenu } from "./NoteActionsMenu";
 import type { KnowledgeWorkbench } from "./useKnowledgeWorkbench";
 
 export function KnowledgeToolbar({ controller }: { controller: KnowledgeWorkbench }) {
-  const locate = useLocateNote(controller);
   const [installationOpen, setInstallationOpen] = useState(false);
   const {
     mobile,
-    state,
     busy,
     setPanel,
-    setListOpen,
-    sidebarToggle,
     focusMode,
     setFocusMode,
     setAddingCollection,
     setConfirmDelete,
     setTreeEdit,
     setMoveTarget,
-    sessions,
     setSwitcher,
     input,
     showHome,
     note,
     workbench,
-    sidebar,
     run,
     go,
-    select,
     flushEditor,
     create,
     sync,
@@ -82,134 +73,93 @@ export function KnowledgeToolbar({ controller }: { controller: KnowledgeWorkbenc
             onBackup={exportAll}
           />
         )}
-        {mobile ? (
-          <Button
-            ref={sidebarToggle}
-            variant="ghost"
-            className="kn-back"
-            aria-label="切换笔记列表"
-            title="返回笔记列表"
-            onClick={() =>
-              go(async () => {
-                await flushEditor();
-                setFocusMode(false);
-                setListOpen(true);
-              })
-            }
-          >
-            <ChevronLeft size={22} />
-            笔记
-          </Button>
-        ) : (
+        {controller.listOpen ? (
           <>
-            <IconButton
-              ref={sidebarToggle}
-              label="切换笔记列表"
-              title="笔记列表 · Ctrl/⌘+B"
-              aria-expanded={!focusMode && sidebar === "expanded"}
-              onClick={() => {
-                setFocusMode(false);
-                workbench.setState((current) =>
-                  setSidebar(
-                    current,
-                    !focusMode && current.sidebar === "expanded" ? "rail" : "expanded",
-                  ),
-                );
-              }}
+            <h1>笔记</h1>
+            <Button
+              variant="ghost"
+              className="kn-daily"
+              aria-label="今日日记"
+              title="今日日记"
+              disabled={busy}
+              onClick={() => void run(controller.openDaily)}
             >
-              {!focusMode && sidebar === "expanded" ? (
-                <PanelLeftClose size={18} />
-              ) : (
-                <PanelLeftOpen size={18} />
-              )}
-            </IconButton>
-            {(sidebar !== "expanded" || focusMode) && (
+              <CalendarDays size={17} />
+              {!mobile && "今日日记"}
+            </Button>
+            {(controller.notes.length > 0 ||
+              controller.state.folders.length > 0 ||
+              !!controller.treeEdit ||
+              !!controller.collection ||
+              !!controller.query) && (
               <Button
-                className="knowledge-app-identity"
-                aria-label="知识首页"
-                variant="ghost"
-                title="返回知识首页"
-                onClick={controller.openHome}
+                className="knowledge-create"
+                variant="primary"
+                aria-label="新建笔记"
+                disabled={busy}
+                onClick={() => void run(create)}
               >
-                <House size={15} />
-                知识库
+                <Plus size={16} />
+                {mobile ? "新建" : "新建笔记"}
               </Button>
             )}
           </>
+        ) : (
+          <>
+            <Button
+              variant="ghost"
+              className="kn-back"
+              aria-label="返回笔记库"
+              title="返回笔记库 · Ctrl/⌘+B"
+              onClick={controller.openHome}
+            >
+              <ChevronLeft size={19} />
+              笔记
+            </Button>
+            {note && !mobile && (
+              <IconButton
+                label="新建笔记"
+                title="新建笔记"
+                disabled={busy}
+                onClick={() => void run(create)}
+              >
+                <SquarePen size={17} />
+              </IconButton>
+            )}
+          </>
         )}
-        {!note && !mobile && <span className="ui-location kn-home-location">首页</span>}
-        <NoteTabs
-          notes={state.notes}
-          ids={workbench.state.tabs}
-          pinned={workbench.state.pinned}
-          activeId={note?.id}
-          onSelect={(id) => go(() => select(id))}
-          onOpen={(id) => workbench.setState((current) => openNote(current, id))}
-          onClose={(id) =>
-            void run(async () => {
-              await flushEditor();
-              const next = adjacentNoteTab(
-                visibleNoteTabs(workbench.state.tabs, state.notes, note?.id),
-                id,
-              );
-              workbench.setState((current) => closeNote(current, id));
-              sessions.delete(id);
-              if (id === note?.id) {
-                if (next) await select(next);
-                else await showHome();
-              }
-            })
-          }
-          onTogglePin={(id) =>
-            workbench.setState((current) => togglePinned(openNote(current, id), id))
-          }
-        />
-
-        {!mobile && <KnowledgeSaveStatus controller={controller} />}
-        {note && (
-          <div className="knowledge-document-bar">
-            <div ref={controller.setToolbarSlot} className="knowledge-document-toolbar" />
-          </div>
-        )}
-        {mobile && !note && (
-          <IconButton
-            className="knowledge-mobile-create"
-            label="快速新建笔记"
-            title="新建笔记"
-            disabled={busy}
-            onClick={() => void run(create)}
-          >
-            <Plus size={20} />
-          </IconButton>
-        )}
+        {(!mobile || (!controller.listOpen && !focusMode)) && <NoteTabs controller={controller} />}
+        {controller.listOpen && <KnowledgeSaveStatus controller={controller} />}
         {note && (
           <>
-            <IconButton
-              className="knowledge-context-action"
-              label={controller.contextOpen ? "收起上下文栏" : "展开上下文栏"}
-              title="笔记信息 · 大纲、链接与属性"
-              aria-pressed={controller.contextOpen}
-              onClick={controller.toggleContext}
-            >
-              {controller.contextOpen ? (
-                <PanelRightClose size={17} />
-              ) : (
-                <PanelRightOpen size={17} />
-              )}
-            </IconButton>
-            <IconButton
-              className="knowledge-focus-action"
-              label={focusMode ? "退出专注模式" : "进入专注模式"}
-              title="专注模式"
-              aria-pressed={focusMode}
-              onClick={() => setFocusMode(!focusMode)}
-            >
-              {focusMode ? <Minimize2 size={17} /> : <Maximize2 size={17} />}
-            </IconButton>
+            <div ref={controller.setToolbarSlot} className="knowledge-document-toolbar" />
+            {!mobile && (
+              <IconButton
+                className="knowledge-context-action"
+                label={controller.contextOpen ? "收起上下文栏" : "展开上下文栏"}
+                title="大纲、链接与属性"
+                aria-pressed={controller.contextOpen}
+                onClick={controller.toggleContext}
+              >
+                {controller.contextOpen ? (
+                  <PanelRightClose size={17} />
+                ) : (
+                  <PanelRightOpen size={17} />
+                )}
+              </IconButton>
+            )}
+            {focusMode && (
+              <IconButton
+                label="退出专注模式"
+                title="退出专注模式"
+                onClick={() => setFocusMode(false)}
+              >
+                <Minimize2 size={17} />
+              </IconButton>
+            )}
           </>
         )}
         <NoteActionsMenu
-          grouped
           actions={[
             {
               label: "安装与离线",
@@ -234,19 +184,25 @@ export function KnowledgeToolbar({ controller }: { controller: KnowledgeWorkbenc
               label: "新建目录",
               group: "笔记库管理",
               icon: <FolderPlus size={15} />,
-              run: () => {
-                setFocusMode(false);
-                controller.clearFilters();
-                setListOpen(true);
-                workbench.setState((current) => setSidebar(current, "expanded"));
-                setTreeEdit({ kind: "create", parent: "", path: "" });
-              },
+              run: () =>
+                go(async () => {
+                  await flushEditor();
+                  if (note) await showHome();
+                  controller.clearFilters();
+                  controller.setSummary(false);
+                  setTreeEdit({ kind: "create", parent: "", path: "" });
+                }),
             },
             {
               group: "笔记库管理",
               label: "新建集合",
               icon: <Plus size={15} />,
-              run: () => setAddingCollection(true),
+              run: () =>
+                go(async () => {
+                  await flushEditor();
+                  if (note) await showHome();
+                  setAddingCollection(true);
+                }),
             },
             {
               label: "导入 Markdown",
@@ -284,6 +240,7 @@ export function KnowledgeToolbar({ controller }: { controller: KnowledgeWorkbenc
               run: () => void run(exportMarkdown),
             },
             {
+              hidden: !note,
               label: focusMode ? "退出专注模式" : "专注模式",
               icon: <Maximize2 size={15} />,
               separator: true,
@@ -293,8 +250,8 @@ export function KnowledgeToolbar({ controller }: { controller: KnowledgeWorkbenc
             {
               label: "定位当前笔记",
               icon: <LocateFixed size={15} />,
-              hidden: !note || (!mobile && sidebar === "expanded" && !focusMode),
-              run: locate,
+              hidden: !note,
+              run: () => locateNote(controller),
             },
             {
               label: "移动笔记",
@@ -324,7 +281,7 @@ export function KnowledgeToolbar({ controller }: { controller: KnowledgeWorkbenc
             },
             {
               label: "回收站",
-              hidden: mobile,
+              hidden: mobile && !!note,
               icon: <Trash2 size={15} />,
               run: () => setPanel("trash"),
             },
@@ -367,7 +324,6 @@ export function KnowledgeSaveStatus({ controller }: { controller: KnowledgeWorkb
   return (
     <div className="knowledge-status" data-testid="knowledge-status">
       <SyncStatus
-        compact
         facts={{
           error: "",
           conflicts: controller.state.conflicts.length,

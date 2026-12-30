@@ -6,25 +6,28 @@
 
 /* 断点桥接：@media 条件里的 theme(--bp-*) 需要本文件编译域内有 @theme。 */
 @import "./tokens.css";
+@import "./fields.css";
+@import "./surfaces.css";
+@import "./connection.css";
 @import "./resource-controls.css";
 @import "./context-menu.css";
 
 /* ---------- 按钮 ---------- */
 /* Shared header, context and list geometry. Local layouts supply only content and wrapping. */
-:where(.ui-app-toolbar, .ui-view-bar, .ui-header-actions, .ui-location, .ui-panel-heading) {
+:where(.ui-app-toolbar, .ui-header-actions, .ui-location, .ui-panel-heading) {
   display: flex;
   align-items: center;
   min-width: 0;
   gap: var(--space-2);
 }
-:where(.ui-app-toolbar, .ui-view-bar, .ui-panel-heading) {
+:where(.ui-app-toolbar, .ui-panel-heading) {
   flex: none;
   min-height: var(--h-topbar);
   padding-inline: var(--space-4);
   color: var(--color-text);
   font: 500 var(--text-sm)/1.4 var(--font-sans);
 }
-:where(.ui-app-toolbar, .ui-view-bar) {
+:where(.ui-app-toolbar) {
   border-bottom: 1px solid var(--color-border);
   background: var(--color-surface);
 }
@@ -38,7 +41,7 @@
 :where(.ui-panel-heading) {
   justify-content: space-between;
 }
-:where(.ui-app-toolbar, .ui-view-bar) .ui-btn-ghost:not(:focus-visible) {
+:where(.ui-app-toolbar) .ui-btn-ghost:not(:focus-visible) {
   box-shadow: none;
 }
 .ui-app-toolbar > .ui-workspace-trigger {
@@ -68,12 +71,11 @@
   color: var(--color-muted);
   font-size: var(--text-sm);
 }
-.ui-action-menu-panel label:has(input[type="checkbox"]) {
+.ui-action-menu-panel label:has([data-slot="checkbox"]) {
   display: flex;
   align-items: center;
 }
-.ui-action-menu-panel:not(.ui-action-menu-commands)
-  :is(select, input:not([type="checkbox"]), button) {
+.ui-action-menu-panel:not(.ui-action-menu-commands) :is(input:not([type="checkbox"]), button) {
   min-width: 0;
   width: 100%;
   min-height: var(--h-control-lg);
@@ -82,12 +84,18 @@
 /* Coss owns variants, borders and feedback. Folio defines the workspace rhythm. */
 .ui-btn {
   --button-height: var(--h-control);
-  height: var(--button-height);
-  font: 500 var(--text-sm)/1.2 var(--font-sans);
-  border-radius: var(--radius-sm);
+  min-height: var(--button-height);
+  height: auto;
+  font: 500 var(--text-sm)/1.35 var(--font-sans);
+  border-radius: var(--radius-md);
   transition-property: background-color, color, border-color, box-shadow, opacity;
   transition-duration: var(--duration-fast);
   transition-timing-function: var(--ease-standard);
+}
+/* Anchor the Coss touch overlay to its button even with left-aligned content. */
+.ui-btn::after {
+  inset: 0;
+  margin: auto;
 }
 .ui-btn-sm {
   --button-height: var(--h-compact);
@@ -98,6 +106,7 @@
 }
 .ui-btn.ui-icon-btn {
   width: var(--button-height);
+  height: var(--button-height);
   padding: 0;
 }
 /* Keep rem-based icons inside their pixel-sized controls at high text zoom. */
@@ -105,9 +114,20 @@
   max-width: var(--space-6);
   max-height: var(--space-6);
 }
+.ui-btn-ghost:is([aria-expanded="true"], [aria-pressed="true"]) {
+  background: var(--color-accent-dim);
+  color: var(--color-accent);
+}
 .ui-btn:disabled {
   cursor: default;
   opacity: 0.46;
+}
+.ui-btn-primary:disabled {
+  color: var(--color-faint);
+  background: var(--color-raised);
+  border-color: var(--color-border);
+  box-shadow: none;
+  opacity: 1;
 }
 .ui-btn:not(:disabled):active {
   box-shadow: var(--shadow-pressed);
@@ -124,217 +144,6 @@
   }
   .ui-btn.ui-icon-btn {
     --button-height: var(--h-hit-target);
-  }
-}
-
-/* Input frames share the same sizing as compact native form controls. */
-.ui-input,
-.ui-select,
-.ui-textarea {
-  min-width: 0;
-  height: var(--h-control);
-  padding-inline: var(--space-3);
-  font: 400 var(--text-sm)/1.5 var(--font-sans);
-  border-radius: var(--radius-sm);
-  color: var(--color-text);
-  transition:
-    border-color var(--duration-fast),
-    box-shadow var(--duration-fast);
-}
-.ui-input:not([data-slot="input-control"]),
-.ui-select,
-.ui-textarea:not([data-slot="textarea-control"]) {
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-}
-:is(.ui-input, .ui-select, .ui-textarea):hover {
-  border-color: var(--color-border-strong);
-}
-:is(.ui-input, .ui-select, .ui-textarea):focus-within {
-  border-color: var(--color-focus);
-  outline: none;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-focus) 13%, transparent);
-}
-.ui-textarea {
-  height: auto;
-  min-height: 88px;
-  padding-block: var(--space-2);
-}
-/* ---------- 对话框 / 浮层 ---------- */
-
-.ui-dialog {
-  /* Author resets remove the native dialog's auto margins; own viewport placement. */
-  position: fixed;
-  inset: 0;
-  margin: auto;
-  box-sizing: border-box;
-  /* 内部 inline-size 容器不参与固有宽度计算，外层必须明确宽度。 */
-  width: 100%;
-  max-width: min(560px, calc(100vw - 2 * var(--space-4)));
-  max-height: var(--h-overlay-max);
-  padding: 0;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  color: var(--color-text);
-  box-shadow:
-    var(--shadow-dialog),
-    inset 0 1px 0 var(--edge-light);
-  opacity: 0;
-  transform: translateY(var(--space-1)) scale(0.985);
-  transition:
-    opacity var(--duration-base) var(--ease-standard),
-    transform var(--duration-base) var(--ease-standard),
-    display var(--duration-base) allow-discrete,
-    overlay var(--duration-base) allow-discrete;
-}
-
-.ui-dialog[open] {
-  opacity: 1;
-  transform: none;
-}
-
-@starting-style {
-  .ui-dialog[open] {
-    opacity: 0;
-    transform: translateY(var(--space-1)) scale(0.985);
-  }
-}
-
-.ui-dialog::backdrop {
-  background: var(--color-scrim);
-  backdrop-filter: blur(5px);
-  transition: background-color var(--duration-fast) var(--ease-standard);
-}
-@starting-style {
-  .ui-dialog[open]::backdrop {
-    background-color: transparent;
-  }
-}
-
-.ui-dialog-frame {
-  display: grid;
-  grid-template-rows: auto 1fr;
-  max-height: var(--h-overlay-max);
-}
-
-.ui-dialog-head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-4) var(--space-5);
-  border-bottom: 1px solid var(--color-border);
-}
-
-.ui-dialog-title {
-  margin: 0;
-  font-size: var(--text-lg);
-  font-weight: 600;
-}
-
-/* 对话框体是具名容器（ui-body）：内部表单随容器而非视口降级。 */
-.ui-dialog-body {
-  container: ui-body / inline-size;
-  padding: var(--space-5);
-  overflow: auto;
-}
-
-.ui-dialog-close,
-.ui-toast-close {
-  width: var(--h-control-lg);
-  height: var(--h-control-lg);
-  flex: none;
-}
-
-.ui-dialog.ui-dialog-drawer {
-  --h-overlay-max: 100dvh;
-  inset: 0 0 0 auto;
-  width: min(420px, 100vw);
-  max-width: none;
-  height: 100dvh;
-  max-height: none;
-  margin: 0;
-  border: 0;
-  border-left: 1px solid var(--color-border);
-  border-radius: 0;
-  transform: translateX(var(--space-8));
-}
-.ui-dialog-drawer[open] {
-  transform: none;
-}
-.ui-dialog-drawer .ui-dialog-frame {
-  height: 100%;
-  min-height: 0;
-}
-.ui-dialog-drawer .ui-dialog-head {
-  min-height: var(--h-topbar);
-  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-5);
-}
-.ui-dialog-drawer .ui-dialog-title {
-  font-size: var(--text-base);
-}
-.ui-dialog-drawer .ui-dialog-body {
-  min-height: 0;
-  padding: 0 0 max(var(--space-3), env(safe-area-inset-bottom));
-  overscroll-behavior: contain;
-}
-@starting-style {
-  .ui-dialog-drawer[open] {
-    transform: translateX(var(--space-8));
-  }
-}
-
-/* Feedback shares a tone, lifetime and dismissal contract across apps. */
-.ui-toast {
-  --notice-color: var(--color-info);
-  position: fixed;
-  z-index: var(--layer-toast);
-  right: max(var(--space-4), env(safe-area-inset-right));
-  bottom: calc(var(--workspace-bottom, 0px) + max(var(--space-4), env(safe-area-inset-bottom)));
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  width: min(420px, calc(100vw - 2 * var(--space-4)));
-  padding: var(--space-3) var(--space-2) var(--space-3) var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  color: var(--color-text);
-  box-shadow: var(--shadow-floating);
-  font: var(--text-sm)/1.5 var(--font-sans);
-  transition:
-    opacity var(--duration-fast) var(--ease-standard),
-    transform var(--duration-fast) var(--ease-standard);
-}
-.ui-toast[data-tone="success"] {
-  --notice-color: var(--color-success);
-}
-.ui-toast[data-tone="warning"] {
-  --notice-color: var(--color-amber);
-}
-.ui-toast[data-tone="error"] {
-  --notice-color: var(--color-danger);
-}
-.ui-toast-symbol {
-  display: grid;
-  width: var(--space-5);
-  height: var(--space-5);
-  flex: none;
-  place-items: center;
-  border-radius: var(--radius-full);
-  background: color-mix(in srgb, var(--notice-color) 10%, transparent);
-  color: var(--notice-color);
-  font-weight: 600;
-}
-.ui-toast-message {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-@starting-style {
-  .ui-toast {
-    opacity: 0;
-    transform: translateY(var(--space-2));
   }
 }
 
@@ -374,228 +183,6 @@
   justify-content: center;
   gap: var(--space-2);
   margin-top: var(--space-2);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ui-dialog,
-  .ui-toast {
-    transition: none;
-  }
-}
-
-@media (width <= theme(--bp-sm)) {
-  .ui-dialog-sheet {
-    width: 100%;
-    max-width: none;
-    margin: auto auto 0;
-    border-right: 0;
-    border-bottom: 0;
-    border-left: 0;
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  }
-}
-
-/* 矮窗口（height < 500px）：普通对话框变全屏 sheet，侧栏保持靠右。 */
-@media (height < 500px) {
-  .ui-dialog:not(.ui-dialog-drawer),
-  .ui-dialog-sheet {
-    --h-overlay-max: calc(100dvh - env(safe-area-inset-top) - var(--space-2));
-    width: 100%;
-    max-width: none;
-    height: var(--h-overlay-max);
-    max-height: none;
-    margin: auto auto 0;
-    border-right: 0;
-    border-bottom: 0;
-    border-left: 0;
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  }
-
-  .ui-dialog-body {
-    padding-bottom: max(var(--space-5), env(safe-area-inset-bottom));
-  }
-}
-
-@container ui-body (width < 400px) {
-  /* 表单 label 上置堆叠：行内「label 文字 + 控件」改竖排；
-   * 单选/复选行（label 内联语义）保持原样。 */
-  label:has(> input:not([type="radio"], [type="checkbox"]), > select, > textarea) {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--space-2);
-  }
-}
-
-/* 浮层唯一材质：半透明染色面 + 毛玻璃 + 内高光，阴影走 --shadow-menu/--shadow-dialog 分档。
-   入场从触发角生长（transform-origin 默认右上，指针定位的浮层由代码覆写），出场更快收束。 */
-.ui-popover {
-  margin: 0;
-  max-height: var(--h-overlay-max);
-  overflow: auto;
-  overscroll-behavior: contain;
-  padding: var(--space-4);
-  border: 1px solid color-mix(in srgb, var(--color-border-strong) 45%, transparent);
-  border-radius: var(--radius-md);
-  background: var(--surface-menu);
-  color: var(--color-text);
-  box-shadow:
-    var(--shadow-menu),
-    inset 0 1px 0 color-mix(in srgb, var(--color-text) 6%, transparent);
-  backdrop-filter: blur(12px);
-  transform-origin: top right;
-  opacity: 0;
-  transform: translateY(-2px) scale(0.99);
-  transition:
-    opacity var(--duration-fast) var(--ease-standard),
-    transform var(--duration-fast) var(--ease-standard),
-    display var(--duration-fast) allow-discrete,
-    overlay var(--duration-fast) allow-discrete;
-}
-
-.ui-popover[popover]:not(:popover-open) {
-  pointer-events: none;
-}
-
-.ui-popover:popover-open,
-.ui-popover[data-open="true"] {
-  opacity: 1;
-  transform: none;
-  transition-duration: var(--duration-base);
-}
-
-@starting-style {
-  .ui-popover:popover-open,
-  .ui-popover[data-open="true"] {
-    opacity: 0;
-    transform: translateY(-2px) scale(0.99);
-  }
-}
-
-/* 菜单密度：紧凑行、图标槽、内缩发丝线、手绘勾选；触屏回到触控高度。 */
-.ui-menu {
-  gap: 2px;
-  padding: var(--space-2);
-}
-
-.ui-menu > button {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  width: 100%;
-  min-height: var(--h-menu-row);
-  padding: 0 var(--space-2);
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--color-text);
-  text-align: left;
-  font-family: var(--font-sans);
-  font-size: var(--text-sm);
-  line-height: 1;
-  cursor: pointer;
-  transition:
-    background var(--duration-fast) var(--ease-standard),
-    color var(--duration-fast) var(--ease-standard);
-}
-
-.ui-menu > button:hover {
-  background: var(--color-hover);
-}
-.ui-menu > button:not(:disabled):not(.is-danger):active {
-  background: var(--color-accent-dim);
-  color: var(--color-accent);
-  transition-duration: var(--duration-press);
-}
-
-.ui-menu > button:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
-.ui-menu > button:disabled:hover {
-  background: transparent;
-}
-
-.ui-menu > button > svg:first-child {
-  flex: 0 0 var(--space-4);
-  width: var(--space-4);
-  height: var(--space-4);
-  color: color-mix(in srgb, currentColor 70%, transparent);
-}
-
-@media (pointer: coarse) {
-  .ui-menu > button {
-    min-height: var(--h-hit-target);
-  }
-}
-
-.ui-menu > button[aria-pressed="true"],
-.ui-menu > button[aria-checked="true"],
-.ui-menu > button[aria-current] {
-  color: var(--color-accent);
-}
-
-/* 勾选与折叠标记同一套手绘几何，不再用文本字形。 */
-.ui-menu > button[aria-pressed="true"]::after,
-.ui-menu > button[aria-checked="true"]::after {
-  content: "";
-  width: 10px;
-  height: 5px;
-  margin-left: auto;
-  border-left: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: rotate(-45deg) translateY(-1px);
-}
-
-.ui-menu > button:focus-visible {
-  outline: 1px solid var(--color-accent);
-  outline-offset: -1px;
-  background: color-mix(in srgb, var(--color-text) 8%, transparent);
-}
-
-.ui-menu > button.is-danger {
-  color: var(--color-danger);
-}
-
-.ui-menu > button.is-danger:hover {
-  background: color-mix(in srgb, var(--color-danger) 12%, transparent);
-}
-
-.ui-menu kbd {
-  margin-left: auto;
-  padding-left: var(--space-3);
-  color: var(--color-faint);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-}
-
-/* 分隔线内缩到边距，不再横贯整卡。 */
-.ui-menu-separator,
-.ui-menu .has-separator::before {
-  content: "";
-  display: block;
-  height: 1px;
-  margin: var(--space-1) var(--space-2);
-  border: 0;
-  background: color-mix(in srgb, var(--color-border-strong) 45%, transparent);
-}
-
-.ui-menu .has-separator {
-  position: relative;
-  margin-top: var(--space-1);
-}
-
-.ui-menu .has-separator::before {
-  position: absolute;
-  inset: calc(-1 * var(--space-1)) var(--space-2) auto;
-  margin: 0;
-}
-
-@media (hover: none) {
-  .ui-menu > button {
-    min-height: var(--h-control-lg);
-  }
 }
 
 /* ---------- 展示 ---------- */
@@ -767,17 +354,4 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-/* Coss 渲染边框容器；业务布局由容器负责，输入与焦点仍归原生控件。 */
-:is(.ui-input, .ui-textarea) > :is(input, textarea) {
-  min-width: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  color: inherit;
-  background: transparent;
-  outline: none;
 }

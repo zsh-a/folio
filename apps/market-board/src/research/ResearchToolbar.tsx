@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { ArrowDownToLine, Check, Link2, ListFilter, Search } from "lucide-react";
-import { Button, Dialog, Input, Select, ResourceViews } from "@folio/react";
+import { ChoiceSelect, Button, Dialog, Input, ResourceViews } from "@folio/react";
 import type { EconomicRepository } from "@folio/market-data/economy";
 import type { ResearchState } from "./state";
 import { RESEARCH_PRESETS } from "./presets";
@@ -88,18 +88,18 @@ export function ResearchToolbar({
           </Button>
           <label>
             聚焦
-            <Select
-              aria-label="聚焦经济体"
+            <ChoiceSelect
+              label="聚焦经济体"
               value={state.focus ?? ""}
-              onChange={(event) => onUpdate({ focus: event.target.value || null })}
-            >
-              <option value="">全部比较</option>
-              {state.countries.map((id) => (
-                <option key={id} value={id}>
-                  {repository.countries.find((item) => item.id === id)?.name ?? id}
-                </option>
-              ))}
-            </Select>
+              onValueChange={(next) => onUpdate({ focus: next || null })}
+              options={[
+                { value: "", label: "全部比较" },
+                ...state.countries.map((id) => ({
+                  value: id,
+                  label: repository.countries.find((item) => item.id === id)?.name ?? id,
+                })),
+              ]}
+            />
           </label>
           <label>
             起始
@@ -129,14 +129,15 @@ export function ResearchToolbar({
           </label>
           <label>
             观察
-            <Select
-              aria-label="统一观察方式"
+            <ChoiceSelect
+              label="统一观察方式"
               value={state.asOf}
-              onChange={(event) => onUpdate({ asOf: event.target.value as ResearchState["asOf"] })}
-            >
-              <option value="latest">窗口内最新</option>
-              <option value="date">指定历史日期</option>
-            </Select>
+              onValueChange={(next) => onUpdate({ asOf: next })}
+              options={[
+                { value: "latest", label: "窗口内最新" },
+                { value: "date", label: "指定历史日期" },
+              ]}
+            />
           </label>
           {state.asOf === "date" && (
             <Input

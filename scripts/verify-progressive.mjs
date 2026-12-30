@@ -1,4 +1,5 @@
 /* 渐进渲染探针：whisper 分窗推理期间，字幕应分批出现而非结束后一次性填充。 */
+import { selectChoice } from "./lib/choice.mjs";
 import { fail, launchVerifyBrowser } from "./lib/browser.mjs";
 
 const base = process.env.BASE_URL ?? "http://localhost:5180";
@@ -66,7 +67,7 @@ await page.evaluate(
 );
 await page.waitForTimeout(2000);
 
-await page.locator("select").nth(1).selectOption("whisper");
+await selectChoice(page.getByRole("combobox", { name: "识别方式", exact: true }), "whisper");
 await page.getByRole("button", { name: "生成字幕" }).click();
 
 // 轮询：记录编辑器行数随时间的变化——应在推理期间分批增长

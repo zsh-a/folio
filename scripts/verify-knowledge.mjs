@@ -1,4 +1,4 @@
-import { setSource } from "./lib/knowledge-source.mjs";
+import { setSource, readNote, openLibrary } from "./lib/knowledge-source.mjs";
 import { closeTopBar, openTopBar } from "./lib/topbar.mjs";
 import assert from "node:assert/strict";
 import { mkdir, readFile } from "node:fs/promises";
@@ -92,7 +92,7 @@ async function device() {
     diagnostics.push(`${request.method()} ${request.url()}: ${request.failure()?.errorText}`),
   );
   await page.goto(`${origin}/knowledge`);
-  await page.getByRole("navigation", { name: "笔记列表" }).waitFor();
+  await openLibrary(page);
   return { context, page };
 }
 // 保存/同步状态只保留 data-testid="knowledge-status" 状态簇：落库后的稳态文案
@@ -131,8 +131,7 @@ async function runAndWait(page, button, idleText, trustStoreIdle = false) {
     .locator(".knowledge-notice")
     .textContent({ timeout: 250 })
     .catch(() => null);
-  // 空同步完成证据：同步浮层的「无待同步修改」是 React 渲染的活状态，隐藏时同样
-  // 跟随 store——注意浮层在点「立即同步」时会主动收起，探针不能要求 :popover-open。
+  // 空同步完成证据：「无待同步修改」随 store 更新。
   // 只有 sync() 传 trustStoreIdle；connect() 的完成语义仍以请求与提示为准。
   const storeIdle = () =>
     page
@@ -214,7 +213,7 @@ async function sync(page, conflict = false) {
     await page.locator(".knowledge-notice").waitFor({ state: "hidden" });
   }
   const popover = await openSyncPopover(page);
-  // 点「立即同步」会 hidePopover 收起浮层；getByRole 的 ARIA 匹配对隐藏元素
+  // getByRole 的 ARIA 匹配对隐藏元素
   // 直接不成立，收起后读标签必然超时（且连带跳过其它完成信号）。CSS 定位的
   // textContent 只要求挂载、不要求可见，隐藏照读。
   await runAndWait(page, popover.locator("button.ui-btn-primary"), "立即同步", true);
@@ -288,7 +287,10 @@ async function matchesBody(page, text) {
 async function retitle(page, text) {
   // 行内重命名是防抖异步的；撤销提示出现代表改名（含链接改写）已经落库。
   await page.getByLabel("笔记标题", { exact: true }).fill(text);
-  await page.locator(".knowledge-undo-toast-message").filter({ hasText: "已重命名" }).waitFor();
+  await page
+    .locator("[data-toast-action=undo] [data-slot=toast-title]")
+    .filter({ hasText: "已重命名" })
+    .waitFor();
 }
 const historyEntry = (page, reason) =>
   page
@@ -318,7 +320,7 @@ try {
 
   await openTopBar(a.page);
   await a.page.getByRole("button", { name: "打开全局搜索" }).click();
-  await a.page.getByRole("textbox", { name: "全局搜索", exact: true }).fill("独立手写知识");
+  await a.page.getByRole("combobox", { name: "全局搜索", exact: true }).fill("独立手写知识");
   await a.page.getByRole("tab", { name: /^个人笔记/u }).click();
   await a.page.getByRole("option").filter({ hasText: "AI Native 知识系统" }).first().click();
   await closeTopBar(a.page);
@@ -349,6 +351,7 @@ try {
   await closeSyncPopover(a.page);
   await connect(b.page);
   await sync(b.page);
+  await b.page.locator(".knowledge-result").first().click();
   await matchesBody(b.page, "# 独立手写知识\n\n第一段\n\n第三段\n");
 
   await a.context.setOffline(true);
@@ -406,9 +409,12 @@ try {
   const conflictMerged = "# 独立手写知识\n\n设备 A 的冲突段\n\n设备 B 的冲突段\n";
   await matchesBody(b.page, conflictMerged);
   await matchesBody(a.page, conflictMerged);
-  assert.equal(await a.page.locator(".knowledge-file-note").count(), 1);
-  assert.equal(await b.page.locator(".knowledge-file-note").count(), 1);
-  await a.page.locator(".knowledge-file-note").filter({ hasText: "冲突标题 B" }).waitFor();
+  await openLibrary(a.page);
+  await openLibrary(b.page);
+  assert.equal(await a.page.locator(".knowledge-result").count(), 1);
+  assert.equal(await b.page.locator(".knowledge-result").count(), 1);
+  await a.page.locator(".knowledge-result").filter({ hasText: "冲突标题 B" }).click();
+  await b.page.locator(".knowledge-result").first().click();
 
   await openHistory(a.page);
   await a.page.getByRole("tab", { name: "GitHub", exact: true }).click();
@@ -435,7 +441,7 @@ try {
     a.page,
     "# 安全预览\n<script>window.knowledgeXss=true</script>\n![private](https://tracking.invalid/pixel)\n[unsafe](javascript:alert(1))",
   );
-  await a.page.getByRole("button", { name: "阅读", exact: true }).click();
+  await readNote(a.page);
   await a.page.getByRole("heading", { name: "安全预览", exact: true }).waitFor();
   assert.equal(await a.page.evaluate(() => window.knowledgeXss), undefined);
   assert.equal(externalImages, 0);
@@ -482,12 +488,9 @@ try {
     await a.page.keyboard.press("Escape");
     await contextDrawer.waitFor({ state: "hidden" });
   }
-  await a.page.getByRole("button", { name: "切换笔记列表", exact: true }).click();
-  await a.page
-    .getByRole("complementary", { name: "知识库导航", exact: true })
-    .getByRole("button", { name: "新建笔记", exact: true })
-    .waitFor();
-  await a.page.getByRole("button", { name: "收起列表", exact: true }).click();
+  await openLibrary(a.page);
+  await a.page.getByRole("button", { name: "新建笔记", exact: true }).waitFor();
+  await a.page.locator('.knowledge-result[aria-current="page"]').click();
   await a.page.screenshot({ path: "scripts/shots/knowledge-mobile.png", fullPage: true });
   assert(
     await a.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
@@ -507,7 +510,7 @@ try {
   await b.page.getByText("导入完成", { exact: true }).waitFor();
   await openTopBar(b.page);
   await b.page.getByRole("button", { name: "打开全局搜索" }).click();
-  await b.page.getByRole("textbox", { name: "全局搜索", exact: true }).fill("独特引用证据");
+  await b.page.getByRole("combobox", { name: "全局搜索", exact: true }).fill("独特引用证据");
   await b.page.getByRole("tab", { name: /^阅读器/u }).click();
   await b.page.getByRole("option").filter({ hasText: "独特引用证据" }).first().waitFor();
   await b.page.getByRole("button", { name: /资料集合 ·/u }).click();
@@ -521,18 +524,23 @@ try {
   await b.page.getByRole("button", { name: "更多操作", exact: true }).click();
   await b.page.getByRole("menuitem", { name: "笔记库管理", exact: true }).click();
   await b.page.getByRole("menuitem", { name: "从资料集合导入", exact: true }).click();
-  await b.page.locator(".knowledge-file-note").filter({ hasText: "知识来源" }).click();
+  await b.page
+    .locator(".knowledge-result")
+    .filter({ hasText: "知识来源" })
+    .waitFor({ state: "attached" });
+  await openLibrary(b.page);
+  await b.page.locator(".knowledge-result").filter({ hasText: "知识来源" }).click();
   await b.page.locator(".knowledge-citations").waitFor();
   // Read the editor's rendered lines, not a textarea `.value` (source mode: raw text).
   const importedBody = await rawBody(b.page);
   assert(importedBody.includes("> 独特引用证据"));
   await body(b.page, "独特引用证据的手写整理，不应被重复导入覆盖。");
-  const importedCount = await b.page.locator(".knowledge-file-note").count();
+  const importedCount = await b.page.locator(".knowledge-result").count();
   await b.page.getByRole("button", { name: "更多操作", exact: true }).click();
   await b.page.getByRole("menuitem", { name: "笔记库管理", exact: true }).click();
   await b.page.getByRole("menuitem", { name: "从资料集合导入", exact: true }).click();
   await b.page.getByText(/已有条目保留原笔记/u).waitFor();
-  assert.equal(await b.page.locator(".knowledge-file-note").count(), importedCount);
+  assert.equal(await b.page.locator(".knowledge-result").count(), importedCount);
   await matchesBody(b.page, "独特引用证据的手写整理，不应被重复导入覆盖。");
   await connect(b.page);
   await sync(b.page);

@@ -5,72 +5,32 @@
   --prose-font-size: 17px;
   --reading-standard: 1.8;
   --page-inset: clamp(var(--space-4), 5vw, var(--space-7));
-  .knowledge-layout {
-    display: grid;
-    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-  }
-  .knowledge-sidebar,
-  .knowledge-main {
-    grid-area: 1 / 1;
-    width: 100%;
-    min-width: 0;
-    transition: none;
-  }
-  &[data-page="document"] .knowledge-sidebar,
-  &[data-page="library"] .knowledge-main {
-    visibility: hidden;
-  }
-  /* Native modals launched from the library (move, trash, delete) escape inert. */
-  &[data-page="library"] .knowledge-main dialog:modal {
-    visibility: visible;
-  }
-  .knowledge-tab-navigation,
-  .knowledge-toolbar > :is(.knowledge-context-action, .knowledge-focus-action) {
-    display: none;
-  }
+  --kn-gutter: var(--page-inset);
   .knowledge-toolbar {
-    transition-property: none;
-    visibility: inherit;
-    gap: 0;
     min-height: calc(var(--h-hit-target) + var(--space-2));
     padding: max(var(--space-1), env(safe-area-inset-top))
       max(var(--space-2), env(safe-area-inset-right)) var(--space-1)
       max(var(--space-2), env(safe-area-inset-left));
-  }
-  .kn-back {
-    margin-right: auto;
-    padding-inline: var(--space-1) var(--space-2);
-    gap: var(--space-1);
-    font-size: var(--text-base);
-    color: var(--color-text);
-  }
-  .kn-back svg,
-  .kn-library-heading svg {
-    width: var(--space-5);
-    height: var(--space-5);
-  }
-  .knowledge-toolbar .knowledge-segmented button {
-    padding-inline: var(--space-2);
-    font-size: var(--text-base);
-    color: var(--color-accent);
-    font-weight: 500;
-  }
-  .knowledge-toolbar .knowledge-segmented button[aria-pressed="true"] {
-    display: none;
-  }
-  .knowledge-tools {
-    display: flex;
-    align-items: center;
+    gap: 0;
   }
   .knowledge-toolbar > .ui-btn,
-  .knowledge-toolbar .knowledge-mode-controls button,
-  .knowledge-sidebar .ui-btn,
-  .knowledge-tools-menu summary,
-  .knowledge-scope label,
+  .knowledge-toolbar .knowledge-mode-controls > button,
   .knowledge-context-drawer button,
   .knowledge-empty button,
   .knowledge-metadata-summary,
   .knowledge-document-stats button {
+    min-width: var(--h-hit-target);
+    min-height: var(--h-hit-target);
+  }
+  .knowledge-toolbar .kn-back {
+    padding-inline: var(--space-1);
+    font-size: var(--text-base);
+    gap: 0;
+  }
+  .kn-resume-edit {
+    padding-inline: var(--space-1);
+  }
+  .knowledge-toolbar .knowledge-status-trigger {
     min-width: var(--h-hit-target);
     min-height: var(--h-hit-target);
   }
@@ -103,13 +63,6 @@
     max-width: 100%;
     justify-content: center;
   }
-  .knowledge-status-line:is(.is-muted, .is-synced, [data-saving]) {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    clip-path: inset(50%);
-    overflow: hidden;
-  }
   .knowledge-editor-meta .knowledge-metadata-summary {
     min-width: 0;
     overflow: hidden;
@@ -138,10 +91,6 @@
     margin-inline: 0;
     padding-left: var(--space-4);
   }
-  .knowledge-panel {
-    margin: 0;
-    padding: var(--space-2);
-  }
   .knowledge-context-drawer .knowledge-context {
     padding: 0 var(--space-4);
   }
@@ -149,10 +98,7 @@
     min-height: min(360px, 45dvh, calc(var(--h-overlay-max) - var(--h-toolbar) - var(--space-4)));
     padding-bottom: max(var(--space-5), env(safe-area-inset-bottom));
   }
-  .knowledge-tree-menu button {
-    min-height: var(--h-hit-target);
-  }
-  .knowledge-context-drawer :is(input, select) {
+  .knowledge-context-drawer :is(input, .ui-choice) {
     font-size: var(--text-lg);
   }
   .kn-insert {
@@ -162,182 +108,7 @@
     padding-inline: var(--space-1);
     flex: 1;
   }
-  .knowledge-tools-menu .knowledge-tools-row {
-    padding-inline: var(--space-1);
-    gap: var(--space-1);
-  }
-  .knowledge-tools-menu .knowledge-tools-row button {
-    padding-inline: var(--space-2);
-  }
-  .knowledge-tools-menu .ui-dialog-body {
-    padding-inline: var(--space-3);
-  }
-}
-
-/* The compact library is a destination, not a miniature panel. */
-.knowledge-app[data-layout="compact"] .knowledge-sidebar {
-  top: var(--modal-viewport-top, 0px);
-  /* The installation header can already occupy part of the viewport.
-     Deduct only the keyboard's occluded height from the library's own row. */
-  max-height: calc(100% - max(0px, 100dvh - var(--modal-viewport-height, 100dvh)));
-  padding: 0 max(var(--space-4), env(safe-area-inset-right))
-    max(var(--space-3), env(safe-area-inset-bottom)) max(var(--space-4), env(safe-area-inset-left));
-  gap: 0;
-  border: 0;
-  background: var(--color-surface);
-  overflow-y: auto;
-  .kn-library-heading {
-    margin-inline: calc(-1 * var(--space-2));
-    padding-inline: 0;
-    padding-top: max(var(--space-1), env(safe-area-inset-top));
-    border: none;
+  .knowledge-mode-controls {
     gap: 0;
-    flex: none;
-  }
-  .kn-library-home {
-    margin-right: auto;
-    font-size: var(--text-xl);
-    font-weight: 600;
-    padding-inline: 0 var(--space-2);
-  }
-  .knowledge-create {
-    font-size: var(--text-base);
-    color: var(--color-accent);
-  }
-  .kn-search-row {
-    height: var(--h-hit-target);
-    background: var(--color-raised);
-    border-radius: var(--radius-md);
-    margin-block: var(--space-3) var(--space-2);
-    gap: 0;
-  }
-  .kn-search-row .knowledge-search {
-    height: 100%;
-    min-width: 0;
-    background: none;
-    border: none;
-    padding-inline: var(--space-3) 0;
-  }
-  .knowledge-search input {
-    font-size: var(--text-lg);
-  }
-  .kn-scope-navigation {
-    margin: 0;
-  }
-  .knowledge-filter-row {
-    display: flex;
-    align-items: stretch;
-    gap: var(--space-5);
-    border-bottom: 1px solid var(--color-border);
-  }
-  .knowledge-filter-row .ui-btn {
-    width: auto;
-    padding-inline: 0;
-    gap: var(--space-1);
-    font-size: var(--text-base);
-    border-radius: 0;
-    border: 0;
-  }
-  .knowledge-filter-row .ui-btn[aria-pressed="true"] {
-    box-shadow: inset 0 -2px var(--color-text);
-  }
-  .knowledge-sidebar-heading {
-    border: none;
-    padding: 0;
-    margin-block: var(--space-1);
-    margin-right: calc(-1 * var(--space-2));
-  }
-  .knowledge-scope-select {
-    height: var(--h-hit-target);
-    padding-left: 0;
-    font-size: var(--text-sm);
-    color: var(--color-muted);
-  }
-  .knowledge-file-folder > summary {
-    min-height: var(--h-hit-target);
-    padding-left: var(--space-1);
-    padding-right: var(--h-hit-target);
-    font-size: var(--text-base);
-  }
-  .knowledge-folder-move {
-    height: var(--h-hit-target);
-    width: var(--h-hit-target);
-  }
-  .knowledge-file-entry {
-    position: relative;
-    border-bottom: 1px solid var(--color-border);
-    border-radius: 0;
-  }
-  .knowledge-file-entry .knowledge-file-note {
-    min-height: 72px;
-    height: auto;
-    padding: var(--space-3) var(--h-hit-target) var(--space-3) 0;
-    gap: var(--space-2);
-    background: none;
-    font-size: var(--text-base);
-    color: var(--color-text);
-  }
-  .knowledge-file-note > svg {
-    display: none;
-  }
-  .knowledge-file-note > svg.kn-favorite {
-    display: block;
-    color: var(--color-accent);
-  }
-  .knowledge-file-note > time {
-    font-weight: 400;
-    visibility: inherit;
-  }
-  .kn-tree-copy {
-    display: grid;
-    gap: var(--space-1);
-  }
-  .kn-tree-copy > span {
-    font-weight: 500;
-  }
-  .kn-tree-copy > small {
-    font-size: var(--text-sm);
-    color: var(--color-muted);
-    font-weight: 400;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-  .knowledge-file-entry > .knowledge-file-actions,
-  .knowledge-folder-move,
-  .kn-result-row > .ui-icon-btn {
-    position: absolute;
-    top: 50%;
-    right: 0;
-    translate: 0 -50%;
-    width: var(--h-hit-target);
-    height: var(--h-hit-target);
-    opacity: 1;
-    pointer-events: auto;
-  }
-  .kn-result-row {
-    border-radius: 0;
-    border-bottom: 1px solid var(--color-border);
-    background: transparent;
-  }
-  .kn-result-row .knowledge-result {
-    padding-inline: 0 var(--h-hit-target);
-  }
-  .kn-result-row .knowledge-result-title {
-    padding: 0;
-    font-size: var(--text-base);
-    font-weight: 500;
-  }
-  .knowledge-result-preview {
-    font-size: var(--text-sm);
-  }
-  .knowledge-library-footer {
-    padding-block: var(--space-1) 0;
-  }
-}
-
-@container kb-library (width < 316px) {
-  .knowledge-filter-row .ui-btn span {
-    display: none;
   }
 }

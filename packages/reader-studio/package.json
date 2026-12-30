@@ -9,6 +9,7 @@
     "./app-manifest": "./src/app-manifest.ts",
     "./formats": "./src/adapters/formats.ts",
     "./model": "./src/state/model.ts",
+    "./resume": "./src/persistence/resume.ts",
     "./research-transfer": "./src/researchTransfer.ts",
     "./runtime": "./src/runtime.ts",
     "./store": "./src/state/store.ts",

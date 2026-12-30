@@ -26,7 +26,7 @@ try {
   await page.goto(baseOrigin() + "/reader", { waitUntil: "networkidle" });
   await page.getByLabel("阅读内容").waitFor();
   await toggle.click();
-  await side.getByLabel("附上来源").waitFor();
+  await side.getByRole("checkbox", { name: "附上来源", exact: true }).waitFor();
   await title.fill("双栏研究");
   await body.fill("第一段来自阅读。");
   await side.getByRole("button", { name: "关闭侧边笔记", exact: true }).click();

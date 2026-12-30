@@ -170,7 +170,7 @@ try {
   );
   await previewDialog.getByLabel("导出文件名").fill("单个节点");
   await previewDialog.getByRole("button", { name: "SVG", exact: true }).click();
-  await previewDialog.getByLabel("透明背景").check();
+  await previewDialog.getByRole("checkbox", { name: "透明背景", exact: true }).check();
   const pendingExport = page.waitForEvent("download");
   await previewDialog.getByRole("button", { name: "下载 SVG" }).click();
   const exportedSelection = await pendingExport;
@@ -380,7 +380,7 @@ try {
   await page.locator(".studio-home").waitFor();
   await page.keyboard.press("Control+k");
   const palette = page.getByRole("dialog", { name: "命令面板", exact: true });
-  await palette.getByRole("button", { name: /^打开 个人知识库/ }).click();
+  await palette.getByRole("option", { name: /^打开 个人知识库/ }).click();
   await page.getByRole("button", { name: "新建笔记", exact: true }).click();
   await page.locator(".knowledge-app .cm-content").fill(reference);
   const noteUrl = page.url();

@@ -35,7 +35,7 @@ const close = async () => {
 const command = async (name) => {
   await page.keyboard.press("Control+k");
   const dialog = page.getByRole("dialog", { name: "命令面板", exact: true });
-  await dialog.getByPlaceholder("输入命令…").fill(name);
+  await dialog.getByLabel("搜索命令").fill(name);
   await dialog.locator(".studio-command-row").filter({ hasText: name }).click();
 };
 try {
@@ -48,7 +48,9 @@ try {
   const note = page.url();
   await page.locator(".knowledge-title").first().fill("工作区导航测试");
   await page.locator('.workspace-rail [data-rail-app="reader"]').click();
-  await page.locator(".reader-workspace").waitFor();
+  await page.waitForURL(
+    (url) => url.pathname === "/reader" && url.searchParams.get("view") === "shelf",
+  );
   await page.keyboard.press("Alt+3");
   await page.waitForURL(note);
   for (const [entry, title] of [
@@ -69,6 +71,8 @@ try {
   await page.waitForURL((url) => url.pathname === "/diagram" && url.searchParams.has("diagram"));
   const canvas = page.url();
   await page.locator('.workspace-rail [data-rail-app="knowledge"]').click();
+  await page.getByRole("main", { name: "笔记库" }).waitFor();
+  await page.getByRole("button", { name: "工作区导航测试", exact: true }).click();
   await page.waitForURL(note);
   await page.locator('.workspace-rail [data-rail-app="diagram"]').click();
   await page.waitForURL(canvas);
@@ -86,8 +90,7 @@ try {
   await page.locator(".data-header").waitFor();
   await page.keyboard.press("Alt+0");
   await page.locator(".studio-home").waitFor();
-  assert.equal(await page.locator('[data-recent-app="diagram"]').count(), 0);
-  const canvasLink = page.locator('.home-app-card[data-app-id="diagram"]');
+  const canvasLink = page.locator('.workspace-rail [data-rail-app="diagram"]');
   assert.equal(new URL(await canvasLink.getAttribute("href"), origin).href, canvas);
   await page.keyboard.press("Alt+4");
   await page.waitForURL(canvas);
@@ -96,7 +99,7 @@ try {
   assert(await page.locator(".workspace-rail").isVisible());
   const before = await geometry();
   const workspaceTop = (await page.locator(".workspace-view").boundingBox()).y;
-  assert.equal(workspaceTop, 8, "Desktop content is inset by one workspace gutter");
+  assert.equal(workspaceTop, 0, "Workspace uses the entire content area");
   assert.equal(before.y, workspaceTop);
   assert.equal(await page.getByRole("button", { name: "打开全局搜索", exact: true }).count(), 1);
   await page.screenshot({ path: `${shots}/workspace-navigation-hidden.png` });
@@ -150,8 +153,8 @@ try {
   await focused("打开全局搜索");
   // Collapsing the rail preserves a compact launcher and an explicit way back.
   await page.getByRole("button", { name: "收起导航栏", exact: true }).click();
-  assert(!(await page.locator(".workspace-rail").isVisible()));
-  await entrance().click();
+  assert((await page.locator(".workspace-rail").boundingBox()).width < 70);
+  assert(await entrance().isVisible());
   await page.getByRole("button", { name: "展开导航栏", exact: true }).click();
   await page.locator(".workspace-rail").waitFor();
   assert.deepEqual(await geometry(), before);

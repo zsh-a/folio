@@ -10,7 +10,7 @@ import {
 } from "@folio/reader-core";
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
 import { currentTxtChapter } from "../content/txtChapters";
-import { READER_PDF_DOCUMENT_EVENT, readerPdfDocument } from "../adapters/readerPdfAdapter";
+import { PdfProgressThumbnail } from "./PdfProgressThumbnail";
 import { clamp, percent } from "../reading/readerPresentation";
 import { reader } from "../state/store";
 import { useReader } from "../state/useReader";
@@ -19,8 +19,6 @@ import { openReaderTocItem, resolveReaderTocTarget } from "./navigation";
 import { ReaderSheet } from "../workbench/ReaderSheet";
 import { useReaderMobile } from "../workbench/useReaderMobile";
 import { ReaderHistoryList, useReaderHistory } from "./ReaderHistoryList";
-import { createRenderQueue } from "../reading/renderQueue";
-const thumbnailQueue = createRenderQueue(2);
 
 function seekLocatorAtPercentage(book: ReaderBook, value: number): ReaderLocator {
   const locator = locatorAtPercentage(book, clamp(value, 0, 1));
@@ -44,40 +42,6 @@ interface ReaderProgressMarker {
   readonly label: string;
   readonly percentage: number;
   readonly item: ReaderTocItem;
-}
-
-interface PdfThumbnailCacheEntry {
-  readonly image: ImageData;
-  readonly cssWidth: number;
-  readonly cssHeight: number;
-}
-
-const PDF_THUMBNAIL_WIDTH = 60;
-const PDF_THUMBNAIL_HEIGHT = 76;
-
-const pdfThumbnailCache = new WeakMap<ReaderBook, Map<string, PdfThumbnailCacheEntry>>();
-
-function pdfThumbnailCacheFor(book: ReaderBook): Map<string, PdfThumbnailCacheEntry> {
-  const cached = pdfThumbnailCache.get(book);
-  if (cached !== undefined) return cached;
-  const next = new Map<string, PdfThumbnailCacheEntry>();
-  pdfThumbnailCache.set(book, next);
-  return next;
-}
-
-function paintPdfThumbnail(canvas: HTMLCanvasElement, entry: PdfThumbnailCacheEntry): void {
-  canvas.width = entry.image.width;
-  canvas.height = entry.image.height;
-  canvas.style.width = `${entry.cssWidth}px`;
-  canvas.style.height = `${entry.cssHeight}px`;
-  canvas.getContext("2d")?.putImageData(entry.image, 0, 0);
-}
-
-function rememberPdfThumbnail(book: ReaderBook, key: string, entry: PdfThumbnailCacheEntry): void {
-  const cached = pdfThumbnailCacheFor(book);
-  cached.delete(key);
-  cached.set(key, entry);
-  while (cached.size > 24) cached.delete(cached.keys().next().value!);
 }
 
 function progressMarkers(book: ReaderBook): readonly ReaderProgressMarker[] {
@@ -512,103 +476,5 @@ function ReaderProgressPreview(props: {
         {snippet !== props.context && <p>{snippet}</p>}
       </div>
     </div>
-  );
-}
-
-export function PdfProgressThumbnail(props: {
-  book: ReaderBook;
-  pageNumber: number;
-  visible: boolean;
-  width?: number;
-  height?: number;
-}) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [documentVersion, setDocumentVersion] = useState(0);
-  const [status, setStatus] = useState<"loading" | "ready" | "fallback">("loading");
-
-  useEffect(() => {
-    const handleDocumentReady = () => setDocumentVersion((version) => version + 1);
-    window.addEventListener(READER_PDF_DOCUMENT_EVENT, handleDocumentReady);
-    return () => window.removeEventListener(READER_PDF_DOCUMENT_EVENT, handleDocumentReady);
-  }, []);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (canvas === null || !props.visible) return;
-    const document = readerPdfDocument(props.book);
-    if (document === undefined) {
-      setStatus("fallback");
-      return;
-    }
-    const deviceScale = Math.min(window.devicePixelRatio || 1, 2);
-    const cacheKey = `${props.pageNumber}:${deviceScale}:${props.width ?? PDF_THUMBNAIL_WIDTH}:${props.height ?? PDF_THUMBNAIL_HEIGHT}`;
-    const cached = pdfThumbnailCacheFor(props.book).get(cacheKey);
-    if (cached !== undefined) {
-      paintPdfThumbnail(canvas, cached);
-      setStatus("ready");
-      return;
-    }
-    let cancelled = false;
-    let renderTask: { cancel: () => void; promise: Promise<unknown> } | undefined;
-    let page: { cleanup: () => void } | undefined;
-    setStatus("loading");
-    const render = async () => {
-      try {
-        const loadedPage = await document.getPage(props.pageNumber);
-        page = loadedPage;
-        if (cancelled) return;
-        const baseViewport = loadedPage.getViewport({ scale: 1 });
-        const cssScale = Math.min(
-          (props.width ?? PDF_THUMBNAIL_WIDTH) / baseViewport.width,
-          (props.height ?? PDF_THUMBNAIL_HEIGHT) / baseViewport.height,
-        );
-        const viewport = loadedPage.getViewport({ scale: cssScale * deviceScale });
-        const context = canvas.getContext("2d");
-        if (context === null) throw new Error("Canvas 2D 不可用");
-        canvas.width = Math.ceil(viewport.width);
-        canvas.height = Math.ceil(viewport.height);
-        canvas.style.width = `${Math.ceil(viewport.width / deviceScale)}px`;
-        canvas.style.height = `${Math.ceil(viewport.height / deviceScale)}px`;
-        renderTask = loadedPage.render({ canvas, canvasContext: context, viewport });
-        await renderTask.promise;
-        if (cancelled) return;
-        rememberPdfThumbnail(props.book, cacheKey, {
-          image: context.getImageData(0, 0, canvas.width, canvas.height),
-          cssWidth: Math.ceil(viewport.width / deviceScale),
-          cssHeight: Math.ceil(viewport.height / deviceScale),
-        });
-        setStatus("ready");
-      } catch {
-        if (!cancelled) setStatus("fallback");
-      } finally {
-        page?.cleanup();
-      }
-    };
-    const controller = new AbortController();
-    const frame = window.requestAnimationFrame(
-      () => void thumbnailQueue(controller.signal, render).catch(() => {}),
-    );
-    return () => {
-      cancelled = true;
-      window.cancelAnimationFrame(frame);
-      controller.abort();
-      renderTask?.cancel();
-      page?.cleanup();
-      canvas.width = 0;
-      canvas.height = 0;
-    };
-  }, [documentVersion, props.book, props.pageNumber, props.visible, props.width, props.height]);
-
-  return (
-    <>
-      <canvas
-        ref={canvasRef}
-        className={`reader-progress-pdf-thumbnail is-${status}`}
-        aria-hidden="true"
-      />
-      {status !== "ready" && (
-        <span className="reader-progress-preview-page-number">{props.pageNumber}</span>
-      )}
-    </>
   );
 }

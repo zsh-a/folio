@@ -12,10 +12,10 @@ try {
   const open = async (name) => {
     await openWorkspaceOptions(page);
     await page.getByRole("button", { name: "打开命令面板", exact: true }).click();
-    await page.getByPlaceholder("输入命令…").fill(name);
+    await page.getByLabel("搜索命令", { exact: true }).fill(name);
     await page
       .getByLabel("命令面板", { exact: true })
-      .getByRole("button", { name: new RegExp(`^打开 ${name}(?:\\s|$)`) })
+      .getByRole("option", { name: new RegExp(`^打开 ${name}(?:\\s|$)`) })
       .click();
   };
   const theme = () =>

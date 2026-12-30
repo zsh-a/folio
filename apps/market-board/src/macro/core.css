@@ -244,7 +244,7 @@
   gap: var(--space-2);
   color: var(--color-faint);
 }
-.macro-range-controls .ui-select {
+.macro-range-controls .ui-choice {
   width: 80px;
   min-height: var(--h-control);
   padding-left: var(--space-2);
@@ -355,19 +355,4 @@
 .macro-page-footer a:hover,
 .macro-source-links a:hover {
   color: var(--color-accent);
-}
-.macro-toast {
-  position: fixed;
-  bottom: calc(var(--workspace-bottom, 0px) + max(var(--space-6), env(safe-area-inset-bottom)));
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: var(--layer-toast);
-  background: var(--color-overlay);
-  color: var(--color-text);
-  box-shadow: var(--shadow-floating);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  padding: var(--space-3) var(--space-5);
-  font-size: var(--text-sm);
-  max-width: calc(100% - 2 * var(--space-4));
 }

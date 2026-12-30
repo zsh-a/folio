@@ -1,5 +1,5 @@
 import { Pause, Play } from "lucide-react";
-import { Button, Select } from "@folio/react";
+import { ChoiceSelect, Button } from "@folio/react";
 import type { CycleViewState } from "./state";
 
 export function CycleTimeline({
@@ -52,15 +52,12 @@ export function CycleTimeline({
           if (period) move(period);
         }}
       />
-      <Select
-        aria-label="精确选择周期月份"
+      <ChoiceSelect
+        label="精确选择周期月份"
         value={state.period}
-        onChange={(event) => move(event.target.value)}
-      >
-        {periods.map((period) => (
-          <option key={period}>{period}</option>
-        ))}
-      </Select>
+        onValueChange={(next) => move(next)}
+        options={periods.map((value) => ({ value, label: value }))}
+      />
     </div>
   );
 }

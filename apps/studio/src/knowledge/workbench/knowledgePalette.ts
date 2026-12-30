@@ -1,7 +1,7 @@
 import type { Dispatch, SetStateAction } from "react";
 import type { PaletteAction } from "../discovery/search";
 import type { KnowledgeNote } from "@folio/knowledge-core/model";
-import { closeOtherNotes, setSidebar, type WorkbenchState } from "./workbench";
+import { closeOtherNotes, type WorkbenchState } from "./workbench";
 
 /** 面板种类：与外壳的面板栈同型。 */
 export type KnowledgePanel = "sync" | "history" | "restore" | "conflicts" | null;
@@ -29,8 +29,7 @@ export interface KnowledgePaletteContext {
   importResearch: () => Promise<void>;
   exportAll: () => Promise<void>;
   openPanel: (panel: KnowledgePanel) => void;
-  closeDrawer: () => void;
-  toggleList: (() => void) | undefined;
+  toggleList: () => void;
   moveNote: (noteId: string) => void;
   confirmDelete: (noteId: string) => void;
   importMarkdown: () => void;
@@ -53,7 +52,6 @@ export function knowledgePaletteActions(context: KnowledgePaletteContext): Palet
     importResearch,
     exportAll,
     openPanel,
-    closeDrawer,
     moveNote,
     confirmDelete,
     importMarkdown,
@@ -80,7 +78,6 @@ export function knowledgePaletteActions(context: KnowledgePaletteContext): Palet
       label: "打开版本历史",
       run: async () => {
         openPanel("history");
-        closeDrawer();
       },
     },
     {
@@ -88,7 +85,6 @@ export function knowledgePaletteActions(context: KnowledgePaletteContext): Palet
       label: "打开同步设置",
       run: async () => {
         openPanel("sync");
-        closeDrawer();
       },
     },
     {
@@ -96,7 +92,6 @@ export function knowledgePaletteActions(context: KnowledgePaletteContext): Palet
       label: "备份与恢复",
       run: async () => {
         openPanel("restore");
-        closeDrawer();
       },
     },
     {
@@ -170,14 +165,9 @@ export function knowledgePaletteActions(context: KnowledgePaletteContext): Palet
     },
     {
       id: "toggle-sidebar",
-      label: "切换侧边栏",
+      label: note ? "返回笔记库" : "切换到上一笔记",
       hint: "⌘B",
-      run: async () => {
-        if (context.toggleList) return context.toggleList();
-        setWorkbench((current) =>
-          setSidebar(current, current.sidebar === "expanded" ? "hidden" : "expanded"),
-        );
-      },
+      run: context.toggleList,
     },
     {
       id: "toggle-context",
@@ -187,6 +177,7 @@ export function knowledgePaletteActions(context: KnowledgePaletteContext): Palet
     },
     {
       id: "toggle-focus",
+      disabled: !note,
       label: focusMode ? "退出专注模式" : "进入专注模式",
       hint: "Esc 退出",
       run: async () => {

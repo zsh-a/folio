@@ -20,7 +20,7 @@ import {
   type LiveRename,
   type RenamePhase,
 } from "./liveRename";
-import { showUndoToast } from "../workbench/undoToast";
+import { showUndoToast } from "@folio/react";
 import "./rename.css";
 
 /**
@@ -165,7 +165,8 @@ export function NoteRename({
   }
 
   function startBody(event: KeyboardEvent) {
-    if (event.key !== "Enter" || event.nativeEvent.isComposing || readOnly) return;
+    if (event.key !== "Enter" || event.nativeEvent.isComposing || event.keyCode === 229 || readOnly)
+      return;
     event.preventDefault();
     onStartBody();
   }
@@ -178,7 +179,7 @@ export function NoteRename({
         }}
         className="knowledge-title knowledge-title-multiline"
         aria-label="笔记标题"
-        placeholder="给这个想法一个名字"
+        placeholder="未命名笔记"
         value={title}
         rows={1}
         maxLength={500}

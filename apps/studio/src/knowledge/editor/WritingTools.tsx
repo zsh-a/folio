@@ -1,16 +1,24 @@
-import { AdaptiveOverlay, Button, IconButton, ResourceViews, Kbd } from "@folio/react";
+import { Dialog, Button, IconButton, ResourceViews, Kbd, Switch } from "@folio/react";
 import {
+  BookOpen,
   CodeXml,
-  Info,
+  LayoutTemplate,
+  ListTree,
+  Monitor,
+  Moon,
+  PanelRightOpen,
+  SlidersHorizontal,
+  Sun,
   Keyboard,
   Paperclip,
-  SlidersHorizontal,
   TextCursorInput,
 } from "lucide-react";
 import { useRef, useState, useSyncExternalStore } from "react";
 import type { KnowledgeNote } from "@folio/knowledge-core/model";
 import { themeStore } from "../../theme/browser";
 import { useReadingSettings } from "./useReadingSettings";
+import { NoteTypography } from "./NoteTypography";
+import "./writingTools.css";
 
 type View = "edit" | "read" | "source";
 const shortcuts = [
@@ -43,187 +51,226 @@ export function WritingTools({
   onTemplate: (template: KnowledgeNote) => void;
   disabled: boolean;
 }) {
-  const trigger = useRef<HTMLButtonElement>(null);
-  const [open, setOpen] = useState(false);
-  const appearance = useSyncExternalStore(themeStore.subscribe, themeStore.getSnapshot);
+  const tools = useRef<HTMLButtonElement>(null);
+  const typography = useRef<HTMLButtonElement>(null);
+  const edit = useRef<HTMLButtonElement>(null);
+  const [panel, setPanel] = useState<"tools" | "type" | null>(null);
   const { settings, updateSettings, error } = useReadingSettings();
-  const label = mobile && view === "read" ? "阅读设置" : "更多写作工具";
+  const placement = mobile ? "sheet" : "popover";
+  const infoLabel = view === "read" ? "阅读目录" : "大纲、链接与属性";
+
   function run(action: () => void) {
-    setOpen(false);
+    setPanel(null);
     action();
   }
+
   return (
-    <div className="knowledge-mode-controls" data-view={view}>
-      <div className="knowledge-segmented" role="group" aria-label="视图模式">
+    <div
+      className="knowledge-mode-controls"
+      data-view={view}
+      onKeyDown={(event) => {
+        if (panel && !mobile && event.key === "Escape") {
+          event.stopPropagation();
+          setPanel(null);
+        }
+      }}
+    >
+      {view !== "edit" && (
         <Button
+          ref={edit}
           variant="ghost"
-          size="sm"
-          aria-pressed={view === "edit"}
-          title={view === "source" ? "退出源码，返回实时预览" : undefined}
+          className="kn-resume-edit"
+          aria-label="编辑"
+          title="回到写作"
           onClick={() => onView("edit")}
         >
           编辑
         </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          aria-pressed={view === "read"}
-          onClick={() => onView("read")}
-        >
-          阅读
-        </Button>
-      </div>
-      <div className="knowledge-tools">
-        <IconButton
-          label={label}
-          title={label}
-          ref={trigger}
-          aria-haspopup="dialog"
-          aria-expanded={open}
-          onClick={() => setOpen(!open)}
-        >
-          {view === "source" ? <CodeXml size={18} /> : <SlidersHorizontal size={18} />}
-        </IconButton>
-        <AdaptiveOverlay
-          title="写作与阅读设置"
-          anchorRef={trigger}
-          open={open}
-          onClose={() => setOpen(false)}
-          className="knowledge-tools-menu"
-        >
-          {mobile && (
-            <Button variant="ghost" onClick={() => run(onOpenInfo)}>
-              <Info size={16} />
-              {view === "read" ? "阅读目录" : "大纲、链接与属性"}
-            </Button>
-          )}
-          {view !== "read" && (
-            <>
-              <Button variant="ghost" disabled={disabled} onClick={() => run(onAttach)}>
-                <Paperclip size={16} />
-                插入附件
-              </Button>
-              <details className="knowledge-tools-section">
-                <summary>插入模板</summary>
-                <div className="knowledge-tools-list">
-                  {templates.length ? (
-                    templates.map((template) => (
-                      <Button
-                        variant="ghost"
-                        disabled={disabled}
-                        key={template.id}
-                        onClick={() => run(() => onTemplate(template))}
-                      >
-                        {template.title || "未命名模板"}
-                      </Button>
-                    ))
-                  ) : (
-                    <p className="knowledge-hint">给笔记打上「模板」标签后可在此插入。</p>
-                  )}
-                </div>
-              </details>
-              <div className="ui-menu-separator" />
-            </>
-          )}
-          <Button
-            variant="ghost"
-            aria-pressed={view === "source"}
-            onClick={() => run(() => onView(view === "source" ? "edit" : "source"))}
+      )}
+      {view !== "read" && (
+        <>
+          <IconButton
+            label="更多写作工具"
+            title="更多写作工具"
+            ref={tools}
+            aria-haspopup="dialog"
+            aria-expanded={panel === "tools"}
+            onClick={() => setPanel(panel === "tools" ? null : "tools")}
           >
-            <CodeXml size={16} />
-            源码
-          </Button>
-          {view !== "read" && (
-            <Button
-              variant="ghost"
-              aria-pressed={settings.typewriter}
-              onClick={() => updateSettings({ typewriter: !settings.typewriter })}
-            >
+            {view === "source" ? <CodeXml size={18} /> : <SlidersHorizontal size={17} />}
+          </IconButton>
+          <Dialog
+            title="写作工具"
+            anchorRef={tools}
+            placement={placement}
+            open={panel === "tools"}
+            onClose={() => setPanel(null)}
+            className="ui-adaptive kn-palette knowledge-tools-menu"
+          >
+            <div className="kn-modes">
+              <Button
+                variant="ghost"
+                aria-label="只读阅读"
+                onClick={() =>
+                  run(() => {
+                    onView("read");
+                    requestAnimationFrame(() => edit.current?.focus({ preventScroll: true }));
+                  })
+                }
+              >
+                <BookOpen size={16} />
+                阅读
+              </Button>
+              <Button
+                variant="ghost"
+                aria-pressed={view === "source"}
+                onClick={() => run(() => onView(view === "source" ? "edit" : "source"))}
+              >
+                <CodeXml size={16} />
+                源码
+              </Button>
+            </div>
+            <Button variant="ghost" disabled={disabled} onClick={() => run(onAttach)}>
+              <Paperclip size={16} />
+              插入附件
+            </Button>
+            <details className="knowledge-tools-section" key={String(panel === "tools")}>
+              <summary>
+                <LayoutTemplate size={16} />
+                插入模板
+              </summary>
+              <div className="knowledge-tools-list">
+                {templates.length ? (
+                  templates.map((template) => (
+                    <Button
+                      variant="ghost"
+                      disabled={disabled}
+                      key={template.id}
+                      onClick={() => run(() => onTemplate(template))}
+                    >
+                      <span>{template.title || "未命名模板"}</span>
+                    </Button>
+                  ))
+                ) : (
+                  <p className="knowledge-hint">给笔记添加「模板」标签即可在这里选用。</p>
+                )}
+              </div>
+            </details>
+            <label className="kn-typewriter">
               <TextCursorInput size={16} />
               打字机模式
-            </Button>
-          )}
-          <div className="ui-menu-separator" />
-          <div className="knowledge-tools-row">
-            <span>外观</span>
-            <ResourceViews
-              label="阅读外观"
-              value={appearance.preference}
-              onValueChange={(value) => themeStore.set(value)}
-              views={[
-                { id: "light", label: "浅色" },
-                { id: "dark", label: "深色" },
-                { id: "system", label: "跟随系统" },
-              ]}
-            />
-          </div>
-          <div className="knowledge-tools-row">
-            <span>阅读字体</span>
-            <ResourceViews
-              label="阅读字体"
-              value={settings.font}
-              onValueChange={(font) => updateSettings({ font })}
-              views={[
-                { id: "sans", label: "MiSans" },
-                { id: "serif", label: "衬线" },
-              ]}
-            />
-          </div>
-          <div className="knowledge-tools-row">
-            <span>字号</span>
-            <ResourceViews
-              label="正文字号"
-              value={settings.fontSize}
-              onValueChange={(fontSize) => updateSettings({ fontSize })}
-              views={[
-                { id: "small", label: "小" },
-                { id: "standard", label: "标准" },
-                { id: "large", label: "大" },
-              ]}
-            />
-          </div>
-          <div className="knowledge-tools-row">
-            <span>行高</span>
-            <ResourceViews
-              label="正文行高"
-              value={settings.lineHeight}
-              onValueChange={(lineHeight) => updateSettings({ lineHeight })}
-              views={[
-                { id: "compact", label: "紧凑" },
-                { id: "standard", label: "标准" },
-                { id: "loose", label: "宽松" },
-              ]}
-            />
-          </div>
-          {error && (
-            <p className="knowledge-hint" role="status">
-              {error}
-            </p>
-          )}
-          {appearance.error && (
-            <p className="knowledge-hint" role="status">
-              {appearance.error}
-            </p>
-          )}
-          {!mobile && (
-            <>
-              <div className="ui-menu-separator" />
-              <details className="knowledge-tools-section">
+              <Switch
+                aria-label="打字机模式"
+                checked={settings.typewriter}
+                onCheckedChange={(typewriter) => updateSettings({ typewriter })}
+              />
+            </label>
+            {error && (
+              <p className="knowledge-hint" role="status">
+                {error}
+              </p>
+            )}
+            {!mobile && (
+              <details className="knowledge-tools-section" key={"keys-" + panel}>
                 <summary>
                   <Keyboard size={16} />
                   快捷键
                 </summary>
                 {shortcuts.map(([name, key]) => (
-                  <div key={name} className="knowledge-tools-row">
+                  <div key={name} className="kn-shortcut">
                     <span>{name}</span>
                     <Kbd>{key}</Kbd>
                   </div>
                 ))}
               </details>
-            </>
-          )}
-        </AdaptiveOverlay>
-      </div>
+            )}
+          </Dialog>
+        </>
+      )}
+      {view !== "source" && (
+        <>
+          <IconButton
+            label="阅读设置"
+            title="字体与外观"
+            ref={typography}
+            aria-haspopup="dialog"
+            aria-expanded={panel === "type"}
+            onClick={() => setPanel(panel === "type" ? null : "type")}
+          >
+            <span className="kn-aa" aria-hidden="true">
+              Aa
+            </span>
+          </IconButton>
+          <Dialog
+            title="阅读设置"
+            anchorRef={typography}
+            placement={placement}
+            className="ui-adaptive kn-palette kn-typography"
+            open={panel === "type"}
+            onClose={() => setPanel(null)}
+          >
+            <Typography />
+          </Dialog>
+        </>
+      )}
+      {mobile && (
+        <IconButton label={infoLabel} title={infoLabel} onClick={onOpenInfo}>
+          {view === "read" ? <ListTree size={18} /> : <PanelRightOpen size={17} />}
+        </IconButton>
+      )}
     </div>
+  );
+}
+
+function Typography() {
+  const appearance = useSyncExternalStore(themeStore.subscribe, themeStore.getSnapshot);
+  const { error } = useReadingSettings();
+  return (
+    <>
+      <NoteTypography />
+      <ResourceViews
+        className="kn-appearance"
+        label="阅读外观"
+        value={appearance.preference}
+        onValueChange={(value) => themeStore.set(value)}
+        views={[
+          {
+            id: "light",
+            label: "浅色",
+            preview: (
+              <>
+                <Sun size={16} />
+                浅色
+              </>
+            ),
+          },
+          {
+            id: "dark",
+            label: "深色",
+            preview: (
+              <>
+                <Moon size={16} />
+                深色
+              </>
+            ),
+          },
+          {
+            id: "system",
+            label: "跟随系统",
+            preview: (
+              <>
+                <Monitor size={16} />
+                自动
+              </>
+            ),
+          },
+        ]}
+      />
+      {(error || appearance.error) && (
+        <p className="knowledge-hint" role="status">
+          {error || appearance.error}
+        </p>
+      )}
+    </>
   );
 }

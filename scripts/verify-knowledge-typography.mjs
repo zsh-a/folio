@@ -1,5 +1,5 @@
+import { setSource, readNote, openLibrary } from "./lib/knowledge-source.mjs";
 import { createFontProbe } from "./lib/font-probe.mjs";
-import { setSource } from "./lib/knowledge-source.mjs";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 
@@ -19,8 +19,8 @@ const bodyText =
 const fonts = await createFontProbe(page, await page.context().newCDPSession(page));
 
 async function tools() {
-  const menu = page.locator(".knowledge-tools-menu");
-  const toggle = page.getByRole("button", { name: /^(更多写作工具|阅读设置)$/u });
+  const menu = page.getByRole("dialog", { name: "阅读设置", exact: true });
+  const toggle = page.getByRole("button", { name: "阅读设置", exact: true });
   if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
   return menu;
 }
@@ -56,7 +56,7 @@ try {
   await page.getByRole("button", { name: "新建笔记", exact: true }).click();
   await page.getByLabel("笔记标题", { exact: true }).fill(titleText);
   await page.getByLabel("笔记正文", { exact: true }).fill(bodyText);
-  await page.getByRole("button", { name: "阅读", exact: true }).click();
+  await readNote(page);
   const titleBounds = await page.locator(".knowledge-title").boundingBox();
   const paragraphBounds = await page.locator(".knowledge-prose > p").first().boundingBox();
   assert(Math.abs(titleBounds.x - paragraphBounds.x) <= 1, "title and prose share a left edge");
@@ -110,6 +110,19 @@ try {
     );
   }
 
+  // A medium workspace used to turn typography into a full-height modal drawer.
+  await page.setViewportSize({ width: 968, height: 866 });
+  const palette = await tools();
+  await palette.waitFor();
+  assert(
+    await palette.evaluate((el) =>
+      el.matches("[data-open][data-presentation=popover]:not([aria-modal=true])"),
+    ),
+  );
+  assert((await palette.boundingBox()).height < 320, "size to content, not the viewport");
+  await page.mouse.click(100, 300);
+  await palette.waitFor({ state: "hidden" });
+  await page.setViewportSize({ width: 1440, height: 1000 });
   await choose("阅读字体", "衬线");
   await page.waitForFunction(() =>
     [...document.fonts].some(
@@ -145,7 +158,7 @@ try {
     (await fonts(".cm-line:nth-child(3)")).some((font) => /IBMPlexMono/u.test(font.postScriptName)),
     "source mode remains monospace",
   );
-  await page.getByRole("button", { name: "阅读", exact: true }).click();
+  await readNote(page);
   assert.equal((await proseMetrics()).size, 20);
 
   for (const theme of ["light", "dark"]) {
@@ -163,6 +176,8 @@ try {
     assert.ok(matchesText, `primary text contrast in ${theme} theme`);
   }
   await page.setViewportSize({ width: 1280, height: 900 });
+  await openLibrary(page);
+  await page.getByRole("button", { name: "筛选笔记", exact: true }).click();
   const sidebarHeading = await page
     .getByRole("combobox", { name: "筛选笔记集合", exact: true })
     .evaluate((element) => {
@@ -174,7 +189,7 @@ try {
         width: element.clientWidth,
         height: element.clientHeight,
         scrollHeight: element.scrollHeight,
-        labelWidth: context.measureText(element.selectedOptions[0].textContent).width,
+        labelWidth: context.measureText(element.textContent).width,
         padding: parseFloat(style.paddingLeft) + parseFloat(style.paddingRight),
       };
     });
@@ -183,9 +198,14 @@ try {
       sidebarHeading.labelWidth + sidebarHeading.padding + 16 <= sidebarHeading.width,
     "Chinese collection title fits on one line with room for the select arrow",
   );
+  await page.keyboard.press("Escape");
+  await page.locator('.knowledge-result[aria-current="page"]').click();
+  await readNote(page);
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 844 });
     const menu = await tools();
+    await menu.waitFor();
+    await menu.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
     const bounds = await menu.boundingBox();
     assert.ok(
       bounds.x >= 0 && bounds.x + bounds.width <= width + 1,

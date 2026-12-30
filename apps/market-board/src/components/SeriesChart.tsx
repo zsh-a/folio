@@ -13,6 +13,7 @@ export function SeriesChart({
   dates,
   label,
   unit = "",
+  onRead,
   slider = true,
   change,
 }: {
@@ -20,6 +21,7 @@ export function SeriesChart({
   dates: string[];
   label: string;
   unit?: string;
+  onRead?: (index: number | null) => void;
   slider?: boolean;
   change?: number | null;
 }) {
@@ -33,12 +35,23 @@ export function SeriesChart({
     const resize = new ResizeObserver(() => instance.resize());
     resize.observe(element);
     chart.current = instance;
+    if (onRead) {
+      instance.on("updateAxisPointer", (event) => {
+        const { axesInfo } = event as { axesInfo?: { axisDim: string; value: number }[] };
+        const index = axesInfo?.find((axis) => axis.axisDim === "x")?.value;
+        if (index != null) {
+          cursor.current = index;
+          onRead(index);
+        }
+      });
+      instance.on("globalout", () => onRead(null));
+    }
     return () => {
       resize.disconnect();
       instance.dispose();
       chart.current = null;
     };
-  }, []);
+  }, [onRead]);
   useEffect(() => {
     const { text, muted, surface, border, colors } = palette;
     const short = dates[0]?.slice(0, 4) === dates.at(-1)?.slice(0, 4);
@@ -52,6 +65,7 @@ export function SeriesChart({
             ? palette.negative
             : muted;
     cursor.current = -1;
+    onRead?.(null);
     chart.current?.setOption(
       {
         animation: !matchMedia("(prefers-reduced-motion: reduce)").matches,
@@ -68,13 +82,19 @@ export function SeriesChart({
           borderColor: border,
           textStyle: { color: text, fontSize: 13 },
           valueFormatter: (v: unknown) => (typeof v === "number" ? price(v) + unit : "—"),
-          axisPointer: { type: "cross", label: { backgroundColor: muted, color: surface } },
+          showContent: multi || !onRead,
+          axisPointer: {
+            type: "line",
+            snap: true,
+            lineStyle: { color: muted, type: "dashed", width: 1 },
+            label: { show: false },
+          },
         },
         dataZoom: [
           {
             type: "inside",
             zoomOnMouseWheel: "ctrl",
-            moveOnMouseMove: true,
+            moveOnMouseMove: slider,
             preventDefaultMouseMove: false,
             minValueSpan: 2,
           },
@@ -115,7 +135,7 @@ export function SeriesChart({
           position: "right",
           splitNumber: 4,
           axisLabel: { color: muted, formatter: (v: number) => price(v) + unit },
-          splitLine: { lineStyle: { color: border, type: "solid" } },
+          splitLine: { lineStyle: { color: border, type: "dashed" } },
         },
         series: lines.map((l, i) => ({
           name: l.name,
@@ -139,7 +159,7 @@ export function SeriesChart({
                   x2: 0,
                   y2: 1,
                   colorStops: [
-                    { offset: 0, color: stroke + "38" },
+                    { offset: 0, color: stroke + "49" },
                     { offset: 1, color: stroke + "00" },
                   ],
                 },
@@ -148,7 +168,7 @@ export function SeriesChart({
       },
       true,
     );
-  }, [palette, lines, dates, unit, change, slider]);
+  }, [palette, lines, dates, unit, change, slider, onRead]);
   return (
     <div
       className="ma-timeseries"
@@ -156,9 +176,14 @@ export function SeriesChart({
       role="application"
       aria-label={label + "，左右键读数，双击还原"}
       tabIndex={0}
+      onBlur={() => {
+        onRead?.(null);
+        chart.current?.dispatchAction({ type: "hideTip" });
+      }}
       onDoubleClick={() => chart.current?.dispatchAction({ type: "dataZoom", start: 0, end: 100 })}
       onKeyDown={(e) => {
         if (e.key === "Escape") {
+          onRead?.(null);
           chart.current?.dispatchAction({ type: "hideTip" });
           return;
         }
@@ -177,6 +202,7 @@ export function SeriesChart({
                     (cursor.current < 0 ? end : cursor.current) + (e.key === "ArrowRight" ? 1 : -1),
                   ),
                 );
+        onRead?.(cursor.current);
         chart.current?.dispatchAction({
           type: "showTip",
           seriesIndex: 0,

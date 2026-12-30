@@ -12,7 +12,7 @@ export async function verifyDirectMobile(browser, origin, imageData, shots) {
       errors = collectPageErrors(page);
     page.setDefaultTimeout(15_000);
     await page.goto(`${origin}/knowledge`);
-    await page.getByRole("button", { name: "写第一篇笔记", exact: true }).click();
+    await page.getByRole("button", { name: "新建笔记", exact: true }).click();
     const body = page.getByLabel("笔记正文", { exact: true });
     const table =
       "| 项目 | 内容 |\n| --- | --- |\n| 中文🙂 | 比较长的单元格内容，可以自动换行 |\n| 空行 ||\n\n";

@@ -1,6 +1,5 @@
 import { AppOfflinePanel, Button, Dialog, useAppInstallation } from "@folio/react";
 import { Download } from "lucide-react";
-import { useState } from "react";
 import { pwaAtPath, type PwaApp } from "./apps";
 import "./install.css";
 
@@ -65,20 +64,5 @@ export function PwaInstallDialog({
         }
       />
     </Dialog>
-  );
-}
-
-export function InstallControl({ app }: { app: PwaApp }) {
-  const [open, setOpen] = useState(false);
-  const installation = useAppInstallation(app);
-  if (installation.standalone || installation.installedThisSession) return null;
-  return (
-    <>
-      <Button variant="ghost" className="pwa-install" onClick={() => setOpen(true)}>
-        <Download size={16} />
-        安装{app.shortName}
-      </Button>
-      {open && <PwaInstallDialog app={app} open onClose={() => setOpen(false)} />}
-    </>
   );
 }

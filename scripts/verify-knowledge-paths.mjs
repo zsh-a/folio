@@ -1,4 +1,4 @@
-import { setSource } from "./lib/knowledge-source.mjs";
+import { setSource, openLibrary, openTabs, openTree } from "./lib/knowledge-source.mjs";
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
@@ -26,6 +26,7 @@ async function create(name) {
   return new URL(page.url()).searchParams.get("note");
 }
 async function tab(name) {
+  await openTabs(page);
   await page
     .getByRole("navigation", { name: "打开的笔记" })
     .getByRole("button", { name, exact: true })
@@ -72,12 +73,15 @@ const diffForms = (dialog) =>
   });
 // 路径条已删除：通过搜索结果验证当前路径。
 async function atPath(query, name) {
+  const wasWriting = new URL(page.url()).searchParams.has("note");
+  await openLibrary(page);
   const search = page.getByLabel("筛选笔记列表", { exact: true });
   await search.fill(query);
   const rows = page.getByRole("navigation", { name: "笔记列表" }).locator(".knowledge-result");
   await rows.filter({ hasText: name }).waitFor();
   const matched = await rows.count();
   await search.fill("");
+  if (wasWriting) await page.locator('.knowledge-note-list [aria-current="page"]').click();
   return matched === 1;
 }
 try {
@@ -121,7 +125,9 @@ try {
   assert.ok(
     (await dialog.locator(".knowledge-review-notes").innerText()).includes(`路径 · old/${a}.md`),
   );
-  const toast0 = page.locator(".knowledge-undo-toast").filter({ hasText: "已移动，无需更新链接" });
+  const toast0 = page
+    .locator("[data-toast-action=undo]")
+    .filter({ hasText: "已移动，无需更新链接" });
   await toast0.waitFor();
   assert.equal(await toast0.getByRole("button", { name: "撤销", exact: true }).count(), 1);
   await dialog.getByRole("button", { name: "完成", exact: true }).click();
@@ -202,7 +208,9 @@ try {
   const moved = await dialog.locator('p[role="status"]').innerText();
   assert.ok(moved.includes("已移动并更新 3 处链接。"), moved);
   assert.ok(moved.includes("已保存到本机，下次同步时提交。"), moved);
-  const toast = page.locator(".knowledge-undo-toast").filter({ hasText: "已移动并更新 3 处链接" });
+  const toast = page
+    .locator("[data-toast-action=undo]")
+    .filter({ hasText: "已移动并更新 3 处链接" });
   await toast.waitFor();
   assert.equal(await toast.getByRole("button", { name: "撤销", exact: true }).count(), 1);
   const review = dialog.locator(".knowledge-review-notes");
@@ -252,7 +260,9 @@ try {
   await dialog.locator('p[role="status"]').waitFor();
   const again = await dialog.locator('p[role="status"]').innerText();
   assert.ok(again.includes("已移动，无需更新链接。"), again);
-  const toast2 = page.locator(".knowledge-undo-toast").filter({ hasText: "已移动，无需更新链接" });
+  const toast2 = page
+    .locator("[data-toast-action=undo]")
+    .filter({ hasText: "已移动，无需更新链接" });
   await toast2.waitFor();
   await dialog.getByRole("button", { name: "完成", exact: true }).click();
   await dialog.waitFor({ state: "hidden" });
@@ -284,6 +294,7 @@ try {
   await dialog.getByRole("button", { name: "取消", exact: true }).click();
   await dialog.waitFor({ state: "hidden" });
   assert.equal(await atPath(`old/${b}.md`, "Beta"), true, "collision keeps the old path");
+  await openTree(page);
   // Folder move new -> archive/项目 from the sidebar directory tree.
   await page
     .getByRole("navigation", { name: "笔记列表" })

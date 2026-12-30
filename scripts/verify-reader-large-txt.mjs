@@ -147,7 +147,7 @@ try {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await openTopBar(page);
   await page.getByRole("button", { name: "打开全局搜索" }).click();
-  await page.getByRole("textbox", { name: "全局搜索", exact: true }).fill("3456");
+  await page.getByRole("combobox", { name: "全局搜索", exact: true }).fill("3456");
   await page.getByRole("tab", { name: /^阅读器/u }).click();
   await page.getByRole("option").filter({ hasText: "3456" }).first().click();
   await assertVisible(3456);

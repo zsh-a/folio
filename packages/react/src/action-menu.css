@@ -1,11 +1,3 @@
-.ui-action-positioner {
-  border: 0;
-  background: transparent;
-  margin: 0;
-  padding: 0;
-  inset: auto;
-  overflow: visible;
-}
 .ui-popover.ui-action-menu-panel {
   width: min(320px, calc(100vw - 2 * var(--space-3)));
   max-height: min(var(--available-height), var(--h-overlay-max));
@@ -16,29 +8,8 @@
 }
 .ui-popover.ui-action-menu-panel.ui-menu {
   width: min(240px, calc(100vw - 2 * var(--space-3)));
-  padding: var(--space-2);
+  padding: var(--menu-inset);
   display: block;
-}
-.ui-popover.ui-action-menu-panel[data-open] {
-  opacity: 1;
-  transform: none;
-  transition-duration: var(--duration-base);
-}
-.ui-popover.ui-action-menu-panel[data-starting-style],
-.ui-popover.ui-action-menu-panel[data-ending-style] {
-  opacity: 0;
-  transform: translateY(-2px);
-}
-.ui-action-menu-panel.ui-menu > button[data-highlighted] {
-  background: var(--color-hover);
-}
-.ui-action-menu-panel.ui-menu > button[data-disabled] {
-  opacity: 0.45;
-  cursor: default;
-}
-
-.ui-action-menu-panel > [data-slot="popover-viewport"] {
-  display: contents;
 }
 /* Coss groups the label in a span; keep its icon in the same row as other commands. */
 .ui-action-menu-panel [data-slot="menu-checkbox-item"] > span:last-child {

@@ -96,10 +96,10 @@
   font-size: var(--text-xs);
   min-width: 0;
 }
-.debt-chart-controls .ui-select {
+.debt-chart-controls .ui-choice {
   width: 150px;
 }
-.debt-metric-label .ui-select {
+.debt-metric-label .ui-choice {
   width: min(100%, 280px);
   max-width: 100%;
 }
@@ -120,7 +120,7 @@
   accent-color: var(--color-accent);
   cursor: pointer;
 }
-.debt-quarter-control .ui-select {
+.debt-quarter-control .ui-choice {
   width: 120px;
   font: var(--text-xs) var(--font-mono);
 }
@@ -260,7 +260,7 @@
   }
 }
 @container macro-main (width < 350px) {
-  .debt-quarter-control .ui-select {
+  .debt-quarter-control .ui-choice {
     width: 100%;
   }
   .debt-pillars article {

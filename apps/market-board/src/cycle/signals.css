@@ -68,7 +68,7 @@
   font-size: var(--text-xs);
   color: var(--color-faint);
 }
-.cycle-trend-cutoff .ui-select {
+.cycle-trend-cutoff .ui-choice {
   width: 150px;
 }
 .cycle-health-area {

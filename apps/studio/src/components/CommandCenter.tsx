@@ -1,14 +1,6 @@
 import { isResearchResult, publishResearch, researchTarget } from "@folio/research-core/search";
 import type { SearchDocument, SearchResult } from "@folio/core";
-import {
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Search, X } from "lucide-react";
 import {
   citationRoute,
@@ -18,7 +10,7 @@ import {
   EMPTY_RESEARCH,
 } from "@folio/research-core";
 import { ResearchPanel } from "../research/components/ResearchPanel";
-import { Button, IconButton, Kbd, Select, useRuntime } from "@folio/react";
+import { ChoiceSelect, Button, IconButton, CommandInput, Kbd, useRuntime } from "@folio/react";
 import { workspaceServices } from "../workspace";
 import type { RecentWorkspace } from "../shell/recent-workspaces";
 import { StorageMaintenanceDialogs } from "../workbench/StorageMaintenanceDialogs";
@@ -36,9 +28,7 @@ const emptyLibrary = () => EMPTY_RESEARCH;
 const noSubscription = () => () => {};
 
 export function CommandCenter(props: {
-  mode: "commands" | "search" | "inline" | null;
-  homeSearch: HTMLDivElement | null;
-  onType: () => void;
+  mode: "commands" | "search" | null;
   active: string;
   recent: readonly RecentWorkspace[];
   targets: readonly RecentWorkspace[];
@@ -46,7 +36,6 @@ export function CommandCenter(props: {
   onNavigate: (document: SearchDocument) => void;
   onSettings: () => void;
 }) {
-  const inline = props.homeSearch !== null && (props.mode === "inline" || props.mode === null);
   const open = props.mode !== null;
   const { commands, storageMaintenance } = useCommands(
     props.active,
@@ -60,10 +49,6 @@ export function CommandCenter(props: {
   const [active, setActive] = useState(0);
 
   const input = useRef<HTMLInputElement>(null);
-  const resultsList = useRef<HTMLDivElement>(null);
-  const keyboardSelection = useRef(false);
-  const resultsId = useId();
-
   const [view, setView] = useState<"search" | "research">("search");
   const research = useMemo(
     () => (services.metadata ? workspaceServices(services).research : undefined),
@@ -179,22 +164,6 @@ export function CommandCenter(props: {
     if (open && view === "search") input.current?.focus({ preventScroll: true });
   }, [open, view, props.mode]);
 
-  useLayoutEffect(() => {
-    if (!open || !keyboardSelection.current) return;
-    resultsList.current
-      ?.querySelector<HTMLElement>(`[data-result-index="${active}"]`)
-      ?.scrollIntoView({ block: "nearest" });
-    keyboardSelection.current = false;
-  }, [active, open]);
-
-  useLayoutEffect(() => {
-    if (resultsList.current) resultsList.current.scrollTop = 0;
-  }, [text, filter, open]);
-
-  useEffect(() => {
-    setActive((value) => Math.min(Math.max(0, rows.length - 1), value));
-  }, [rows.length]);
-
   const openResult = (result: SearchResult | undefined): void => {
     if (result === undefined) return;
     if (isResearchResult(result.document)) {
@@ -237,77 +206,28 @@ export function CommandCenter(props: {
     } else openResult(item.result);
   };
 
-  const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>): void => {
-    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
-    if (!open && event.key === "ArrowDown") {
-      event.preventDefault();
-      props.onType();
-      return;
-    }
-    if (!open) {
-      if (event.key === "Escape") event.currentTarget.blur();
-      return;
-    }
-    if (event.key === "Escape") {
-      event.preventDefault();
-      props.onClose();
-    } else if ((event.ctrlKey || event.metaKey) && (event.key === "Home" || event.key === "End")) {
-      event.preventDefault();
-      keyboardSelection.current = true;
-      setActive(event.key === "Home" ? 0 : Math.max(0, rows.length - 1));
-    } else if (event.key === "ArrowDown") {
-      event.preventDefault();
-      keyboardSelection.current = true;
-      setActive((value) => Math.min(Math.max(0, rows.length - 1), value + 1));
-    } else if (event.key === "ArrowUp") {
-      event.preventDefault();
-      keyboardSelection.current = true;
-      setActive((value) => Math.max(0, value - 1));
-    } else if (event.key === "Enter") {
-      event.preventDefault();
-      if (row) activate(row);
-    }
-  };
-
   return (
     <>
       <CommandSurface
-        host={inline && view === "search" ? props.homeSearch : null}
         mode={props.mode}
         research={view === "research"}
         input={input}
         onClose={props.onClose}
+        text={text}
+        onQuery={changeText}
+        onHighlight={setActive}
         field={
           view === "search" && (
             <div className="command-center-field">
               <Search size={20} aria-hidden />
-              <input
+              <CommandInput
                 ref={input}
-                value={open ? text : ""}
-                onChange={(event) => {
-                  const next = event.target.value;
-                  if (inline && !next) props.onClose();
-                  else if (!open) props.onType();
-                  changeText(next);
-                }}
-                onKeyDown={onKeyDown}
-                autoComplete="off"
-                spellCheck={false}
                 placeholder={
-                  inline
-                    ? "搜索笔记、文件或执行命令…"
-                    : props.mode === "search"
-                      ? "搜索工具、笔记、文件…"
-                      : "搜索内容或输入命令…"
+                  props.mode === "search" ? "搜索工具、笔记、文件…" : "搜索内容或输入命令…"
                 }
-                aria-label={
-                  inline ? "搜索或执行命令" : props.mode === "search" ? "全局搜索" : "搜索命令"
-                }
-                aria-controls={open ? resultsId : undefined}
-                aria-autocomplete="list"
-                aria-activedescendant={open && row ? `${resultsId}-${active}` : undefined}
+                aria-label={props.mode === "search" ? "全局搜索" : "搜索命令"}
               />
-              {!inline && text && (
+              {text && (
                 <IconButton
                   label="清空搜索"
                   size="sm"
@@ -389,31 +309,25 @@ export function CommandCenter(props: {
             {contentMode && filter === "research" && (
               <label className="flex items-center gap-2 px-4 py-2 text-xs text-muted">
                 集合范围
-                <Select
-                  aria-label="集合搜索范围"
+                <ChoiceSelect
+                  label="集合搜索范围"
                   className="min-w-0 flex-1"
                   value={scope}
-                  onChange={(event) => {
-                    setScope(event.target.value);
+                  onValueChange={(next) => {
+                    setScope(next);
                     setActive(0);
                   }}
-                >
-                  <option value="">全部集合</option>
-                  {library.collections.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.name}
-                    </option>
-                  ))}
-                </Select>
+                  options={[
+                    { value: "", label: "全部集合" },
+                    ...library.collections.map((item) => ({ value: item.id, label: item.name })),
+                  ]}
+                />
               </label>
             )}
 
             <CenterList
               rows={rows}
               active={active}
-              id={resultsId}
-              list={resultsList}
-              select={setActive}
               activate={activate}
               commandMode={parsed.mode === "commands"}
             />
@@ -434,19 +348,16 @@ export function CommandCenter(props: {
               citationRoute(selectedResult?.document.route) && (
                 <div className="flex flex-wrap items-center gap-2 border-t border-border px-4 py-3">
                   <span className="text-xs text-faint">保存正文到</span>
-                  <Select
-                    aria-label="摘录目标集合"
+                  <ChoiceSelect
+                    label="摘录目标集合"
                     value={selectedCollection?.id ?? ""}
-                    onChange={(event) => setCollectionId(event.target.value)}
+                    onValueChange={(next) => setCollectionId(next)}
                     className="min-w-0 flex-1"
-                  >
-                    {!selectedCollection && <option value="">请先创建资料集合</option>}
-                    {library.collections.map((item) => (
-                      <option key={item.id} value={item.id}>
-                        {item.name}
-                      </option>
-                    ))}
-                  </Select>
+                    options={[
+                      ...(!selectedCollection ? [{ value: "", label: "请先创建资料集合" }] : []),
+                      ...library.collections.map((item) => ({ value: item.id, label: item.name })),
+                    ]}
+                  />
                   <Button
                     variant="primary"
                     disabled={

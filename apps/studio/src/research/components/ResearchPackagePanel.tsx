@@ -1,3 +1,4 @@
+import { Checkbox, ChoiceSelect } from "@folio/react";
 import {
   useResearchPackageController,
   type ResearchPackagePanelProps,
@@ -94,41 +95,33 @@ export function ResearchPackagePanel(props: ResearchPackagePanelProps) {
       <div className="max-h-32 space-y-1 overflow-auto">
         {props.library.collections.map((item) => (
           <label key={item.id} className="flex items-center gap-2">
-            <input
-              type="checkbox"
+            <Checkbox
               aria-label={`打包集合：${item.name}`}
               checked={selected.includes(item.id)}
               disabled={disabled}
-              onChange={(event) => changeSelection(item.id, event.target.checked)}
+              onCheckedChange={(checked) => changeSelection(item.id, checked)}
             />
             {item.name} · {item.excerpts.length} 条摘录
           </label>
         ))}
       </div>
       <label className="my-2 flex items-center gap-2">
-        <input
-          type="checkbox"
-          checked={drafts}
-          disabled={disabled}
-          onChange={(event) => changeDrafts(event.target.checked)}
-        />
+        <Checkbox checked={drafts} disabled={disabled} onCheckedChange={changeDrafts} />
         资料包包含草稿
       </label>
       <label className="my-2 flex items-center gap-2">
         单卷源文件上限
-        <select
-          aria-label="单卷源文件上限"
-          className="ui-select"
+        <ChoiceSelect
+          label="单卷源文件上限"
+
           disabled={disabled}
           value={volumeBytes}
-          onChange={(event) => changeVolumeBytes(Number(event.target.value))}
-        >
-          {[1, 32, 128, 256, 512].map((size) => (
-            <option key={size} value={size * 1024 * 1024}>
-              {size} MiB
-            </option>
-          ))}
-        </select>
+          onValueChange={(next) => changeVolumeBytes(next)}
+          options={[1, 32, 128, 256, 512].map((size) => ({
+            value: size * 1024 * 1024,
+            label: `${size} MiB`,
+          }))}
+        />
       </label>
       <div className="flex flex-wrap gap-2">
         <button

@@ -1,3 +1,4 @@
+import { readNote, openLibrary, openTree } from "./lib/knowledge-source.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { launchEphemeralBrowser, collectPageErrors, ensureShots } from "./lib/browser.mjs";
@@ -42,12 +43,13 @@ async function device() {
   page.setDefaultTimeout(20_000);
   errors.push(collectPageErrors(page));
   await page.goto(`${origin}/knowledge`);
-  await page.getByRole("navigation", { name: "笔记列表", exact: true }).waitFor();
+  await openLibrary(page);
   return { context, page };
 }
 const body = (page) => page.getByLabel("笔记正文", { exact: true });
 async function action(page, name) {
   await page.getByRole("button", { name: "更多操作", exact: true }).click();
+  await page.getByRole("menu", { name: "更多操作", exact: true }).waitFor();
   const item = page.getByRole("menuitem", { name, exact: true });
   if (!(await item.isVisible()))
     await page
@@ -116,7 +118,7 @@ try {
   await body(a.page).fill("# 附件研究\n\n正文。\n\n");
   await body(a.page).press("Control+End");
   await attach(a.page, "截图.png", "image/png", png);
-  await a.page.getByRole("button", { name: "阅读", exact: true }).click();
+  await readNote(a.page);
   const image = a.page.locator(".knowledge-prose .knowledge-image-preview img");
   await image.waitFor();
   await a.page.waitForFunction(
@@ -135,7 +137,7 @@ try {
   assert.equal(await a.page.locator(".knowledge-prose .knowledge-image-preview").count(), 0);
   await a.page.getByRole("button", { name: "编辑", exact: true }).click();
   await body(a.page).press("Control+z");
-  await a.page.getByRole("button", { name: "阅读", exact: true }).click();
+  await readNote(a.page);
   await image.waitFor();
   await a.page.getByRole("button", { name: "编辑", exact: true }).click();
   await body(a.page).press("Control+End");
@@ -177,6 +179,7 @@ try {
       .then((text) => text.includes("attachment:"))),
     "uploads must stay in the original note",
   );
+  await openTree(a.page);
   await a.page
     .getByRole("navigation", { name: "笔记列表", exact: true })
     .getByRole("treeitem", { name: "附件回归", exact: true })
@@ -200,7 +203,7 @@ try {
     return canvas.toDataURL("image/png").split(",")[1];
   });
   await attach(a.page, "趋势图.png", "image/png", Buffer.from(largeImage, "base64"));
-  await a.page.getByRole("button", { name: "阅读", exact: true }).click();
+  await readNote(a.page);
   await a.page
     .getByRole("button", { name: /粘贴\.txt/u })
     .first()
@@ -274,20 +277,22 @@ try {
   await action(b.page, "恢复 ZIP 备份");
   await b.page.getByLabel("选择知识库备份", { exact: true }).setInputFiles(backupPath);
   await b.page.getByRole("button", { name: "确认恢复", exact: true }).click();
+  await openTree(b.page);
   await b.page
     .getByRole("navigation", { name: "笔记列表", exact: true })
     .getByRole("treeitem", { name: "附件回归", exact: true })
     .click();
-  await b.page.getByRole("button", { name: "阅读", exact: true }).click();
+  await readNote(b.page);
   await b.page.locator(".knowledge-prose .knowledge-image-preview img").first().waitFor();
   await connect(a.page);
   const c = await device();
   await connect(c.page);
+  await openTree(c.page);
   await c.page
     .getByRole("navigation", { name: "笔记列表", exact: true })
     .getByRole("treeitem", { name: "附件回归", exact: true })
     .click();
-  await c.page.getByRole("button", { name: "阅读", exact: true }).click();
+  await readNote(c.page);
   // The retained editor contains the same lazy image. Only the visible reading
   // preview is required to decode; the hidden editor can legitimately stay unloaded.
   await c.page.locator('.knowledge-prose img[alt="趋势图.png"]').scrollIntoViewIfNeeded();
@@ -295,7 +300,7 @@ try {
     () => document.querySelector('.knowledge-prose img[alt="趋势图.png"]')?.naturalWidth === 1440,
   );
   await b.page.reload();
-  await b.page.getByRole("button", { name: "阅读", exact: true }).click();
+  await readNote(b.page);
   await b.page.locator(".knowledge-prose .knowledge-image-preview img").first().waitFor();
   for (const width of [390, 320]) {
     await b.page.setViewportSize({ width, height: 844 });

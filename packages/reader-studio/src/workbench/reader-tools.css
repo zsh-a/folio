@@ -165,7 +165,7 @@
   gap: var(--space-1);
 }
 .reader-pdf-tools input,
-.reader-pdf-tools select {
+.reader-pdf-tools .ui-choice {
   height: 44px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
@@ -182,7 +182,7 @@
 .reader-pdf-tools input::-webkit-inner-spin-button {
   appearance: none;
 }
-.reader-pdf-tools select {
+.reader-pdf-tools .ui-choice {
   width: 94px;
 }
 .reader-pdf-tools form > span {
@@ -340,7 +340,7 @@
     font-size: 12px;
     white-space: nowrap;
   }
-  .reader-pdf-tools select {
+  .reader-pdf-tools .ui-choice {
     width: 88px;
     font-size: 16px;
   }
@@ -437,7 +437,7 @@
 
 .reader-capture-sheet input,
 .reader-capture-sheet textarea,
-.reader-capture-sheet select {
+.reader-capture-sheet .ui-choice {
   width: 100%;
   min-height: 44px;
   padding: var(--space-3);

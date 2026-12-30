@@ -1,3 +1,4 @@
+import { selectChoice } from "./lib/choice.mjs";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 const browser = await chromium.launch();
@@ -35,7 +36,7 @@ try {
       .waitFor();
     await page.waitForTimeout(350);
   };
-  await zoom.selectOption("page");
+  await selectChoice(zoom, "page");
   const fit = async () => {
     await page.waitForFunction(() => {
       const canvas = document
@@ -44,7 +45,7 @@ try {
       const footer = document.querySelector(".reader-mobile-nav").getBoundingClientRect();
       return canvas.width <= innerWidth && canvas.top >= 100 && canvas.bottom <= footer.top + 2;
     });
-    assert.equal(await zoom.inputValue(), "page");
+    assert.equal(await zoom.getAttribute("data-value"), "page");
   };
   await fit();
   await page.setViewportSize({ width: 812, height: 375 });
@@ -90,7 +91,7 @@ try {
     Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => {}))),
   );
   await page.screenshot({ path: "/tmp/folio-reader-pdf-night.png" });
-  await zoom.selectOption("width");
+  await selectChoice(zoom, "width");
   await go(1);
   const links = page.locator(".reader-pdf-page").first().locator(".reader-pdf-links a");
   await links.first().waitFor();
@@ -147,7 +148,7 @@ try {
     .click();
   await page.waitForFunction(() => document.querySelector('[aria-label="PDF 页码"]').value === "2");
   await go(4);
-  await zoom.selectOption("2");
+  await selectChoice(zoom, "2");
   await page.waitForTimeout(700);
   const scroll = page.locator(".reader-reading-scroll");
   await scroll.evaluate((el) => {
@@ -161,12 +162,12 @@ try {
   await page.locator(".reader-pdf-page").nth(3).locator(".is-ready").waitFor();
   await page.waitForTimeout(600);
   assert.equal(await pageInput.inputValue(), "4");
-  assert.equal(await zoom.inputValue(), "2");
+  assert.equal(await zoom.getAttribute("data-value"), "2");
   assert(
     Math.abs((await scroll.evaluate((el) => el.scrollLeft)) - 160) < 3,
     "reload loses horizontal position",
   );
-  await zoom.selectOption("1");
+  await selectChoice(zoom, "1");
   await go(1);
   const cdp = await context.newCDPSession(page);
   const chromeBefore = await page.locator(".reader-studio").getAttribute("class");
@@ -183,7 +184,7 @@ try {
   await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   await page.waitForTimeout(800);
   assert(
-    Math.abs(Number(await zoom.inputValue()) - 2) < 0.1,
+    Math.abs(Number(await zoom.getAttribute("data-value")) - 2) < 0.1,
     "pinch does not change document scale",
   );
   assert.equal(
@@ -203,13 +204,15 @@ try {
     });
     await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   }
-  await page.waitForFunction(() => document.querySelector('[aria-label="PDF 缩放"]').value === "1");
+  await page.waitForFunction(
+    () => document.querySelector('[aria-label="PDF 缩放"]').dataset.value === "1",
+  );
   assert.equal(
     await page.locator(".reader-studio").getAttribute("class"),
     chromeBefore,
     "double tap toggles reading chrome",
   );
-  await zoom.selectOption("width");
+  await selectChoice(zoom, "width");
   await go(1);
   await page
     .locator(".reader-pdf-page")

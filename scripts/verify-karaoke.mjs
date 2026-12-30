@@ -1,4 +1,5 @@
 /* 卡拉 OK 探针：真实 Whisper 词级时间戳 → ASS \k 标签。需外网下载模型，网络抖动可重跑。 */
+import { selectChoice } from "./lib/choice.mjs";
 import { ensureShots, fail, launchVerifyBrowser } from "./lib/browser.mjs";
 
 const base = process.env.BASE_URL ?? "http://localhost:5180";
@@ -64,7 +65,7 @@ await page.evaluate(
 await page.waitForTimeout(2000);
 
 // 仅 Whisper + 词级时间戳（默认开启）；模型下载受外网抖动影响，失败重试至多 3 次
-await page.locator("select").nth(1).selectOption("whisper");
+await selectChoice(page.getByRole("combobox", { name: "识别方式", exact: true }), "whisper");
 let done = false;
 for (let attempt = 1; attempt <= 3 && !done; attempt += 1) {
   await page.getByRole("button", { name: "生成字幕" }).click();

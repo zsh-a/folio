@@ -1,4 +1,5 @@
 /* M2 走查：device=auto 探测降级 + Whisper 识别 + opus-mt 文本翻译双语导出。 */
+import { selectChoice } from "./lib/choice.mjs";
 import { ensureShots, fail, launchVerifyBrowser } from "./lib/browser.mjs";
 
 const base = process.env.BASE_URL ?? "http://localhost:5180";
@@ -69,7 +70,7 @@ await page.evaluate(
 await page.waitForTimeout(2000);
 
 // 第一轮：识别（引擎=演示，确定性；device=auto → headless 无 GPU → 静默 wasm 探测路径）
-await page.locator("select").nth(1).selectOption("demo");
+await selectChoice(page.getByRole("combobox", { name: "识别方式", exact: true }), "demo");
 await page.getByRole("button", { name: "生成字幕" }).click();
 const countDone = () =>
   page
@@ -89,8 +90,8 @@ if (!done) fail("第一轮（识别）未完成");
 console.log("round 1 (transcribe) done");
 
 // 第二轮：开启双语翻译（中→英，匹配 demo 占位文本语言）→ translate 节点 opus-mt
-await page.locator("input[type='checkbox']").first().check();
-await page.locator('header select[title*="opus-mt"]').selectOption("zh-en");
+await page.getByRole("checkbox", { name: "双语翻译", exact: true }).check();
+await selectChoice(page.getByRole("combobox", { name: "翻译方向", exact: true }), "zh-en");
 await page.getByRole("button", { name: "生成字幕" }).click();
 baseline = await countDone();
 done = false;

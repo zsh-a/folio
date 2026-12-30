@@ -80,12 +80,12 @@ try {
   assert.equal(await management.locator(".reader-book-card").count(), 1);
   assert.match(await management.locator(".reader-book-card").innerText(), /第一册（已改名）/u);
   await management.getByRole("button", { name: "全部", exact: true }).click();
-  await management.getByLabel("仅收藏", { exact: true }).check();
+  await management.getByRole("checkbox", { name: "仅收藏", exact: true }).check();
   await page.waitForFunction(
     () => document.querySelectorAll(".reader-library-full .reader-book-card").length === 1,
   );
   assert.match(await management.locator(".reader-book-card").innerText(), /第一册（已改名）/u);
-  await management.getByLabel("仅收藏", { exact: true }).uncheck();
+  await management.getByRole("checkbox", { name: "仅收藏", exact: true }).uncheck();
   await management.getByLabel("筛选书名或作者", { exact: true }).fill("已改名");
   assert.equal(await management.locator(".reader-book-card").count(), 1);
   await management.getByLabel("筛选书名或作者", { exact: true }).fill("");
@@ -177,7 +177,12 @@ try {
     }),
     before.locator,
   );
+  // Batch removal happens on the shelf. A reload restores that route, not the reading view.
   await page.reload();
+  const remaining = management.getByRole("button", { name: /^继续阅读 第一册（已改名）/u });
+  await remaining.waitFor();
+  assert.equal(await management.locator(".reader-library-count").innerText(), "1 本");
+  await management.getByRole("button", { name: "关闭书库管理", exact: true }).click();
   await openLibrary(page);
   await page.getByLabel("筛选书名或作者", { exact: true }).waitFor();
   assert.equal(await page.locator(".reader-book-row").count(), 1);

@@ -159,7 +159,7 @@ export function NoteFileTree({
     count: virtual ? rows.length : 0,
     getScrollElement: () =>
       element.current?.closest<HTMLElement>(".knowledge-note-list, .knowledge-move-picker") ?? null,
-    estimateSize: () => (compact ? 72 : 44),
+    estimateSize: () => (onMenu ? (compact ? 76 : 64) : 44),
     getItemKey: (index) => rows[index]!.key,
     overscan: 6,
     scrollMargin,
@@ -307,6 +307,7 @@ export function NoteFileTree({
             role="treeitem"
             {...accessibility}
             aria-expanded={expanded}
+            data-library-folder={folder.path}
             data-tree-focus=""
             tabIndex={index === focused ? 0 : -1}
             data-drop={drop === folder.path ? "true" : undefined}
@@ -356,6 +357,8 @@ export function NoteFileTree({
           role="treeitem"
           {...accessibility}
           className="knowledge-file-note"
+          data-library-note={note.id}
+          aria-label={title}
           data-tree-focus=""
           tabIndex={index === focused ? 0 : -1}
           data-empty={!note.title.trim() && !note.body.trim() ? "true" : undefined}
@@ -382,7 +385,7 @@ export function NoteFileTree({
           )}
           <span className="kn-tree-copy">
             <span>{title}</span>
-            {compact && (
+            {onMenu && (
               <small>
                 {excerpt(note.body) || note.tags.map((tag) => "#" + tag).join(" ") || "暂无正文"}
               </small>

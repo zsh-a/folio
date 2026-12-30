@@ -47,6 +47,10 @@ export function selectionTools(openLink: (target: EditorTarget) => void) {
         ? label + " · " + (/Mac|iPhone|iPad/u.test(navigator.platform) ? "⌘" : "Ctrl+") + shortcut
         : label;
       button.setAttribute("aria-label", label);
+      if (shortcut) {
+        const key = shortcut.replace("⇧", "Shift+");
+        button.setAttribute("aria-keyshortcuts", `Control+${key} Meta+${key}`);
+      }
       button.append(toolIcon(symbol));
       if (symbol === "link") button.append("链接");
       button.onmousedown = (event) => event.preventDefault();
@@ -77,6 +81,8 @@ export function selectionTools(openLink: (target: EditorTarget) => void) {
   const keyboard = ViewPlugin.define((view) => {
     const viewport = window.visualViewport;
     if (!viewport) return {};
+    const host = view.dom.closest<HTMLElement>(".knowledge-app");
+    const compact = () => host?.dataset.layout === "compact";
     let bar: HTMLElement | undefined;
     function hide() {
       if (!bar) return;
@@ -88,7 +94,7 @@ export function selectionTools(openLink: (target: EditorTarget) => void) {
     function place() {
       if (
         !viewport ||
-        innerWidth > 720 ||
+        !compact() ||
         viewport.scale !== 1 ||
         innerHeight - viewport.height < 110 ||
         !view.hasFocus ||
@@ -113,7 +119,7 @@ export function selectionTools(openLink: (target: EditorTarget) => void) {
     }
     let frame = 0;
     const schedule = () => {
-      if (!bar && (innerWidth > 720 || innerHeight - viewport.height < 110)) return;
+      if (!bar && (!compact() || innerHeight - viewport.height < 110)) return;
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(place);
     };

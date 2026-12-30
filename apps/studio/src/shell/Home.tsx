@@ -1,285 +1,244 @@
-import { Button, Kbd, StatusDot, useRunningApps, useRuntime, useNavigation } from "@folio/react";
-import { StartIllustration } from "./StartIllustration";
-import { Link } from "@tanstack/react-router";
-import {
-  ArrowUpRight,
-  ArrowRight,
-  ChevronDown,
-  FilePlus2,
-  Import,
-  PenTool,
-  LayoutGrid,
-} from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { useNavigation, useRuntime } from "@folio/react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Bookmark,
+  BookOpen,
+  ChevronLeft,
+  FilePlus2,
+  FileUp,
+  PenTool,
+  Search,
+} from "lucide-react";
 import { useFileImport } from "../workbench/useFileImport";
-import { useStudio } from "../useStudio";
-import {
-  recentWorkspaceDocument,
-  workspaceTarget,
-  type RecentWorkspace,
-} from "./recent-workspaces";
-import {
-  LAUNCH_PAD_APPS,
-  MORE_TOOL_SECTIONS,
-  MANIFESTS,
-  launchShortcut,
-  type RegisteredApp,
-} from "./registry";
+import type { RecentWorkspace } from "./recent-workspaces";
+import { deskRows, readPins, writePins, readingCard } from "./desk";
+import { Coast } from "./Coast";
+import { QuickNote } from "./QuickNote";
 
-const summaries: Record<string, string> = {
-  markets: "行情与宏观研究",
-  reader: "电子书与文档",
-  knowledge: "笔记与双向链接",
-  diagram: "画布与流程图",
-};
+function stamp(when: number, today: Date) {
+  const date = new Date(when);
+  return date.toDateString() === today.toDateString()
+    ? date.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" })
+    : date.toLocaleDateString("zh-CN", { month: "short", day: "numeric" });
+}
 
 export function Home({
   active,
+  saved,
   recent,
-  targets,
-  searchSlot,
   writable,
+  onSearch,
 }: {
   active: boolean;
-  searchSlot: (node: HTMLDivElement | null) => void;
-  writable: boolean;
+  saved: boolean;
   recent: readonly RecentWorkspace[];
-  targets: readonly RecentWorkspace[];
+  writable: boolean;
+  onSearch: () => void;
 }) {
-  const today = new Date();
+  const { search } = useRuntime();
+  const { navigate } = useNavigation();
   const { pick } = useFileImport();
   const root = useRef<HTMLElement>(null);
-  const lastFocus = useRef<HTMLElement | null>(null);
-  const lastFocusTop = useRef<number | null>(null);
-  const scroll = useRef(0);
-  const { search } = useRuntime();
-  const navigation = useNavigation();
+  const previous = useRef<HTMLElement | null>(null);
+  const position = useRef(0);
   const [revision, refresh] = useState(0);
+  const [pins, setPins] = useState(readPins);
+  const [message, announce] = useState("");
+  const [warning, warn] = useState("");
   useEffect(() => {
-    if (active) return search?.subscribe(() => refresh((value) => value + 1));
+    if (active) return search?.subscribe(() => refresh((n) => n + 1));
   }, [active, search]);
   const documents = useMemo(
     () => (active ? (search?.documents() ?? []) : []),
-    [active, search, revision],
+    [search, active, revision],
   );
+  const rows = useMemo(
+    () => deskRows(documents, saved ? pins : recent, saved),
+    [documents, saved, pins, recent],
+  );
+  const reading = useMemo(() => readingCard(documents, recent), [documents, recent]);
+  useLayoutEffect(() => {
+    previous.current = null;
+    position.current = 0;
+    root.current?.scrollTo(0, 0);
+  }, [saved]);
   useLayoutEffect(() => {
     if (!active || !root.current) return;
-    root.current.scrollTop = scroll.current;
-    if (lastFocus.current?.isConnected && lastFocusTop.current !== null) {
-      root.current.scrollTop +=
-        lastFocus.current.getBoundingClientRect().top - lastFocusTop.current;
-    }
-    if (lastFocus.current?.isConnected) lastFocus.current.focus({ preventScroll: true });
+    root.current.scrollTop = position.current;
+    if (previous.current?.isConnected) previous.current.focus({ preventScroll: true });
   }, [active]);
-  const recentItems = recent.flatMap((entry) => {
-    const app = MANIFESTS.find((item) => item.id === entry.appId);
-    // Each primary application is already listed in the launcher.
-    if (!app || (entry.href === app.path && LAUNCH_PAD_APPS.includes(app))) return [];
-    return [{ entry, app, document: recentWorkspaceDocument(entry, app, documents) }];
-  });
-  const actions = [
-    {
-      id: "note",
-      label: "新建笔记",
-      icon: FilePlus2,
-      run: () => navigation.navigate("/knowledge?action=new"),
-    },
-    {
-      id: "diagram",
-      label: "新建画布",
-      icon: PenTool,
-      run: () => navigation.navigate("/diagram?action=new"),
-    },
-    { id: "import", label: "导入文件", icon: Import, run: pick },
-  ] as const;
-  const available = actions.filter((action) => writable || action.id === "diagram");
-  const resume = recentItems.length > 0;
-  const studioRunning = useStudio((state) => state.runningCount);
-  const activity = useRunningApps();
-  const runningCount = (id: string) => (id === "studio" ? studioRunning : (activity[id] ?? 0));
-  const moreTools = MORE_TOOL_SECTIONS.flatMap((group) => group.apps);
-  const moreRunning = moreTools.reduce((count, app) => count + runningCount(app.id), 0);
-
-  function appLink(app: RegisteredApp, auxiliary = false) {
-    const running = runningCount(app.id);
-    const shortcut = launchShortcut(app.id);
-    const title = app.displayTitle ?? app.title;
-    return (
-      <Link
-        key={app.id}
-        to={workspaceTarget(app, targets)}
-        className={auxiliary ? "home-tool-link" : "home-app-card"}
-        aria-label={`打开 ${title}`}
-        aria-keyshortcuts={shortcut}
-        title={shortcut === undefined ? app.title : `${app.title}（${shortcut}）`}
-        data-app-id={app.id}
-      >
-        <span className="home-app-icon" aria-hidden="true">
-          <app.icon />
-        </span>
-        <span className="home-app-copy">
-          <span className="home-app-title">{title}</span>
-          {!auxiliary && (
-            <span className="home-app-description">{summaries[app.id] ?? app.description}</span>
-          )}
-          {running > 0 && (
-            <span className="home-app-activity" role="status">
-              <StatusDot status="running" />
-              {running} 项任务运行中
-            </span>
-          )}
-        </span>
-        <span className="home-app-access" aria-hidden="true">
-          <ArrowRight size={15} />
-          {shortcut !== undefined && <Kbd>{shortcut}</Kbd>}
-        </span>
-      </Link>
-    );
+  function togglePin(entry: RecentWorkspace, title: string, pinned: boolean) {
+    if (!pinned && pins.length >= 100) {
+      warn("最多固定 100 项，请先取消一项。");
+      return;
+    }
+    const next = pinned
+      ? pins.filter((item) => item.href !== entry.href)
+      : [{ ...entry, visitedAt: Date.now() }, ...pins];
+    try {
+      writePins(next);
+      warn("");
+    } catch {
+      warn("固定项仅在本次会话可用。");
+    }
+    setPins(next);
+    announce((pinned ? "已取消固定：" : "已固定：") + title);
   }
-
+  const today = new Date();
   return (
     <main
-      ref={root}
       className="studio-home"
+      ref={root}
       aria-labelledby="home-title"
-      onScroll={(event) => {
-        if (active) scroll.current = event.currentTarget.scrollTop;
+      onScroll={(e) => {
+        if (active) position.current = e.currentTarget.scrollTop;
       }}
-      onFocusCapture={(event) => {
-        lastFocus.current = event.target;
-        lastFocusTop.current = event.target.getBoundingClientRect().top;
-      }}
-      onClickCapture={(event) => {
-        const target = (event.target as HTMLElement).closest<HTMLElement>("a,button,summary");
-        if (target) {
-          lastFocus.current = target;
-          lastFocusTop.current = target.getBoundingClientRect().top;
-        }
+      onFocusCapture={(e) => {
+        if (!e.target.matches("textarea")) previous.current = e.target;
       }}
     >
       <div className="studio-home-inner">
-        <header className="home-heading">
-          <div className="home-heading-title">
-            <h1 id="home-title">Folio</h1>
+        <header className="desk-head">
+          {saved && (
+            <Link className="desk-back" to="/" aria-label="返回首页">
+              <ChevronLeft />
+            </Link>
+          )}
+          <h1 id="home-title">{saved ? "已固定" : "今天"}</h1>
+          {!saved && (
             <time dateTime={today.toLocaleDateString("sv-SE")}>
               {today.toLocaleDateString("zh-CN", { month: "long", day: "numeric" })} ·{" "}
               {today.toLocaleDateString("zh-CN", { weekday: "long" })}
             </time>
-          </div>
-          {resume && (
-            <div className="home-actions">
-              {available.map(({ id, run, icon: Icon, label }) => (
-                <Button key={id} variant="ghost" size="sm" onClick={run}>
-                  <Icon />
-                  {label}
-                </Button>
-              ))}
-            </div>
           )}
+          <span className="desk-head-actions">
+            <button className="desk-find" aria-label="搜索工作区" onClick={onSearch}>
+              <Search size={19} />
+            </button>
+            {writable && (
+              <button
+                onClick={() => navigate("/knowledge?action=new")}
+                aria-label="新建笔记"
+                className="desk-add"
+              >
+                <FilePlus2 size={17} />
+                <span>新建笔记</span>
+              </button>
+            )}
+          </span>
         </header>
-        <div className="home-search" ref={searchSlot} />
-        <div
-          className="home-desk"
-          onKeyDown={(event) => {
-            if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-            const { key } = event;
-            if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(key)) return;
-            const items = Array.from(
-              event.currentTarget.querySelectorAll<HTMLElement>("a,button,summary"),
-            ).filter((item) => item.checkVisibility());
-            const index = items.findIndex((item) => item === event.target);
-            if (index < 0) return;
-            event.preventDefault();
-            const target =
-              key === "Home"
-                ? 0
-                : key === "End"
-                  ? items.length - 1
-                  : index + (key === "ArrowDown" ? 1 : -1);
-            if (target < 0)
-              root.current?.querySelector<HTMLInputElement>(".home-search input")?.focus();
-            else items[target]?.focus();
-          }}
-        >
-          {!resume && (
-            <div className="home-start" role="group" aria-label="快速操作">
-              {available.map(({ id, run, label }) => (
-                <button type="button" key={id} onClick={run}>
-                  <StartIllustration action={id} />
-                  <span>{label}</span>
-                </button>
-              ))}
-            </div>
-          )}
-          {resume && (
-            <section className="home-recent" aria-labelledby="home-recent-title">
-              <h2 id="home-recent-title">继续工作</h2>
-              {recentItems.map(({ entry, app, document }) => {
-                const title = app.displayTitle ?? app.title;
-                const time = new Date(entry.visitedAt);
-                return (
-                  <button
-                    key={entry.href}
-                    type="button"
-                    className="home-recent-link"
-                    onClick={() => navigation.navigate(entry.href)}
-                    aria-label={`继续 ${document.title}`}
-                    title={`${document.title} · ${time.toLocaleString()}`}
-                    data-recent-app={entry.appId}
-                  >
-                    <span className="home-app-icon" aria-hidden="true">
-                      <app.icon />
-                    </span>
-                    <span className="home-app-title">{document.title}</span>
-                    {document.title !== title && <span className="home-recent-kind">{title}</span>}
-                    <time dateTime={time.toISOString()}>
-                      {time.toDateString() === today.toDateString()
-                        ? time.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" })
-                        : time.toLocaleDateString("zh-CN", { month: "short", day: "numeric" })}
-                    </time>
-                    <ArrowUpRight size={15} aria-hidden="true" />
+        {!saved && (
+          <>
+            <button type="button" className="desk-reading" onClick={() => navigate(reading.route)}>
+              <Coast />
+              <span className="desk-book">
+                <span className="desk-kicker">
+                  <BookOpen size={16} />
+                  {reading.sample ? "阅读示例" : "继续阅读"}
+                </span>
+                <strong>{reading.title}</strong>
+                <span className="desk-author">{reading.subtitle}</span>
+                <span className="desk-read-action">
+                  {reading.sample ? "开始阅读" : "接着读"}
+                  <ArrowRight size={16} />
+                  {reading.percentage !== null && (
+                    <>
+                      <progress max="100" value={reading.percentage} />
+                      {reading.percentage}%
+                    </>
+                  )}
+                </span>
+              </span>
+            </button>
+            {writable && <QuickNote />}
+          </>
+        )}
+        <section className="desk-recent">
+          {!saved && (
+            <header>
+              <h2>{rows.length ? "最近使用" : "快捷操作"}</h2>
+              {rows.length > 0 && (
+                <span>
+                  {writable && (
+                    <button onClick={pick}>
+                      <FileUp />
+                      导入文件
+                    </button>
+                  )}
+                  <button onClick={() => navigate("/diagram?action=new")}>
+                    <PenTool />
+                    新建画布
                   </button>
-                );
-              })}
-            </section>
+                </span>
+              )}
+            </header>
           )}
-          <div className="home-launcher">
-            <nav className="home-workspaces" aria-label="常用应用">
-              <h2>常用应用</h2>
-              <div className="home-apps">{LAUNCH_PAD_APPS.map((app) => appLink(app))}</div>
-            </nav>
-            <details
-              className="home-more-tools"
-              onToggle={(event) => {
-                if (event.currentTarget.open)
-                  event.currentTarget.scrollIntoView({ block: "nearest" });
-              }}
-            >
-              <summary>
-                <LayoutGrid size={16} aria-hidden="true" />
-                <span className="home-more-label">更多工具</span>
-
-                {moreRunning > 0 && (
-                  <span className="home-app-activity" role="status">
-                    <StatusDot status="running" />
-                    {moreRunning} 项运行中
-                  </span>
-                )}
-                <ChevronDown className="home-more-chevron" aria-hidden="true" />
-              </summary>
-              <div className="home-tool-groups">
-                {MORE_TOOL_SECTIONS.filter((group) => group.apps.length > 0).map((group) => (
-                  <section key={group.id} aria-labelledby={`home-${group.id}`}>
-                    <h2 id={`home-${group.id}`}>{group.title}</h2>
-                    <div className="home-tool-list">
-                      {group.apps.map((app) => appLink(app, true))}
-                    </div>
-                  </section>
-                ))}
+          {warning && <p role="alert">{warning}</p>}
+          <span role="status" className="sr-only">
+            {message}
+          </span>
+          {rows.length === 0 &&
+            (saved ? (
+              <div className="desk-empty">
+                <Bookmark size={30} strokeWidth={1.4} />
+                <h2>还没有固定的内容</h2>
+                <p>在首页「最近使用」中点书签图标，常用的内容就会出现在这里。</p>
+                <Link to="/">
+                  返回首页 <ArrowRight size={16} />
+                </Link>
               </div>
-            </details>
-          </div>
-        </div>
+            ) : (
+              <div className="desk-starters">
+                {writable && (
+                  <button onClick={pick}>
+                    <FileUp />
+                    <span>导入文件</span>
+                    <ArrowUpRight />
+                  </button>
+                )}
+                <button onClick={() => navigate("/diagram?action=new")}>
+                  <PenTool />
+                  <span>新建画布</span>
+                  <ArrowUpRight />
+                </button>
+                <button onClick={() => navigate("/reader?view=shelf")}>
+                  <BookOpen />
+                  <span>打开书架</span>
+                  <ArrowUpRight />
+                </button>
+              </div>
+            ))}
+          {rows.map(({ entry, document, app }) => {
+            const pinned = pins.some((item) => item.href === entry.href);
+            return (
+              <div className="desk-row" key={entry.href}>
+                <button
+                  className="home-recent-link"
+                  data-recent-app={app.id}
+                  aria-label={"继续 " + document.title}
+                  onClick={() => navigate(entry.href)}
+                >
+                  <app.icon />
+                  <span>{document.title}</span>
+                  <small>{app.displayTitle ?? app.title}</small>
+                  <time>{stamp(entry.visitedAt, today)}</time>
+                </button>
+                <button
+                  className="desk-pin"
+                  aria-label={(pinned ? "取消固定 " : "固定 ") + document.title}
+                  title={pinned ? "取消固定" : "固定到工作区"}
+                  aria-pressed={pinned}
+                  onClick={() => togglePin(entry, document.title, pinned)}
+                >
+                  <Bookmark size={16} fill={pinned ? "currentColor" : "none"} />
+                </button>
+              </div>
+            );
+          })}
+        </section>
       </div>
     </main>
   );

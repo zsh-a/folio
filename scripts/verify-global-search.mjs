@@ -15,7 +15,7 @@ await openTopBar(page);
 await page.getByRole("button", { name: "打开全局搜索" }).waitFor();
 
 await page.getByRole("button", { name: "打开全局搜索" }).click();
-const input = page.getByRole("textbox", { name: "全局搜索" });
+const input = page.getByRole("combobox", { name: "全局搜索" });
 await input.fill(markets.title);
 await page.getByRole("option", { name: new RegExp(markets.title) }).waitFor();
 await page.getByRole("option", { name: new RegExp(markets.title) }).click();
@@ -31,16 +31,16 @@ await page.getByRole("tab", { name: /市场/u }).click();
 await page.getByRole("option", { name: /贵州茅台/u }).waitFor();
 await page.getByRole("option", { name: /贵州茅台/u }).click();
 await page.waitForURL(/\/markets\?instrument=/u);
-await page.locator(".ma-stock-detail[open]").waitFor();
+await page.locator(".ma-stock-detail[data-open]").waitFor();
 await page.keyboard.press("Escape");
-await page.locator(".ma-stock-detail[open]").waitFor({ state: "hidden" });
+await page.locator(".ma-stock-detail[data-open]").waitFor({ state: "hidden" });
 
 // Visit Reader once so its hydrated publication projection is available to
 // the shared index, then verify a section result carries a deep-link locator.
 await openWorkspaceOptions(page);
 await page.getByRole("button", { name: "打开命令面板" }).click();
-await page.getByPlaceholder("输入命令…").fill("打开 Reader Studio");
-await page.getByRole("button", { name: /打开 阅读器/u }).click();
+await page.getByLabel("搜索命令", { exact: true }).fill("打开 Reader Studio");
+await page.getByRole("option", { name: /打开 阅读器/u }).click();
 await page.waitForURL(/\/reader(?:\?|$)/u);
 await page.getByLabel("阅读内容").waitFor();
 // The last active book can come from a previous check, and the library is
@@ -53,8 +53,8 @@ await page.locator(".reader-toolbar-title", { hasText: "把时间还给阅读" }
 await page.waitForTimeout(1_200);
 await openWorkspaceOptions(page);
 await page.getByRole("button", { name: "打开命令面板" }).click();
-await page.getByPlaceholder("输入命令…").fill("打开 Studio 工作台");
-await page.getByRole("button", { name: /打开 计算工作台/u }).click();
+await page.getByLabel("搜索命令", { exact: true }).fill("打开 Studio 工作台");
+await page.getByRole("option", { name: /打开 计算工作台/u }).click();
 await page.waitForURL(/\/studio(?:\?|$)/u);
 await openTopBar(page);
 await page.getByRole("button", { name: "打开全局搜索" }).click();

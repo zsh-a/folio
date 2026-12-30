@@ -1,5 +1,5 @@
-import { useEffect, useId, useRef, useState } from "react";
-import { Button, StatusDot } from "@folio/react";
+import { useEffect, useRef, useState } from "react";
+import { Checkbox, Button, Popover, PopoverPopup, PopoverTrigger, StatusDot } from "@folio/react";
 import { CheckCheck, CloudCheck, PenLine } from "lucide-react";
 import { relativeTime } from "../editor/format";
 import "./syncPopover.css";
@@ -8,7 +8,7 @@ import type { GitTarget } from "@folio/knowledge-core/model";
 
 /**
  * 同步状态插槽：一个状态点 + 一行合成文案，点击弹出同步浮层。
- * 浮层用原生 popover（ui.css 承担进出场），键盘 Esc 关闭并归还焦点。
+ * 浮层用Coss Popover，键盘 Esc 关闭并归还焦点。
  */
 
 export interface LocalSaveStatus {
@@ -98,7 +98,6 @@ export function SyncStatus({
   onRetrySave,
   target,
   pendingItems = [],
-  compact = false,
 }: {
   facts: SyncStatusFacts;
   auto: boolean;
@@ -109,83 +108,36 @@ export function SyncStatus({
   onRetrySave?: () => void;
   target?: GitTarget | null;
   pendingItems?: { label: string; change: string }[];
-  compact?: boolean;
 }) {
-  const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
-  const pop = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
-  const [at, setAt] = useState<{ top: number; left: number } | null>(null);
+  function closeForDialog() {
+    trigger.current?.focus({ preventScroll: true });
+    setOpen(false);
+  }
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 30_000);
     return () => clearInterval(timer);
   }, []);
   const line = composeStatusLine(facts, now);
-  const saving = compact && facts.local?.dirty && line.dot === "sync-running";
+  const saving = facts.local?.dirty && line.dot === "sync-running";
   const needsToken = facts.hasToken === false || facts.feedback?.failure?.kind === "credentials";
   const online = facts.feedback?.online !== false;
   const failure = facts.feedback?.failure;
   const checkedAt = facts.feedback?.lastCheckedAt ?? facts.lastSyncedAt;
-  useEffect(() => {
-    const element = pop.current;
-    if (!element) return;
-    const place = () => {
-      if (!element.matches(":popover-open")) return;
-      const anchor = trigger.current?.getBoundingClientRect();
-      if (!anchor) return;
-      const viewport = window.visualViewport;
-      const visual = viewport?.scale === 1 ? viewport : null;
-      const top = visual?.offsetTop ?? 0;
-      const left = visual?.offsetLeft ?? 0;
-      const height = visual?.height ?? window.innerHeight;
-      const availableWidth = visual?.width ?? window.innerWidth;
-      element.style.maxHeight = `${Math.max(0, height - 16)}px`;
-      const width = element.offsetWidth || 280;
-      setAt({
-        top: Math.max(
-          top + 8,
-          Math.min(anchor.bottom + 8, top + height - element.offsetHeight - 8),
-        ),
-        left: Math.max(left + 8, Math.min(anchor.right - width, left + availableWidth - width - 8)),
-      });
-    };
-    const toggle = () => {
-      const shown = element.matches(":popover-open");
-      setOpen(shown);
-      if (shown) place();
-      else if (document.activeElement === document.body) trigger.current?.focus();
-    };
-    element.addEventListener("toggle", toggle);
-    window.addEventListener("resize", place);
-    window.addEventListener("scroll", place, true);
-    window.visualViewport?.addEventListener("resize", place);
-    window.visualViewport?.addEventListener("scroll", place);
-    const observer = new ResizeObserver(place);
-    observer.observe(element);
-    return () => {
-      element.removeEventListener("toggle", toggle);
-      window.removeEventListener("resize", place);
-      window.removeEventListener("scroll", place, true);
-      window.visualViewport?.removeEventListener("resize", place);
-      window.visualViewport?.removeEventListener("scroll", place);
-      observer.disconnect();
-    };
-  }, []);
   return (
-    <>
-      <button
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger
         ref={trigger}
         type="button"
         className="knowledge-status-trigger"
-        popoverTarget={id}
-        aria-expanded={open}
         title={`保存与同步状态：${line.text}`}
         aria-label={`保存与同步状态：${line.text}`}
       >
         {saving ? (
           <PenLine size={15} aria-hidden="true" />
-        ) : compact && (line.tone === "muted" || line.tone === "synced") ? (
+        ) : line.tone === "muted" || line.tone === "synced" ? (
           line.tone === "synced" ? (
             <CloudCheck size={16} aria-hidden="true" />
           ) : (
@@ -199,15 +151,15 @@ export function SyncStatus({
           data-saving={saving || undefined}
           role="status"
         >
-          {compact && line.tone === "synced" ? "已同步" : line.text}
+          {line.tone === "synced" ? "已同步" : line.text}
         </span>
-      </button>
-      <div
-        ref={pop}
-        id={id}
-        popover="auto"
+      </PopoverTrigger>
+      <PopoverPopup
+        aria-label="保存与同步"
+        align="end"
+        sideOffset={8}
+        positionerProps={{ positionMethod: "fixed", collisionPadding: 8 }}
         className="ui-popover knowledge-sync-popover"
-        style={at ? { top: at.top, left: at.left } : undefined}
       >
         {facts.local?.error && (
           <div className="knowledge-save-error">
@@ -309,7 +261,7 @@ export function SyncStatus({
               disabled={facts.syncing || (!online && !needsToken && !facts.conflicts)}
               onClick={() => {
                 if (needsToken || facts.conflicts) {
-                  pop.current?.hidePopover();
+                  closeForDialog();
                   if (facts.conflicts) onViewConflicts();
                   else onOpenSettings();
                 } else onSync();
@@ -326,11 +278,7 @@ export function SyncStatus({
                       : "立即同步"}
             </Button>
             <label className="knowledge-checkbox">
-              <input
-                type="checkbox"
-                checked={auto}
-                onChange={(e) => onToggleAuto(e.target.checked)}
-              />
+              <Checkbox checked={auto} onCheckedChange={onToggleAuto} />
               自动同步
             </label>
             <p className="knowledge-sync-help">
@@ -354,7 +302,7 @@ export function SyncStatus({
           <Button
             variant="primary"
             onClick={() => {
-              pop.current?.hidePopover();
+              closeForDialog();
               onViewConflicts();
             }}
           >
@@ -364,13 +312,13 @@ export function SyncStatus({
         <Button
           variant={facts.hasTarget || facts.conflicts ? "ghost" : "primary"}
           onClick={() => {
-            pop.current?.hidePopover();
+            closeForDialog();
             onOpenSettings();
           }}
         >
           {facts.hasTarget ? "同步设置…" : "设置同步"}
         </Button>
-      </div>
-    </>
+      </PopoverPopup>
+    </Popover>
   );
 }

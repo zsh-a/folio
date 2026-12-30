@@ -6,6 +6,7 @@ const origin = new URL(process.env.BASE_URL ?? "http://127.0.0.1:5199").origin;
 const browser = await chromium.launch({ args: ["--disable-dev-shm-usage"] });
 async function action(page, name) {
   await page.getByRole("button", { name: "更多操作", exact: true }).click();
+  await page.getByRole("menu", { name: "更多操作", exact: true }).waitFor();
   const item = page.getByRole("menuitem", { name, exact: true });
   if (!(await item.isVisible()))
     await page
@@ -47,7 +48,7 @@ try {
   await panel.getByText(/将新增 0 篇/).waitFor();
   assert.equal(await panel.getByRole("radio").count(), 3, "restore mode offers keep/copy/replace");
   await panel.getByText(/替换 0 篇、跳过 1 篇/).waitFor();
-  await panel.getByLabel("使用备份版本替换同 ID 的内容").check();
+  await panel.getByRole("radio", { name: "使用备份版本替换同 ID 的内容", exact: true }).check();
   await panel.getByText(/替换 1 篇/).waitFor();
   await panel.getByText(/跳过 0 篇/).waitFor();
   assert.ok((await body.textContent()).includes("当前本机的新正文"), "preview must not write");

@@ -11,24 +11,20 @@ async function selectedIsVisible(list, selector) {
 
 /** Exercise the shortcuts as a user would, without locator.fill silently fixing focus. */
 export async function verifyHomeInteractions(page) {
-  const field = page.getByRole("textbox", { name: "搜索或执行命令", exact: true });
-  const inline = page.locator(".home-results");
-  await field.click();
+  await page.getByRole("button", { name: "工作区命令面板" }).click();
+  const field = page.getByRole("combobox", { name: "搜索命令", exact: true });
   await page.keyboard.insertText("阅读");
-  await inline.locator('[data-command-id="go-reader"]').waitFor();
-  assert.equal(await page.locator("dialog[open]").count(), 0);
+  await page.locator('[data-command-id="go-reader"]').waitFor();
   assert.equal(await field.inputValue(), "阅读");
-  await page.keyboard.press("Escape");
-  await inline.waitFor({ state: "hidden" });
-  assert.equal(await field.inputValue(), "");
-  assert(await field.evaluate((el) => el === document.activeElement));
-  await page.keyboard.insertText("@应用 行情");
-  await inline
-    .getByRole("option", { name: /市场行情/u })
+  await field.fill("@应用 市场");
+  await page
+    .getByRole("option", { name: /市场/u })
     .first()
     .waitFor();
   await page.getByRole("button", { name: "清空搜索", exact: true }).click();
   assert.equal(await field.inputValue(), "");
+  await page.keyboard.press("Escape");
+  await field.waitFor({ state: "hidden" });
   await page.keyboard.press("Control+Shift+f");
   const search = page.getByRole("dialog", { name: "全局搜索", exact: true });
   await search.waitFor();
@@ -36,18 +32,18 @@ export async function verifyHomeInteractions(page) {
     await page.evaluate(() => document.activeElement.getAttribute("aria-label")),
     "全局搜索",
   );
-  assert((await search.locator('[role="option"]').first().innerText()).includes("市场行情"));
+  assert((await search.locator('[role="option"]').first().innerText()).includes("市场"));
   assert.equal(await search.getByRole("button", { name: "保存当前结果" }).count(), 0);
   assert((await search.getByRole("tab").count()) < 5, "empty categories stay collapsed");
   await page.keyboard.insertText("市场");
-  assert((await search.locator('[role="option"]').first().innerText()).includes("市场行情"));
+  assert((await search.locator('[role="option"]').first().innerText()).includes("市场"));
   await page.keyboard.press("Control+a");
   await page.keyboard.insertText("阅读");
   assert((await search.locator('[role="option"]').first().innerText()).includes("阅读器"));
   await page.keyboard.press("Control+a");
   await page.keyboard.press("Backspace");
   for (let index = 0; index < 10; index++) await page.keyboard.press("ArrowDown");
-  await selectedIsVisible(search.locator('[role="listbox"]'), '[aria-selected="true"]');
+  await selectedIsVisible(search.locator('[role="listbox"]'), "[data-highlighted]");
   await page.keyboard.press("Escape");
   await search.waitFor({ state: "hidden" });
 
@@ -66,10 +62,10 @@ export async function verifyHomeInteractions(page) {
     `[data-command-index="${lastCommand}"]`,
   );
   assert.equal(await palette.locator('[data-command-id="blake3"]').count(), 0);
-  const commandQuery = palette.getByRole("textbox", { name: "搜索命令" });
+  const commandQuery = palette.getByRole("combobox", { name: "搜索命令" });
   await commandQuery.fill(">阅读");
   await palette.locator('[data-command-id="go-reader"]').waitFor();
-  assert.equal(await palette.locator('[role="option"]').count(), 0);
+  assert.equal(await palette.locator('[role="option"]:not([data-command-id])').count(), 0);
   await commandQuery.fill("@应用 阅读");
   await palette
     .getByRole("option", { name: /阅读器/u })
@@ -82,7 +78,7 @@ export async function verifyHomeInteractions(page) {
   assert(await palette.isVisible(), "Enter with no result keeps the query editable");
   await page.keyboard.press("Control+a");
   await page.keyboard.insertText("Reader");
-  await palette.getByRole("textbox").evaluate((el) => {
+  await palette.getByRole("combobox").evaluate((el) => {
     el.dispatchEvent(
       new KeyboardEvent("keydown", { key: "Enter", bubbles: true, isComposing: true }),
     );
@@ -93,25 +89,15 @@ export async function verifyHomeInteractions(page) {
 
   await page.setViewportSize({ width: 390, height: 844 });
   const home = page.locator(".studio-home");
-  const tools = page.locator(".home-more-tools");
-  await tools.locator("summary").click();
-  const studio = page.locator('.home-tool-link[data-app-id="studio"]');
-  await studio.scrollIntoViewIfNeeded();
-  const top = (await studio.boundingBox()).y;
+  const tools = page.getByRole("button", { name: "展开工作区导航", exact: true });
+  const studio = page.locator('.launcher-link[data-rail-app="studio"]');
+  await tools.click();
   await studio.click();
   await page.locator(".studio-dock-shell").waitFor();
   await page.goBack();
   await home.waitFor();
-  assert(await tools.evaluate((el) => el.open), "return retains expanded tools");
-  assert(
-    Math.abs((await studio.boundingBox()).y - top) < 2,
-    "return retains the card's viewport position",
-  );
-  assert(
-    await studio.evaluate((el) => el === document.activeElement),
-    "return restores card focus",
-  );
-
+  assert(!(await studio.isVisible()), "return dismisses temporary tools");
+  await tools.click();
   await studio.click();
   await page.locator(".studio-dock-shell").waitFor();
   const chooser = page.waitForEvent("filechooser");
@@ -135,7 +121,7 @@ export async function verifyHomeInteractions(page) {
   );
   await page.reload();
   await recent.waitFor();
-  assert.equal(await page.locator(".home-app-card:visible").count(), 4);
+  assert.equal(await page.locator(".workspace-rail [aria-current=page]").count(), 1);
   await recent.click();
   await page.waitForURL((url) => url.pathname + url.search === deepLink);
   await page.getByText("开发诊断", { exact: true }).waitFor();

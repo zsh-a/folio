@@ -48,6 +48,14 @@ try {
   await page.locator(".ma-focus .ma-legend").getByText("沪深300").waitFor();
   assert.equal(await page.locator(".ma-focus .ma-legend > span").count(), 2);
   await page.getByRole("button", { name: "移除对比", exact: true }).click();
+  await page.locator(".ma-tape-list > button[aria-pressed]").first().click();
+  assert.match(await page.locator(".ma-open-detail").innerText(), /沪深300/);
+  await page.locator(".ma-quote-main").first().click();
+  await page.locator(".ma-focus .ma-timeseries").press("Home");
+  await page
+    .locator(".ma-range-result small")
+    .filter({ hasText: /^\d{4}-\d{2}-\d{2}$/ })
+    .waitFor();
   const sort = page.locator(".ma-quote-columns button");
   const changes = () =>
     page
@@ -85,7 +93,7 @@ try {
     "Industry exploration must not depend on a leader",
   );
   await page.locator(".ma-sector-map button").first().click();
-  await page.locator(".ma-sector-detail[open]").waitFor();
+  await page.locator(".ma-sector-detail[data-open]").waitFor();
   await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.emulateMedia({ colorScheme: "light" });
@@ -94,12 +102,12 @@ try {
   await page.getByLabel("分组名称", { exact: true }).fill("行业研究");
   await page.getByRole("button", { name: "创建", exact: true }).click();
   await page.getByRole("heading", { name: "开始整理你的研究标的", exact: true }).waitFor();
-  await page.getByRole("button", { name: "市场概览", exact: true }).click();
+  await page.getByRole("button", { name: "观察台", exact: true }).click();
   await page.locator(".ma-quote-card .ma-card-star").first().click();
   await page.locator(".ma-quote-main").nth(1).click();
   assert.equal(await page.locator(".ma-quote-main").nth(1).getAttribute("aria-pressed"), "true");
   await page.getByRole("button", { name: "查看详情" }).click();
-  await page.locator(".ma-stock-detail[open]").waitFor();
+  await page.locator(".ma-stock-detail[data-open]").waitFor();
   await page.locator(".ma-candle-chart").waitFor();
   await page.locator(".ma-stock-detail").evaluate(async (el) => {
     await Promise.all(el.getAnimations().map((a) => a.finished));
@@ -110,6 +118,27 @@ try {
     "Stock detail must use right drawer",
   );
   assert.equal(await page.getByRole("button", { name: /SMA/ }).count(), 0);
+  await page.getByRole("button", { name: /^MA5/ }).click();
+  await page.getByRole("button", { name: "收盘线" }).click();
+  const plotLength = async (selector) =>
+    (await page.locator(selector).getAttribute("points")).trim().split(/\s+/).length;
+  assert.equal(await plotLength("polyline.ma-avg-5"), (await plotLength(".ma-close-line")) - 4);
+  const average = page.locator(".ma-indicators small");
+  await page.locator(".ma-candle-chart").press("Home");
+  assert.equal(await average.innerText(), "—");
+  await page.locator(".ma-candle-chart").press("End");
+  const last = Number((await average.innerText()).replaceAll(",", ""));
+  await page.getByRole("button", { name: "明细", exact: true }).click();
+  const closes = await page
+    .locator(".ma-history-grid td:first-of-type")
+    .evaluateAll((cells) =>
+      cells.slice(0, 5).map((cell) => Number(cell.textContent.replaceAll(",", ""))),
+    );
+  assert.equal(closes.length, 5);
+  assert(
+    Math.abs(last - closes.reduce((sum, n) => sum + n, 0) / 5) <= 0.06,
+    "MA5 must use the last five trading closes",
+  );
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "自选", exact: true }).click();
   assert.equal(await page.locator(".ma-watch-rows > div").count(), 1);
@@ -125,7 +154,7 @@ try {
     );
     const bounds = await page.locator(".ma-header").boundingBox();
     assert(bounds.height <= 110);
-    await page.getByRole("button", { name: "行业洞察", exact: true }).click();
+    await page.getByRole("button", { name: "行业", exact: true }).click();
     assert.equal(
       await page.evaluate(() => document.documentElement.scrollWidth > innerWidth),
       false,
@@ -149,9 +178,12 @@ try {
     .first()
     .click();
   await page.getByRole("button", { name: "加入自选", exact: true }).click();
-  await page.keyboard.press("Escape");
+  await page.locator(".market-atlas[data-detail] .ma-stock-page").waitFor();
+  assert.equal(await page.locator(".ma-stock-detail[data-open]").count(), 0);
+  await page.getByRole("button", { name: "返回市场" }).click();
+  await page.locator(".market-atlas[data-detail]").waitFor({ state: "detached" });
   await more.click();
-  await page.locator(".ma-watch-tools.ui-dialog-sheet[open]").waitFor();
+  await page.locator(".ma-watch-tools.ui-dialog-sheet[data-open]").waitFor();
   await page.getByRole("button", { name: "对比证券" }).click();
   const checks = rows.getByRole("checkbox");
   assert.equal(await checks.count(), 2);

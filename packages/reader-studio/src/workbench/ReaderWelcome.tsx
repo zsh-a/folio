@@ -7,7 +7,13 @@ import { useReader } from "../state/useReader";
 import "./reader-welcome.css";
 
 const WELCOME_KEY = "folio-reader-welcome-dismissed";
-export function ReaderWelcome({ onImport }: { onImport: (files: readonly File[]) => void }) {
+export function ReaderWelcome({
+  onImport,
+  onSample,
+}: {
+  onSample?: () => void;
+  onImport: (files: readonly File[]) => void;
+}) {
   const hasBooks = useReader((state) =>
     state.library.some((book) => book.id !== "demo-reading-space"),
   );
@@ -20,7 +26,7 @@ export function ReaderWelcome({ onImport }: { onImport: (files: readonly File[])
   });
   const [dropping, setDropping] = useState(false);
   const input = useRef<HTMLInputElement>(null);
-  if (hasBooks || dismissed) return null;
+  if (hasBooks || (dismissed && !onSample)) return null;
   return (
     <section
       className="reader-welcome"
@@ -44,36 +50,36 @@ export function ReaderWelcome({ onImport }: { onImport: (files: readonly File[])
       <svg viewBox="0 0 176 126" className="reader-welcome-art" aria-hidden="true" fill="none">
         <ellipse cx="90" cy="116" rx="78" ry="5" fill="#17342d" opacity=".09" />
         <g transform="rotate(-11 53 110)">
-          <rect x="22" y="29" width="61" height="83" rx="3" fill="#a45939" />
-          <path d="M23 34q0-3 3-3h55v79H24z" fill="#efcc98" />
-          <path d="M26 49h41M26 53h26" stroke="#a45939" strokeWidth="2" />
+          <rect x="22" y="29" width="61" height="83" rx="3" fill="#a65640" />
+          <path d="M23 34q0-3 3-3h55v79H24z" fill="#fdb695" />
+          <path d="M26 49h41M26 53h26" stroke="#a65640" strokeWidth="2" />
         </g>
         <g transform="rotate(12 125 106)">
-          <rect x="86" y="28" width="61" height="81" rx="3" fill="#23393b" />
-          <rect x="87" y="30" width="57" height="77" rx="2" fill="#607c85" />
-          <path d="M128 30h8v24l-4-3-4 3z" fill="#f9ce8d" />
+          <rect x="86" y="28" width="61" height="81" rx="3" fill="#303557" />
+          <rect x="87" y="30" width="57" height="77" rx="2" fill="#727faa" />
+          <path d="M128 30h8v24l-4-3-4 3z" fill="#ffe0b1" />
           {Array.from({ length: 9 }, (_, i) => (
             <path
               key={i}
               d={`M98 ${73 + i * 4}Q122 ${62 + i * 4} 144 ${76 + i * 4}`}
-              stroke="#e5e7d0"
+              stroke="#e1e4f8"
             />
           ))}
         </g>
-        <rect x="47" y="10" width="77" height="105" rx="4" fill="#143933" />
-        <path d="M51 101H121V113H51a6 6 0 0 1 0-12" fill="#fff0d4" />
-        <path d="M54 105H121M52 109H121" stroke="#d7be92" />
-        <path d="M47 11q0-5 5-5h69q3 0 3 3v92H52q-5 0-5 6z" fill="#236456" />
-        <circle cx="96" cy="40" r="16" fill="#f2b96b" />
-        <path d="m48 77 21-25 13 8 23-14 19 10v45H48z" fill="#8bb59a" />
-        <path d="M47 86Q85 53 124 83V101H51Q47 101 47 106Z" fill="#143933" />
-        <path d="M47 72Q89 92 124 65V101H51Q47 101 47 106Z" fill="#184d42" />
-        <path d="M55 6v95" stroke="#112f2b" opacity=".65" />
-        <path d="M57 6v95" stroke="#a6d3bd" opacity=".5" />
-        <path d="M65 105h9v17l-4-3-5 3z" fill="#cf633d" />
+        <rect x="47" y="10" width="77" height="105" rx="4" fill="#22264f" />
+        <path d="M51 101H121V113H51a6 6 0 0 1 0-12" fill="#fff5ec" />
+        <path d="M54 105H121M52 109H121" stroke="#d4c4bf" />
+        <path d="M47 11q0-5 5-5h69q3 0 3 3v92H52q-5 0-5 6z" fill="#5551ae" />
+        <circle cx="96" cy="40" r="16" fill="#ffbe8e" />
+        <path d="m48 77 21-25 13 8 23-14 19 10v45H48z" fill="#a4a9e9" />
+        <path d="M47 86Q85 53 124 83V101H51Q47 101 47 106Z" fill="#22264f" />
+        <path d="M47 72Q89 92 124 65V101H51Q47 101 47 106Z" fill="#353879" />
+        <path d="M55 6v95" stroke="#201b5d" opacity=".65" />
+        <path d="M57 6v95" stroke="#d9d6ff" opacity=".5" />
+        <path d="M65 105h9v17l-4-3-5 3z" fill="#f28d6f" />
         <path
           d="M132 17l8-11m-1 17 13-5M29 13l7 8"
-          stroke="#ba8947"
+          stroke="#dc875d"
           strokeWidth="2"
           strokeLinecap="round"
         />
@@ -91,6 +97,7 @@ export function ReaderWelcome({ onImport }: { onImport: (files: readonly File[])
           <Button
             variant="ghost"
             onClick={() => {
+              if (onSample) return onSample();
               setDismissed(true);
               try {
                 localStore.setItem(WELCOME_KEY, "true");

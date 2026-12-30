@@ -50,7 +50,7 @@ GitHub 和 ZIP 的物理结构继续使用 `knowledge/notes/<id>.md`、`citation
 - `paths.ts`：可移植路径规范、唯一性、相对路径解析与副本命名。
 - `changePlan.ts`：纯函数移动/目录移动计划；`store.ts`：计划签发、并发校验、备份与持久化。
 - `markdownAnalysis.ts`：统一路径/ID/标题解析；`renameLinks.ts`：稳定引用替换。
-- `NoteFileTree`：目录树本体（导航、右键/拖放、行内目录名输入）；`TreeMenu`：树的右键菜单；`NoteMove`：文件夹选择器与即时移动（含撤销）；`NoteChangeReview`：移动与重命名共享的差异审阅。store 的 `moveNotes`/`moveFolder`/`deleteFolder` 是三条入口共用的即时移动与撤销原语。
+- `NoteFileTree`：目录树本体（导航、右键/拖放、行内目录名输入）；`ContextMenu`：目录树、编辑器和附件共用的右键菜单；`NoteMove`：文件夹选择器与即时移动（含撤销）；`NoteChangeReview`：移动与重命名共享的差异审阅。store 的 `moveNotes`/`moveFolder`/`deleteFolder` 是三条入口共用的即时移动与撤销原语。
 
 ```sh
 bun run test apps/studio/tests/knowledge-paths.test.ts

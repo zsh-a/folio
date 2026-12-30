@@ -78,10 +78,10 @@
   font-size: var(--text-xs);
   color: var(--color-faint);
 }
-.cycle-phase-toolbar .ui-select {
+.cycle-phase-toolbar .ui-choice {
   width: 138px;
 }
-.cycle-metric-label .ui-select {
+.cycle-metric-label .ui-choice {
   max-width: min(100%, 250px);
 }
 .cycle-chart {
@@ -102,7 +102,7 @@
   gap: var(--space-3);
   color: var(--color-faint);
 }
-.cycle-playback .ui-select {
+.cycle-playback .ui-choice {
   width: 120px;
   font-family: var(--font-mono);
   font-size: var(--text-xs);
@@ -256,7 +256,7 @@
   }
 }
 @container macro-main (width < 350px) {
-  .cycle-playback .ui-select {
+  .cycle-playback .ui-choice {
     width: 100%;
   }
   .cycle-pillars article {

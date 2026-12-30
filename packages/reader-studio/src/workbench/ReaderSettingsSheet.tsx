@@ -252,22 +252,25 @@ export function ReaderSettingsSheet(props: {
                 <span id="reader-latin-font-family-label" className="reader-mobile-setting-label">
                   英文字体
                 </span>
-                <div
-                  className="reader-mobile-setting-options reader-mobile-font-options"
-                  role="group"
-                  aria-label="英文字体"
-                >
+                <div className="reader-font-list" role="group" aria-label="英文字体">
                   {READER_LATIN_FONT_OPTIONS.map((font) => (
                     <Button
                       variant="ghost"
                       key={font.id}
-                      className={`reader-mobile-setting-option reader-mobile-font-option ${props.settings.latinFontFamily === font.id ? "is-active" : ""}`}
+                      className="reader-font-option"
                       onClick={() => reader.setSettings({ latinFontFamily: font.id })}
                       aria-pressed={props.settings.latinFontFamily === font.id}
                     >
-                      <strong style={{ fontFamily: `${font.stack}, sans-serif` }}>Ag</strong>
-                      <span>{font.label}</span>
-                      <small>{font.description}</small>
+                      <strong
+                        aria-hidden="true"
+                        style={{ fontFamily: `${font.stack}, sans-serif` }}
+                      >
+                        Ag
+                      </strong>
+                      <span>
+                        {font.label}
+                        {font.description && <small>{font.description}</small>}
+                      </span>
                       {props.settings.latinFontFamily === font.id && (
                         <Check className="reader-icon" />
                       )}

@@ -14,20 +14,6 @@
   min-height: 0;
 }
 
-/* ---------- 浮层尺寸（ui-dialog 基座上的表面特化） ---------- */
-.studio-command-palette .ui-dialog-body,
-.studio-search-dialog .ui-dialog-body {
-  padding: 0;
-}
-
-.studio-search-dialog {
-  max-width: min(var(--content-max), calc(100vw - 2 * var(--space-7)));
-}
-
-.studio-search-results {
-  max-height: min(28rem, 55dvh);
-}
-
 /* ============ Dockview 主题覆盖（themeAbyss 为底，映射到统一令牌） ============ */
 .studio-dock {
   --dv-background-color: var(--color-bg);
@@ -190,7 +176,7 @@
   padding: var(--space-3) var(--space-4);
   border-bottom: 1px solid var(--color-border);
 }
-.studio-mobile-panel-selector select {
+.studio-mobile-panel-selector .ui-choice {
   width: 100%;
   min-height: var(--h-control-lg);
 }

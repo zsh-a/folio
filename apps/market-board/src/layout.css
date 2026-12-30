@@ -8,7 +8,7 @@
 }
 .market-atlas {
   container: market / size;
-  --ma-gutter: var(--view-gutter);
+  --ma-gutter: clamp(var(--space-4), 2.4vw, var(--space-8));
   font-variant-numeric: tabular-nums;
   height: 100%;
   min-height: 0;
@@ -44,42 +44,42 @@
   font: inherit;
 }
 
-.market-atlas button:focus-visible,
-.ui-heatmap-scroll:focus-visible {
+.market-atlas button:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 
 .ma-header {
-  gap: var(--space-4);
+  position: relative;
+  z-index: var(--layer-menu);
+  gap: var(--space-5);
+  height: max(var(--h-topbar), var(--h-control-lg));
+  padding-inline: var(--ma-gutter);
+}
+.ma-wordmark {
+  flex: none;
 }
 .ma-wordmark b {
-  font-size: var(--text-base);
   font-weight: 600;
+  font-size: var(--text-lg);
   white-space: nowrap;
-}
-.ma-wordmark b:after {
-  content: "/";
-  font-weight: 400;
-  margin-left: var(--space-4);
-  color: var(--color-border-strong);
+  letter-spacing: -0.025em;
 }
 .ma-view-nav.ui-resource-views {
-  gap: var(--space-3);
-  align-self: stretch;
+  gap: var(--space-1);
 }
 .ma-view-nav.ui-resource-views > button {
-  height: 100%;
-  padding-inline: var(--space-1);
-  border-radius: 0;
+  padding-inline: var(--space-3);
+  font-weight: 500;
+  color: var(--color-muted);
 }
 .ma-view-nav.ui-resource-views > button[aria-pressed="true"] {
-  background: none;
-  color: var(--color-text);
-  box-shadow: inset 0 -2px var(--color-text);
+  color: var(--color-accent);
+  background: var(--color-accent-dim);
 }
 .ma-header-actions {
   margin-inline-start: 0;
+  flex: none;
 }
 .ma-header-actions .ma-demo-action {
   color: var(--color-amber);
@@ -107,24 +107,6 @@
 .ma-content > * {
   flex-shrink: 0;
   min-width: 0;
-}
-
-.ma-view-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  margin-bottom: var(--space-5);
-}
-
-.ma-view-heading p {
-  color: var(--color-faint);
-  font-size: var(--text-sm);
-  margin-top: var(--space-1);
-}
-
-.ma-content > .ma-view-heading {
-  margin: 0;
 }
 
 .ma-section-heading {
@@ -236,27 +218,6 @@
   overflow-wrap: anywhere;
 }
 
-.ma-data-notes {
-  margin-bottom: var(--space-3);
-  font-size: var(--text-sm);
-  color: var(--color-amber);
-}
-
-.ma-data-notes summary {
-  cursor: pointer;
-}
-
-.ma-new-group {
-  display: flex;
-  gap: var(--space-2);
-  margin-bottom: var(--space-4);
-}
-
-.ma-new-group .ui-input {
-  max-width: 320px;
-  min-width: 0;
-}
-
 .ma-detail-metrics {
   display: flex;
   gap: var(--space-6);
@@ -322,7 +283,7 @@
   color: var(--color-text);
   background: var(--color-selected);
 }
-.ma-tabs select {
+.ma-tabs .ui-choice {
   font: inherit;
   font-size: var(--text-sm);
   border: 1px solid var(--color-border);
@@ -398,4 +359,19 @@
 .ma-content:not(.ma-content-macro) {
   padding: var(--space-5) var(--ma-gutter) var(--space-8);
   gap: var(--space-5);
+}
+
+.ma-content:not(.ma-content-macro):has(> .ma-desk:first-child) {
+  padding-top: 0;
+}
+.ma-source-dialog .ma-tabs {
+  margin-bottom: var(--space-4);
+}
+.ma-source-dialog h3 {
+  font-size: var(--text-base);
+  font-weight: 600;
+  margin-top: var(--space-4);
+}
+.ma-source-dialog .ma-data-stamp {
+  margin-block: var(--space-1);
 }

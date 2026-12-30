@@ -178,16 +178,12 @@
   display: none;
 }
 
-.reader-modal-layer.reader-library-manager-layer[open] {
-  align-items: stretch;
-  justify-content: center;
-  background: var(--read-bg);
-  padding: 0;
-}
 .reader-library-manager {
   container: shelf / inline-size;
   display: flex;
-  width: min(1160px, 100%);
+  width: 100%;
+  margin-inline: auto;
+  flex: 1;
   height: 100%;
   min-height: 0;
   overflow: hidden;

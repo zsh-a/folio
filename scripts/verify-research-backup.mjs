@@ -1,3 +1,4 @@
+import { selectChoice } from "./lib/choice.mjs";
 import { openTopBar } from "./lib/topbar.mjs";
 import assert from "node:assert/strict";
 import { readFile, mkdir } from "node:fs/promises";
@@ -136,7 +137,10 @@ try {
   await page.getByRole("button", { name: "工作区搜索", exact: true }).click();
   await page.getByRole("button", { name: /资料集合 ·/u }).click();
   assert.equal(await notes().inputValue(), "故障期间保留的理解");
-  await page.getByLabel("移动目标：备份证据", { exact: true }).selectOption("backup-b");
+  await selectChoice(
+    page.getByRole("combobox", { name: "移动目标：备份证据", exact: true }),
+    "backup-b",
+  );
   assert.equal(
     await page.getByRole("button", { name: "移动摘录", exact: true }).isDisabled(),
     true,
@@ -152,7 +156,7 @@ try {
   });
   await notes().fill("新的未保存草稿");
   await openBackup();
-  await page.getByLabel("包含未保存草稿", { exact: true }).check();
+  await page.getByRole("checkbox", { name: "包含未保存草稿", exact: true }).check();
   const downloading = page.waitForEvent("download");
   await page.getByRole("button", { name: "下载集合备份", exact: true }).click();
   const downloaded = await readFile(await (await downloading).path(), "utf8");

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Button } from "@folio/react";
+import { Checkbox, Button } from "@folio/react";
 import { Copy } from "lucide-react";
 import type { KnowledgeAttachments } from "@folio/knowledge-core/attachments";
 import type { KnowledgeAttachment } from "@folio/knowledge-core/attachmentModel";
@@ -53,11 +53,7 @@ export function AttachmentTextPreview({
     <section className="knowledge-text-preview" aria-label="附件文本预览" aria-busy={!shown}>
       <div className="knowledge-text-preview-tools">
         <label className="knowledge-checkbox">
-          <input
-            type="checkbox"
-            checked={wrap}
-            onChange={(event) => setWrap(event.target.checked)}
-          />
+          <Checkbox checked={wrap} onCheckedChange={setWrap} />
           自动换行
         </label>
         <Button

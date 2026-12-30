@@ -1,108 +1,25 @@
-/*
- * 知识对话框——在 ui-dialog 之上补尺寸与标题排版。
- * 进出场沿用 ui.css 的 @starting-style + allow-discrete 模式，并补齐 overlay 退场。
- */
-
-/* 断点桥接：@media 条件里的 theme(--bp-*) 需要本文件编译域内有 @theme。 */
 @import "@folio/react/tokens.css";
 
-.knowledge-dialog {
-  position: fixed;
-  inset: 0;
-  max-height: min(820px, var(--h-overlay-max));
-  overflow: hidden;
-  transition:
-    opacity var(--duration-base) var(--ease-standard),
-    transform var(--duration-base) var(--ease-standard),
-    display var(--duration-base) allow-discrete,
-    overlay var(--duration-base) allow-discrete;
-}
-
-/* 桌面居中宽卡；小屏交给 ui-dialog-sheet 的底部抽屉形态。 */
-@media (width > theme(--bp-sm)) {
-  .knowledge-dialog {
-    width: min(760px, calc(100vw - 2 * var(--space-6)));
-    max-width: none;
-    margin: auto;
+/* Most forms need one reading column. Only comparisons and long lists need extra width. */
+@media (width > theme(--bp-sm)) and (height >= 500px) {
+  .ui-dialog.knowledge-dialog {
+    max-width: min(510px, 100vw - 2 * var(--space-6));
+  }
+  .ui-dialog.knowledge-dialog:has(
+      .knowledge-history,
+      .knowledge-conflict-list,
+      .knowledge-diff,
+      .knowledge-restore-options,
+      .knowledge-rename-review
+    ) {
+    max-width: min(760px, 100vw - 2 * var(--space-6));
   }
 }
-
-.knowledge-dialog::backdrop {
-  background: var(--color-scrim);
-}
-
 .knowledge-dialog .ui-dialog-frame {
   max-height: min(820px, var(--h-overlay-max));
 }
-
-.knowledge-dialog .ui-dialog-head {
-  justify-content: space-between;
-  gap: var(--space-5);
-  padding: var(--space-6);
-}
-
-.knowledge-dialog-heading {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  min-width: 0;
-}
-
-.knowledge-dialog .ui-dialog-body {
-  padding: var(--space-6);
-  overscroll-behavior: contain;
-}
-
-/* 面板放进对话框时去掉卡片外壳，由对话框提供层级。 */
-.knowledge-dialog .knowledge-panel {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  max-width: none;
-}
-
-.knowledge-dialog .knowledge-panel > header {
-  display: none;
-}
-
 .knowledge-dialog .knowledge-panel > p:first-of-type {
   margin-top: 0;
-}
-
-@media (width <= theme(--bp-sm)) {
-  .knowledge-dialog .ui-dialog-body {
-    padding-bottom: max(var(--space-6), env(safe-area-inset-bottom));
-  }
-}
-
-/* 矮窗口（height < 500px）：对话框变全屏 sheet——宽卡/抽屉两档形态统一让位给内容高度。 */
-@media (height < 500px) {
-  .knowledge-dialog {
-    --h-overlay-max: calc(100dvh - env(safe-area-inset-top) - var(--space-2));
-    width: 100%;
-    max-width: none;
-    height: var(--h-overlay-max);
-    max-height: none;
-    margin: auto auto 0;
-    border-right: 0;
-    border-bottom: 0;
-    border-left: 0;
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  }
-
-  .knowledge-dialog .ui-dialog-frame {
-    max-height: 100%;
-  }
-
-  .knowledge-dialog .ui-dialog-head {
-    padding-top: max(var(--space-6), env(safe-area-inset-top));
-  }
-
-  .knowledge-dialog .ui-dialog-body {
-    padding-bottom: max(var(--space-6), env(safe-area-inset-bottom));
-  }
 }
 
 /* ---------- 同步设置（渐进披露） ---------- */
@@ -112,17 +29,6 @@
   font-size: var(--text-xs);
   line-height: var(--text-xs--line-height);
   color: var(--color-faint);
-}
-
-.knowledge-sync-advanced {
-  margin-top: var(--space-2);
-}
-
-.knowledge-sync-advanced > summary {
-  cursor: pointer;
-  color: var(--color-muted);
-  font-size: var(--text-sm);
-  line-height: var(--text-sm--line-height);
 }
 
 .knowledge-sync-manage {

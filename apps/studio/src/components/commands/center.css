@@ -1,50 +1,20 @@
 /* Keep the query anchored while the result set changes. The collections view
    has its own document layout and uses the width of the reading column. */
-dialog.studio-command-center {
-  max-width: min(640px, calc(100vw - var(--space-6)));
-  border-color: var(--color-border);
-  overflow: hidden;
+.studio-command-center {
+  max-width: min(640px, 100%);
 }
-@media (width > 40em) and (height >= 500px) {
-  dialog.studio-command-center:not(.is-research) {
-    margin-top: max(var(--space-8), calc((100dvh - 620px) / 2));
-  }
+.studio-command-center.is-research {
+  max-width: min(var(--content-max), 100%);
+  overflow-y: auto;
+  margin-block: auto;
 }
-dialog.studio-command-center.is-research {
-  max-width: min(var(--content-max), calc(100vw - var(--space-6)));
-}
-dialog.studio-command-center::backdrop {
-  backdrop-filter: blur(2px);
-  background: color-mix(in srgb, var(--color-scrim) 85%, transparent);
-}
-.studio-command-center > .ui-dialog-frame {
-  display: block;
-}
-.studio-command-center > .ui-dialog-frame > .ui-dialog-head {
+.studio-command-center .command-close {
   position: absolute;
-  top: var(--space-2);
-  right: var(--space-2);
-  padding: 0;
-  border: 0;
+  top: var(--space-3);
+  right: var(--space-3);
   z-index: var(--layer-tip);
 }
-.studio-command-center > .ui-dialog-frame > .ui-dialog-head .ui-dialog-title {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-.studio-command-center > .ui-dialog-frame > .ui-dialog-body {
-  max-height: var(--h-overlay-max);
-  padding: 0;
-}
-.studio-command-center:not(.is-research) > .ui-dialog-frame > .ui-dialog-body {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-.studio-command-center > .ui-dialog-frame > .ui-dialog-body > :not(.command-center-list) {
+.studio-command-center > :not(.command-center-list) {
   flex-shrink: 0;
 }
 .command-center-field {
@@ -260,7 +230,6 @@ dialog.studio-command-center::backdrop {
 }
 @media (pointer: coarse), (width <= 45em) {
   .command-center-modes button.ui-btn,
-  .home-command .studio-search-filter,
   .studio-command-center .studio-search-filter,
   .studio-command-center .studio-command-row {
     min-height: var(--h-hit-target);
@@ -277,14 +246,9 @@ dialog.studio-command-center::backdrop {
   }
 }
 @media (width <= 40em) {
-  dialog.studio-command-center {
-    --command-top: max(var(--space-2), env(safe-area-inset-top));
-    --h-overlay-max: calc(
-      var(--modal-viewport-height, 100dvh) - var(--command-top) - var(--space-2) -
-        env(safe-area-inset-bottom)
-    );
-    margin-top: calc(var(--modal-viewport-top, 0px) + var(--command-top));
-    max-width: calc(100vw - var(--space-4));
+  .studio-command-center .command-close {
+    top: var(--space-2);
+    right: var(--space-2);
   }
   .studio-command-center .command-center-list {
     max-height: min(60dvh, 520px);
@@ -310,94 +274,5 @@ dialog.studio-command-center::backdrop {
   .studio-command-center .command-center-list {
     height: auto;
     min-height: calc(2 * var(--h-hit-target));
-  }
-}
-
-/* The same combobox stays in place while results replace the workspace list. */
-.home-search {
-  min-height: var(--h-toolbar);
-}
-.home-command {
-  position: relative;
-  background: var(--color-sidebar);
-  border: 1px solid transparent;
-  border-radius: var(--radius-md);
-  transition:
-    background-color var(--duration-fast),
-    border-color var(--duration-fast),
-    box-shadow var(--duration-fast);
-}
-.home-command:hover {
-  border-color: var(--color-border);
-}
-.home-command:focus-within {
-  border-color: var(--color-border-strong);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-field);
-}
-.home-command:has(.home-results) {
-  background: var(--color-surface);
-  border-color: var(--color-border);
-}
-.home-command .command-center-field {
-  min-height: calc(var(--h-toolbar) - 2px);
-  padding-block: 0;
-  padding-inline-start: var(--space-4);
-}
-.home-command .command-center-field input {
-  min-height: 0;
-  height: calc(var(--h-toolbar) - 2px);
-  font-size: var(--text-base);
-}
-.home-command > .ui-kbd,
-.home-command-clear {
-  position: absolute;
-  top: calc((var(--h-toolbar) - 2px) /2);
-  right: var(--space-4);
-  transform: translateY(-50%);
-}
-.home-command > .ui-kbd {
-  font-size: var(--text-xs);
-  color: var(--color-faint);
-}
-.home-command-clear {
-  right: var(--space-1);
-  min-width: var(--h-hit-target);
-  height: var(--h-hit-target);
-  display: grid;
-  place-items: center;
-  border-radius: var(--radius-md);
-  color: var(--color-muted);
-  cursor: pointer;
-}
-.home-results {
-  border-top: 1px solid var(--color-border);
-  padding-top: var(--space-2);
-  transition: opacity var(--duration-fast) var(--ease-standard);
-}
-@starting-style {
-  .home-results {
-    opacity: 0;
-  }
-}
-.home-results .command-center-status {
-  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
-}
-.home-results .command-center-list {
-  max-height: clamp(140px, 42dvh, 424px);
-}
-
-@media (width <= 45em) {
-  .home-results .command-center-list {
-    max-height: clamp(132px, min(42dvh, calc(var(--modal-viewport-height, 100dvh) - 280px)), 400px);
-  }
-  .home-command .command-center-field input {
-    font-size: 16px;
-  }
-  .home-command:not(:has(.home-results)) .command-center-field {
-    padding-inline-end: var(--space-3);
-  }
-  .home-command > .ui-kbd {
-    display: none;
   }
 }

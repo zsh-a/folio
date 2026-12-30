@@ -107,13 +107,7 @@ function ShellContent() {
     blocked: () => (services === null ? "工作台尚未就绪，请稍后更新。" : null),
     save: async () => {},
   });
-  const [homeSearch, setHomeSearch] = useState<HTMLDivElement | null>(null);
-  const [surface, setSurface] = useState<"commands" | "search" | "settings" | "inline" | null>(
-    null,
-  );
-  useLayoutEffect(() => {
-    if (active !== "home" && surface === "inline") setSurface(null);
-  }, [active, surface]);
+  const [surface, setSurface] = useState<"commands" | "search" | "settings" | null>(null);
   const openPalette = () => setSurface("commands");
   const openSearch = () => setSurface("search");
   const openSettings = () => setSurface("settings");
@@ -136,22 +130,18 @@ function ShellContent() {
         event.defaultPrevented ||
         event.isComposing ||
         event.repeat ||
-        document.querySelector("dialog:modal:not(.studio-command-center)")
+        document.querySelector(
+          '[role="dialog"][data-open][aria-modal="true"]:not(.studio-command-center)',
+        )
       )
         return;
-      const dismissLauncher = () =>
-        document
-          .querySelector<HTMLElement>(".studio-navigation-surface:popover-open")
-          ?.hidePopover();
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
-        dismissLauncher();
         setSurface((current) => (current === "commands" ? null : "commands"));
         return;
       }
       if ((event.metaKey || event.ctrlKey) && event.shiftKey && event.key.toLowerCase() === "f") {
         event.preventDefault();
-        dismissLauncher();
         setSurface((current) => (current === "search" ? null : "search"));
         return;
       }
@@ -201,6 +191,7 @@ function ShellContent() {
         <PluginHost plugins={independent ? focusedPlugins : PLUGINS} />
         <CommandProvider>
           <WorkspaceNavigation
+            dialogOpen={surface !== null}
             active={active}
             targets={targets}
             writable={!independent}
@@ -212,15 +203,17 @@ function ShellContent() {
               <Home
                 active={active === "home"}
                 recent={recent}
-                targets={targets}
-                searchSlot={setHomeSearch}
+                saved={location.hash === "saved"}
+                onSearch={openSearch}
                 writable={!independent}
               />
             </div>
             {MANIFESTS.filter((app) => visited.includes(app.id)).map((app) => (
               <div
                 key={app.id}
-                className={app.id === active ? "relative isolate h-full min-h-0" : "hidden"}
+                className={
+                  app.id === active ? "workspace-page relative isolate h-full min-h-0" : "hidden"
+                }
               >
                 {independent && !canRunFocused(app) ? (
                   <div
@@ -253,8 +246,6 @@ function ShellContent() {
           </WorkspaceNavigation>
           <CommandCenter
             mode={surface === "settings" ? null : surface}
-            homeSearch={active === "home" ? homeSearch : null}
-            onType={() => setSurface("inline")}
             active={active}
             recent={recent}
             targets={targets}

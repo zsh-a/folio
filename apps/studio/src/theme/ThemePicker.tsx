@@ -1,3 +1,4 @@
+import { Radio, RadioGroup } from "@folio/react";
 import { useSyncExternalStore } from "react";
 import { themeStore } from "./browser";
 import "./theme.css";
@@ -47,7 +48,13 @@ export function ThemePicker() {
   return (
     <fieldset className="studio-theme-picker">
       <legend>外观主题</legend>
-      <div className="studio-theme-options">
+      <RadioGroup
+        aria-label="外观主题"
+        className="studio-theme-options"
+        name="folio-appearance"
+        value={preference}
+        onValueChange={themeStore.set}
+      >
         {(
           [
             ["system", "跟随系统"],
@@ -61,18 +68,12 @@ export function ThemePicker() {
               {key !== "light" && <ThemeSample tone="dark" />}
             </span>
             <span className="studio-theme-label">
-              <input
-                type="radio"
-                name="folio-appearance"
-                value={key}
-                checked={preference === key}
-                onChange={() => themeStore.set(key)}
-              />
+              <Radio value={key} />
               {label}
             </span>
           </label>
         ))}
-      </div>
+      </RadioGroup>
       {error && (
         <p role="status" className="studio-theme-error">
           {error}

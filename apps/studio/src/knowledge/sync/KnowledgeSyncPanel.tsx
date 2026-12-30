@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { Button, Input, SecretField, ConnectionSummary } from "@folio/react";
+import { useId, useEffect, useRef, useState } from "react";
+import { Checkbox, Button, Input, SecretField, ConnectionSummary } from "@folio/react";
 import { credentials, useCredential } from "./useCredential";
 import { knowledgeCredentialId } from "./credential";
 import { pendingCount, type KnowledgeState } from "@folio/knowledge-core/model";
@@ -57,6 +57,7 @@ export function KnowledgeSyncPanel({
   const locked = useRef(false);
   const [busy, setBusy] = useState(false),
     [message, setMessage] = useState("");
+  const addressId = useId();
   const [addressError, setAddressError] = useState("");
   const [phase, setPhase] = useState<SyncPhase | null>(null);
   const [connected, setConnected] = useState<{ target: string; summary: SyncSummary } | null>(null);
@@ -161,7 +162,7 @@ export function KnowledgeSyncPanel({
       )}
       {!state.sync.target && (
         <p className="knowledge-sync-quiet">
-          使用私有 GitHub 仓库，让笔记与附件在设备间同步。先创建仓库并添加 README，再填写连接信息。
+          通过 GitHub 私有仓库同步笔记和附件。新建仓库时请添加 README。
         </p>
       )}
       <form
@@ -206,9 +207,15 @@ export function KnowledgeSyncPanel({
         }}
       >
         <fieldset disabled={busy || syncing}>
-          <label>
-            仓库地址
+          <div className="knowledge-repo">
+            <div className="ui-field-heading">
+              <label htmlFor={addressId}>仓库地址</label>
+              <a href="https://github.com/new" target="_blank" rel="noreferrer">
+                创建私有仓库 ↗
+              </a>
+            </div>
             <Input
+              id={addressId}
               aria-label="GitHub 仓库地址"
               autoComplete="off"
               placeholder="https://github.com/you/notes"
@@ -242,37 +249,47 @@ export function KnowledgeSyncPanel({
                 {addressError}
               </span>
             )}
-            <a
-              className="knowledge-sync-help-link"
-              href="https://github.com/new"
-              target="_blank"
-              rel="noreferrer"
-            >
-              创建私有仓库 ↗
-            </a>
-          </label>
+          </div>
           <SecretField
             key={knowledgeCredentialId(identity)}
             label="GitHub Token"
             saved={sameTarget && !!token}
             value={replacement}
             onChange={setReplacement}
-            placeholder="仅授权此仓库的 Contents 读写权限"
+            action={
+              <a href={tokenUrl.href} target="_blank" rel="noreferrer">
+                创建专用 Token ↗
+              </a>
+            }
+            placeholder="粘贴 GitHub Token"
           />
-          <p className="knowledge-sync-quiet">
-            <a href={tokenUrl.href} target="_blank" rel="noreferrer">
-              创建专用 Token ↗
-            </a>
-            {" · "}选择当前仓库，并授予 Contents 读写权限。
-          </p>
-          <label className="knowledge-checkbox">
-            <input
-              type="checkbox"
-              checked={scope === "device"}
-              onChange={(e) => setScope(e.target.checked ? "device" : "memory")}
-            />
-            记住此设备
-          </label>
+          <p className="knowledge-sync-quiet">仅授予此仓库的 Contents 读写权限。</p>
+          <div className="knowledge-sync-options">
+            <label className="knowledge-checkbox">
+              记住此设备
+              <Checkbox
+                checked={scope === "device"}
+                onCheckedChange={(checked) => setScope(checked ? "device" : "memory")}
+              />
+            </label>
+            <p className="knowledge-sync-quiet">
+              {scope === "device"
+                ? "Token 将以明文保存在本机，仅在可信设备上使用。"
+                : "Token 仅本次有效，刷新或关闭页面后需重新输入。"}
+            </p>
+            <label className="knowledge-checkbox">
+              自动同步
+              <Checkbox
+                checked={auto}
+                disabled={!state.sync.target || !token || syncing || busy}
+                onCheckedChange={setAuto}
+              />
+            </label>
+            {!state.sync.target && <p className="knowledge-sync-quiet">连接成功后可开启。</p>}
+            {auto && !token && (
+              <p className="knowledge-sync-quiet">自动同步已暂停，补充 Token 后恢复。</p>
+            )}
+          </div>
           <details className="knowledge-sync-advanced">
             <summary>高级</summary>
             <p className="knowledge-sync-quiet">
@@ -290,24 +307,6 @@ export function KnowledgeSyncPanel({
             </label>
           </details>
         </fieldset>
-        <p className="knowledge-sync-quiet">
-          {scope === "device"
-            ? "此设备会记住 Token，刷新后可继续自动同步。Token 未加密，仅在可信个人设备上使用。"
-            : "Token 仅用于本次打开；刷新或关闭页面后需重新输入。"}
-        </p>
-        <label className="knowledge-checkbox">
-          <input
-            type="checkbox"
-            checked={auto}
-            disabled={!state.sync.target || !token || syncing || busy}
-            onChange={(e) => setAuto(e.target.checked)}
-          />
-          自动同步
-        </label>
-        {!state.sync.target && <p className="knowledge-sync-quiet">连接成功后，可开启自动同步。</p>}
-        {auto && !token && (
-          <p className="knowledge-sync-quiet">自动同步已暂停，补充 Token 后恢复。</p>
-        )}
         {busy && phase && (
           <p className="knowledge-sync-quiet" role="status">
             {syncPhaseText[phase]}…

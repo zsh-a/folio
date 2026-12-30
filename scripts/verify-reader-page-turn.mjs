@@ -1,3 +1,4 @@
+import { selectChoice } from "./lib/choice.mjs";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { trackModuleRequests } from "./lib/modules.mjs";
@@ -146,11 +147,19 @@ try {
     (await viewport.evaluate((element) => element.scrollLeft)) > before,
     "mobile supports the same click zones",
   );
-  const chooseAnimation = async (value) => {
+  const animation = page.getByRole("combobox", { name: "翻页动画", exact: true });
+  const openAnimation = async () => {
     await page.getByRole("button", { name: "打开阅读设置", exact: true }).click();
-    if ((await page.locator("details.reader-advanced-typography[open]").count()) === 0)
-      await page.locator("details.reader-advanced-typography").locator("summary").first().click();
-    await page.getByLabel("翻页动画", { exact: true }).selectOption(value);
+    const settings = page.getByRole("dialog", { name: "阅读设置", exact: true });
+    await settings.getByRole("button", { name: "排版", exact: true }).click();
+    const advanced = settings.locator("details.reader-advanced-typography");
+    if (!(await advanced.evaluate((element) => element.open)))
+      await advanced.getByText("高级排版", { exact: true }).click();
+    await animation.waitFor();
+  };
+  const chooseAnimation = async (value) => {
+    await openAnimation();
+    await selectChoice(animation, value);
     await page.getByLabel("关闭阅读设置", { exact: true }).click();
     await settled();
   };
@@ -187,10 +196,8 @@ try {
       2,
     "fade completion preserves the destination across reload",
   );
-  await page.getByRole("button", { name: "打开阅读设置", exact: true }).click();
-  if ((await page.locator("details.reader-advanced-typography[open]").count()) === 0)
-    await page.locator("details.reader-advanced-typography").locator("summary").first().click();
-  assert.equal(await page.getByLabel("翻页动画", { exact: true }).inputValue(), "fade");
+  await openAnimation();
+  assert.equal(await animation.getAttribute("data-value"), "fade");
   await page.getByLabel("关闭阅读设置", { exact: true }).click();
   await settled();
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -251,10 +258,8 @@ try {
   }
   await page.reload();
   await settled();
-  await page.getByRole("button", { name: "打开阅读设置", exact: true }).click();
-  if ((await page.locator("details.reader-advanced-typography[open]").count()) === 0)
-    await page.locator("details.reader-advanced-typography").locator("summary").first().click();
-  assert.equal(await page.getByLabel("翻页动画", { exact: true }).inputValue(), "paper");
+  await openAnimation();
+  assert.equal(await animation.getAttribute("data-value"), "paper");
   await page.getByLabel("关闭阅读设置", { exact: true }).click();
   await settled();
   await page.emulateMedia({ reducedMotion: "reduce" });

@@ -1,0 +1,37 @@
+[data-slot="command-dialog-backdrop"] {
+  background: var(--color-scrim);
+  backdrop-filter: blur(2px);
+}
+[data-slot="command-dialog-viewport"] {
+  --command-top: max(var(--space-8), calc((100dvh - 620px) / 2));
+  --command-bottom: max(var(--space-4), env(safe-area-inset-bottom));
+  inset: var(--modal-viewport-top, 0px) 0 auto;
+  height: var(--modal-viewport-height, 100dvh);
+  padding: var(--command-top) var(--space-3) var(--command-bottom);
+  pointer-events: none;
+}
+[data-slot="command-dialog-popup"] {
+  position: relative;
+  pointer-events: auto;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  box-shadow: var(--shadow-dialog);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  max-height: 100%;
+  font: 400 var(--text-base)/1.5 var(--font-sans);
+}
+[data-slot="command-dialog-popup"]:focus {
+  outline: none;
+}
+[data-slot="command-item"] {
+  cursor: pointer;
+}
+@media (width <= 40em), (height < 500px) {
+  [data-slot="command-dialog-viewport"] {
+    --command-top: max(var(--space-2), env(safe-area-inset-top));
+    --command-bottom: max(var(--space-2), env(safe-area-inset-bottom));
+    padding-inline: var(--space-2);
+  }
+}

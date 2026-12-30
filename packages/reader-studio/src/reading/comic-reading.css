@@ -25,7 +25,7 @@
   }
 }
 .reader-comic-controls button,
-.reader-comic-controls select,
+.reader-comic-controls .ui-choice,
 .reader-comic-controls label {
   min-height: 44px;
 }
@@ -219,7 +219,7 @@
     justify-content: space-between;
     font-size: 14px;
   }
-  .reader-comic-preferences select {
+  .reader-comic-preferences .ui-choice {
     min-width: 120px;
     padding: 0 12px;
     border: 1px solid var(--read-border);
@@ -228,13 +228,8 @@
     color: var(--read-text);
     font-size: 16px;
   }
-  .reader-comic-preferences > label:has(input[type="checkbox"]) {
+  .reader-comic-preferences > label:has([data-slot="checkbox"]) {
     flex-direction: row-reverse;
-  }
-  .reader-comic-preferences input[type="checkbox"] {
-    width: 20px;
-    height: 20px;
-    accent-color: var(--read-accent);
   }
   .reader-comic-preferences output {
     min-width: 96px;

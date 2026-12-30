@@ -1,3 +1,4 @@
+import { selectChoice } from "./lib/choice.mjs";
 import { openActionMenu } from "./lib/app-controls.mjs";
 /* 分窗 ASR 走查：150s 音频 → 2 个 ASR 窗口 → 跨窗字幕归属 + 排序 + 导出。 */
 import { ensureShots, fail, launchVerifyBrowser } from "./lib/browser.mjs";
@@ -73,7 +74,7 @@ if (!text.includes("long-form.wav")) fail("导入失败");
 // 引擎可参数化：demo（离线确定性）/ whisper（真实模型，推理需数分钟）
 const engine = process.env.ENGINE ?? "demo";
 await openActionMenu(page, "字幕设置");
-await page.getByLabel("识别方式", { exact: true }).selectOption(engine);
+await selectChoice(page.getByRole("combobox", { name: "识别方式", exact: true }), engine);
 await page.keyboard.press("Escape");
 await page.getByRole("button", { name: "生成字幕" }).click();
 await page.locator(".media-pipeline-details summary").click();

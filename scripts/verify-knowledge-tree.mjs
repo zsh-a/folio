@@ -1,3 +1,4 @@
+import { openTree } from "./lib/knowledge-source.mjs";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 
@@ -34,7 +35,7 @@ const folderPaths = () =>
     );
 const undo = () =>
   page
-    .locator(".knowledge-undo-toast")
+    .locator("[data-toast-action=undo]")
     .getByRole("button", { name: "撤销", exact: true })
     .click()
     .then(() => page.waitForTimeout(400));
@@ -61,13 +62,10 @@ async function createFolder(value, viaMenu = false) {
 }
 try {
   await page.goto(`${origin}/knowledge`, { waitUntil: "networkidle" });
-  if ((await page.locator(".knowledge-app").getAttribute("data-sidebar")) !== "expanded") {
-    const expand = page.getByRole("button", { name: "展开侧栏" });
-    if (await expand.count()) await expand.click();
-  }
   const a = await create("Alpha", "# Alpha\n\n内容。");
   const b = await create("Beta", "# Beta\n\n[[Alpha]]。");
 
+  await openTree(page);
   // 行内新建目录：多级路径一次成型；Esc 放弃不留痕。
   await createFolder("工作/项目");
   assert.deepEqual(await summaries(), ["工作", "项目"]);
@@ -77,8 +75,17 @@ try {
   assert.deepEqual(await summaries(), ["工作", "项目"]);
 
   // 根空白处右键：只有新建入口。
+  const treeBox = await nav().boundingBox();
   await nav().click({ button: "right", position: { x: 24, y: 600 } });
   await menu().waitFor();
+  await menu().evaluate((el) =>
+    Promise.all(el.getAnimations().map((animation) => animation.finished)),
+  );
+  const menuBox = await menu().boundingBox();
+  assert(
+    Math.abs(menuBox.x - treeBox.x - 24) < 9 && Math.abs(menuBox.y - treeBox.y - 600) < 9,
+    "root menu stays beside the pointer when there is room",
+  );
   assert.deepEqual(await menu().getByRole("menuitem").allTextContents(), ["新建目录", "新建笔记"]);
   await page.keyboard.press("Escape");
   await menu().waitFor({ state: "hidden" });
@@ -107,7 +114,10 @@ try {
 
   // 拖放笔记进目录：路径即刻变化，撤销吐司一步还原。
   await rows().filter({ hasText: "Beta" }).dragTo(folderRow("项目"));
-  await page.locator(".knowledge-undo-toast-message").filter({ hasText: "已移动笔记" }).waitFor();
+  await page
+    .locator("[data-toast-action=undo] [data-slot=toast-title]")
+    .filter({ hasText: "已移动笔记" })
+    .waitFor();
   assert.ok(
     (await notePaths()).some((path) => path?.startsWith("工作/项目/")),
     `dragged note lands in the folder: ${await notePaths().then(String)}`,
@@ -121,18 +131,21 @@ try {
   // 拖放目录到另一个目录：整棵前缀搬家（含显式子目录登记），撤销还原。
   await createFolder("外部");
   await folderRow("工作").dragTo(folderRow("外部"));
-  await page.locator(".knowledge-undo-toast-message").filter({ hasText: "已移动目录" }).waitFor();
+  await page
+    .locator("[data-toast-action=undo] [data-slot=toast-title]")
+    .filter({ hasText: "已移动目录" })
+    .waitFor();
   assert.ok((await folderPaths()).includes("外部/工作/项目"), await folderPaths().then(String));
   assert.equal((await folderPaths()).includes("工作/项目"), false);
   await undo();
   assert.ok((await folderPaths()).includes("工作/项目"), await folderPaths().then(String));
 
   // 笔记右键菜单与重命名（聚焦标题框）。
-  await rows().filter({ hasText: "Alpha" }).click({ button: "right" });
+  await nav().getByRole("treeitem", { name: "Alpha", exact: true }).click({ button: "right" });
   await menu().waitFor();
   assert.deepEqual(await menu().getByRole("menuitem").allTextContents(), [
     "打开",
-    "在新标签打开",
+    "加入打开列表",
     "重命名",
     "移动到…",
     "收藏",
@@ -145,6 +158,7 @@ try {
   await title().fill("Alpha 重命名");
   await saved();
 
+  await openTree(page);
   // 空目录删除不需要确认；含内容的目录先弹确认，确认后笔记归根。
   await createFolder("空目录");
   await folderRow("空目录").click({ button: "right" });
@@ -181,6 +195,7 @@ try {
   await search.clear();
   assert.equal(await folderOpen("外部"), false);
   await page.reload({ waitUntil: "networkidle" });
+  await openTree(page);
   await folderRow("外部").waitFor();
   assert.equal(await folderOpen("外部"), false);
   assert.equal(await folderOpen("保持收起"), false);
@@ -191,11 +206,13 @@ try {
     ["目标", "外部/目标"],
   ]) {
     const old = page.url();
+    // The modal context menu hides the background from assistive technology.
+    const folder = await folderRow(name).elementHandle();
     await nav()
       .getByRole("button", { name: `目录操作：${path}`, exact: true })
       .click();
     assert.equal(
-      await folderOpen(name),
+      await folder.evaluate((row) => row.parentElement.open),
       false,
       "opening folder actions does not expand the folder",
     );
@@ -205,15 +222,16 @@ try {
       () => document.activeElement?.getAttribute("aria-label") === "笔记标题",
     );
     const id = new URL(page.url()).searchParams.get("note");
+    await title().fill(`${name}中新建的笔记`);
+    await body().fill("直接创建在指定目录。");
+    await saved();
+    await openTree(page);
     assert.ok((await notePaths()).includes(`${path}/${id}.md`));
     assert.equal(await folderOpen(name), true);
     if (name === "外部")
       assert.equal(await folderRow("子目录").count(), 0, "collapsed descendants stay unmounted");
     else assert.equal(await folderOpen("子目录"), false);
     assert.equal(await folderOpen("保持收起"), false);
-    await title().fill(`${name}中新建的笔记`);
-    await body().fill("直接创建在指定目录。");
-    await saved();
   }
   await folderRow("目标").click();
   await folderRow("目标").click({ button: "right" });

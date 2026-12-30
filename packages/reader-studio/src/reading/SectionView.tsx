@@ -11,6 +11,7 @@ export const SectionView = memo(function SectionView(props: {
   searchQuery: string;
   active?: boolean;
   virtualized?: boolean;
+  bookTitle?: string;
 }) {
   const root = useRef<HTMLElement>(null);
   const [visible, setVisible] = useState(props.section.order < 2 || props.active === true);
@@ -113,11 +114,8 @@ export const SectionView = memo(function SectionView(props: {
       )}
       {mounted && content.ready && (
         <>
-          <div className="reader-section-index">
-            {String(props.section.order + 1).padStart(2, "0")}
-          </div>
           <div className="reader-section-body">
-            {firstHeading !== props.section.label && (
+            {props.section.label !== props.bookTitle && firstHeading !== props.section.label && (
               <div className="reader-section-label">{props.section.label}</div>
             )}
             {props.section.kind === "image" && props.section.imageUrl ? (

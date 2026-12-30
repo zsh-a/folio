@@ -1,3 +1,4 @@
+import { readNote, openLibrary } from "./lib/knowledge-source.mjs";
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
@@ -20,7 +21,7 @@ const shots = new URL("./shots/", import.meta.url);
 await mkdir(shots, { recursive: true });
 
 async function modalFocus(dialog, typing = false) {
-  assert(await dialog.evaluate((element) => element.matches(":modal")));
+  assert(await dialog.evaluate((element) => element.matches("[data-open][aria-modal=true]")));
   assert(await dialog.evaluate((element) => element.contains(document.activeElement)));
   if (!typing)
     assert(
@@ -40,7 +41,7 @@ async function noOverflow() {
     await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
     "page overflows horizontally",
   );
-  for (const dialog of await page.locator("dialog[open]").all()) {
+  for (const dialog of await page.locator("[role=dialog][data-open]").all()) {
     const bounds = await dialog.boundingBox();
     assert(
       bounds.x >= -1 && bounds.x + bounds.width <= page.viewportSize().width + 1,
@@ -73,7 +74,7 @@ async function fitsKeyboard(surface, height) {
 try {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(`${origin}${server ? "/notes/knowledge/" : "/knowledge"}`);
-  await button("写第一篇笔记").click();
+  await button("新建笔记").click();
   const title = page.getByLabel("笔记标题", { exact: true });
   await page.keyboard.type("first thought", { delay: 15 });
   assert.equal(await title.inputValue(), "first thought");
@@ -99,13 +100,12 @@ try {
   assert.equal(await page.locator(".knowledge-mobile-actions").count(), 0);
   assert((await page.locator(".knowledge-toolbar").boundingBox()).height <= 64);
   await page.locator(".knowledge-status-line").filter({ hasText: "已保存到本机" }).waitFor();
-  const modes = page.getByRole("group", { name: "视图模式", exact: true });
-  await modes.getByRole("button", { name: "阅读", exact: true }).click();
+  await readNote(page);
   await page
     .locator(".knowledge-prose")
     .getByRole("heading", { name: "灵感", exact: true })
     .waitFor();
-  await modes.getByRole("button", { name: "编辑", exact: true }).click();
+  await button("编辑").click();
   await button("更多写作工具").click();
   await page
     .locator(".knowledge-tools-menu")
@@ -141,8 +141,8 @@ try {
   await page.keyboard.press("Escape");
   await installation.waitFor({ state: "hidden" });
 
-  await button("切换笔记列表").click();
-  const library = page.getByRole("complementary", { name: "知识库导航", exact: true });
+  await openLibrary(page);
+  const library = page.getByRole("main", { name: "笔记库", exact: true });
   await library.waitFor();
   assert(await page.locator(".knowledge-main").evaluate((element) => element.inert));
   assert(
@@ -164,12 +164,11 @@ try {
   await noteMenu.waitFor({ state: "hidden" });
   await library.getByRole("button", { name: "收藏", exact: true }).click();
   assert.equal(await library.locator(".knowledge-result").count(), 1);
-  await page.keyboard.press("Escape");
+  await library.getByRole("button", { name: "移动端阅读与写作体验", exact: true }).click();
   await library.waitFor({ state: "hidden" });
   assert.equal(await title.inputValue(), "移动端阅读与写作体验");
-  assert(await button("切换笔记列表").evaluate((element) => element === document.activeElement));
+  assert(!(await page.locator(".knowledge-main").evaluate((el) => el.inert)));
 
-  await button("更多写作工具").click();
   await button("大纲、链接与属性").click();
   const info = page.getByRole("dialog", { name: "笔记信息", exact: true });
   await info.getByRole("button", { name: "行动", exact: true }).click();
@@ -194,9 +193,9 @@ try {
       "document tools overlap the title in the independent entry",
     );
     assert(toolbar.height <= 64, "editing keeps one toolbar row");
-    for (const name of ["切换笔记列表", "更多操作", "更多写作工具"])
+    for (const name of ["返回笔记库", "更多操作", "更多写作工具", "阅读设置", "大纲、链接与属性"])
       await touchTarget(button(name));
-    await touchTarget(modes.getByRole("button", { name: "阅读", exact: true }));
+    assert.equal(await page.getByRole("group", { name: "视图模式" }).count(), 0);
     await page.screenshot({ path: new URL(`mobile-knowledge-${width}.png`, shots).pathname });
   }
   await page.reload();
@@ -230,7 +229,7 @@ try {
       ].join("\n\n"),
     );
   await page.locator(".knowledge-status-line").filter({ hasText: "已保存到本机" }).waitFor();
-  await modes.getByRole("button", { name: "阅读", exact: true }).click();
+  await readNote(page);
   for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 844 });
     await noOverflow();
@@ -259,10 +258,10 @@ try {
     }
   }
   await button("阅读设置").click();
-  const readingSettings = page.getByRole("dialog", { name: "写作与阅读设置", exact: true });
+  const readingSettings = page.getByRole("dialog", { name: "阅读设置", exact: true });
   for (const control of await readingSettings.getByRole("button").all()) await touchTarget(control);
   assert.equal(
-    await readingSettings.getByRole("button", { name: "打字机模式", exact: true }).count(),
+    await readingSettings.getByRole("switch", { name: "打字机模式", exact: true }).count(),
     0,
   );
   await readingSettings
@@ -291,7 +290,6 @@ try {
       !document.documentElement.classList.contains("dark"),
   );
   await page.keyboard.press("Escape");
-  await button("阅读设置").click();
   await button("阅读目录").click();
   await info.getByRole("button", { name: "变化与亮点", exact: true }).click();
   await info.waitFor({ state: "hidden" });
@@ -317,7 +315,10 @@ try {
     "the last paragraph remains above the footer",
   );
   await page.reload();
-  await page.locator('.knowledge-document[data-view="read"]').waitFor();
+  // Read-only is a temporary preview; a fresh opening is directly editable.
+  await page.locator('.knowledge-document[data-view="edit"]').waitFor();
+  assert(await page.getByLabel("笔记正文", { exact: true }).isEditable());
+  await readNote(page);
   assert.equal(
     await page.locator("html").getAttribute("data-theme"),
     "light",
@@ -432,6 +433,16 @@ try {
     await button("排版").click();
     await page.getByRole("button", { name: "应用舒适屏幕排版", exact: true }).waitFor();
     await noOverflow();
+    const fonts = page.locator(".reader-font-option");
+    await fonts.first().waitFor();
+    assert(
+      await fonts.evaluateAll((options) =>
+        options.every(
+          (el) => el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1,
+        ),
+      ),
+      "font samples, long names and descriptions must fit their own control",
+    );
     await page.screenshot({
       path: new URL(`mobile-reader-settings-${viewport.width}.png`, shots).pathname,
     });

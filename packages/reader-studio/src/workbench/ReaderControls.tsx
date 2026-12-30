@@ -1,7 +1,7 @@
 import { Button, IconButton, Textarea, WorkspaceTrigger } from "@folio/react";
 import { currentTxtChapter } from "../content/txtChapters";
 import {
-  ALargeSmall,
+  NotebookPen,
   ChevronDown,
   Scan,
   Bookmark,
@@ -11,7 +11,7 @@ import {
   X,
   Search,
 } from "lucide-react";
-import { useState, type CSSProperties, type FormEvent } from "react";
+import { type CSSProperties, type FormEvent } from "react";
 import { sameLocator, type ReaderBook, type ReaderLocator } from "@folio/reader-core";
 import type { ReaderSettings } from "../state/model";
 import { getReaderState, reader } from "../state/store";
@@ -22,6 +22,7 @@ import { useReaderMobile } from "./useReaderMobile";
 import { ReaderSettingsSheet } from "./ReaderSettingsSheet";
 import {
   ReaderNavigationButton,
+  ReadingTypeButton,
   FullscreenButton,
   useReadingNavigation,
 } from "../navigation/ReaderNavigation";
@@ -37,15 +38,10 @@ export function ReaderToolbar(props: {
   const mobile = useReaderMobile();
   const sidebarOpen = useReader((state) => state.sidebarOpen);
   const activeSectionId = useReader((state) => state.activeSectionId);
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const searching = useReader((state) => Boolean(state.query.trim()));
   const comic =
     props.settings.books?.[props.book.id]?.comic ??
     (props.book.source.format === "cbz" || props.book.rendition?.layout === "pre-paginated");
-  const openSettings = () => {
-    if (props.settings.layout === "paged")
-      window.dispatchEvent(new Event("folio-reader-capture-progress"));
-    setSettingsOpen(true);
-  };
   const locator = useReader((state) => state.progressByBook[props.book.id]?.locator);
   const bookmarked = useReader((state) => {
     if (locator === undefined) return false;
@@ -146,16 +142,7 @@ export function ReaderToolbar(props: {
         >
           <Bookmark className="reader-icon" fill={bookmarked ? "currentColor" : "none"} />
         </IconButton>
-        <IconButton
-          className="reader-type-button"
-          label="打开阅读设置"
-          title="阅读设置 (S)"
-          aria-expanded={settingsOpen}
-          aria-controls="reader-mobile-settings"
-          onClick={openSettings}
-        >
-          <ALargeSmall className="reader-icon" aria-hidden="true" />
-        </IconButton>
+        {comic && !mobile && <ReadingTypeButton iconOnly />}
         {comic ? (
           <FullscreenButton />
         ) : (
@@ -179,17 +166,19 @@ export function ReaderToolbar(props: {
         >
           <Search className="reader-icon" />
         </IconButton>
-        <IconButton
-          type="button"
-          className={`reader-mobile-toolbar-button ${settingsOpen ? "is-active" : ""}`}
-          onClick={openSettings}
-          aria-expanded={settingsOpen}
-          aria-controls="reader-mobile-settings"
-          label="打开阅读设置"
-          title="打开阅读设置"
-        >
-          <ALargeSmall className="reader-icon" aria-hidden="true" />
-        </IconButton>
+        {mobile &&
+          (comic || searching ? (
+            <ReadingTypeButton iconOnly />
+          ) : (
+            <IconButton
+              className="reader-mobile-toolbar-button"
+              label="打开本书笔记"
+              title="本书笔记"
+              onClick={() => navigation.openPanel("notes")}
+            >
+              <NotebookPen className="reader-icon" />
+            </IconButton>
+          ))}
       </div>
       <div className="reader-library-actions" ref={props.libraryControlsRef} />
       <ReaderSettingsSheet
@@ -197,9 +186,9 @@ export function ReaderToolbar(props: {
         fixedLayout={props.book.source.format === "pdf"}
         comicMode={comic}
         id="reader-mobile-settings"
-        open={settingsOpen}
+        open={navigation.settingsOpen}
         settings={props.settings}
-        onClose={() => setSettingsOpen(false)}
+        onClose={() => navigation.setSettingsOpen(false)}
       />
     </div>
   );

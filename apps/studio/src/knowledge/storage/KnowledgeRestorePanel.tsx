@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
-import { Button } from "@folio/react";
-import { Upload } from "lucide-react";
+import { Button, Radio, RadioGroup } from "@folio/react";
 import { contentOf, type KnowledgeContent } from "@folio/knowledge-core/model";
 import { planKnowledgeRestore, readKnowledgeBackup, type RestoreMode } from "./backup";
 import type { KnowledgeStore } from "@folio/knowledge-core/store";
@@ -64,10 +63,6 @@ export function KnowledgeRestorePanel({
   }
   return (
     <section className="knowledge-panel" aria-label="恢复知识库备份" aria-busy={busy}>
-      <header>
-        <Upload size={18} />
-        <h2>恢复知识库备份</h2>
-      </header>
       <p>
         选择本应用导出的
         ZIP，先校验笔记、引用和附件原文件，再确认恢复。不会删除备份之外的本机笔记，也不会恢复密钥或同步连接。
@@ -98,33 +93,26 @@ export function KnowledgeRestorePanel({
           </p>
           <fieldset disabled={busy} className="knowledge-restore-options">
             <legend>同一 ID 的内容已存在时</legend>
-            <label>
-              <input
-                type="radio"
-                name="restore-mode"
-                checked={mode === "skip"}
-                onChange={() => setMode("skip")}
-              />
-              保留本机，只添加缺少的内容
-            </label>
-            <label>
-              <input
-                type="radio"
-                name="restore-mode"
-                checked={mode === "both"}
-                onChange={() => setMode("both")}
-              />
-              保留双方，将不同内容恢复为副本
-            </label>
-            <label>
-              <input
-                type="radio"
-                name="restore-mode"
-                checked={mode === "replace"}
-                onChange={() => setMode("replace")}
-              />
-              使用备份版本替换同 ID 的内容
-            </label>
+            <RadioGroup<RestoreMode>
+              name="restore-mode"
+              aria-label="同一 ID 的内容已存在时"
+              value={mode}
+              disabled={busy}
+              onValueChange={setMode}
+            >
+              <label>
+                <Radio value="skip" />
+                保留本机，只添加缺少的内容
+              </label>
+              <label>
+                <Radio value="both" />
+                保留双方，将不同内容恢复为副本
+              </label>
+              <label>
+                <Radio value="replace" />
+                使用备份版本替换同 ID 的内容
+              </label>
+            </RadioGroup>
           </fieldset>
           {preview.plan && (
             <p role="status">

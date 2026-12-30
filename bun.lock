@@ -315,6 +315,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@folio/core": "workspace:*",
+        "@folio/react": "workspace:*",
         "effect": "catalog:",
         "react": "catalog:",
       },

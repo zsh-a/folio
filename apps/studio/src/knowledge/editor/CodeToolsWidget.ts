@@ -1,3 +1,4 @@
+import { widgetChoice, destroyWidgetChoice } from "./widgetChoice";
 import { EditorView, WidgetType } from "@codemirror/view";
 import { codeBlockAt, codeLanguageChange, type CodeBlock } from "./codeBlocks";
 import { codeLanguageChoices, codeLanguageValue } from "./codeLanguages";
@@ -20,14 +21,6 @@ export class CodeToolsWidget extends WidgetType {
     root.className = "knowledge-code-tools";
     root.setAttribute("role", "group");
     root.setAttribute("aria-label", "代码块操作");
-    const select = document.createElement("select");
-    select.setAttribute("aria-label", "代码块语言");
-    select.disabled = this.readOnly;
-    const value = codeLanguageValue(this.language);
-    for (const choice of codeLanguageChoices) select.add(new Option(choice.label, choice.value));
-    if (![...select.options].some((option) => option.value === value))
-      select.add(new Option(this.language, value));
-    select.value = value;
     const copy = document.createElement("button");
     copy.type = "button";
     copy.textContent = "复制代码";
@@ -39,29 +32,38 @@ export class CodeToolsWidget extends WidgetType {
       const view = EditorView.findFromDOM(root);
       return view ? { view, block: codeBlockAt(view.state, view.posAtDOM(root)) } : null;
     };
-    select.addEventListener("focus", () => {
-      captured = current()?.block ?? null;
-    });
-    select.addEventListener("change", () => {
-      const found = current();
-      if (!found?.block) return;
-      const { view, block } = found;
-      if (
-        view.state.readOnly ||
-        view.compositionStarted ||
-        view.state.field(liveComposition, false) ||
-        (captured && captured.doc !== view.state.doc)
-      ) {
-        status.textContent = "代码已变化，请重新选择";
-        select.value = codeLanguageValue(block.language);
+    const value = codeLanguageValue(this.language);
+    const choices = codeLanguageChoices.some((choice) => choice.value === value)
+      ? codeLanguageChoices
+      : [...codeLanguageChoices, { label: this.language, value }];
+    const select = widgetChoice(root, {
+      label: "代码块语言",
+      disabled: this.readOnly,
+      value,
+      options: choices,
+      onOpenChange(open) {
+        if (open) captured = current()?.block ?? null;
+      },
+      onValueChange(language) {
+        const found = current();
+        if (!found?.block) return;
+        const { view, block } = found;
+        if (
+          view.state.readOnly ||
+          view.compositionStarted ||
+          view.state.field(liveComposition, false) ||
+          (captured && captured.doc !== view.state.doc)
+        ) {
+          status.textContent = "代码已变化，请重新选择";
+          captured = null;
+          return;
+        }
+        runEditorEdit(view, {
+          changes: codeLanguageChange(block, language),
+          userEvent: "input.format",
+        });
         captured = null;
-        return;
-      }
-      runEditorEdit(view, {
-        changes: codeLanguageChange(block, select.value),
-        userEvent: "input.format",
-      });
-      captured = null;
+      },
     });
     copy.addEventListener("click", async () => {
       const found = current();
@@ -77,6 +79,9 @@ export class CodeToolsWidget extends WidgetType {
     });
     root.append(select, copy, status);
     return root;
+  }
+  destroy(dom: HTMLElement) {
+    destroyWidgetChoice(dom);
   }
   ignoreEvent() {
     return true;

@@ -1,3 +1,4 @@
+import { openTabs, openTree } from "./lib/knowledge-source.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { launchEphemeralBrowser, collectPageErrors, ensureShots } from "./lib/browser.mjs";
@@ -13,7 +14,7 @@ page.setDefaultTimeout(15_000);
 const errors = collectPageErrors(page),
   shots = ensureShots();
 const tabs = () => page.getByRole("navigation", { name: "打开的笔记", exact: true });
-const sidebar = () => page.getByRole("complementary", { name: "知识库导航", exact: true });
+const sidebar = () => page.getByRole("main", { name: "笔记库", exact: true });
 const title = () => page.getByLabel("笔记标题", { exact: true });
 const contextPanel = () => page.locator("aside.knowledge-context:visible");
 const currentId = () => new URL(page.url()).searchParams.get("note");
@@ -53,22 +54,29 @@ async function attach(name, mimeType, text) {
   assert.equal(await page.locator('.knowledge-attachment-status[data-error="true"]').count(), 0);
 }
 async function selectTab(id) {
-  const picker = page.getByLabel("切换已打开的笔记", { exact: true });
-  if (await picker.count()) await picker.selectOption(id);
-  else await tabs().locator(`[data-note-tab="${id}"]`).click();
+  await openTabs(page);
+  await tabs().locator(`[data-note-tab="${id}"]`).click();
   await page.waitForURL((url) => url.searchParams.get("note") === id);
 }
 async function activeVisible() {
+  await openTabs(page);
   await page.waitForFunction(() => {
-    const strip = document.querySelector(".knowledge-tabs"),
+    const strip = document.querySelector(".kn-open-notes .ui-dialog-body"),
       active = strip?.querySelector(".knowledge-tab.active");
     if (!active) return false;
     const frame = strip.getBoundingClientRect(),
       box = active.getBoundingClientRect();
-    return box.width >= 100 && box.left >= frame.left - 1 && box.right <= frame.right + 1;
+    return (
+      box.top >= frame.top - 1 &&
+      box.bottom <= frame.bottom + 1 &&
+      box.width >= 100 &&
+      box.left >= frame.left - 1 &&
+      box.right <= frame.right + 1
+    );
   });
 }
 async function closeActive(expected) {
+  await openTabs(page);
   const active = tabs().locator(".knowledge-tab.active");
   await active.hover();
   await active.locator(".knowledge-tab-close").click();
@@ -87,7 +95,7 @@ try {
     .filter({ hasText: "local-proxy: true" })
     .waitFor();
   assert.equal(await page.locator(".knowledge-document-stats").innerText(), "1 个附件");
-  assert.equal(await page.getByLabel("编辑笔记属性", { exact: true }).innerText(), "添加属性");
+  assert.equal(await page.getByLabel("编辑笔记属性", { exact: true }).innerText(), "属性");
   await page.getByRole("button", { name: "查看笔记附件", exact: true }).click();
   await contextPanel().getByRole("button", { name: "添加附件", exact: true }).waitFor();
   const addLayout = await contextPanel()
@@ -148,7 +156,7 @@ try {
     const before = await dialog.locator(".knowledge-text-preview-pagination span").innerText();
     await dialog.getByRole("button", { name: "下一页", exact: true }).click();
     await page.waitForFunction((previous) => {
-      const section = document.querySelector("dialog[open] .knowledge-text-preview");
+      const section = document.querySelector("[role=dialog][data-open] .knowledge-text-preview");
       return (
         section?.getAttribute("aria-busy") === "false" &&
         section.querySelector(".knowledge-text-preview-pagination span")?.textContent !== previous
@@ -183,13 +191,17 @@ try {
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "关闭笔记信息", exact: true }).click();
   await imported("工作笔记 00", "工作/文档00.md");
+  await openTabs(page);
   await tabs()
     .locator(".knowledge-tab")
     .filter({ has: page.locator(`[data-note-tab="${clash}"]`) })
     .hover();
   await tabs().getByRole("button", { name: "关闭标签 clash", exact: true }).click();
+  await page.keyboard.press("Escape");
+  await openTree(page);
   await sidebar().getByRole("treeitem", { name: "clash", exact: true }).click();
   await page.waitForURL((url) => url.searchParams.get("note") === clash);
+  await openTabs(page);
   assert.equal(await tabs().locator(".knowledge-tab.active").getAttribute("data-preview"), "true");
   assert.ok(
     !JSON.parse(
@@ -197,15 +209,17 @@ try {
     ).tabs.includes(clash),
   );
   await activeVisible();
+  await page.keyboard.press("Escape");
   for (let index = 1; index <= 12; index++)
     await imported(
       `工作笔记 ${String(index).padStart(2, "0")}：长标题仍然可以定位当前内容`,
       `工作/文档${index}.md`,
     );
+  await openTabs(page);
   const ids = await tabs()
     .locator("[data-note-tab]")
     .evaluateAll((buttons) => buttons.map((button) => button.dataset.noteTab));
-  assert.ok(await page.getByLabel("切换已打开的笔记", { exact: true }).isVisible());
+  assert.equal(ids.length, 13);
   await selectTab(ids[Math.floor(ids.length / 2)]);
   await activeVisible();
   await closeActive(ids[Math.floor(ids.length / 2) + 1]);
@@ -222,6 +236,8 @@ try {
   await page.goto(`${origin}/knowledge?note=${clash}`);
   await title().waitFor();
   await activeVisible();
+  await page.keyboard.press("Escape");
+  await openTree(page);
   const work = sidebar()
     .locator(".knowledge-file-folder > summary")
     .filter({ hasText: /^工作$/u });
@@ -231,7 +247,9 @@ try {
     .filter({ hasText: /^工具$/u });
   if (await tools.evaluate((node) => node.parentElement.open)) await tools.click();
   await page.getByLabel("筛选笔记列表", { exact: true }).fill("没有这个结果");
-  await page.getByRole("button", { name: "定位当前笔记", exact: true }).click();
+  await page.keyboard.press("Control+b");
+  await page.getByRole("button", { name: "更多操作", exact: true }).click();
+  await page.getByRole("menuitem", { name: "定位当前笔记", exact: true }).click();
   await sidebar().locator('.knowledge-file-note[aria-current="page"]').waitFor();
   assert.equal(await page.getByLabel("筛选笔记列表", { exact: true }).inputValue(), "");
   assert.equal(await tools.evaluate((node) => node.parentElement.open), true);
@@ -241,14 +259,17 @@ try {
     "locating preserves unrelated collapsed folders",
   );
   await page.reload();
+  await openTree(page);
   assert.equal(await work.evaluate((node) => node.parentElement.open), false);
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 844 });
+    if (await sidebar().isVisible())
+      await sidebar().getByRole("treeitem", { name: "clash", exact: true }).click();
     await page.getByRole("button", { name: "更多操作", exact: true }).click();
     await page.getByRole("menuitem", { name: "定位当前笔记", exact: true }).click();
-    const library = page.getByRole("complementary", { name: "知识库导航", exact: true });
+    const library = page.getByRole("main", { name: "笔记库", exact: true });
     await library.locator('.knowledge-file-note[aria-current="page"]').waitFor();
-    await page.keyboard.press("Escape");
+    await library.locator('.knowledge-file-note[aria-current="page"]').click();
     await library.waitFor({ state: "hidden" });
     await page.getByRole("button", { name: "查看笔记附件", exact: true }).click();
     await contextPanel()

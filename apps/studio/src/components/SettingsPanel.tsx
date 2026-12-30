@@ -4,7 +4,6 @@ import {
   Button,
   Dialog,
   Kbd,
-  ResourceViews,
   StatusDot,
   Switch,
   Tabs,
@@ -35,8 +34,9 @@ import {
 } from "lucide-react";
 import { useRef, useState } from "react";
 import { defaultReadingSettings } from "../knowledge/editor/readingSettings";
+import { NoteTypography } from "../knowledge/editor/NoteTypography";
 import { useReadingSettings } from "../knowledge/editor/useReadingSettings";
-import { PwaInstallDialog } from "../pwa/InstallControl";
+import { PwaInstallDialog } from "../pwa/PwaInstallDialog";
 import { pwaForApp, type PwaApp } from "../pwa/apps";
 import { currentPwa } from "../pwa/routing";
 import { LAUNCH_PAD_APPS, launchShortcut } from "../shell/registry";
@@ -162,48 +162,9 @@ function ReadingPreferences() {
         data-size={settings.fontSize}
         data-line={settings.lineHeight}
       >
-        笔记排版即时生效。
-        <br />
-        书籍请在阅读器中调整。
+        暮色落在书页上，海面渐渐安静下来。
       </p>
-      <div className="settings-row">
-        阅读字体
-        <ResourceViews
-          label="阅读字体"
-          value={settings.font}
-          views={[
-            { id: "sans", label: "MiSans" },
-            { id: "serif", label: "衬线" },
-          ]}
-          onValueChange={(font) => updateSettings({ font })}
-        />
-      </div>
-      <div className="settings-row">
-        正文字号
-        <ResourceViews
-          label="正文字号"
-          value={settings.fontSize}
-          views={[
-            { id: "small", label: "小" },
-            { id: "standard", label: "标准" },
-            { id: "large", label: "大" },
-          ]}
-          onValueChange={(fontSize) => updateSettings({ fontSize })}
-        />
-      </div>
-      <div className="settings-row">
-        行高
-        <ResourceViews
-          label="正文行高"
-          value={settings.lineHeight}
-          views={[
-            { id: "compact", label: "紧凑" },
-            { id: "standard", label: "标准" },
-            { id: "loose", label: "宽松" },
-          ]}
-          onValueChange={(lineHeight) => updateSettings({ lineHeight })}
-        />
-      </div>
+      <NoteTypography />
       <label className="settings-row">
         <span>
           打字机模式<small>输入时，当前行保持在屏幕中部。</small>

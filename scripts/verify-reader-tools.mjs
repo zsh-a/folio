@@ -1,3 +1,4 @@
+import { selectChoice } from "./lib/choice.mjs";
 import { libraryTool } from "./lib/reader-library.mjs";
 import assert from "node:assert/strict";
 import { mkdtemp, rm } from "node:fs/promises";
@@ -106,7 +107,7 @@ try {
     .locator(".reader-pdf-page")
     .nth(7)
     .evaluate((element) => element.clientWidth);
-  await page.getByRole("combobox", { name: "PDF 缩放" }).selectOption("2");
+  await selectChoice(page.getByRole("combobox", { name: "PDF 缩放" }), "2");
   await page.locator(".reader-pdf-page").nth(7).locator(".is-ready").waitFor();
   await page.waitForTimeout(300);
   const widthAfter = await page
@@ -128,7 +129,7 @@ try {
     "8",
     "zoom changed current page",
   );
-  await page.getByRole("combobox", { name: "PDF 缩放" }).selectOption("1");
+  await selectChoice(page.getByRole("combobox", { name: "PDF 缩放" }), "1");
   await page.getByRole("spinbutton", { name: "PDF 页码" }).fill("12");
   await page.getByRole("spinbutton", { name: "PDF 页码" }).press("Enter");
   const rotated = page.locator(".reader-pdf-page").nth(11);
@@ -249,8 +250,8 @@ try {
   );
   await restored.setViewportSize({ width: 812, height: 375 });
   await restored.emulateMedia({ reducedMotion: "reduce" });
-  await restored.getByRole("combobox", { name: "PDF 缩放" }).selectOption("page");
-  await restored.getByRole("combobox", { name: "PDF 缩放" }).selectOption("1.5");
+  await selectChoice(restored.getByRole("combobox", { name: "PDF 缩放" }), "page");
+  await selectChoice(restored.getByRole("combobox", { name: "PDF 缩放" }), "1.5");
   await restored.waitForTimeout(1100);
   await restored.reload();
   await restored.getByRole("combobox", { name: "PDF 缩放" }).waitFor();

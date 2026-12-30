@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button } from "@folio/react";
+import { Checkbox, Button } from "@folio/react";
 import type { KnowledgeState, KnowledgeNote } from "@folio/knowledge-core/model";
 import { GitHubKnowledge } from "@folio/knowledge-core/github";
 import { DiffView } from "../editor/diffView";
@@ -84,7 +84,7 @@ export function KnowledgeHistory({
           </p>
           <div className="knowledge-panel-actions">
             <label className="knowledge-checkbox">
-              <input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} />
+              <Checkbox checked={all} onCheckedChange={setAll} />
               显示全部笔记
             </label>
           </div>

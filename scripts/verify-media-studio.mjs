@@ -1,3 +1,4 @@
+import { selectChoice } from "./lib/choice.mjs";
 import { openActionMenu } from "./lib/app-controls.mjs";
 /* Subtitle Studio 走查：导入 → 生成（DAG 流水线）→ 字幕/波形/导出 → 刷新恢复。 */
 import { ensureShots, fail, launchVerifyBrowser } from "./lib/browser.mjs";
@@ -74,7 +75,7 @@ await page.screenshot({ path: `${dir}/m1-imported.png` });
 
 // 生成字幕（演示引擎，避免外网模型依赖）
 await openActionMenu(page, "字幕设置");
-await page.getByLabel("识别方式", { exact: true }).selectOption("demo");
+await selectChoice(page.getByRole("combobox", { name: "识别方式", exact: true }), "demo");
 await page.keyboard.press("Escape");
 await page.getByRole("button", { name: "生成字幕" }).click();
 await page.locator(".media-pipeline-details summary").click();

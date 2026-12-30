@@ -15,7 +15,7 @@ export function KnowledgeBootError({ error, onRetry }: { error: string; onRetry:
   );
 }
 
-/** 启动骨架：复刻侧栏 + 主区的形状，等真实内容接位，不闪跳。 */
+/** 启动骨架：打开本地笔记时占住列表区域。 */
 export function KnowledgeBootShell() {
   return (
     <div
@@ -27,13 +27,6 @@ export function KnowledgeBootShell() {
         <Skeleton className="knowledge-skeleton-sm" />
       </AppToolbar>
       <div className="knowledge-layout">
-        <aside className="knowledge-sidebar">
-          <Skeleton className="knowledge-skeleton-sm" />
-          <Skeleton />
-          <Skeleton />
-          <Skeleton />
-          <Skeleton className="knowledge-skeleton-fill" />
-        </aside>
         <main className="knowledge-main">
           <Skeleton className="knowledge-skeleton-sm" />
           <Skeleton />

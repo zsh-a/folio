@@ -8,7 +8,7 @@
   "display": "standalone",
   "orientation": "any",
   "background_color": "#f6f6f7",
-  "theme_color": "#08745d",
+  "theme_color": "#f6f6f7",
   "description": "随时记录想法、收藏链接，离线编辑与同步笔记",
   "share_target": {
     "action": "/notes/share",

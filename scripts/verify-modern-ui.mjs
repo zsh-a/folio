@@ -1,3 +1,4 @@
+import { readChoices, selectChoice } from "./lib/choice.mjs";
 import { buttonContrast } from "./lib/app-controls.mjs";
 import assert from "node:assert/strict";
 import { ensureShots, launchEphemeralBrowser } from "./lib/browser.mjs";
@@ -38,11 +39,12 @@ async function modalGeometry(modal) {
       Math.abs(x + width / 2 - viewportWidth / 2) < 2,
       `modal centers horizontally: ${detail}`,
     );
-    if (geometry.center && viewportHeight >= 500) {
+    if (geometry.center) {
       // A fixed search origin keeps the input still as the result list expands.
-      const anchor = viewportWidth <= 640 ? 8 : Math.max(40, (viewportHeight - 620) / 2);
+      const anchor =
+        viewportWidth <= 640 || viewportHeight < 500 ? 8 : Math.max(40, (viewportHeight - 620) / 2);
       assert(Math.abs(y - anchor) < 2, `command input stays anchored: ${detail}`);
-      const input = modal.getByRole("textbox").first();
+      const input = modal.getByRole("combobox").first();
       const top = (await input.boundingBox()).y;
       await input.fill("no-such-app-1234");
       assert(Math.abs((await input.boundingBox()).y - top) < 2, "query jumped after filtering");
@@ -66,7 +68,10 @@ async function modalContract(page, triggerLabel, dialogLabel) {
   await modal.waitFor();
   await page.waitForTimeout(200);
   await modalGeometry(modal);
-  assert(await modal.evaluate((el) => el.matches(":modal")), `${dialogLabel}: native modality`);
+  assert(
+    await modal.evaluate((el) => el.matches("[data-open][aria-modal=true]")),
+    `${dialogLabel}: modal isolation`,
+  );
   const controls =
     "button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), summary, a[href]";
   await modal.evaluate((el, selector) => {
@@ -130,29 +135,25 @@ try {
     }
     console.log(`PASS: modal placement — ${viewport.width}×${viewport.height}`);
   }
-  // Close search and reopen the same dialog before the queued native close event fires.
+  // A pending exit transition must not close a freshly reopened palette.
   await layoutPage.keyboard.press("Control+Shift+f");
   const search = layoutPage.getByRole("dialog", { name: "全局搜索", exact: true });
   await search.waitFor();
-  await search.evaluate(
-    (dialog) =>
-      new Promise((resolve) => {
-        dialog.addEventListener("close", () => requestAnimationFrame(resolve), { once: true });
-        requestAnimationFrame(async () => {
-          dialog
-            .querySelector("input")
-            .dispatchEvent(
-              new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }),
-            );
-          await Promise.resolve();
-          window.dispatchEvent(
-            new KeyboardEvent("keydown", { key: "k", ctrlKey: true, cancelable: true }),
-          );
-        });
-      }),
-  );
+  await layoutPage.keyboard.press("Escape");
+  await layoutPage.keyboard.press("Control+k");
   const reopened = layoutPage.getByRole("dialog", { name: "命令面板", exact: true });
-  assert(await reopened.isVisible(), "late close must not dismiss the reopened command palette");
+  await reopened.waitFor();
+  await reopened.locator("input").first().waitFor();
+  await layoutPage.waitForFunction(
+    () =>
+      document
+        .querySelector(".studio-command-palette[data-open]:not([data-starting-style])")
+        ?.getAnimations().length === 0,
+  );
+  assert(
+    await reopened.isVisible(),
+    "an exiting search must not dismiss the reopened command palette",
+  );
   await layoutPage.keyboard.press("Escape");
   await reopened.waitFor({ state: "hidden" });
   await layoutPage.close();
@@ -174,11 +175,8 @@ try {
     await modalContract(page, "打开工作区面板", "工作区面板");
     await page.getByRole("button", { name: "打开工作区面板", exact: true }).click();
     const panels = page.getByRole("dialog", { name: "工作区面板", exact: true });
-    assert.equal(
-      await panels.getByRole("combobox", { name: "面板类型" }).locator("option").count(),
-      5,
-    );
-    await panels.getByRole("combobox", { name: "面板类型" }).selectOption("tasks");
+    assert.equal((await readChoices(panels.getByRole("combobox", { name: "面板类型" }))).length, 5);
+    await selectChoice(panels.getByRole("combobox", { name: "面板类型" }), "tasks");
     await page.keyboard.press("Escape");
 
     await visit(page, "manga", ".manga-header");
@@ -196,7 +194,7 @@ try {
     await page.screenshot({ path: `${shots}/modern-manga-${width}.png` });
 
     await visit(page, "knowledge", ".knowledge-toolbar");
-    const create = page.getByRole("button", { name: "写第一篇笔记", exact: true });
+    const create = page.getByRole("button", { name: "新建笔记", exact: true });
     await create.waitFor();
     assert(
       await create.evaluate((el) => parseFloat(getComputedStyle(el).fontSize) >= 12),
@@ -205,8 +203,7 @@ try {
     await create.click();
     await page.getByLabel("笔记标题", { exact: true }).waitFor();
     await page.getByRole("button", { name: "更多操作", exact: true }).click();
-    if (await page.getByRole("menuitem", { name: "应用设置", exact: true }).isVisible())
-      await page.getByRole("menuitem", { name: "应用设置", exact: true }).click();
+    await page.getByRole("menuitem", { name: "应用设置", exact: true }).click();
     await page.getByRole("menuitem", { name: "同步设置", exact: true }).click();
     const sync = page.getByRole("dialog", { name: "同步设置", exact: true });
     await sync.waitFor();
@@ -228,12 +225,18 @@ try {
       mimeType: "text/csv",
       buffer: Buffer.from("name,value\nalpha,1"),
     });
-    const failure = page.getByRole("alert");
+    // High-priority toasts announce immediately, then expose controls on F6.
+    await page.getByRole("alert").filter({ hasText: "文件无法读取" }).waitFor();
+    await page.waitForTimeout(5200);
+    assert(
+      await page.locator('.ui-toast[data-tone="error"]').isVisible(),
+      "failures stay available for action",
+    );
+    await page.keyboard.press("F6");
+    const failure = page.getByRole("alertdialog");
     await failure.waitFor();
     assert.equal(await failure.getAttribute("data-tone"), "error");
     assert((await failure.innerText()).includes("文件无法读取"));
-    await page.waitForTimeout(5200);
-    assert(await failure.isVisible(), "failures stay available for action");
     await failure.getByRole("button", { name: "关闭提示" }).click();
     await page.locator(".data-hidden-input").setInputFiles({
       name: "modern.csv",

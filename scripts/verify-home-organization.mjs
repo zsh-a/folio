@@ -37,7 +37,10 @@ async function fits(page, selector) {
   );
   for (const measurement of measurements) {
     assert(measurement.x >= 0 && measurement.right <= page.viewportSize().width + 1);
-    assert(measurement.height >= 44, `${measurement.text}: touch target too small`);
+    assert(
+      measurement.height >= (page.viewportSize().width <= 720 ? 44 : 32),
+      `${measurement.text}: touch target too small`,
+    );
   }
   assert(
     await page.locator(".studio-home").evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
@@ -49,34 +52,35 @@ try {
   const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto(origin, { waitUntil: "domcontentloaded" });
-  const cards = page.locator(".home-app-card");
-  await cards.first().waitFor();
-  assert.deepEqual(
-    await cards.evaluateAll((els) => els.map((el) => el.dataset.appId)),
-    primary.map(([id]) => id),
-  );
-  assert.equal(
-    await page.getByRole("navigation", { name: "常用应用" }).getByRole("link").count(),
-    primary.length,
-  );
-  assert.equal(await page.locator(".home-tool-link:visible").count(), 0);
-  assert((await cards.last().boundingBox()).y + (await cards.last().boundingBox()).height <= 768);
-  await fits(page, ".home-app-card");
-  await page.screenshot({ path: `${shots}/home-organized-desktop.png` });
-  await verifyHomeInteractions(page);
-
+  await page.locator(".desk-reading").waitFor();
   const links = page.locator(".workspace-rail [data-rail-app]");
-  assert.equal(await links.count(), primary.length);
-  // Every displayed shortcut must navigate to the app its card advertises.
-  for (let index = 0; index < primary.length; index++) {
-    const [id] = primary[index];
-    assert.equal(await links.nth(index).getAttribute("aria-keyshortcuts"), `Alt+${index + 1}`);
-    assert.equal(new URL(await links.nth(index).getAttribute("href"), origin).pathname, `/${id}`);
-    await page.keyboard.press(`Alt+Digit${index + 1}`);
-    await page.waitForURL((url) => url.pathname === `/${id}`);
+  assert.deepEqual(await links.evaluateAll((els) => els.map((el) => el.dataset.railApp)), [
+    "knowledge",
+    "reader",
+    "markets",
+    "diagram",
+  ]);
+  await verifyHomeInteractions(page);
+  for (const [index, [id]] of primary.entries()) {
+    const link = page.locator(`.workspace-rail [data-rail-app="${id}"]`);
+    assert.equal(new URL(await link.getAttribute("href"), origin).pathname, "/" + id);
+    await page.keyboard.press("Alt+Digit" + (index + 1));
+    await page.waitForURL((url) => url.pathname === "/" + id);
     await home(page);
   }
-
+  const jot = page.getByRole("textbox", { name: "随手记" });
+  await jot.fill("今夜的海岸线");
+  await jot.press("Control+Enter");
+  const pin = page.getByRole("button", { name: "固定 今夜的海岸线", exact: true });
+  await pin.click();
+  await page.getByRole("link", { name: "已固定", exact: true }).click();
+  await page.reload();
+  const unpin = page.getByRole("button", { name: "取消固定 今夜的海岸线" });
+  await unpin.waitFor();
+  assert.equal(await page.locator(".workspace-rail [aria-current=page]").count(), 1);
+  await unpin.click();
+  await page.getByRole("link", { name: "首页", exact: true }).click();
+  await pin.waitFor();
   // Native links support keyboard activation and ordinary browser link actions.
   await page.locator('.workspace-rail [data-rail-app="diagram"]').focus();
   await page.keyboard.press("Enter");
@@ -84,40 +88,33 @@ try {
   await home(page);
 
   // Collapsed tools remain discoverable, keyboard accessible and usable.
-  const summary = page.locator(".home-more-tools > summary");
-  const allApps = page.locator(".home-app-card:visible, .home-tool-link:visible");
-  const expectedApps = [...primary, ...auxiliary].map(([id]) => id).sort();
-  const checkInventory = async () => {
+  const summary = page.getByRole("button", { name: "展开工作区导航" });
+  const allApps = page.locator("[data-rail-app]:visible");
+  const expectedApps = [...primary, ...auxiliary]
+    .map(([id]) => id)
+    .sort((a, b) => a.localeCompare(b));
+  async function checkInventory() {
+    await page.locator(".studio-navigation-surface").waitFor();
     assert.deepEqual(
       await allApps.evaluateAll((els) =>
-        els.map((el) => el.getAttribute("data-app-id") ?? "").sort((a, b) => a.localeCompare(b)),
+        els.map((el) => el.dataset.railApp).sort((a, b) => a.localeCompare(b)),
       ),
       expectedApps,
     );
-  };
-  if (await page.locator(".home-more-tools").evaluate((el) => el.open)) await summary.click();
-  await summary.focus();
-  await page.keyboard.press("Enter");
-  await page.locator(".home-tool-link").first().waitFor();
-  await checkInventory();
-  await page.screenshot({ path: `${shots}/home-organized-tools.png` });
-  await page.keyboard.press("Space");
-  assert.equal(await page.locator(".home-tool-link:visible").count(), 0);
-
-  for (const [id, , selector] of auxiliary) {
-    if (!(await page.locator(".home-more-tools").evaluate((el) => el.open))) await summary.click();
-    await page.locator(`.home-tool-link[data-app-id="${id}"]`).click();
-    await page.waitForURL((url) => url.pathname === `/${id}`);
-    await page.locator(selector).waitFor();
+  }
+  for (const [id] of auxiliary) {
+    await summary.click();
+    await checkInventory();
+    await page.locator(`.launcher-link[data-rail-app="${id}"]`).click();
+    await page.waitForURL((url) => url.pathname === "/" + id);
     await home(page);
   }
-
   // The command palette retains every auxiliary route without bogus number hints.
   for (const [id, title, selector] of auxiliary) {
     await page.keyboard.press("Control+k");
     const palette = page.getByRole("dialog", { name: "命令面板", exact: true });
     await palette.waitFor();
-    await palette.getByPlaceholder("输入命令…").fill(`打开 ${title}`);
+    await palette.getByLabel("搜索命令").fill(`打开 ${title}`);
     const command = palette.locator(`[data-command-id="go-${id}"]`);
     assert.equal(await command.locator("kbd").count(), 0);
     await command.click();
@@ -126,10 +123,9 @@ try {
     await home(page);
   }
 
-  if (await page.locator(".home-more-tools").evaluate((el) => el.open)) await summary.click();
-
   for (const theme of ["light", "dark"]) {
     await page.setViewportSize({ width: 1366, height: 768 });
+    await page.locator(".workspace-rail [aria-label=工作区选项]").waitFor();
     await openWorkspaceOptions(page);
     await page
       .getByRole("radio", { name: theme === "light" ? "浅色" : "深色", exact: true })
@@ -138,13 +134,18 @@ try {
     await page.emulateMedia({ reducedMotion: "reduce" });
     for (const width of [1366, 768, 390, 320]) {
       await page.setViewportSize({ width, height: 844 });
-      await fits(page, ".home-app-card");
+      await page
+        .locator(
+          `.studio-shell-frame${width >= 1180 ? "[data-expanded]" : ":not([data-expanded])"}`,
+        )
+        .waitFor();
+      await fits(page, ".desk-reading");
       await fits(page, ".home-recent-link");
       await fits(page, ".workspace-rail [data-rail-app]");
       await summary.click();
-      await fits(page, ".home-tool-link");
+      await fits(page, ".launcher-link");
       await checkInventory();
-      await summary.click();
+      await page.keyboard.press("Escape");
       if (width === 390) {
         await page.locator(".studio-home").evaluate((el) => {
           el.scrollTop = 0;

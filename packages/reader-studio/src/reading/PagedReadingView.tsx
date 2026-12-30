@@ -179,7 +179,11 @@ export function PagedReadingView(props: {
     const viewport = viewportRef.current;
     if (viewport === null || section === undefined || !activeContent.ready) return;
     if (restoring.current || transitioning.current) return;
-    if (getReaderState().searchOpen || document.querySelector("dialog:modal") !== null) return;
+    if (
+      getReaderState().searchOpen ||
+      document.querySelector("[role=dialog][aria-modal=true][data-open]") !== null
+    )
+      return;
     const index = pageAtOffset(viewport.scrollLeft, viewport.clientWidth, countRef.current);
     if (
       targetPage.current !== null &&

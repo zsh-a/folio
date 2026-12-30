@@ -104,10 +104,6 @@
   cursor: pointer;
 }
 
-.side-notes-source input {
-  accent-color: var(--color-accent);
-}
-
 .side-notes-source svg {
   flex: none;
 }

@@ -1,4 +1,4 @@
-/* One navigation surface, docked on desktop or presented as a native dialog. */
+/* One navigation surface, docked on desktop or presented in the shared drawer. */
 .reader-navigation-layer {
   align-items: stretch;
   justify-content: flex-end;

@@ -85,11 +85,6 @@
 .rd-select-quote input {
   flex: none;
 }
-.rd-annotations input[type="checkbox"] {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--read-accent);
-}
 .rd-clips article {
   border-bottom: 1px solid var(--read-border);
   padding-block: 16px;

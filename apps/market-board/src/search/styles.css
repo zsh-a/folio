@@ -129,24 +129,17 @@
 .ma-search-state {
   padding: var(--space-3);
 }
-@container market (width <= 51.25em) {
-  .ma-header {
-    position: relative;
-    z-index: var(--layer-menu);
-  }
+@container market (width<=720px) {
   .ma-search {
     height: var(--h-hit-target);
   }
   .ma-search input {
     font-size: var(--text-lg);
   }
-  .ma-search-shell {
-    position: static;
-  }
   .ma-search-results {
-    right: 12px;
-    left: 12px;
-    top: calc(100% - 4px);
+    right: var(--space-2);
+    left: var(--space-2);
+    top: 100%;
     width: auto;
   }
 }
@@ -183,18 +176,4 @@
 }
 .ma-search-dismiss {
   margin-right: calc(-1 * var(--space-3));
-}
-@container market (width<=720px) {
-  .market-atlas[data-view="watchlist"] .ma-header {
-    display: flex;
-    padding-block-start: 0;
-    align-items: center;
-  }
-  .market-atlas[data-view="watchlist"] .ma-view-nav.ui-resource-views {
-    gap: 0;
-    flex: 1;
-  }
-  .market-atlas[data-view="watchlist"] .ma-view-nav.ui-resource-views button {
-    padding-inline: var(--space-1);
-  }
 }

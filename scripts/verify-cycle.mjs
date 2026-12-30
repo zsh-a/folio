@@ -1,3 +1,4 @@
+import { readChoices, selectChoice } from "./lib/choice.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { baseUrl, ensureShots, launchEphemeralBrowser } from "./lib/browser.mjs";
@@ -65,7 +66,7 @@ async function createPage(options = {}, denyWebGL = false) {
   return page;
 }
 const atlas = (page) => page.locator(".cycle-atlas");
-const monthSelect = (page) => page.getByLabel("精确选择周期月份", { exact: true });
+const monthSelect = (page) => page.getByRole("combobox", { name: "精确选择周期月份", exact: true });
 const card = (page, id) => page.locator(".cycle-country-card").filter({ hasText: id });
 const canvas = (page) => page.locator('canvas[data-renderer="webgl2"]');
 const frameCount = async (page) => Number(await canvas(page).getAttribute("data-render-count"));
@@ -80,7 +81,7 @@ async function waitPeriod(page, period) {
   await page.waitForFunction(
     (period) =>
       document.querySelector(".cycle-atlas")?.getAttribute("data-period") === period &&
-      document.querySelector('[aria-label="精确选择周期月份"]')?.value === period,
+      document.querySelector('[aria-label="精确选择周期月份"]')?.dataset.value === period,
     period,
   );
 }
@@ -221,36 +222,28 @@ try {
   await page.waitForFunction(() => document.querySelectorAll(".cycle-country-card").length === 5);
   assert.equal(await britain.getAttribute("aria-pressed"), "true");
   await assertCli(page, "GBR", await currentPeriod(page));
-  await page.getByLabel("周期趋势指标", { exact: true }).selectOption("unemployment");
+  await selectChoice(
+    page.getByRole("combobox", { name: "周期趋势指标", exact: true }),
+    "unemployment",
+  );
   await waitParam(page, "cycleMetric", "unemployment");
   assert.equal(await page.locator(".cycle-readouts > div").count(), 5);
   assert((await page.locator(".cycle-description").innerText()).includes("失业率"));
-  await page.getByLabel("周期趋势指标", { exact: true }).selectOption("cli");
+  await selectChoice(page.getByRole("combobox", { name: "周期趋势指标", exact: true }), "cli");
   await waitParam(page, "cycleMetric", "cli");
-  const windowSelect = page.getByLabel("周期回放窗口", { exact: true });
-  await windowSelect.selectOption("10y");
+  const windowSelect = page.getByRole("combobox", { name: "周期回放窗口", exact: true });
+  await selectChoice(windowSelect, "10y");
   await waitParam(page, "cycleWindow", "10y");
-  await page.waitForFunction(
-    () => document.querySelector('[aria-label="精确选择周期月份"]')?.options.length === 120,
-  );
-  await windowSelect.selectOption("all");
+  assert.equal((await readChoices(monthSelect(page))).length, 120);
+  await selectChoice(windowSelect, "all");
   await waitParam(page, "cycleWindow", "all");
-  await page.waitForFunction(
-    () => document.querySelector('[aria-label="精确选择周期月份"]')?.options.length > 120,
-  );
-  const fullPeriods = await monthSelect(page)
-    .locator("option")
-    .evaluateAll((options) => options.map((option) => option.value));
+  const fullPeriods = (await readChoices(monthSelect(page))).map((item) => item.value);
   assert(fullPeriods.length > 120 && fullPeriods[0] < "2010-01");
-  await windowSelect.selectOption("5y");
+  await selectChoice(windowSelect, "5y");
   await waitParam(page, "cycleWindow", "5y");
-  await page.waitForFunction(
-    () => document.querySelector('[aria-label="精确选择周期月份"]')?.options.length === 60,
-  );
-  const periods = await monthSelect(page)
-    .locator("option")
-    .evaluateAll((options) => options.map((option) => option.value));
-  await monthSelect(page).selectOption(periods.at(-5));
+  const periods = (await readChoices(monthSelect(page))).map((item) => item.value);
+  assert.equal(periods.length, 60);
+  await selectChoice(monthSelect(page), periods.at(-5));
   await waitPeriod(page, periods.at(-5));
   await assertCli(page, "USA", periods.at(-5));
   await page.getByLabel("周期观察月份", { exact: true }).press("ArrowLeft");
@@ -371,7 +364,7 @@ try {
   const idle = await frameCount(page);
   await page.waitForTimeout(450);
   assert.equal(await frameCount(page), idle, "No idle RAF rendering");
-  await monthSelect(page).selectOption(periods.at(-2));
+  await selectChoice(monthSelect(page), periods.at(-2));
   await waitPeriod(page, periods.at(-2));
   await rendererReady(page);
   assert(

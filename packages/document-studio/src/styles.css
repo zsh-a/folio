@@ -28,7 +28,6 @@
 
 .document-studio button:not(.ui-btn),
 .document-studio input,
-.document-studio select,
 .document-studio textarea {
   color: inherit;
   font: inherit;
@@ -816,7 +815,7 @@
   line-height: var(--text-xs--line-height);
 }
 
-/* OCR 设置——输入控件与 .ui-input / .ui-select 同规格。 */
+/* OCR 设置——输入控件与 .ui-input / .ui-choice 同规格。 */
 .document-ocr-settings {
   display: grid;
   gap: var(--space-3);
@@ -855,7 +854,6 @@
   line-height: var(--text-xs--line-height);
 }
 
-.document-ocr-settings select,
 .document-ocr-settings input {
   width: 100%;
   height: var(--h-control);
@@ -868,7 +866,6 @@
   font-size: var(--text-sm);
 }
 
-.document-ocr-settings select:hover,
 .document-ocr-settings input:hover {
   border-color: var(--color-border-strong);
 }
@@ -1566,4 +1563,14 @@ mark[data-document-citation] {
   margin-top: var(--space-3);
   object-fit: contain;
   border-radius: var(--radius-md);
+}
+
+.document-save-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+  color: var(--color-danger);
 }

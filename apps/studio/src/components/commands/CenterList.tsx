@@ -1,4 +1,4 @@
-import type { RefObject } from "react";
+import { CommandList, CommandItem } from "@folio/react";
 import { ArrowUpRight, AtSign, CornerDownLeft, FileSearch } from "lucide-react";
 import type { CenterRow } from "./rows";
 import { ResultRow } from "./ResultRow";
@@ -6,29 +6,16 @@ import { ResultRow } from "./ResultRow";
 export function CenterList({
   rows,
   active,
-  id,
-  list,
-  select,
   activate,
   commandMode,
 }: {
   rows: readonly CenterRow[];
   active: number;
-  id: string;
-  list: RefObject<HTMLDivElement | null>;
-  select: (index: number) => void;
   activate: (row: CenterRow) => void;
   commandMode: boolean;
 }) {
-  const documents = rows.every((row) => "result" in row);
   return (
-    <div
-      ref={list}
-      id={id}
-      className="studio-search-results command-center-list"
-      role={documents ? "listbox" : "group"}
-      aria-label="搜索结果"
-    >
+    <CommandList className="studio-search-results command-center-list" aria-label="搜索结果">
       {!rows.length && (
         <div className="command-center-empty" role="status">
           <FileSearch size={22} aria-hidden />
@@ -54,21 +41,13 @@ export function CenterList({
             {row.group && row.group !== rows[index - 1]?.group && (
               <div className="command-center-group">{row.group}</div>
             )}
-            <button
-              id={`${id}-${index}`}
-              type="button"
-              role={documents ? "option" : undefined}
-              aria-selected={documents ? selected : undefined}
+            <CommandItem
+              index={index}
               data-selected={selected}
               data-result-index={index}
               data-command-id={command?.id}
               data-command-index={command ? index : undefined}
               className={`command-center-row${command ? " studio-command-row" : ""}`}
-              onPointerMove={(event) => {
-                if (event.pointerType === "mouse" && (event.movementX || event.movementY))
-                  select(index);
-              }}
-              onFocus={() => select(index)}
               onClick={() => activate(row)}
             >
               {"result" in row ? (
@@ -102,10 +81,10 @@ export function CenterList({
               <span className="command-center-enter" aria-hidden>
                 {selected ? <CornerDownLeft size={14} /> : <ArrowUpRight size={14} />}
               </span>
-            </button>
+            </CommandItem>
           </div>
         );
       })}
-    </div>
+    </CommandList>
   );
 }

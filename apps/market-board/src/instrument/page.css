@@ -1,0 +1,263 @@
+.market-atlas[data-detail] {
+  position: relative;
+}
+.market-atlas[data-detail] > :is(.ma-header, .ma-content) {
+  visibility: hidden;
+}
+.ma-stock-page {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--color-surface);
+}
+.ma-stock-page > header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-inline: var(--space-2) var(--space-4);
+  min-height: var(--h-topbar);
+  border-bottom: 1px solid var(--color-border);
+}
+.ma-stock-page > header > .ui-btn {
+  width: var(--h-hit-target);
+  height: var(--h-hit-target);
+}
+.ma-stock-page > header svg {
+  width: var(--space-5);
+  height: var(--space-5);
+}
+.market-atlas .ma-stock-page h1 {
+  font-size: var(--text-lg);
+  letter-spacing: -0.015em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ma-stock-content {
+  container: stock / inline-size;
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-4) var(--space-4) max(var(--space-7), env(safe-area-inset-bottom));
+}
+.ma-stock-content .ma-stock-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2);
+}
+.ma-stock-content .ma-stock-heading > div:first-child {
+  display: contents;
+}
+.ma-stock-content .ma-stock-heading p {
+  grid-column: 1/-1;
+  font-size: var(--text-xs);
+  margin: 0;
+}
+.ma-stock-content .ma-stock-heading strong {
+  margin: 0;
+  font-size: calc(var(--text-2xl) * 1.26);
+  letter-spacing: -0.04em;
+}
+.ma-stock-content .ma-stock-heading em {
+  grid-area: 3/1;
+  font-size: var(--text-base);
+}
+.ma-stock-content .ma-stock-actions {
+  grid-area: 2/2/4/3;
+  gap: var(--space-1);
+}
+.ma-stock-content .ma-stock-actions .ui-choice {
+  width: auto;
+  max-width: min(36cqw, 9rem);
+  padding-inline: var(--space-1);
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.ma-stock-content .ma-watch-stock {
+  width: var(--h-hit-target);
+  height: var(--h-hit-target);
+  padding: 0;
+}
+.ma-stock-content .ma-watch-stock svg {
+  width: var(--space-5);
+  height: var(--space-5);
+}
+.ma-stock-content .ma-data-stamp {
+  margin-block: var(--space-2);
+}
+.ma-stock-content .ma-stock-tabs {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  margin-block: var(--space-3) 0;
+  padding: 0;
+  border: 0;
+  gap: 0;
+}
+.ma-stock-tabs nav .ui-btn {
+  font-size: var(--text-sm);
+}
+.ma-stock-content .ma-stock-tabs nav {
+  gap: 0;
+}
+.ma-stock-content .ma-stock-tabs .ui-btn {
+  min-height: var(--h-hit-target);
+  padding-inline: var(--space-2);
+}
+.ma-stock-content .ma-stock-tabs .ui-btn svg {
+  display: none;
+}
+.ma-stock-content .ma-stock-tabs > span {
+  font-size: var(--text-xs);
+}
+.ma-stock-content .ma-stock-range {
+  width: 100%;
+  margin: var(--space-2) 0 0;
+}
+.ma-stock-content .ma-stock-range button {
+  min-height: var(--h-hit-target);
+  flex: 1;
+}
+.ma-stock-content .ma-candle-readout {
+  font-size: var(--text-xs);
+  gap: var(--space-1) var(--space-2);
+  padding-inline: var(--space-2);
+  background: none;
+}
+.ma-stock-content .ma-candle-readout b {
+  width: 100%;
+}
+.ma-stock-content .ma-candle-chart {
+  height: clamp(192px, 29dvh, 330px);
+}
+.ma-stock-content .ma-chart-slider {
+  margin-top: 0;
+}
+.ma-stock-content .ma-chart-slider input {
+  height: var(--h-hit-target);
+}
+.ma-stock-content .ma-detail-metrics {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--color-border);
+  border-bottom: 0;
+  margin: var(--space-3) 0 0;
+}
+.ma-stock-content .ma-detail-metrics dt {
+  font-size: var(--text-xs);
+}
+.ma-stock-content .ma-detail-metrics dd {
+  font-size: var(--text-base);
+}
+.ma-indicators {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+.ma-indicators .ui-btn {
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-sm);
+  gap: var(--space-1);
+}
+.ma-indicators .ui-btn[aria-pressed="true"] {
+  color: var(--color-text);
+  background: var(--color-raised);
+}
+.ma-indicators i {
+  width: var(--space-3);
+  height: 2px;
+  background: currentColor;
+}
+.ma-avg-5 {
+  color: var(--color-info);
+}
+.ma-avg-20 {
+  color: var(--color-amber);
+}
+.ma-avg-60 {
+  color: var(--color-muted);
+}
+.ma-candle-chart polyline {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.ma-candle-chart .ma-close-line {
+  color: var(--color-accent);
+  stroke-width: 2;
+}
+.ma-candle-chart .wick,
+.ma-candle-chart .crosshair {
+  vector-effect: non-scaling-stroke;
+}
+.ma-candle-chart .crosshair {
+  stroke-width: 1;
+}
+@container stock (width<480px) {
+  .ma-stock-content .ma-indicators {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-1);
+  }
+  .ma-stock-content .ma-indicators .ui-btn {
+    display: flex;
+    flex-wrap: wrap;
+    padding: var(--space-1);
+    gap: 0 var(--space-1);
+    height: auto;
+    min-height: var(--h-hit-target);
+  }
+  .ma-indicators small {
+    width: 100%;
+    font-size: var(--text-xs);
+  }
+}
+@container stock (width<342px) {
+  .ma-stock-content .ma-stock-heading strong {
+    font-size: var(--text-2xl);
+  }
+  .ma-stock-content .ma-stock-tabs nav .ui-btn {
+    padding-inline: var(--space-1);
+  }
+  .ma-stock-content .ma-stock-tabs > span {
+    text-align: right;
+    display: grid;
+  }
+  .ma-stock-content .ma-stock-range button {
+    padding-inline: var(--space-1);
+  }
+}
+
+.ma-chart-slider input[type="range"] {
+  appearance: none;
+  background: transparent;
+  min-height: var(--h-menu-row);
+}
+.ma-chart-slider input::-webkit-slider-runnable-track {
+  height: var(--space-1);
+  background: var(--color-selected);
+  border-radius: var(--radius-full);
+}
+.ma-chart-slider input::-webkit-slider-thumb {
+  appearance: none;
+  cursor: grab;
+  background: var(--color-accent);
+  border: 2px solid var(--color-surface);
+  border-radius: var(--radius-full);
+  width: var(--space-4);
+  height: var(--space-4);
+  margin-top: calc(-1 * (var(--space-4) - var(--space-1)) /2);
+  box-shadow: var(--shadow-control);
+}
+.ma-chart-slider input::-moz-range-track {
+  height: var(--space-1);
+  background: var(--color-selected);
+}
+.ma-chart-slider input::-moz-range-thumb {
+  background: var(--color-accent);
+  border: 2px solid var(--color-surface);
+}

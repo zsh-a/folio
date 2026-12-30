@@ -42,7 +42,9 @@ for (const route of routes) {
     fail(`${route.path} 存在未命名按钮：${unnamedButtons.join(" | ")}`);
 
   const unnamedControls = await page
-    .locator("input:visible, textarea:visible, select:visible")
+    .locator(
+      'input:not([aria-hidden="true"]):visible, textarea:visible, [role="combobox"]:visible, [role="checkbox"]:visible, [role="radio"]:visible',
+    )
     .evaluateAll((elements) =>
       elements
         .map((element) => {

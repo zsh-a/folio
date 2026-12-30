@@ -229,7 +229,7 @@
   }
 
   .reader-search input,
-  .reader-library-toolbar select,
+  .reader-library-toolbar .ui-choice,
   .reader-annotation-composer textarea {
     font-size: var(--text-lg);
   }

@@ -1,3 +1,5 @@
+import { selectChoice } from "./lib/choice.mjs";
+import { readNote } from "./lib/knowledge-source.mjs";
 import { createFontProbe } from "./lib/font-probe.mjs";
 /* Production assets only: no Vite dev server or source-module imports. */
 import assert from "node:assert/strict";
@@ -127,7 +129,7 @@ try {
   await page.getByRole("button", { name: "新建笔记", exact: true }).click();
   await page.getByLabel("笔记标题", { exact: true }).fill("独立 PWA 冒烟笔记");
   await page.getByLabel("笔记正文", { exact: true }).fill("离线阅读字体 Chinese typography");
-  await page.getByRole("button", { name: "阅读", exact: true }).click();
+  await readNote(page);
   await page.getByRole("button", { name: "更多写作工具", exact: true }).click();
   await page
     .getByRole("group", { name: "阅读字体", exact: true })
@@ -167,6 +169,7 @@ try {
   await fontSession.send("Network.setCacheDisabled", { cacheDisabled: true });
   await page.goto(`${origin}/notes/knowledge/`);
   await page.locator(".knowledge-app").waitFor();
+  await page.locator(".knowledge-result").first().click();
   const analysisWorker = await offlineAnalysisWorker;
   await analysisWorker.evaluate(() => {
     const send = self.postMessage.bind(self);
@@ -182,7 +185,7 @@ try {
     "独立 PWA 冒烟笔记",
     "offline boot must restore the shared knowledge store",
   );
-  await page.getByRole("button", { name: "阅读", exact: true }).click();
+  await readNote(page);
   const sampleFonts = await createFontProbe(page, fontSession);
   const fonts = await sampleFonts(".knowledge-prose p");
   assert.ok(
@@ -196,7 +199,7 @@ try {
   );
   await page.getByRole("button", { name: "编辑", exact: true }).click();
   await page.getByLabel("笔记正文", { exact: true }).fill("```text\nconst offlineValue = 42;\n```");
-  await page.getByLabel("代码块语言", { exact: true }).selectOption("javascript");
+  await selectChoice(page.getByRole("combobox", { name: "代码块语言", exact: true }), "javascript");
   await page.waitForFunction(() =>
     [...document.querySelectorAll(".knowledge-live-code span")].some(
       (span) =>

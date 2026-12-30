@@ -1,3 +1,4 @@
+import { readChoices, selectChoice } from "./lib/choice.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { baseUrl, ensureShots, launchEphemeralBrowser } from "./lib/browser.mjs";
@@ -72,8 +73,8 @@ await context.route("**/*", async (route) => {
 const atlas = () => page.locator(".debt-atlas"),
   card = (id) => page.locator(".debt-country-card").filter({ hasText: id });
 const readout = (id) => page.locator(".debt-readouts > div").filter({ hasText: names[id] });
-const quarterSelect = () => page.getByLabel("精确选择债务季度", { exact: true });
-const metricSelect = () => page.getByLabel("债务趋势指标", { exact: true });
+const quarterSelect = () => page.getByRole("combobox", { name: "精确选择债务季度", exact: true });
+const metricSelect = () => page.getByRole("combobox", { name: "债务趋势指标", exact: true });
 async function waitParam(key, value) {
   await page.waitForFunction(
     ([key, value]) => new URLSearchParams(location.search).get(key) === value,
@@ -84,17 +85,17 @@ async function chartReady(kind) {
   await page.locator(`.debt-chart-${kind}[data-ready="true"] svg`).waitFor();
 }
 async function setMetric(metric) {
-  await metricSelect().selectOption(metric);
+  await selectChoice(metricSelect(), metric);
   await waitParam("debtMetric", metric);
   await page.locator(`.debt-atlas[data-metric="${metric}"]`).waitFor();
   await chartReady("trend");
 }
 async function setQuarter(quarter) {
-  await quarterSelect().selectOption(quarter);
+  await selectChoice(quarterSelect(), quarter);
   await page.locator(`.debt-atlas[data-quarter="${quarter}"]`).waitFor();
 }
 async function setAsOf(value) {
-  await page.getByLabel("债务趋势截止方式", { exact: true }).selectOption(value);
+  await selectChoice(page.getByRole("combobox", { name: "债务趋势截止方式", exact: true }), value);
   await waitParam("debtAsOf", value);
 }
 async function noOverflow() {
@@ -257,22 +258,18 @@ try {
   assert.equal(await card("USA").getAttribute("aria-pressed"), "true");
   await page.locator(".macro-sidebar .macro-country-row").filter({ hasText: "GBR" }).click();
   await page.waitForFunction(() => document.querySelectorAll(".debt-country-card").length === 5);
-  const windowSelect = page.getByLabel("债务比较窗口", { exact: true });
+  const windowSelect = page.getByRole("combobox", { name: "债务比较窗口", exact: true });
   for (const [window, count] of [
     ["5y", 20],
     ["10y", 40],
     ["all", null],
   ]) {
-    await windowSelect.selectOption(window);
+    await selectChoice(windowSelect, window);
     await waitParam("debtWindow", window);
-    await page.waitForFunction((count) => {
-      const length = document.querySelector('[aria-label="精确选择债务季度"]')?.options.length;
-      return count === null ? length > 40 : length === count;
-    }, count);
+    const choices = await readChoices(quarterSelect());
+    assert(count === null ? choices.length > 40 : choices.length === count);
   }
-  const quarters = await quarterSelect()
-    .locator("option")
-    .evaluateAll((options) => options.map((option) => option.value));
+  const quarters = (await readChoices(quarterSelect())).map((item) => item.value);
   const missingQuarter = quarters.find(
     (quarter) =>
       exact(get("CHN", "governmentDebt"), quarter)?.value != null &&
@@ -323,7 +320,7 @@ try {
   await page.locator(`.debt-atlas[data-quarter="${quarters.at(-2)}"]`).waitFor();
   assert.deepEqual(ticks(await svgValues("phase")), frame);
   await setQuarter(current);
-  await windowSelect.selectOption("10y");
+  await selectChoice(windowSelect, "10y");
   await waitParam("debtWindow", "10y");
   await page.mouse.move(1, 1);
   await page
@@ -452,7 +449,7 @@ try {
   await page.reload({ waitUntil: "networkidle" });
   await chartReady("phase");
   assert.equal(page.url(), restored);
-  assert.equal(await metricSelect().inputValue(), "fiscalBalance");
+  assert.equal(await metricSelect().getAttribute("data-value"), "fiscalBalance");
   const nav = page.getByRole("navigation", { name: "宏观研究视图", exact: true });
   assert.equal(await nav.getByRole("button").count(), 4);
   await nav.getByRole("button", { name: "长期比较", exact: true }).click();

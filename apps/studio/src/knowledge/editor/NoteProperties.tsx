@@ -332,7 +332,7 @@ export function NoteMetadata({
         aria-label="编辑笔记属性"
         onClick={() => onOpen("properties")}
       >
-        {!collection && !note.tags.length && <Plus size={13} aria-hidden="true" />}
+        <Tags size={14} aria-hidden="true" />
         {collection && <span>{collection}</span>}
         {note.tags.length > 0 && (
           <span>
@@ -342,7 +342,7 @@ export function NoteMetadata({
               .join("  ")}
           </span>
         )}
-        {!collection && !note.tags.length && <span>添加属性</span>}
+        {!collection && !note.tags.length && <span>属性</span>}
       </button>
     </>
   );

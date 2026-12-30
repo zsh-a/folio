@@ -1,26 +1,3 @@
-/* The current note and its tools share a single toolbar. */
-.knowledge-tab-picker {
-  position: relative;
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: var(--h-control);
-  height: var(--h-control);
-  border-radius: var(--radius-sm);
-  color: var(--color-muted);
-}
-.knowledge-tab-picker select {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
-}
-.knowledge-tab-picker:focus-within {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-}
 .knowledge-app .knowledge-document > .knowledge-context {
   display: flex;
   flex-direction: column;
@@ -144,40 +121,4 @@
 }
 .knowledge-document-file-preview:not([open]) > summary > svg {
   transform: rotate(-90deg);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .knowledge-sidebar .knowledge-file-entry {
-    position: relative;
-  }
-  .knowledge-sidebar .knowledge-file-entry:is(:hover, :focus-within) time {
-    visibility: hidden;
-  }
-  .knowledge-sidebar .knowledge-folder-move,
-  .knowledge-sidebar .knowledge-file-entry > .knowledge-file-actions {
-    opacity: 0;
-  }
-  .knowledge-sidebar summary:hover > .knowledge-folder-move,
-  .knowledge-sidebar summary:focus-within > .knowledge-folder-move,
-  .knowledge-sidebar .knowledge-file-entry:is(:hover, :focus-within) > .knowledge-file-actions {
-    opacity: 1;
-    pointer-events: auto;
-  }
-  .knowledge-sidebar .knowledge-file-note,
-  .knowledge-sidebar .knowledge-file-entry > .knowledge-file-actions {
-    min-height: var(--h-row);
-    height: var(--h-row);
-  }
-  .knowledge-sidebar .knowledge-file-entry > .knowledge-file-actions {
-    position: absolute;
-    right: 0;
-    pointer-events: none;
-    width: var(--h-row);
-  }
-}
-.knowledge-app[data-context="hidden"] .knowledge-document > .knowledge-context {
-  display: none;
-}
-.knowledge-app[data-focus-mode="on"] .knowledge-tab-navigation {
-  display: none;
 }

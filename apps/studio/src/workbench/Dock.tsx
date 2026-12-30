@@ -1,5 +1,12 @@
 import { localStore } from "@folio/browser-storage";
-import { Button, ActionMenu, Drawer, Select, WorkspaceTrigger, useMediaQuery } from "@folio/react";
+import {
+  ChoiceSelect,
+  Button,
+  ActionMenu,
+  Drawer,
+  WorkspaceTrigger,
+  useMediaQuery,
+} from "@folio/react";
 import {
   DockviewReact,
   themeAbyss,
@@ -237,19 +244,14 @@ export function Dock() {
         className="studio-mobile-panel-surface"
       >
         <div className="studio-mobile-panel-selector">
-          <Select
-            aria-label="面板类型"
+          <ChoiceSelect
+            label="面板类型"
             value={mobilePanel ?? "project"}
-            onChange={(event) => setMobilePanel(event.target.value as MobilePanel)}
-          >
-            {Object.entries(PANEL_TITLES)
+            onValueChange={(next) => setMobilePanel(next as MobilePanel)}
+            options={Object.entries(PANEL_TITLES)
               .filter(([id]) => id !== "workspace")
-              .map(([id, title]) => (
-                <option value={id} key={id}>
-                  {title}
-                </option>
-              ))}
-          </Select>
+              .map(([value, label]) => ({ value, label }))}
+          />
         </div>
         {open && (
           <div className="studio-mobile-panel-content">

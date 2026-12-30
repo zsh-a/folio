@@ -45,9 +45,9 @@ try {
       "right-click must preserve the reading session",
     );
     await page.keyboard.press("End");
-    assert.equal(await page.evaluate(() => document.activeElement.textContent.trim()), "移除读物…");
+    await menu.locator('[role="menuitem"]:focus').filter({ hasText: "移除读物…" }).waitFor();
     await page.keyboard.press("ArrowDown");
-    assert.equal(await page.evaluate(() => document.activeElement.textContent.trim()), "打开读物");
+    await menu.locator('[role="menuitem"]:focus').filter({ hasText: "打开读物" }).waitFor();
     await page.keyboard.press("Escape");
     assert.equal(await menu.count(), 0);
     assert(await row.evaluate((element) => element === document.activeElement));
@@ -55,9 +55,14 @@ try {
     await page.keyboard.press("Escape");
     await commands.waitFor({ state: "hidden" });
     assert(await row.isVisible(), "Escape closes the toolbar menu before the library");
+    const filter = page.getByLabel("筛选书名或作者", { exact: true });
+    const filterBox = await filter.boundingBox();
     await row.press("Shift+F10");
     await menu.waitFor();
-    await page.getByLabel("筛选书名或作者", { exact: true }).click();
+    // The modal pointer menu intercepts the click before it reaches the field.
+    await page.mouse.click(filterBox.x + 4, filterBox.y + 4);
+    await menu.waitFor({ state: "hidden" });
+    assert(await filter.isVisible(), "the enclosing library stays open");
     assert.equal(
       await menu.count(),
       0,
@@ -86,8 +91,14 @@ try {
         "context menu must stay inside the viewport",
       );
       assert(
-        await menu.evaluate((element) => element.matches(":popover-open")),
-        "menu must use the top layer even inside the mobile library dialog",
+        await menu.evaluate((element) => {
+          const { x, y, width, height } = element.getBoundingClientRect();
+          return (
+            element.hasAttribute("data-open") &&
+            element.contains(document.elementFromPoint(x + width / 2, y + height / 2))
+          );
+        }),
+        "the menu must remain interactive above the library in every layout",
       );
       await page.keyboard.press("Escape");
     }

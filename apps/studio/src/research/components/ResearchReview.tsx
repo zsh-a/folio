@@ -6,7 +6,7 @@ import {
   type ResearchExcerpt,
   type ResearchStore,
 } from "@folio/research-core";
-import { buttonStyles, SectionLabel } from "@folio/react";
+import { Checkbox, ChoiceSelect, buttonStyles, SectionLabel } from "@folio/react";
 import { linkPreview, relinkExcerpt } from "@folio/research-core/review";
 const button = buttonStyles({ size: "sm" });
 export function ResearchReview(props: {
@@ -70,11 +70,10 @@ export function ResearchReview(props: {
         <div className="mt-3 space-y-3 text-xs text-muted" aria-label="引用核对">
           <p>原始快照始终保留。请选择并核对当前正文，再确认新的来源关联。</p>
           <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={all}
-              onChange={(event) => {
-                setAll(event.target.checked);
+              onCheckedChange={(checked) => {
+                setAll(checked);
                 setDocument(undefined);
               }}
             />
@@ -90,22 +89,22 @@ export function ResearchReview(props: {
           <p>
             仅列出已加载且可精确引用的来源，最多显示 30 个片段。未加载的资料请先在来源工作台打开。
           </p>
-          <select
-            aria-label="选择当前来源片段"
-            className="ui-select w-full"
+          <ChoiceSelect
+            label="选择当前来源片段"
+            className="w-full"
             value={document?.id ?? ""}
-            onChange={(event) => {
-              setDocument(candidates.find((item) => item.id === event.target.value));
+            onValueChange={(next) => {
+              setDocument(candidates.find((item) => item.id === next));
               setRange({ start: 0, end: 0 });
             }}
-          >
-            <option value="">请选择来源片段</option>
-            {candidates.map((item, i) => (
-              <option key={item.id} value={item.id}>
-                {i + 1}. {item.title} · {item.subtitle}
-              </option>
-            ))}
-          </select>
+            options={[
+              { value: "", label: "请选择来源片段" },
+              ...candidates.map((item, i) => ({
+                value: item.id,
+                label: `${i + 1}. ${item.title} · ${item.subtitle}`,
+              })),
+            ]}
+          />
           {document && (
             <>
               <div className="grid gap-3 sm:grid-cols-2">

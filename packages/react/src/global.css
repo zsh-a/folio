@@ -22,7 +22,7 @@ body {
 
 button,
 input,
-select,
+.ui-choice,
 textarea {
   font: inherit;
 }

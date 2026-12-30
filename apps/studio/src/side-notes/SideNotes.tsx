@@ -1,7 +1,14 @@
 import { useMemo, useSyncExternalStore } from "react";
 import { ArrowUpRight, Check, Link2, NotebookPen, X } from "lucide-react";
 import { useRouterState } from "@tanstack/react-router";
-import { Button, IconButton, useNavigation, useRuntime, useUpdateParticipant } from "@folio/react";
+import {
+  Checkbox,
+  Button,
+  IconButton,
+  useNavigation,
+  useRuntime,
+  useUpdateParticipant,
+} from "@folio/react";
 import { activeBook, activeSection } from "@folio/reader-studio/model";
 import { useReader } from "@folio/reader-studio/hooks";
 import { manifest as markets } from "@folio/market-board/app-manifest";
@@ -139,13 +146,12 @@ function Composer({ active, current, onClose }: Props & { current: Source | null
         />
         {(current || source) && (
           <label className="side-notes-source" title={source?.label ?? current?.label}>
-            <input
-              type="checkbox"
+            <Checkbox
               disabled={disabled}
               aria-label="附上来源"
               checked={!!source}
-              onChange={(e) =>
-                controller.edit({ source: e.target.checked ? current : null }, current)
+              onCheckedChange={(checked) =>
+                controller.edit({ source: checked ? current : null }, current)
               }
             />
             <Link2 size={14} aria-hidden="true" />

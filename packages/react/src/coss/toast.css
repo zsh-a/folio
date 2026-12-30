@@ -1,0 +1,76 @@
+.ui-toast-viewport {
+  position: fixed;
+  z-index: var(--layer-toast);
+  bottom: calc(var(--workspace-bottom, 0px) + max(var(--space-4), env(safe-area-inset-bottom)));
+  right: max(var(--space-4), env(safe-area-inset-right));
+  width: min(400px, calc(100vw - 2 * var(--space-4)));
+  outline: none;
+}
+.ui-toast {
+  --notice-color: var(--color-info);
+  position: absolute;
+  inset: auto 0 0;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: var(--text-sm)/1.5 var(--font-sans);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-floating);
+  transform: translate(
+    var(--toast-swipe-movement-x, 0px),
+    calc(
+      var(--toast-swipe-movement-y, 0px) - var(--toast-offset-y, 0px) - var(--toast-index, 0) *
+        var(--space-2)
+    )
+  );
+  transition:
+    transform var(--duration-base) var(--ease-standard),
+    opacity var(--duration-fast);
+}
+.ui-toast[data-limited] {
+  visibility: hidden;
+}
+.ui-toast[data-swiping] {
+  transition: none;
+}
+.ui-toast:is([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+  pointer-events: none;
+  translate: 0 var(--space-2);
+}
+.ui-toast-body {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+}
+.ui-toast[data-tone="success"] {
+  --notice-color: var(--color-success);
+}
+.ui-toast[data-tone="warning"] {
+  --notice-color: var(--color-amber);
+}
+.ui-toast[data-tone="error"] {
+  --notice-color: var(--color-danger);
+}
+.ui-toast-symbol {
+  flex: none;
+  color: var(--notice-color);
+}
+.ui-toast-message {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ui-toast button {
+  color: var(--color-muted);
+}
+.ui-toast [data-slot="toast-action"] {
+  color: var(--color-accent);
+}
+@media (pointer: coarse) {
+  .ui-toast button {
+    min-height: var(--h-hit-target);
+    min-width: var(--h-hit-target);
+  }
+}

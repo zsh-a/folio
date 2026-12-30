@@ -2,15 +2,16 @@ import { marketInstrumentName } from "@folio/market-data";
 import { useState } from "react";
 import {
   Button,
-  Drawer,
   EmptyState,
   Spinner,
   ChoiceSelect,
   ResourceViews,
   useAdaptiveLayout,
 } from "@folio/react";
-import { Star, Maximize2, Minimize2, ChartCandlestick, Table2 } from "lucide-react";
+import { Star, Maximize2, Minimize2, ChartCandlestick, Table2, ChartLine } from "lucide-react";
 import type { HistoryRange, QuoteSnapshot, MarketHistoryBar } from "@folio/market-data";
+import { StockSurface } from "./StockSurface";
+import { type AverageWindow } from "./movingAverage";
 import { CandlestickChart } from "../components/CandlestickChart";
 import { DataStamp } from "../components/DataStamp";
 import { useMarketHistory } from "./useMarketHistory";
@@ -71,7 +72,12 @@ export function StockDetail({
   const group = model.watchlists.groups.find((g) => g.id === groupId) ?? model.activeGroup;
   const watched = !!quote && group.instrumentIds.includes(quote.instrument.id);
   const [removed, setRemoved] = useState(false);
-  const [table, setTable] = useState(false);
+  const [plot, setPlot] = useState<"candles" | "line" | "table">("candles");
+  const [averages, setAverages] = useState<AverageWindow[]>([]);
+  const showPlot = (next: typeof plot) => {
+    setTab("history");
+    setPlot(next);
+  };
   const [wide, setWide] = useState(false);
   const [range, setRange] = useState<HistoryRange>("1Y"),
     [tab, setTab] = useState<"history" | "dividends">("history");
@@ -89,20 +95,16 @@ export function StockDetail({
       ? history.series
       : null;
   const actions = dividend.series;
+  const base = series?.bars[0]?.close;
+  const gain =
+    base && series && series.bars.length > 1 ? (series.bars.at(-1)!.close / base - 1) * 100 : null;
   const metrics = quote && (
     <dl className="ma-detail-metrics">
       {[
         ["昨收", quote.previousClose === null ? "—" : price(quote.previousClose)],
         ["最高", quote.high === null ? "—" : price(quote.high)],
         ["最低", quote.low === null ? "—" : price(quote.low)],
-        ...(narrow && series && series.bars.length > 1 && series.bars[0]!.close !== 0
-          ? [
-              [
-                range + " 涨跌",
-                signed((series.bars.at(-1)!.close / series.bars[0]!.close - 1) * 100),
-              ],
-            ]
-          : []),
+        ["币种", quote.instrument.currency],
         ["成交量", compact(quote.volume)],
         ["成交额", compact(quote.amount)],
       ].map(([label, value]) => (
@@ -114,11 +116,12 @@ export function StockDetail({
     </dl>
   );
   return (
-    <Drawer
+    <StockSurface
       open={open}
       onClose={onClose}
       title={loading ? "加载证券…" : quote ? marketInstrumentName(quote.instrument) : "证券详情"}
-      className={"ma-stock-detail" + (narrow ? " compact" : "") + (wide ? " wide" : "")}
+      narrow={narrow}
+      wide={wide}
     >
       {loading ? (
         <p className="ma-operation" role="status">
@@ -131,10 +134,13 @@ export function StockDetail({
             <div className="ma-stock-heading">
               <div>
                 <p className="ma-caption">
-                  {quote.instrument.symbol} · {quote.instrument.venue} · {quote.instrument.currency}
+                  {quote.instrument.symbol} · {quote.instrument.venue}
                 </p>
                 <strong>{price(quote.price)}</strong>
-                <em className={tone(quote.changePercent)}>{signed(quote.changePercent)}</em>
+                <em className={tone(quote.changePercent)}>
+                  {signed(quote.changePercent)}
+                  <small>当日</small>
+                </em>
               </div>
               <div className="ma-stock-actions">
                 <ChoiceSelect
@@ -162,15 +168,17 @@ export function StockDetail({
                   <Star size={16} fill={watched ? "currentColor" : "none"} />
                   {!narrow && (watched ? "已自选" : "加入自选")}
                 </Button>
-                <Button
-                  variant="ghost"
-                  className="ui-icon-btn"
-                  title={wide ? "收起" : "全屏"}
-                  aria-label={wide ? "收起" : "全屏"}
-                  onClick={() => setWide(!wide)}
-                >
-                  {wide ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
-                </Button>
+                {!narrow && (
+                  <Button
+                    variant="ghost"
+                    className="ui-icon-btn"
+                    title={wide ? "收起" : "全屏"}
+                    aria-label={wide ? "收起" : "全屏"}
+                    onClick={() => setWide(!wide)}
+                  >
+                    {wide ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+                  </Button>
+                )}
               </div>
             </div>
             {removed && !watched && (
@@ -200,26 +208,27 @@ export function StockDetail({
               quality={quote.quality}
               at={quote.sourceTimestamp ?? quote.receivedAt}
             />
-            {!narrow && metrics}
             <div className="ma-stock-tabs">
               <nav aria-label="证券详情视图">
                 <Button
                   variant="ghost"
-                  aria-pressed={tab === "history" && !table}
-                  onClick={() => {
-                    setTab("history");
-                    setTable(false);
-                  }}
+                  aria-pressed={tab === "history" && plot === "candles"}
+                  onClick={() => showPlot("candles")}
                 >
                   <ChartCandlestick size={16} />K 线
                 </Button>
                 <Button
                   variant="ghost"
-                  aria-pressed={tab === "history" && table}
-                  onClick={() => {
-                    setTab("history");
-                    setTable(true);
-                  }}
+                  aria-pressed={tab === "history" && plot === "line"}
+                  onClick={() => showPlot("line")}
+                >
+                  <ChartLine size={16} />
+                  收盘线
+                </Button>
+                <Button
+                  variant="ghost"
+                  aria-pressed={tab === "history" && plot === "table"}
+                  onClick={() => showPlot("table")}
                 >
                   <Table2 size={16} />
                   明细
@@ -233,43 +242,33 @@ export function StockDetail({
                   分红
                 </Button>
               </nav>
-              {tab === "history" && (
-                <div className="ma-between ma-history-toolbar">
-                  {narrow ? (
-                    <ChoiceSelect
-                      label="历史区间"
-                      value={range}
-                      options={periods.map((value) => ({ value, label: value }))}
-                      onValueChange={setRange}
-                    />
-                  ) : (
-                    <ResourceViews
-                      label="历史区间"
-                      className="ma-range ma-stock-range"
-                      views={periods.map((id) => ({ id, label: id }))}
-                      value={range}
-                      onValueChange={setRange}
-                    />
-                  )}
-                  {!narrow && series && series.bars.length > 1 && series.bars[0]!.close !== 0 && (
-                    <span>
-                      区间涨跌{" "}
-                      <b className={tone(series.bars.at(-1)!.close - series.bars[0]!.close)}>
-                        {signed((series.bars.at(-1)!.close / series.bars[0]!.close - 1) * 100)}
-                      </b>
-                    </span>
-                  )}
-                </div>
+              {tab === "history" && gain != null && (
+                <span>
+                  区间涨跌 <b className={tone(gain)}>{signed(gain)}</b>
+                </span>
               )}
             </div>
             {tab === "history" ? (
               <>
-                {table && series?.bars.length ? (
+                <ResourceViews
+                  label="历史区间"
+                  className="ma-range ma-stock-range"
+                  views={periods.map((id) => ({
+                    id,
+                    label: id.slice(0, -1) + (id.endsWith("Y") ? "年" : "月"),
+                  }))}
+                  value={range}
+                  onValueChange={setRange}
+                />
+                {plot === "table" && series?.bars.length ? (
                   <HistoryTable key={range} bars={series.bars} />
                 ) : (
                   <CandlestickChart
                     key={range}
                     bars={series?.bars ?? []}
+                    line={plot === "line"}
+                    averages={averages}
+                    onAverages={setAverages}
                     loading={history.loading}
                     onRetry={() => void history.refresh()}
                   />
@@ -334,7 +333,7 @@ export function StockDetail({
                 )}
               </section>
             )}
-            {narrow && metrics}
+            {metrics}
           </>
         )
       )}
@@ -343,6 +342,6 @@ export function StockDetail({
           {error} <Button onClick={onSearch}>重新搜索</Button>
         </p>
       )}
-    </Drawer>
+    </StockSurface>
   );
 }

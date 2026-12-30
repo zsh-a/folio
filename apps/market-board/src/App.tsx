@@ -1,7 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import {
-  WorkspaceTrigger,
-  ResourceViews,
   Button,
   EmptyState,
   Spinner,
@@ -14,20 +12,17 @@ import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-sans/400.css";
 import "@fontsource/ibm-plex-sans/500.css";
 import type { MarketInstrument, MarketRankingItem, MarketSectorPulse } from "@folio/market-data";
-import { ChevronRight, CloudOff, FlaskConical, X, Settings2, RefreshCw } from "lucide-react";
+import { ChevronRight, CloudOff } from "lucide-react";
 import { Focus } from "./overview/Focus";
 import { createDemoSnapshot, createDemoMarketLandscape } from "@folio/market-data";
 import { useFeed } from "./data/useFeed";
 import { atlasService, landscapeService } from "./data/marketServices";
 import { SourceSettings } from "./components/SourceSettings";
-import { BreadthSummary } from "./overview/BreadthSummary";
-import { DataStamp } from "./components/DataStamp";
-import { RankingList } from "./overview/RankingList";
+import { MarketHeader, DemoSwitch, marketViews, type MarketView } from "./MarketHeader";
+import { MarketActivity } from "./overview/MarketActivity";
 import { SectorDetail } from "./sectors/SectorDetail";
-import { SectorMap } from "./sectors/SectorMap";
 import { SectorView } from "./sectors/SectorView";
 import { WatchView } from "./watchlists/WatchView";
-import { MarketSearch } from "./search/MarketSearch";
 import { StockDetail } from "./instrument/StockDetail";
 import { useMarketDiscovery } from "./search/useMarketDiscovery";
 import { useMarketWatchlists } from "./watchlists/useMarketWatchlists";
@@ -36,13 +31,6 @@ import "./styles.css";
 const MacroView = lazy(() => import("./macro/MacroWorkspace"));
 const Pulse = lazy(() => import("./overview/EconomicPulse"));
 const Rotation = lazy(() => import("./sectors/Rotation"));
-const VIEWS = [
-  { id: "overview", label: "市场概览" },
-  { id: "sectors", label: "行业洞察" },
-  { id: "macro", label: "宏观研究" },
-  { id: "watchlist", label: "自选" },
-] as const;
-type MarketView = (typeof VIEWS)[number]["id"];
 const empty = [] as const;
 export function App() {
   const [demo, setDemo] = useState(false);
@@ -52,8 +40,8 @@ function Workspace({ demo, onDemo }: { demo: boolean; onDemo: () => void }) {
   const active = useRuntimeActivity();
   const navigation = useNavigation(),
     params = new URLSearchParams(useLocationSearch());
-  const view: MarketView = VIEWS.find((v) => v.id === params.get("view"))?.id ?? "overview";
-  const compactWatch = useAdaptiveLayout() === "compact" && view === "watchlist";
+  const view: MarketView = marketViews.find((v) => v.id === params.get("view"))?.id ?? "overview";
+  const compact = useAdaptiveLayout() === "compact";
   const layer = view === "sectors" ? (params.get("layer") ?? "map") : "map";
   const needAtlas = view === "overview" || view === "watchlist";
   const needLand = view === "overview" || (view === "sectors" && layer !== "rotation");
@@ -90,7 +78,6 @@ function Workspace({ demo, onDemo }: { demo: boolean; onDemo: () => void }) {
     selectSearchResult,
   } = discovery;
   const lists = useMarketWatchlists();
-  const { activeGroup, toggleWatch } = lists;
   const [sector, setSector] = useState<MarketSectorPulse | null>(null),
     [sourceOpen, setSourceOpen] = useState(false);
   useEffect(() => {
@@ -145,102 +132,47 @@ function Workspace({ demo, onDemo }: { demo: boolean; onDemo: () => void }) {
     setSearchOpen(false);
     navigation.navigate(`/markets?view=${next}${sub}`);
   };
-  const visibleQuotes = [...(snapshot?.quotes ?? []), ...(snapshot?.futures ?? [])].filter(
-    (q) => region === "ALL" || q.instrument.market === region,
-  );
+
   const switchMode = () => {
     if (stockOpen) closeStock();
     onDemo();
   };
-  const demoAction = demo && (
-    <Button
-      className="ma-demo-action"
-      variant="ghost"
-      size="sm"
-      aria-label="退出演示"
-      title="示例行情，仅供体验。点击退出演示"
-      onClick={switchMode}
-    >
-      <FlaskConical size={14} aria-hidden="true" />
-      示例行情
-      <X size={13} />
-    </Button>
-  );
+  const demoAction = demo && <DemoSwitch onSwitch={switchMode} />;
   const marketActivity = view === "overview" && landscape && (
-    <div className="ma-overview-grid">
-      <section>
-        <div className="ma-section-heading">
-          <h2>行业动向</h2>
-          <Button variant="ghost" size="sm" onClick={() => moveView("sectors")}>
-            全部行业 <ChevronRight size={14} />
-          </Button>
-        </div>
-        <SectorMap compactView sectors={landscape.sectors.slice(0, 12)} onSelect={setSector} />
-        <DataStamp
-          source={landscape.provider}
-          quality={landscape.quality}
-          at={landscape.receivedAt}
-        />
-      </section>
-      <RankingList
-        snapshot={landscape}
-        onOpen={(instrument, ranking) => void openInstrument(instrument, ranking)}
-      />
-    </div>
+    <MarketActivity
+      snapshot={landscape}
+      onOpen={openInstrument}
+      onSector={setSector}
+      onSectors={() => moveView("sectors")}
+      onMacro={() => moveView("macro")}
+      withPulse={!!snapshot}
+    />
   );
+  const detailPage = compact && stockOpen;
+  const searchMarket = () => {
+    setSearchOpen(true);
+    searchRef.current?.focus();
+  };
+  const refreshMarket = !demo && (needAtlas || needLand) ? () => void refresh() : null;
   return (
-    <div className="market-atlas" data-view={view}>
-      <header className="ma-header ui-app-toolbar">
-        <div className="ma-wordmark ui-location">
-          <WorkspaceTrigger />
-          <b>行情</b>
-        </div>
-        <ResourceViews
-          className="ma-view-nav"
-          label="Market 视图"
-          views={VIEWS}
-          value={view}
-          onValueChange={(next) => moveView(next)}
-        />
-        <MarketSearch
-          collapsed={compactWatch}
-          macro={view === "macro"}
-          discovery={discovery}
-          onOpen={openInstrument}
-          sectors={landscape?.sectors ?? empty}
-          onSector={setSector}
-          demo={demo}
-        />
-        <div
-          className="ma-header-actions ui-header-actions"
-          hidden={view === "macro" || compactWatch}
-        >
-          {demoAction}
-          <Button
-            variant="ghost"
-            className="ui-icon-btn"
-            aria-label="数据来源与市场时段"
-            title="数据来源与市场时段"
-            onClick={() => setSourceOpen(true)}
-          >
-            <Settings2 size={17} />
-          </Button>
-          {(needLand || needAtlas) && !demo && (
-            <Button
-              variant="ghost"
-              className="ma-refresh ui-icon-btn"
-              aria-label="刷新行情"
-              title="刷新行情"
-              disabled={refreshing}
-              onClick={() => void refresh()}
-            >
-              {refreshing ? <Spinner size="sm" /> : <RefreshCw size={16} />}
-            </Button>
-          )}
-        </div>
-      </header>
+    <div className="market-atlas" data-view={view} data-detail={detailPage ? "" : undefined}>
+      <MarketHeader
+        view={view}
+        onView={moveView}
+        hide={detailPage}
+        discovery={discovery}
+        onOpen={openInstrument}
+        onSector={setSector}
+        sectors={landscape?.sectors ?? empty}
+        onSource={() => setSourceOpen(true)}
+        onRefresh={refreshMarket}
+        refreshing={refreshing}
+        demoAction={demoAction}
+        demo={demo}
+      />
       <main
         key={view + layer}
+        inert={detailPage}
         className={`ma-content${view === "macro" ? " ma-content-macro" : ""}`}
       >
         {lists.storageError && view !== "macro" && (
@@ -304,14 +236,12 @@ function Workspace({ demo, onDemo }: { demo: boolean; onDemo: () => void }) {
         )}
         {view === "overview" && snapshot && (
           <Focus
-            quotes={visibleQuotes}
-            landscape={landscape}
-            groupName={activeGroup.name}
+            quotes={allQuotes}
+            lists={lists}
+            onSearch={searchMarket}
             openGroup={() => moveView("watchlist")}
             region={region}
             setRegion={setRegion}
-            watched={activeGroup.instrumentIds}
-            toggle={toggleWatch}
             open={openInstrument}
           >
             {marketActivity}
@@ -321,7 +251,7 @@ function Workspace({ demo, onDemo }: { demo: boolean; onDemo: () => void }) {
           <EmptyState title="尚未取得行业快照" description="请刷新行情后重试。" />
         )}
         {view === "overview" && !snapshot && !atlas.error && (
-          <div className="ma-skeleton" aria-label="正在加载主要资产">
+          <div className="ma-skeleton ma-desk" aria-label="正在加载主要资产">
             <Spinner />
           </div>
         )}
@@ -330,12 +260,7 @@ function Workspace({ demo, onDemo }: { demo: boolean; onDemo: () => void }) {
             <Pulse onOpen={() => moveView("macro")} />
           </Suspense>
         )}
-        {view === "overview" && !snapshot && landscape && (
-          <>
-            <BreadthSummary snapshot={landscape} />
-            {marketActivity}
-          </>
-        )}
+        {view === "overview" && !snapshot && marketActivity}
         {view === "sectors" && layer === "rotation" && (
           <Suspense fallback={<Spinner />}>
             <Rotation demo={demo} />
@@ -354,10 +279,7 @@ function Workspace({ demo, onDemo }: { demo: boolean; onDemo: () => void }) {
             allQuotes={allQuotes}
             snapshot={snapshot}
             openInstrument={openInstrument}
-            onSearch={() => {
-              setSearchOpen(true);
-              searchRef.current?.focus();
-            }}
+            onSearch={searchMarket}
           />
         )}
       </main>
@@ -377,10 +299,7 @@ function Workspace({ demo, onDemo }: { demo: boolean; onDemo: () => void }) {
         model={lists}
         onSearch={() => {
           closeStock();
-          requestAnimationFrame(() => {
-            setSearchOpen(true);
-            searchRef.current?.focus();
-          });
+          requestAnimationFrame(searchMarket);
         }}
       />
       <SourceSettings
@@ -390,6 +309,8 @@ function Workspace({ demo, onDemo }: { demo: boolean; onDemo: () => void }) {
         onSwitch={switchMode}
         snapshot={snapshot}
         landscape={landscape}
+        onRefresh={compact ? refreshMarket : null}
+        refreshing={refreshing}
         atlasError={atlas.error}
         landError={land.error}
       />

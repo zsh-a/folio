@@ -1,3 +1,4 @@
+import { selectChoice } from "./lib/choice.mjs";
 import { openTopBar } from "./lib/topbar.mjs";
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
@@ -136,23 +137,25 @@ try {
   await receipt.waitFor();
   assert.equal(new URL(page.url()).pathname, "/reader");
   await selectQuote("摘录到知识库");
-  const destination = page.getByLabel("摘录目标笔记");
-  await page.waitForFunction(() => document.querySelector('[aria-label="摘录目标笔记"]')?.value);
-  const target = await destination.inputValue();
-  await destination.selectOption("");
+  const destination = page.getByRole("combobox", { name: "摘录目标笔记", exact: true });
+  await page.waitForFunction(
+    () => document.querySelector('[aria-label="摘录目标笔记"]')?.dataset.value,
+  );
+  const target = await destination.getAttribute("data-value");
+  await selectChoice(destination, "");
   const newTitle = page.locator(".reader-capture-sheet").getByLabel("笔记标题");
   await newTitle.fill("独立摘录草稿");
-  await destination.selectOption(target);
-  await destination.selectOption("");
+  await selectChoice(destination, target);
+  await selectChoice(destination, "");
   assert.equal(await newTitle.inputValue(), "独立摘录草稿");
-  await destination.selectOption(target);
+  await selectChoice(destination, target);
   await page.getByLabel("摘录笔记", { exact: true }).fill("撤销这一条");
   await page.getByRole("button", { name: "保存到知识库" }).click();
   await receipt.getByText("撤销").click();
   await page.getByText("已撤销摘录", { exact: true }).waitFor();
   await selectQuote("摘录到知识库");
   await page.waitForFunction(
-    (id) => document.querySelector('[aria-label="摘录目标笔记"]')?.value === id,
+    (id) => document.querySelector('[aria-label="摘录目标笔记"]')?.dataset.value === id,
     target,
   );
   await page.getByLabel("摘录笔记", { exact: true }).fill("第二条记录");
@@ -179,10 +182,10 @@ try {
   assert.deepEqual(JSON.parse(new URL(page.url()).searchParams.get("cite")), citation);
   await selectQuote("摘录到知识库");
   await page.waitForFunction(
-    (id) => document.querySelector('[aria-label="摘录目标笔记"]')?.value === id,
+    (id) => document.querySelector('[aria-label="摘录目标笔记"]')?.dataset.value === id,
     target,
   );
-  await destination.selectOption("");
+  await selectChoice(destination, "");
   await page.getByRole("button", { name: "保存到知识库" }).click();
   await receipt.getByText("查看").click();
   await page.waitForURL(/knowledge\?note=/);
@@ -203,8 +206,10 @@ try {
   await choices.last().check();
   await choices.first().check();
   await page.getByRole("button", { name: "保存到知识库 · 2" }).click();
-  await page.waitForFunction(() => document.querySelector('[aria-label="摘录目标笔记"]')?.value);
-  await destination.selectOption("");
+  await page.waitForFunction(
+    () => document.querySelector('[aria-label="摘录目标笔记"]')?.dataset.value,
+  );
+  await selectChoice(destination, "");
   await page.getByRole("button", { name: "保存到知识库" }).click();
   await receipt.getByText("查看").click();
   await page.getByRole("button", { name: "查看全部来源 · 2" }).click();

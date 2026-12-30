@@ -2,6 +2,7 @@ import { Fragment, useState } from "react";
 import { MessageSquarePlus, Plus, Download } from "lucide-react";
 import { percentageForLocator, type ReaderBook, type ReaderAnnotation } from "@folio/reader-core";
 import {
+  Checkbox,
   Button,
   ChoiceSelect,
   ResourceSearch,
@@ -155,11 +156,10 @@ export function AnnotationPanel({
                   <div className="reader-mobile-saved-row" data-ink={annotation.color}>
                     {choosing ? (
                       <label className="rd-select-quote">
-                        <input
-                          type="checkbox"
+                        <Checkbox
                           aria-label={"选择摘录 " + annotation.label}
                           checked={selected.has(annotation.id)}
-                          onChange={() => {
+                          onCheckedChange={() => {
                             const next = new Set(selected);
                             if (!next.delete(annotation.id)) next.add(annotation.id);
                             setSelected(next);

@@ -127,7 +127,7 @@ try {
   );
   await page.keyboard.press("Escape");
   await page.screenshot({ path: "scripts/shots/background-knowledge.png" });
-  await page.getByRole("button", { name: "写第一篇笔记", exact: true }).click();
+  await page.getByRole("button", { name: "新建笔记", exact: true }).click();
   await page.getByLabel("笔记正文", { exact: true }).fill("背景不会影响正文阅读。");
   for (const width of [1440, 375]) {
     await page.setViewportSize({ width, height: 900 });
@@ -138,6 +138,8 @@ try {
       "rgba(0, 0, 0, 0)",
     );
   }
+  await page.getByRole("button", { name: "返回笔记库", exact: true }).click();
+  await page.getByRole("main", { name: "笔记库" }).waitFor();
   await openWorkspaceOptions(page);
   await page.evaluate(() => {
     const remove = Object.getOwnPropertyDescriptor(Storage.prototype, "removeItem").value;

@@ -1,3 +1,4 @@
+import { openLibrary } from "./lib/knowledge-source.mjs";
 import assert from "node:assert/strict";
 import { launchEphemeralBrowser, collectPageErrors, ensureShots } from "./lib/browser.mjs";
 import { createKnowledgeGitHub } from "./fixtures/knowledge-github.mjs";
@@ -51,7 +52,7 @@ async function device() {
   const pageErrors = collectPageErrors(page);
   errors.push(pageErrors);
   await page.goto(`${origin}/knowledge`);
-  await page.getByRole("navigation", { name: "笔记列表", exact: true }).waitFor();
+  await openLibrary(page);
   const result = { context, page, control };
   devices.push(result);
   return result;
@@ -85,7 +86,7 @@ async function connect(d, remember = false, enableAuto = false) {
     .click();
   await d.page.getByLabel("GitHub 仓库地址", { exact: true }).fill("alice/notes");
   await d.page.getByLabel("GitHub Token", { exact: true }).fill("fixture-only-token");
-  if (remember) await d.page.getByLabel("记住此设备", { exact: true }).check();
+  if (remember) await d.page.getByRole("checkbox", { name: "记住此设备", exact: true }).check();
   await d.page.getByRole("button", { name: "连接并同步", exact: true }).click();
   await d.page
     .locator(".knowledge-sync")
@@ -95,14 +96,20 @@ async function connect(d, remember = false, enableAuto = false) {
   const success = d.page.getByRole("region", { name: "连接完成", exact: true });
   await success.waitFor();
   assert.equal(
-    await d.page.locator(".knowledge-sync").getByLabel("自动同步", { exact: true }).isChecked(),
+    await d.page
+      .locator(".knowledge-sync")
+      .getByRole("checkbox", { name: "自动同步", exact: true })
+      .isChecked(),
     false,
   );
   if (enableAuto) {
     await success.getByRole("button", { name: "开启自动同步", exact: true }).click();
     await success.getByText("自动同步已开启", { exact: false }).waitFor();
     assert.equal(
-      await d.page.locator(".knowledge-sync").getByLabel("自动同步", { exact: true }).isChecked(),
+      await d.page
+        .locator(".knowledge-sync")
+        .getByRole("checkbox", { name: "自动同步", exact: true })
+        .isChecked(),
       true,
     );
     assert.ok(
@@ -118,7 +125,7 @@ async function connect(d, remember = false, enableAuto = false) {
 }
 async function auto(d, enabled) {
   await open(d);
-  await popover(d).getByLabel("自动同步", { exact: true }).setChecked(enabled);
+  await popover(d).getByRole("checkbox", { name: "自动同步", exact: true }).setChecked(enabled);
   await close(d);
 }
 async function manual(d, text = "已同步") {
@@ -142,7 +149,10 @@ try {
   await memory.page.reload();
   await status(memory).filter({ hasText: "需要补充 Token" }).waitFor();
   await open(memory);
-  assert.equal(await popover(memory).getByLabel("自动同步", { exact: true }).isChecked(), true);
+  assert.equal(
+    await popover(memory).getByRole("checkbox", { name: "自动同步", exact: true }).isChecked(),
+    true,
+  );
   assert.equal(
     await popover(memory).getByRole("button", { name: "补充 Token", exact: true }).count(),
     1,
@@ -167,6 +177,7 @@ try {
   const main = await device();
   await connect(main, true, true);
   await dismiss(main);
+  await main.page.locator(".knowledge-result").first().click();
   await open(main);
   await popover(main)
     .locator(".knowledge-sync-result")
@@ -338,6 +349,7 @@ try {
 
   const other = await device();
   await connect(other, true);
+  await other.page.locator(".knowledge-result").first().click();
   await edit(main, "同一行本机改写");
   await edit(other, "同一行远端改写");
   await manual(other);
@@ -354,11 +366,13 @@ try {
   await close(main);
   await manual(other);
   await close(other);
+  await openLibrary(other.page);
   assert.ok(
     (
       await other.page.getByRole("navigation", { name: "笔记列表", exact: true }).textContent()
     ).includes("远端副本"),
   );
+  await other.page.locator('.knowledge-result[aria-current="page"]').click();
   const remoteNotes = Object.entries(fixture.files()).filter(([path]) =>
     path.startsWith("knowledge/notes/"),
   );

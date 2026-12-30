@@ -1,4 +1,3 @@
-import { localStore } from "@folio/browser-storage";
 import {
   useDeferredValue,
   useEffect,
@@ -53,7 +52,6 @@ export interface EditorHandle {
 }
 
 type EditorView = "edit" | "source" | "read";
-const MOBILE_VIEW_KEY = "folio.knowledge.mobile-view";
 
 export function NoteEditor({
   note,
@@ -100,8 +98,8 @@ export function NoteEditor({
   /** 编辑/阅读切换与写作设置挂到应用工具栏，正文区不再重复一条工具栏。 */
   toolbarSlot: HTMLElement | null;
   onSaveStatusChange?: (status: LocalSaveStatus) => void;
+  saveStatus: ReactNode;
   citations?: ReactNode;
-  saveStatus?: ReactNode;
 }) {
   const navigation = useNavigation();
   const mobile = useAdaptiveLayout() === "compact";
@@ -121,24 +119,10 @@ export function NoteEditor({
     });
   }, [onSaveStatusChange, note.id, snapshot.dirty, error, renamePending]);
   const { flush, change, initialError } = controller;
-  const [view, setView] = useState<EditorView>(() => {
-    if (!mobile || !note.body) return "edit";
-    try {
-      return localStore.getItem(MOBILE_VIEW_KEY) === "read" ? "read" : "edit";
-    } catch {
-      return "edit";
-    }
-  });
+  const [view, setView] = useState<EditorView>("edit");
   function selectView(next: EditorView) {
     if (view !== next) saveViewPosition();
     setView(next);
-    if (mobile) {
-      try {
-        localStore.setItem(MOBILE_VIEW_KEY, next === "read" ? "read" : "edit");
-      } catch {
-        /* Keep the current view when storage is unavailable. */
-      }
-    }
   }
   const { settings } = useReadingSettings();
   const [navigationError, setNavigationError] = useState("");
@@ -410,7 +394,7 @@ export function NoteEditor({
               setAttachmentStatus({ message, busy, error })
             }
             label="笔记正文"
-            placeholder={"开始写作，或输入 / 插入内容…"}
+            placeholder="开始写作，输入 / 插入内容"
             value={draft.body}
             readOnly={locked || !!initialError}
             maxLength={500_000}

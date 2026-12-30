@@ -8,11 +8,13 @@ import type { KnowledgeNote } from "@folio/knowledge-core/model";
 import { matchOffset } from "../discovery/search";
 import { Highlight, excerpt } from "../discovery/preview";
 import { notePath } from "@folio/knowledge-core/paths";
+import { latestCitation } from "./useLibrary";
 import { noteWhen } from "../editor/format";
 
 /** Search and recent views preserve their incoming order rather than re-sorting a folder tree. */
 export function NoteResults({
   notes,
+  quotes,
   favorites,
   onMenu,
   activeId,
@@ -21,6 +23,7 @@ export function NoteResults({
   onOpen,
 }: {
   notes: readonly KnowledgeNote[];
+  quotes: boolean;
   favorites: ReadonlySet<string>;
   onMenu: (event: MouseEvent, target: TreeTarget) => void;
   activeId?: string | undefined;
@@ -39,7 +42,7 @@ export function NoteResults({
   const virtualizer = useVirtualizer({
     count: notes.length,
     getScrollElement: () => scroll.current,
-    estimateSize: () => (compact ? 94 : 76),
+    estimateSize: () => (compact ? 92 : 84),
     getItemKey: (index) => notes[index]!.id,
     overscan: 5,
     rangeExtractor: (range) =>
@@ -65,7 +68,11 @@ export function NoteResults({
       <ul style={{ height: virtualizer.getTotalSize(), position: "relative" }}>
         {virtualizer.getVirtualItems().map((row) => {
           const note = notes[row.index]!;
-          const preview = excerpt(note.body, matchOffset(note, query));
+          const citation = quotes && !query ? latestCitation(note) : undefined;
+          const preview = citation
+            ? `${citation.title} · ${citation.text}`
+            : excerpt(note.body, matchOffset(note, query));
+          const when = citation?.savedAt ?? note.updatedAt;
           return (
             <li
               key={note.id}
@@ -82,6 +89,7 @@ export function NoteResults({
               <button
                 type="button"
                 className="knowledge-result"
+                data-library-note={note.id}
                 data-result-index={row.index}
                 aria-label={note.title || "未命名笔记"}
                 aria-description={preview || notePath(note)}
@@ -127,17 +135,19 @@ export function NoteResults({
                     )}
                     <Highlight text={note.title || "未命名笔记"} query={query} />
                   </span>
-                  {preview && (
+                  {preview ? (
                     <span className="knowledge-result-preview">
                       <Highlight text={preview} query={query} />
                     </span>
+                  ) : (
+                    <span className="knowledge-result-preview">
+                      {note.tags.map((tag) => "#" + tag).join("  ") || "暂无正文"}
+                    </span>
                   )}
-                  <span className="knowledge-result-meta">
-                    <span>{parentFolder(note)}</span>
-                    <time dateTime={new Date(note.updatedAt).toISOString()}>
-                      {noteWhen(note.updatedAt)}
-                    </time>
-                  </span>
+                </span>
+                <span className="knowledge-result-meta">
+                  <time dateTime={new Date(when).toISOString()}>{noteWhen(when)}</time>
+                  {parentFolder(note) && <span>{parentFolder(note)}</span>}
                 </span>
               </button>
               <IconButton
@@ -157,5 +167,5 @@ export function NoteResults({
 
 function parentFolder(note: KnowledgeNote) {
   const parts = notePath(note).split("/");
-  return parts.length > 1 ? parts.slice(0, -1).join(" / ") : "库根";
+  return parts.length > 1 ? parts.slice(0, -1).join(" / ") : "";
 }

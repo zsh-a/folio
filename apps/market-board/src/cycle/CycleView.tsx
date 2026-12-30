@@ -9,9 +9,9 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import {
+  ChoiceSelect,
   Button,
   Dialog,
-  Select,
   Spinner,
   useLocationSearch,
   useNavigation,
@@ -239,18 +239,19 @@ export default function CycleView() {
                 <span>100 = 长期趋势 · Δ3M = 本月 − 三个月前</span>
                 <label>
                   回放窗口
-                  <Select
-                    aria-label="周期回放窗口"
+                  <ChoiceSelect
+                    label="周期回放窗口"
                     value={state.window}
-                    onChange={(event) => {
+                    onValueChange={(next) => {
                       setPlaying(false);
-                      update({ window: event.target.value as CycleViewState["window"] });
+                      update({ window: next });
                     }}
-                  >
-                    <option value="5y">近 5 年</option>
-                    <option value="10y">近 10 年</option>
-                    <option value="all">2000 年至今</option>
-                  </Select>
+                    options={[
+                      { value: "5y", label: "近 5 年" },
+                      { value: "10y", label: "近 10 年" },
+                      { value: "all", label: "2000 年至今" },
+                    ]}
+                  />
                 </label>
               </div>
               {state.mode === "2d" ? (
@@ -316,19 +317,12 @@ export default function CycleView() {
                 <h2>从信号到验证</h2>
                 <label className="cycle-metric-label">
                   观察指标
-                  <Select
-                    aria-label="周期趋势指标"
+                  <ChoiceSelect
+                    label="周期趋势指标"
                     value={state.metric}
-                    onChange={(event) =>
-                      update({ metric: event.target.value as CycleViewState["metric"] })
-                    }
-                  >
-                    {metrics.map((item) => (
-                      <option key={item.id} value={item.id}>
-                        {item.name}
-                      </option>
-                    ))}
-                  </Select>
+                    onValueChange={(next) => update({ metric: next })}
+                    options={metrics.map(({ id, name }) => ({ value: id, label: name }))}
+                  />
                 </label>
               </div>
               <SignalNavigator
@@ -341,16 +335,15 @@ export default function CycleView() {
                 <p className="cycle-description">{metric.description}</p>
                 <label>
                   趋势截止
-                  <Select
-                    aria-label="周期趋势截止方式"
+                  <ChoiceSelect
+                    label="周期趋势截止方式"
                     value={state.asOf}
-                    onChange={(event) =>
-                      update({ asOf: event.target.value as CycleViewState["asOf"] })
-                    }
-                  >
-                    <option value="period">所选观察月</option>
-                    <option value="latest">该指标最新数据</option>
-                  </Select>
+                    onValueChange={(next) => update({ asOf: next })}
+                    options={[
+                      { value: "period", label: "所选观察月" },
+                      { value: "latest", label: "该指标最新数据" },
+                    ]}
+                  />
                 </label>
               </div>
               <CycleReadout snapshot={snapshot} state={state} />

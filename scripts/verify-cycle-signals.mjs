@@ -1,3 +1,4 @@
+import { selectChoice } from "./lib/choice.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -57,14 +58,14 @@ await context.addInitScript(() => {
     return Reflect.apply(original, this, [type, ...args]);
   };
 });
-const metricSelect = () => page.getByLabel("周期趋势指标", { exact: true });
-const cutoffSelect = () => page.getByLabel("周期趋势截止方式", { exact: true });
-const monthSelect = () => page.getByLabel("精确选择周期月份", { exact: true });
+const metricSelect = () => page.getByRole("combobox", { name: "周期趋势指标", exact: true });
+const cutoffSelect = () => page.getByRole("combobox", { name: "周期趋势截止方式", exact: true });
+const monthSelect = () => page.getByRole("combobox", { name: "精确选择周期月份", exact: true });
 async function waitMetric(metric) {
   await page.waitForFunction(
     (metric) =>
       new URLSearchParams(location.search).get("cycleMetric") === metric &&
-      document.querySelector('[aria-label="周期趋势指标"]')?.value === metric,
+      document.querySelector('[aria-label="周期趋势指标"]')?.dataset.value === metric,
     metric,
   );
   await page.locator(".cycle-chart-trend svg").waitFor();
@@ -85,7 +86,7 @@ async function go(metric, countries = allCountries, options = {}) {
   await waitMetric(metric);
 }
 async function selectMetric(metric) {
-  await metricSelect().selectOption(metric);
+  await selectChoice(metricSelect(), metric);
   await waitMetric(metric);
 }
 async function assertReadout(country, metric, end) {
@@ -205,7 +206,7 @@ try {
       await nav.getByRole("button", { name: group, exact: true }).getAttribute("aria-pressed"),
       "true",
     );
-    assert.equal(await cutoffSelect().inputValue(), "latest");
+    assert.equal(await cutoffSelect().getAttribute("data-value"), "latest");
     assert.equal(
       await page.locator('.cycle-signal-choices button[aria-pressed="true"]').count(),
       1,
@@ -380,7 +381,7 @@ try {
   await assertReadout("USA", "jobOpenings", "2025-06");
   const selected = await exportCsv("jobOpenings", ["USA"], "2025-06");
   assert(selected.every((row) => row[2] <= "2025-06"));
-  await cutoffSelect().selectOption("latest");
+  await selectChoice(cutoffSelect(), "latest");
   await page.waitForFunction(
     () => new URLSearchParams(location.search).get("cycleAsOf") === "latest",
   );
@@ -392,17 +393,17 @@ try {
   await page.reload({ waitUntil: "networkidle" });
   await waitMetric("jobOpenings");
   assert.equal(page.url(), saved);
-  assert.equal(await cutoffSelect().inputValue(), "latest");
-  assert.equal(await monthSelect().inputValue(), "2025-06");
+  assert.equal(await cutoffSelect().getAttribute("data-value"), "latest");
+  assert.equal(await monthSelect().getAttribute("data-value"), "2025-06");
   await page.getByRole("button", { name: "播放周期轨迹", exact: true }).click();
   await page.waitForFunction(
-    () => document.querySelector('[aria-label="周期趋势截止方式"]')?.value === "period",
+    () => document.querySelector('[aria-label="周期趋势截止方式"]')?.dataset.value === "period",
   );
   await page.waitForFunction(
     () => document.querySelector(".cycle-atlas")?.getAttribute("data-period") !== "2025-06",
   );
   await page.getByRole("button", { name: "暂停周期回放", exact: true }).click();
-  const replayMonth = await monthSelect().inputValue();
+  const replayMonth = await monthSelect().getAttribute("data-value");
   await assertReadout("USA", "jobOpenings", replayMonth);
   assert.notEqual(new URL(page.url()).searchParams.get("cycleAsOf"), "latest");
   await go("initialClaims", ["USA"]);

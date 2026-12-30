@@ -3,10 +3,14 @@
   min-height: var(--h-control);
   font-size: var(--text-sm);
   text-align: start;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
+  transition:
+    border-color var(--duration-fast),
+    box-shadow var(--duration-fast);
 }
 .ui-choice[data-popup-open] {
   border-color: var(--color-accent);
+  box-shadow: var(--shadow-focus);
 }
 [data-slot="select-positioner"] {
   z-index: var(--layer-menu);
@@ -24,6 +28,7 @@
 }
 [data-slot="select-item"] {
   min-height: var(--h-menu-row);
+  border-radius: var(--radius-sm);
   cursor: pointer;
   overflow-wrap: anywhere;
 }

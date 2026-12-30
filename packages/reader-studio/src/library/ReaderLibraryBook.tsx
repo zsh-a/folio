@@ -4,7 +4,7 @@ import { useEffect, useRef, type MouseEvent } from "react";
 import type { ReaderBook } from "@folio/reader-core";
 import { readingStatus } from "../state/model";
 import { BookCover } from "./BookCover";
-import { formatBadge, percent, sourceIcon } from "../reading/readerPresentation";
+import { formatBadge, percent } from "../reading/readerPresentation";
 
 export function ReaderLibraryBook(props: {
   book: ReaderBook;
@@ -33,7 +33,6 @@ export function ReaderLibraryBook(props: {
     const box = trigger.getBoundingClientRect();
     props.onMenu(trigger, box.left + 16, box.top + Math.min(box.height, 44));
   };
-  const cover = props.book.shelf?.cover ?? props.book.coverUrl;
   const progress = Math.max(0, Math.min(1, props.progress));
   const status = readingStatus(progress);
   const label = status === "finished" ? "已读完" : progress > 0 ? percent(progress) : "未读";
@@ -138,11 +137,7 @@ export function ReaderLibraryBook(props: {
         ) : (
           <>
             <div className="reader-book-thumbnail" aria-hidden="true">
-              {!cover && props.book.source.format === "pdf" ? (
-                sourceIcon(props.book.source.format)
-              ) : (
-                <BookCover book={props.book} />
-              )}
+              <BookCover book={props.book} />
             </div>
             <div className="reader-book-row-copy">
               {title}

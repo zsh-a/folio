@@ -1,4 +1,5 @@
-import { setSource } from "./lib/knowledge-source.mjs";
+import { selectChoice } from "./lib/choice.mjs";
+import { setSource, readNote } from "./lib/knowledge-source.mjs";
 import assert from "node:assert/strict";
 import { launchEphemeralBrowser, collectPageErrors, ensureShots } from "./lib/browser.mjs";
 import { verifyDirectMobile } from "./lib/knowledge-direct-mobile.mjs";
@@ -59,7 +60,8 @@ try {
   await outline().getByRole("button").nth(2).waitFor();
   for (const mode of ["编辑", "源码", "阅读"]) {
     if (mode === "源码") await setSource(page);
-    else await page.getByRole("button", { name: mode, exact: true }).click();
+    else if (mode === "阅读") await readNote(page);
+    else await setSource(page, false);
     for (const index of [0, 1, 2]) {
       await page.evaluate(
         ({ index, fixture, mode }) => {
@@ -131,7 +133,7 @@ try {
   await cdp.send("Input.imeSetComposition", { text: "", selectionStart: 0, selectionEnd: 0 });
   await page.waitForTimeout(180);
   assert.equal(await text(), table, "cancelled table IME leaves the original source intact");
-  await tools().getByLabel("当前列对齐", { exact: true }).selectOption("center");
+  await selectChoice(tools().getByRole("combobox", { name: "当前列对齐", exact: true }), "center");
   assert.equal(await text(), table.replace("---:", ":---:"));
   await page.evaluate(() => window.__direct.undo(window.__direct.view));
   await tools().getByRole("button", { name: "在右侧插入列", exact: true }).click();
@@ -202,7 +204,7 @@ try {
   assert.equal(await text(), imageOriginal);
   await page.evaluate(() => window.__direct.redo(window.__direct.view));
   assert.equal(await text(), resized);
-  await page.getByRole("button", { name: "阅读", exact: true }).click();
+  await readNote(page);
   await page.getByRole("article").getByText("配置说明", { exact: true }).waitFor();
   assert.equal(
     Math.round(
@@ -211,7 +213,7 @@ try {
     320,
   );
   await page.getByRole("button", { name: "编辑", exact: true }).click();
-  await page.getByRole("button", { name: "阅读", exact: true }).click();
+  await readNote(page);
   await page
     .locator(".knowledge-prose")
     .getByRole("button", { name: "图片操作", exact: true })
@@ -289,7 +291,10 @@ try {
   });
   for (const button of await tools().getByRole("button").all())
     assert.equal(await button.isDisabled(), true);
-  assert.equal(await tools().getByLabel("当前列对齐", { exact: true }).isDisabled(), true);
+  assert.equal(
+    await tools().getByRole("combobox", { name: "当前列对齐", exact: true }).isDisabled(),
+    true,
+  );
   assert.equal(await text(), table);
   assert.deepEqual(errors, []);
   console.log(

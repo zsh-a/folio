@@ -89,14 +89,14 @@ try {
   await page.getByRole("button", { name: "创建集合", exact: true }).click();
   await saved(page);
   await page.getByRole("button", { name: "工作区搜索", exact: true }).click();
-  await page.getByRole("textbox", { name: "全局搜索", exact: true }).fill("取消验证证据");
+  await page.getByRole("combobox", { name: "全局搜索", exact: true }).fill("取消验证证据");
   await page.getByRole("tab", { name: /^阅读器/u }).click();
   await page.getByRole("listbox", { name: "搜索结果" }).getByRole("option").first().waitFor();
   await page.getByRole("button", { name: "保存当前结果", exact: true }).click();
   await saved(page);
   await page.getByRole("button", { name: /资料集合 ·/u }).click();
   await page.getByText("Reader 完整资料包", { exact: true }).click();
-  await page.getByLabel("打包集合：取消与重试").check();
+  await page.getByRole("checkbox", { name: "打包集合：取消与重试", exact: true }).check();
   await installGate(page);
 
   await block(page);
@@ -131,7 +131,7 @@ try {
   await open(page);
   await page.getByText("Reader 完整资料包", { exact: true }).click();
   assert.equal(await page.getByLabel("资料包导出预览").count(), 0);
-  await page.getByLabel("打包集合：取消与重试").check();
+  await page.getByRole("checkbox", { name: "打包集合：取消与重试", exact: true }).check();
   await page.getByRole("button", { name: "检查资料包", exact: true }).click();
   await page.getByLabel("资料包导出预览").waitFor();
   // A cancelled save may finish opening its target after a replacement task.

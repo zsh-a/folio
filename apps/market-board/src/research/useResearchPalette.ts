@@ -3,13 +3,13 @@ import type { ChartPalette } from "../macro/chartStyle";
 
 type Palette = ChartPalette & { positive: string; negative: string };
 const FALLBACK: Palette = {
-  positive: "#08745d",
-  negative: "#b83245",
-  text: "#292b2d",
-  muted: "#7a7d80",
-  border: "#d9dcde",
-  surface: "#fafaf8",
-  colors: ["#347e8a", "#b46c43", "#6e86a7", "#a28652", "#7d8f6d", "#a56c7a"],
+  positive: "#17674e",
+  negative: "#b12b40",
+  text: "#1b1b21",
+  muted: "#646571",
+  border: "#e6e6eb",
+  surface: "#ffffff",
+  colors: ["#5148c5", "#12617d", "#8d4b0c", "#b12b40", "#17674e", "#525360"],
 };
 const TOKENS = [
   "--color-accent",

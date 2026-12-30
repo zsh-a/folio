@@ -47,8 +47,18 @@ export function searchPalette(
   }));
   if (raw && !command && !tag && !hits.length && !choices.length)
     results.push({ kind: "create", title: query });
-  const count = results.length;
-  results.push(...choices.map((action) => ({ kind: "action" as const, action })));
-  const preferred = key && choices[0]?.label.toLowerCase() === key ? count : 0;
-  return { results, count, query, tag, command, preferred };
+  // Coss highlights the first row. Keep the visual order and Enter target identical.
+  const commands = choices.map((action) => ({ kind: "action" as const, action }));
+  const exact = key && choices[0]?.label.toLowerCase() === key;
+  const [first, second] = exact ? [commands, results] : [results, commands];
+  return {
+    results: [...first, ...second],
+    groups: [
+      { rows: first, start: 0 },
+      { rows: second, start: first.length },
+    ].filter((group) => group.rows.length),
+    query,
+    tag,
+    command,
+  };
 }

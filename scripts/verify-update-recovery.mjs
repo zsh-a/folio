@@ -75,8 +75,11 @@ try {
   assert.match(await versionInfo.innerText(), /当前版本 v\d+\.\d+\.\d+ · \d{8}\.\d{6}/u);
   assert.match(await versionInfo.innerText(), /上次检查/u);
   await settings.getByRole("button", { name: /^安装/u }).click();
-  await page.locator("dialog[open]").getByRole("button", { name: "检查更新", exact: true }).click();
-  await page.locator("dialog[open]").waitFor({ state: "hidden" });
+  await page
+    .locator("[role=dialog][data-open]")
+    .getByRole("button", { name: "检查更新", exact: true })
+    .click();
+  await page.locator("[role=dialog][data-open]").waitFor({ state: "hidden" });
   await page.getByText("当前已是最新版本", { exact: true }).waitFor();
   assert.equal(await page.getByLabel("应用更新", { exact: true }).getByRole("button").count(), 0);
   await page.getByLabel("应用更新", { exact: true }).waitFor({ state: "hidden" });

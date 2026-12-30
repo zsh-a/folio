@@ -67,68 +67,6 @@
   align-self: stretch;
 }
 
-/* 写作工具与阅读设置 */
-.knowledge-tools {
-  position: relative;
-}
-
-.knowledge-tools-menu .ui-dialog-body {
-  display: grid;
-  gap: var(--space-1);
-}
-.knowledge-tools-menu .ui-dialog-body > .ui-btn,
-.knowledge-tools-list .ui-btn {
-  justify-content: flex-start;
-  width: 100%;
-  min-height: var(--h-menu-row);
-}
-.knowledge-tools-menu .ui-dialog-body > .ui-btn[aria-pressed="true"] {
-  color: var(--color-accent);
-  background: var(--color-accent-dim);
-}
-.knowledge-tools-row > span {
-  color: var(--color-muted);
-  font-size: var(--text-sm);
-}
-.knowledge-tools-row .ui-resource-views > button {
-  padding-inline: var(--space-2);
-  min-width: var(--h-hit-target);
-}
-.knowledge-tools-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  padding: var(--space-1) var(--space-2);
-  /* 标签放不下时换行，而不是把右侧胶囊挤到逐字换行。 */
-  flex-wrap: wrap;
-}
-
-.knowledge-tools-section summary {
-  min-height: var(--h-control);
-  display: flex;
-  align-items: center;
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  color: var(--color-muted);
-  font-size: var(--text-sm);
-}
-
-.knowledge-tools-section summary:hover {
-  color: var(--color-text);
-}
-
-.knowledge-tools-list {
-  display: grid;
-  gap: var(--space-1);
-  padding: var(--space-1) 0 var(--space-2) var(--space-3);
-}
-
-.knowledge-tools-section .knowledge-hint {
-  padding: var(--space-1) var(--space-2) var(--space-2);
-}
-
 /* ---------- 上下文栏 ---------- */
 
 /* 上下文栏是具名容器（kb-rail）：小节计数与大纲缩进随容器而非视口降级。 */
@@ -247,10 +185,6 @@
 }
 
 /* 链接空态提示是尾注而非小节：不带分隔线，静默跟在大纲之后。 */
-.knowledge-context > .knowledge-context-empty {
-  border-top: 0;
-  margin-top: var(--space-4);
-}
 
 /* 右栏宽度手柄：贴在右栏左缘（--context-width 链条见 .knowledge-document）。
    折叠态（data-context="hidden"）连手柄一起收起；窄屏由模态抽屉承载。 */

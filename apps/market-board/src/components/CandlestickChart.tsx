@@ -1,4 +1,5 @@
 import { Button, EmptyState, Skeleton, Spinner } from "@folio/react";
+import { averageWindows, movingAverage, type AverageWindow } from "../instrument/movingAverage";
 import type { MarketHistoryBar } from "@folio/market-data";
 import { useMemo, useState, type PointerEvent } from "react";
 
@@ -52,6 +53,9 @@ function value(value: number): string {
 
 export function CandlestickChart(props: {
   bars: ReadonlyArray<MarketHistoryBar>;
+  line: boolean;
+  averages: AverageWindow[];
+  onAverages: (next: AverageWindow[]) => void;
   loading: boolean;
   onRetry?: () => void;
 }) {
@@ -59,14 +63,40 @@ export function CandlestickChart(props: {
   const [offset, setOffset] = useState(0);
   const count = Math.min(size ?? props.bars.length, props.bars.length);
   const start = Math.max(0, props.bars.length - count - offset);
-  const bars = useMemo(
-    () => displayBars(props.bars.slice(start, start + count)),
-    [props.bars, start, count],
+  const bars = useMemo(() => {
+    const window = props.bars.slice(start, start + count);
+    return props.line
+      ? window.map((bar) => ({ ...bar, firstDate: bar.date }))
+      : displayBars(window);
+  }, [props.bars, props.line, start, count]);
+  const [reading, setReading] = useState<string | null>(null);
+  const hoverIndex = reading
+    ? bars.findIndex((b) => b.firstDate <= reading && reading <= b.date)
+    : -1;
+  const hovered = hoverIndex < 0 ? null : hoverIndex;
+  const active = bars[hovered ?? bars.length - 1];
+  function setHovered(index: number | null) {
+    setReading(index === null ? null : (bars[index]?.date ?? null));
+  }
+  const curves = useMemo(
+    () => props.averages.map((days) => ({ days, values: movingAverage(props.bars, days) })),
+    [props.bars, props.averages],
   );
-  const [hovered, setHovered] = useState<number | null>(null);
-  const active = bars[hovered ?? bars.length - 1] ?? bars.at(-1);
-  const low = Math.min(...bars.map((bar) => bar.low));
-  const high = Math.max(...bars.map((bar) => bar.high));
+  const visibleAverages = useMemo(
+    () =>
+      curves.flatMap((curve) =>
+        bars.map((bar) => curve.values.get(bar.date)).filter((v) => v !== undefined),
+      ),
+    [curves, bars],
+  );
+  const low = Math.min(
+    ...bars.map((bar) => (props.line ? bar.close : bar.low)),
+    ...visibleAverages,
+  );
+  const high = Math.max(
+    ...bars.map((bar) => (props.line ? bar.close : bar.high)),
+    ...visibleAverages,
+  );
   const padding = Math.max((high - low) * 0.06, high * 0.002);
   const minimum = low - padding;
   const maximum = high + padding;
@@ -76,6 +106,15 @@ export function CandlestickChart(props: {
   const y = (price: number) =>
     PRICE_TOP +
     ((maximum - price) / Math.max(maximum - minimum, 0.001)) * (PRICE_BOTTOM - PRICE_TOP);
+
+  function points(get: (b: DisplayBar) => number | undefined) {
+    return bars
+      .flatMap((bar, i) => {
+        const n = get(bar);
+        return n == null ? [] : [(i + 0.5) * step + "," + y(n)];
+      })
+      .join(" ");
+  }
 
   const onPointerMove = (event: PointerEvent<SVGSVGElement>): void => {
     if (bars.length === 0) return;
@@ -114,6 +153,31 @@ export function CandlestickChart(props: {
 
   return (
     <div className="ma-candle-wrap">
+      <div className="ma-indicators" role="group" aria-label="移动平均线">
+        {averageWindows.map((days) => {
+          const enabled = props.averages.includes(days);
+          const current = curves.find((curve) => curve.days === days)?.values.get(active.date);
+          return (
+            <Button
+              key={days}
+              size="sm"
+              variant="ghost"
+              title={days + " 个交易日收盘均线"}
+              aria-pressed={enabled}
+              disabled={props.bars.length < days && !enabled}
+              onClick={() =>
+                props.onAverages(
+                  enabled ? props.averages.filter((n) => n !== days) : [...props.averages, days],
+                )
+              }
+            >
+              <i className={"ma-avg-" + days} />
+              MA{days}
+              {enabled && <small>{current == null ? "—" : value(current)}</small>}
+            </Button>
+          );
+        })}
+      </div>
       <div className="ma-candle-readout" aria-live="polite">
         <b>
           {active.firstDate === active.date ? active.date : `${active.firstDate} → ${active.date}`}
@@ -131,7 +195,11 @@ export function CandlestickChart(props: {
           preserveAspectRatio="none"
           role="application"
           tabIndex={0}
-          aria-label={`${bars.length} 根 K 线，左右键逐根查看`}
+          aria-label={
+            props.line
+              ? `${bars.length} 个收盘价，左右键逐日查看`
+              : `${bars.length} 根 K 线，左右键逐根查看`
+          }
           onKeyDown={(event) => {
             const end = bars.length - 1;
             if (!["Home", "End", "ArrowLeft", "ArrowRight"].includes(event.key)) return;
@@ -167,32 +235,59 @@ export function CandlestickChart(props: {
             const volumeHeight = (bar.volume / maxVolume) * (VOLUME_BOTTOM - VOLUME_TOP);
             return (
               <g key={`${bar.date}:${index}`} className={direction}>
-                <line x1={center} x2={center} y1={y(bar.high)} y2={y(bar.low)} className="wick" />
-                <rect
-                  x={center - candleWidth / 2}
-                  y={Math.min(open, close)}
-                  width={candleWidth}
-                  height={Math.max(1.25, Math.abs(close - open))}
-                  className="body"
-                />
+                {!props.line && (
+                  <>
+                    <line
+                      x1={center}
+                      x2={center}
+                      y1={y(bar.high)}
+                      y2={y(bar.low)}
+                      className="wick"
+                    />
+                    <rect
+                      x={center - candleWidth / 2}
+                      y={Math.min(open, close)}
+                      width={candleWidth}
+                      height={Math.max(1.25, Math.abs(close - open))}
+                      className="body"
+                    />
+                  </>
+                )}
                 <rect
                   x={center - candleWidth / 2}
                   y={VOLUME_BOTTOM - volumeHeight}
-                  width={candleWidth}
+                  width={Math.min(step * 0.72, candleWidth)}
                   height={Math.max(0.75, volumeHeight)}
                   className="volume"
                 />
               </g>
             );
           })}
-          {hovered !== null && (
-            <line
-              x1={hovered * step + step / 2}
-              x2={hovered * step + step / 2}
-              y1="0"
-              y2={HEIGHT}
-              className="crosshair"
+          {props.line && <polyline className="ma-close-line" points={points((b) => b.close)} />}
+          {curves.map((curve) => (
+            <polyline
+              key={curve.days}
+              className={"ma-avg-" + curve.days}
+              points={points((b) => curve.values.get(b.date))}
             />
+          ))}
+          {hovered !== null && (
+            <>
+              <line
+                x1={0}
+                x2={WIDTH}
+                y1={y(active.close)}
+                y2={y(active.close)}
+                className="crosshair"
+              />
+              <line
+                x1={hovered * step + step / 2}
+                x2={hovered * step + step / 2}
+                y1="0"
+                y2={HEIGHT}
+                className="crosshair"
+              />
+            </>
           )}
         </svg>
         <div className="ma-chart-prices" aria-hidden="true">
@@ -210,7 +305,7 @@ export function CandlestickChart(props: {
           <label>
             <span>{count} 日</span>
             <input
-              aria-label="K 线缩放"
+              aria-label={props.line ? "收盘线缩放" : "K 线缩放"}
               type="range"
               min={20}
               max={props.bars.length}
@@ -226,7 +321,7 @@ export function CandlestickChart(props: {
             <label>
               <span>平移</span>
               <input
-                aria-label="K 线平移"
+                aria-label={props.line ? "收盘线平移" : "K 线平移"}
                 type="range"
                 min={0}
                 max={props.bars.length - count}

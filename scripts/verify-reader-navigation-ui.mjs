@@ -103,7 +103,7 @@ try {
   await quick.getByRole("button", { name: "书库操作", exact: true }).click();
   await quick.getByRole("menuitem", { name: "阅读示例", exact: true }).click();
   await page.getByRole("button", { name: "打开阅读目录", exact: true }).click();
-  const drawer = page.locator(".reader-navigation-layer[open]");
+  const drawer = page.locator(".reader-navigation-layer[data-open]");
   assert.equal(
     await drawer.evaluate((element) => getComputedStyle(element).backgroundColor),
     "rgba(0, 0, 0, 0)",

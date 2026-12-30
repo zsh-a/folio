@@ -1,4 +1,4 @@
-import { Button } from "@folio/react";
+import { ChoiceSelect, Button } from "@folio/react";
 import { FileImage, Minus, Plus, RotateCcw, ScanText } from "lucide-react";
 import { useState } from "react";
 import type { MangaState, OutputMode } from "../project/model";
@@ -34,16 +34,17 @@ export function MangaCanvas({ state }: { readonly state: MangaState }) {
             </button>
           ))}
         </div>
-        <select
-          className="ui-select manga-view-select"
-          aria-label="漫画视图"
+        <ChoiceSelect
+          className="manga-view-select"
+          label="漫画视图"
           value={state.outputMode}
-          onChange={(event) => manga.setOutputMode(event.target.value as OutputMode)}
-        >
-          <option value="translated">译文</option>
-          <option value="clean">清除文字</option>
-          <option value="original">原图</option>
-        </select>
+          onValueChange={(next) => manga.setOutputMode(next)}
+          options={[
+            { value: "translated", label: "译文" },
+            { value: "clean", label: "清除文字" },
+            { value: "original", label: "原图" },
+          ]}
+        />
         <div className="manga-canvas-tools">
           <span className="manga-canvas-label">
             <FileImage className="size-3.5" /> {state.source.name}

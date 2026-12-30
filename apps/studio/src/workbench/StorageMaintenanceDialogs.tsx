@@ -4,7 +4,6 @@ import type {
   MaintenanceState,
   StorageMaintenanceController,
 } from "./useStorageMaintenance";
-import { useEffect } from "react";
 
 export function StorageMaintenanceDialogs(props: {
   readonly controller: StorageMaintenanceController;
@@ -15,27 +14,12 @@ export function StorageMaintenanceDialogs(props: {
   const maintenanceLocked =
     controller.maintenance.status === "loading" || controller.maintenance.status === "running";
 
-  // 保留原 base-ui 的守卫：扫描/删除进行中时 Esc 不得关闭对话框（其余关闭途径由 onClose 条件挡住）。
-  useEffect(() => {
-    const onCancel = (event: Event) => {
-      const target = event.target;
-      if (!(target instanceof HTMLDialogElement)) return;
-      const locked =
-        (target.classList.contains("studio-cleanup-dialog") && cleanupLocked) ||
-        (target.classList.contains("studio-maintenance-dialog") && maintenanceLocked);
-      if (locked) event.preventDefault();
-    };
-    document.addEventListener("cancel", onCancel, true);
-    return () => document.removeEventListener("cancel", onCancel, true);
-  }, [cleanupLocked, maintenanceLocked]);
-
   return (
     <>
       <Dialog
         open={controller.cleanup.status !== "idle"}
-        onClose={() => {
-          if (!cleanupLocked) controller.closeCleanup();
-        }}
+        closable={!cleanupLocked}
+        onClose={controller.closeCleanup}
         title="Artifact 存储清理"
         placement="center"
         className="studio-cleanup-dialog"
@@ -54,9 +38,8 @@ export function StorageMaintenanceDialogs(props: {
 
       <Dialog
         open={controller.maintenance.status !== "idle"}
-        onClose={() => {
-          if (!maintenanceLocked) controller.closeMaintenance();
-        }}
+        closable={!maintenanceLocked}
+        onClose={controller.closeMaintenance}
         title="缓存与任务历史整理"
         placement="center"
         className="studio-maintenance-dialog"

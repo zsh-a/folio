@@ -1,5 +1,5 @@
 import { IconButton } from "@folio/react";
-import { ArrowUpRight, Ellipsis, Quote } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Ellipsis, Quote } from "lucide-react";
 import type { ReaderBook, ReaderProgress } from "@folio/reader-core";
 import { useMemo } from "react";
 import { BookCover } from "./BookCover";
@@ -13,13 +13,11 @@ export function ReadingDesk({
   progress,
   onOpen,
   onMenu,
-  onClose,
 }: {
   book: ReaderBook;
   progress: ReaderProgress | undefined;
   onOpen: () => void;
   onMenu: (trigger: HTMLElement) => void;
-  onClose: () => void;
 }) {
   const id = progress?.locator.sectionId;
   const chapter =
@@ -40,9 +38,6 @@ export function ReadingDesk({
         >
           <BookCover book={book} />
           <span>
-            <small>
-              继续阅读 <ArrowUpRight size={15} />
-            </small>
             <strong>{book.title}</strong>
             <span>
               {chapter && chapter !== book.title && (book.source.format !== "txt" || value > 0)
@@ -53,6 +48,9 @@ export function ReadingDesk({
               <progress max={1} value={value} />
               {percent(value)}
             </span>
+            <small>
+              继续阅读 <ArrowRight size={16} />
+            </small>
           </span>
         </button>
         <IconButton
@@ -85,14 +83,7 @@ export function ReadingDesk({
         </aside>
       )}
       {latest && (
-        <button
-          className="rd-latest"
-          type="button"
-          onClick={() => {
-            onClose();
-            latest.open();
-          }}
-        >
+        <button className="rd-latest" type="button" onClick={latest.open}>
           <Quote size={15} />
           最近摘录<span>{latest.quote}</span>
           <small>{latest.title}</small>

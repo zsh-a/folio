@@ -99,6 +99,9 @@
   background-color: transparent;
   font-weight: 600;
 }
+.settings-rail [role="tab"][aria-selected="true"] svg {
+  color: var(--color-accent);
+}
 .settings-rail [data-slot="tab-indicator"] {
   position: absolute;
   pointer-events: none;
@@ -106,8 +109,10 @@
   inset: 0 auto auto 0;
   width: var(--active-tab-width);
   height: var(--active-tab-height);
-  background: var(--color-selected);
-  box-shadow: none;
+  background: var(--color-surface);
+  box-shadow:
+    var(--shadow-control),
+    0 0 0 1px var(--color-border);
   border-radius: var(--radius-sm);
   transform: translate(var(--active-tab-left), var(--active-tab-top));
   transition: transform var(--duration-base) var(--ease-standard);
@@ -132,12 +137,12 @@
   line-height: var(--text-lg--line-height);
 }
 .settings-reading-sample {
-  /* 预留两行最大排版的空间，切换样式时控件不移位。 */
+  /* Keep the live sample stable as line spacing changes. */
   display: grid;
   align-content: center;
-  min-height: calc(2 * 1.25rem * 2.05 + 2 * var(--space-3));
+  min-height: calc(1.25rem * 2.05 + 2 * var(--space-3));
   padding: var(--space-3) var(--space-5);
-  margin-block-end: var(--space-2);
+  margin-block-end: var(--space-4);
   border-radius: var(--radius-md);
   background: var(--color-bg);
   font-family: MiSans, var(--font-sans);
@@ -193,9 +198,6 @@
 .settings-row input {
   accent-color: var(--color-accent);
 }
-.settings-row [data-slot="switch"][data-unchecked] {
-  background: var(--color-border-strong);
-}
 .settings-row:is(label, a, button),
 .settings-row input {
   cursor: pointer;
@@ -214,20 +216,13 @@
   background: var(--color-pressed);
   transition-duration: var(--duration-press);
 }
-.settings-row .ui-resource-views {
-  flex-wrap: wrap;
-  padding: calc(var(--space-1) / 2);
-  gap: var(--space-1);
-  min-width: min(100%, 11rem);
+.settings-page .kn-typesetting {
+  font-family: MiSans, var(--font-sans);
 }
-.settings-row .ui-resource-views button {
-  flex: 1;
-  min-width: max-content;
-  padding-inline: var(--space-2);
-}
-.settings-row .ui-resource-views button[aria-pressed="true"] {
-  background: var(--color-selected);
-  color: var(--color-text);
+.settings-page .kn-type-row {
+  grid-template-columns: 1fr min(70%, 14rem);
+  min-height: var(--h-toolbar);
+  padding-inline-start: 0;
 }
 .settings-row > svg {
   color: var(--color-faint);

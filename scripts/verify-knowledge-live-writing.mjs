@@ -1,4 +1,4 @@
-import { setSource } from "./lib/knowledge-source.mjs";
+import { setSource, readNote } from "./lib/knowledge-source.mjs";
 import assert from "node:assert/strict";
 import { launchEphemeralBrowser, collectPageErrors, ensureShots } from "./lib/browser.mjs";
 
@@ -166,7 +166,7 @@ try {
     0,
   );
   assert.equal((await state()).text, fixture);
-  await page.getByRole("button", { name: "阅读", exact: true }).click();
+  await readNote(page);
   await page.locator(".knowledge-prose blockquote strong").filter({ hasText: "重点" }).waitFor();
   await page.getByRole("button", { name: "编辑", exact: true }).click();
   await caret(fixture.length);

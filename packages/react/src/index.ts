@@ -4,12 +4,21 @@ export type { RuntimeHost, RuntimeMetadata, RuntimeServices, RuntimeSession } fr
 export * from "./ui";
 export { Tabs, TabsList, TabsTrigger, TabsContent } from "./Tabs";
 export { SearchChoices, SearchPopover } from "./SearchChoices";
+export { Checkbox } from "./coss/checkbox";
+export { RadioGroup, Radio } from "./coss/radio-group";
 export { Switch } from "./coss/switch";
 export { ChoiceSelect, type ChoiceOption } from "./ChoiceSelect";
-export { ResourceHeader, ResourceSearch, ResourceViews } from "./ResourceControls";
+export { ResourceSearch, ResourceViews } from "./ResourceControls";
 export { ContextMenu, type ContextMenuAction } from "./ContextMenu";
-export { Heatmap, type HeatmapProps, type HeatmapAxis, type HeatmapCell } from "./Heatmap";
-export { Toast, EmptyState, type Notice, type NoticeTone } from "./Feedback";
+export {
+  Toast,
+  UIProvider,
+  Hint,
+  showUndoToast,
+  EmptyState,
+  type Notice,
+  type NoticeTone,
+} from "./Feedback";
 export { useMediaQuery } from "./useMediaQuery";
 export { useModalViewport } from "./useModalViewport";
 export {
@@ -66,3 +75,24 @@ export { useSubmitTask, useTask, type TaskState } from "./tasks";
 export { useArtifact, useArtifactUsage, type ArtifactUsageState } from "./artifacts";
 
 export { CaptureNoteButton } from "./CaptureNoteButton";
+
+export {
+  CommandDialog,
+  CommandDialogPopup,
+  Command,
+  CommandInput,
+  CommandList,
+  CommandItem,
+} from "./coss/command";
+
+export { Menu, MenuTrigger, MenuPopup, MenuItem } from "./coss/menu";
+export {
+  Popover,
+  PopoverTrigger,
+  PopoverPopup,
+  PopoverClose,
+  PopoverCreateHandle,
+} from "./coss/popover";
+export { hasOpenOverlay } from "./overlayHost";
+
+export { Alert, AlertTitle, AlertAction, AlertDescription } from "./coss/alert";

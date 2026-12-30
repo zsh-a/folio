@@ -65,6 +65,10 @@ try {
             width: innerWidth,
             documentWidth: document.documentElement.scrollWidth,
             header: header.getBoundingClientRect().toJSON(),
+            // A library header includes the page title and its top margin.
+            actionHeight:
+              Math.max(...controls.map((el) => el.getBoundingClientRect().bottom)) -
+              Math.min(...controls.map((el) => el.getBoundingClientRect().top)),
             triggers: triggers.map((el) => el.getBoundingClientRect().toJSON()),
             blocked: controls
               .filter((el) => {
@@ -82,7 +86,11 @@ try {
         });
       assert(measurement.documentWidth <= viewport.width + 1, `${route}: page overflow`);
       assert(
-        measurement.header.height <= (route === "markets" ? 112 : 57),
+        route === "knowledge"
+          ? measurement.actionHeight > 0 &&
+              measurement.actionHeight <= 57 &&
+              measurement.header.height <= 144
+          : measurement.header.height <= (route === "markets" ? 112 : 57),
         `${route}: header too tall`,
       );
       assert.equal(

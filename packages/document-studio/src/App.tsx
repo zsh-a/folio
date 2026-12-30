@@ -1,3 +1,4 @@
+import { Alert, AlertAction, AlertTitle } from "@folio/react";
 import { Button, ActionMenu, Drawer, Toast, AppToolbar, useMediaQuery } from "@folio/react";
 import { ArrowUpRight, BookOpen, Download, Files, ImagePlus, Sparkles, Upload } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -608,20 +609,22 @@ function DocumentInbox() {
           </div>
 
           {state.saveError ? (
-            <div role="alert" className="ui-toast" data-tone="error">
-              <span>文档目录未保存：{state.saveError}</span>
-              <Button
-                type="button"
+            <Alert variant="error" className="document-save-error">
+              <AlertTitle>文档目录未保存：{state.saveError}</AlertTitle>
+              <AlertAction>
+                <Button
+                  type="button"
 
-                onClick={() =>
-                  void documents.flush().catch(() => {
-                    /* saveError remains visible */
-                  })
-                }
-              >
-                重试
-              </Button>
-            </div>
+                  onClick={() =>
+                    void documents.flush().catch(() => {
+                      /* saveError remains visible */
+                    })
+                  }
+                >
+                  重试
+                </Button>
+              </AlertAction>
+            </Alert>
           ) : (
             <Toast notice={feedback} onDismiss={() => documents.setNotice(null)} />
           )}

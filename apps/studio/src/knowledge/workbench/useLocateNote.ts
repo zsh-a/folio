@@ -1,30 +1,22 @@
-import { useEffect, useState } from "react";
 import { notePath, parentPath } from "@folio/knowledge-core/paths";
-import { revealFolder, setSidebar } from "./workbench";
+import { revealFolder } from "./workbench";
 import type { KnowledgeWorkbench } from "./useKnowledgeWorkbench";
 
-export function useLocateNote(controller: KnowledgeWorkbench) {
-  const { note, mobile, workbench, sidebarElement, clearFilters, setFocusMode, setListOpen } =
-    controller;
-  const [locating, setLocating] = useState(0);
-  useEffect(() => {
-    if (!locating) return;
-    const frame = requestAnimationFrame(() => {
-      const row = sidebarElement.current?.querySelector<HTMLElement>(
+export function locateNote(c: KnowledgeWorkbench) {
+  const { note } = c;
+  if (!note) return;
+  c.go(async () => {
+    await c.flushEditor();
+    c.clearFilters();
+    c.setSummary(false);
+    c.workbench.setState((current) => revealFolder(current, parentPath(notePath(note))));
+    await c.showHome();
+    requestAnimationFrame(() => {
+      const row = c.libraryRef.current?.querySelector<HTMLElement>(
         '.knowledge-file-note[aria-current="page"]',
       );
       row?.scrollIntoView({ block: "nearest" });
       row?.focus({ preventScroll: true });
     });
-    return () => cancelAnimationFrame(frame);
-  }, [locating, sidebarElement]);
-  return () => {
-    if (!note) return;
-    const path = parentPath(notePath(note));
-    clearFilters();
-    setFocusMode(false);
-    workbench.setState((current) => revealFolder(setSidebar(current, "expanded"), path));
-    if (mobile) setListOpen(true);
-    setLocating((value) => value + 1);
-  };
+  });
 }

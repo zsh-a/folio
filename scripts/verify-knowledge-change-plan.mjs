@@ -1,4 +1,4 @@
-import { setSource } from "./lib/knowledge-source.mjs";
+import { setSource, openTabs } from "./lib/knowledge-source.mjs";
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
@@ -12,7 +12,7 @@ page.on("pageerror", (error) => errors.push(String(error)));
 const title = page.getByLabel("笔记标题", { exact: true });
 const body = page.getByLabel("笔记正文", { exact: true });
 const dialog = page.getByRole("dialog", { name: "确认重命名", exact: true });
-const toast = page.locator(".knowledge-undo-toast");
+const toast = page.locator("[data-toast-action=undo]");
 const saveStatus = page.locator('[data-testid="knowledge-status"] .knowledge-status-line');
 const saved = () =>
   saveStatus.filter({ hasText: /^(已保存|已同步)/u }).waitFor({ state: "attached" });
@@ -39,6 +39,7 @@ async function create(name, content) {
   return new URL(page.url()).searchParams.get("note");
 }
 async function tab(name) {
+  await openTabs(page);
   await page
     .getByRole("navigation", { name: "打开的笔记" })
     .getByRole("button", { name, exact: true })
@@ -89,7 +90,7 @@ try {
   await toast.waitFor();
   assert.ok(await dialog.isHidden(), "无歧义重命名不应弹出确认对话框");
   assert.equal(
-    (await toast.locator(".knowledge-undo-toast-message").innerText()).trim(),
+    (await toast.locator("[data-slot=toast-title]").innerText()).trim(),
     "已重命名并更新 3 处链接",
   );
   assert.equal(await title.inputValue(), "Renamed Alpha");
@@ -219,7 +220,7 @@ try {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await toast.waitFor();
   assert.equal(
-    (await toast.locator(".knowledge-undo-toast-message").innerText()).trim(),
+    (await toast.locator("[data-slot=toast-title]").innerText()).trim(),
     "已重命名并更新 3 处链接",
   );
   await tab("Beta");
@@ -259,10 +260,7 @@ try {
   await dialog.waitFor({ state: "hidden" });
   assert.equal(await title.inputValue(), "最终名称");
   await toast.waitFor();
-  assert.equal(
-    (await toast.locator(".knowledge-undo-toast-message").innerText()).trim(),
-    "已重命名",
-  );
+  assert.equal((await toast.locator("[data-slot=toast-title]").innerText()).trim(), "已重命名");
   await tab("Gamma");
   assert.ok((await rawBody()).includes("[[同名资料|歧义引用]]"));
   assert.deepEqual(errors, []);

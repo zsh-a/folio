@@ -3,8 +3,10 @@
 @import "./search/styles.css";
 @import "./overview/styles.css";
 @import "./overview/assets.css";
+@import "./overview/tape.css";
 @import "./watchlists/styles.css";
 @import "./watchlists/compact.css";
 @import "./instrument/styles.css";
+@import "./instrument/page.css";
 @import "./responsive.css";
 @import "./overview/pulse.css";

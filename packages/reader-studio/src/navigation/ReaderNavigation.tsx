@@ -9,7 +9,7 @@ import {
   Minimize2,
   Columns2,
   ScrollText,
-  NotebookPen,
+  ALargeSmall,
 } from "lucide-react";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import type { ReaderAnnotation, ReaderBook } from "@folio/reader-core";
@@ -31,6 +31,8 @@ interface ReadingTools {
   fullscreen: import("../workbench/useReaderPlatform").ReaderFullscreenState;
 }
 export interface NavigationState extends ReadingTools {
+  settingsOpen: boolean;
+  setSettingsOpen: (value: boolean) => void;
   excerpt: readonly ReaderAnnotation[] | null;
   setExcerpt: (value: readonly ReaderAnnotation[] | null) => void;
   panel: NavigationPanel;
@@ -69,6 +71,7 @@ export function ReaderNavigationProvider(
 ) {
   const defaultPanel =
     props.book.source.format === "pdf" && !props.book.toc?.length ? "pages" : "toc";
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [excerpt, setExcerpt] = useState<readonly ReaderAnnotation[] | null>(null);
   const [panel, setPanel] = useState<NavigationPanel>(defaultPanel);
   const [open, setOpen] = useState(false);
@@ -91,6 +94,8 @@ export function ReaderNavigationProvider(
   const state: NavigationState = {
     excerpt,
     setExcerpt,
+    settingsOpen,
+    setSettingsOpen,
     onAnnotate: props.onAnnotate,
     fullscreen: props.fullscreen,
     panel,
@@ -172,6 +177,27 @@ export function FullscreenButton() {
         <Maximize2 className="reader-icon" />
       )}
     </IconButton>
+  );
+}
+
+export function ReadingTypeButton({ iconOnly = false }: { iconOnly?: boolean }) {
+  const { settingsOpen, setSettingsOpen } = useReadingNavigation();
+  return (
+    <Button
+      variant="ghost"
+      className={iconOnly ? "reader-type-button ui-icon-btn" : "reader-type-button"}
+      aria-label="打开阅读设置"
+      title="阅读设置 (S)"
+      aria-expanded={settingsOpen}
+      aria-controls="reader-mobile-settings"
+      onClick={() => {
+        window.dispatchEvent(new Event("folio-reader-capture-progress"));
+        setSettingsOpen(true);
+      }}
+    >
+      <ALargeSmall className="reader-icon" aria-hidden="true" />
+      {!iconOnly && <span>排版</span>}
+    </Button>
   );
 }
 
@@ -314,17 +340,7 @@ export function MobileReadingBar(props: {
               <ChevronRight className="reader-icon" />
               {mobile && <span>下{stepUnit}</span>}
             </button>
-            {mobile && (
-              <button
-                type="button"
-                className="reader-mobile-nav-notes"
-                aria-label="打开本书笔记"
-                onClick={() => navigation.openPanel("notes")}
-              >
-                <NotebookPen className="reader-icon" />
-                <span>笔记</span>
-              </button>
-            )}
+            {mobile && <ReadingTypeButton />}
             {!mobile && (
               <div className="reader-navigation-end">
                 <ReaderHistoryBar />
@@ -347,6 +363,7 @@ export function MobileReadingBar(props: {
                     <span>{props.pagination ? "滚动" : "分页"}</span>
                   </Button>
                 )}
+                <ReadingTypeButton />
                 <FullscreenButton />
               </div>
             )}

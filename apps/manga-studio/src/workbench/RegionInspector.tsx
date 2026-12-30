@@ -1,4 +1,4 @@
-import { Button } from "@folio/react";
+import { ChoiceSelect, Button } from "@folio/react";
 import { X } from "lucide-react";
 import { findGlossaryMatches } from "../project/glossary";
 import type { MangaGlossaryEntry, TextRegion } from "../project/model";
@@ -51,18 +51,19 @@ export function RegionInspector({
       <div className="manga-inspector-grid">
         <label>
           <span>阅读方向</span>
-          <select
-            aria-label="阅读方向"
+          <ChoiceSelect
+            label="阅读方向"
             value={region.writingMode}
-            onChange={(event) =>
+            onValueChange={(next) =>
               manga.patchRegion(region.id, {
-                writingMode: event.target.value as TextRegion["writingMode"],
+                writingMode: next,
               })
             }
-          >
-            <option value="horizontal-tb">横排</option>
-            <option value="vertical-rl">竖排</option>
-          </select>
+            options={[
+              { value: "horizontal-tb", label: "横排" },
+              { value: "vertical-rl", label: "竖排" },
+            ]}
+          />
         </label>
         <label>
           <span>置信度</span>

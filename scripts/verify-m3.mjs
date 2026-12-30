@@ -1,4 +1,5 @@
 /* M3 走查：undo/redo（按钮+键盘）、跟随播放高亮、CPS 告警、ASS 导出。 */
+import { selectChoice } from "./lib/choice.mjs";
 import { ensureShots, fail, launchVerifyBrowser } from "./lib/browser.mjs";
 
 const base = process.env.BASE_URL ?? "http://localhost:5180";
@@ -62,7 +63,7 @@ await page.evaluate(
 await page.waitForTimeout(2000);
 
 // 生成（演示引擎）
-await page.locator("select").nth(1).selectOption("demo");
+await selectChoice(page.getByRole("combobox", { name: "识别方式", exact: true }), "demo");
 await page.getByRole("button", { name: "生成字幕" }).click();
 for (let i = 0; i < 30; i += 1) {
   await page.waitForTimeout(2000);

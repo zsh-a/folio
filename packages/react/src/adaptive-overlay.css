@@ -40,21 +40,9 @@
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-floating);
 }
-.ui-dialog-popover:popover-open {
-  display: block;
-  opacity: 1;
-  transform: none;
+.ui-adaptive.ui-dialog-sheet:is([data-starting-style], [data-ending-style]) {
+  transform: translateY(var(--space-6));
 }
-.ui-dialog-popover::backdrop {
-  background: transparent;
-  backdrop-filter: none;
-}
-@starting-style {
-  .ui-adaptive.ui-dialog-sheet[open] {
-    transform: translateY(var(--space-6));
-  }
-  .ui-adaptive.ui-dialog-popover:popover-open {
-    opacity: 0;
-    transform: translateY(-2px);
-  }
+.ui-adaptive.ui-dialog-popover:is([data-starting-style], [data-ending-style]) {
+  transform: translateY(-2px);
 }

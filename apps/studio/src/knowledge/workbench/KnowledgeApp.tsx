@@ -1,9 +1,7 @@
 import { importSharedNote } from "../notes/actions";
-import { Button, IconButton, SharedContentInbox } from "@folio/react";
+import { Button, IconButton, ContextMenu, SharedContentInbox } from "@folio/react";
 import { X } from "lucide-react";
-import { type CSSProperties } from "react";
 import { KNOWLEDGE_PATH } from "../../shell/host-manifests";
-import { KnowledgeHome } from "../home/KnowledgeHome";
 import { NoteSources } from "./NoteSources";
 import { NoteEditor } from "../editor/NoteEditor";
 import { KnowledgeSyncPanel } from "../sync/KnowledgeSyncPanel";
@@ -18,18 +16,16 @@ import { setContextWidth } from "./workbench";
 import { KnowledgeBootError, KnowledgeBootShell } from "./KnowledgeBoot";
 import { NoteSwitcher } from "../discovery/NoteSwitcher";
 import { KnowledgeDialog } from "./KnowledgeDialog";
-import { TreeMenu } from "./TreeMenu";
 import { notePath, pathKey } from "@folio/knowledge-core/paths";
 import { NoteMove } from "./NoteMove";
 import "./paths.css";
 import "./resource-layout.css";
 import { useKnowledgeWorkbench } from "./useKnowledgeWorkbench";
 import { KnowledgeToolbar, KnowledgeSaveStatus } from "./KnowledgeToolbar";
-import { KnowledgeSidebar } from "./KnowledgeSidebar";
+import { KnowledgeLibrary } from "./KnowledgeLibrary";
 export function KnowledgeApp() {
   const controller = useKnowledgeWorkbench();
   const {
-    mobile,
     active,
     navigate,
     store,
@@ -68,7 +64,6 @@ export function KnowledgeApp() {
     notes,
     note,
     workbench,
-    sidebar,
     relations,
     run,
     select,
@@ -99,15 +94,8 @@ export function KnowledgeApp() {
       className="knowledge-app"
       data-layout={controller.layout}
       data-page={listOpen ? "library" : "document"}
-      data-sidebar={sidebar}
       data-context={controller.contextOpen ? "expanded" : "hidden"}
       data-focus-mode={focusMode ? "on" : undefined}
-      style={
-        {
-          "--w-sidebar-override":
-            workbench.state.sidebarWidth === null ? undefined : `${workbench.state.sidebarWidth}px`,
-        } as CSSProperties
-      }
     >
       <SharedContentInbox
         app="knowledge"
@@ -118,6 +106,30 @@ export function KnowledgeApp() {
           setMessage("分享内容已保存为笔记");
         }}
       />
+      <KnowledgeToolbar controller={controller} />
+      {workbench.error && (
+        <p role="status" className="knowledge-alert">
+          {workbench.error}
+        </p>
+      )}
+      {(message || error) && (
+        <div
+          role={error ? "alert" : "status"}
+          className={`knowledge-notice ${error ? "is-error" : ""}`}
+        >
+          <span>{error || message}</span>
+          <IconButton
+            label="关闭提示"
+            size="sm"
+            onClick={() => {
+              setError("");
+              setMessage("");
+            }}
+          >
+            <X size={15} />
+          </IconButton>
+        </div>
+      )}
       <div className="knowledge-layout">
         <NoteSwitcher
           open={switcher !== null}
@@ -168,17 +180,18 @@ export function KnowledgeApp() {
             </Button>
           </form>
         </KnowledgeDialog>
-        <KnowledgeSidebar controller={controller} />
+        <KnowledgeLibrary controller={controller} />
         {treeMenu && (
-          <TreeMenu
+          <ContextMenu
+            label="目录树操作"
+            trigger={treeMenu.trigger}
             x={treeMenu.x}
             y={treeMenu.y}
-            items={treeItems(treeMenu.target)}
+            actions={treeItems(treeMenu.target)}
             onClose={() => setTreeMenu(null)}
           />
         )}
         <main className="knowledge-main" inert={listOpen}>
-          <KnowledgeToolbar controller={controller} />
           <NoteMove
             open={moveTarget !== null}
             target={moveTarget}
@@ -250,29 +263,6 @@ export function KnowledgeApp() {
               </Button>
             </div>
           </KnowledgeDialog>
-          {workbench.error && (
-            <p role="status" className="knowledge-alert">
-              {workbench.error}
-            </p>
-          )}
-          {(message || error) && (
-            <div
-              role={error ? "alert" : "status"}
-              className={`knowledge-notice ${error ? "is-error" : ""}`}
-            >
-              <span>{error || message}</span>
-              <IconButton
-                label="关闭提示"
-                size="sm"
-                onClick={() => {
-                  setError("");
-                  setMessage("");
-                }}
-              >
-                <X size={15} />
-              </IconButton>
-            </div>
-          )}
           {controller.creating && (
             <div className="knowledge-editor knowledge-new-note">
               <input
@@ -282,7 +272,7 @@ export function KnowledgeApp() {
                 autoFocus
                 aria-label="新笔记标题"
                 maxLength={500}
-                placeholder="给这个想法一个名字"
+                placeholder="未命名笔记"
                 onCompositionStart={() => controller.updateCreation({ composing: true })}
                 onCompositionEnd={() => controller.updateCreation({ composing: false })}
               />
@@ -426,7 +416,7 @@ export function KnowledgeApp() {
                 onError={setError}
               />
             </KnowledgeDialog>
-            {note ? (
+            {note && (
               <>
                 {locked && (
                   <div role="alert" className="knowledge-alert">
@@ -451,7 +441,10 @@ export function KnowledgeApp() {
                   focusMode={focusMode}
                   contextOpen={controller.contextOpen}
                   contextDrawer={controller.contextDrawer}
-                  onContextOpenChange={controller.setContextOpen}
+                  onContextOpenChange={(open) => {
+                    if (open && focusMode) controller.setFocusMode(false);
+                    controller.setContextOpen(open);
+                  }}
                   onMove={() => controller.setMoveTarget({ noteId: note.id })}
                   contextWidth={workbench.state.contextWidth}
                   onContextWidthChange={(width) =>
@@ -463,12 +456,10 @@ export function KnowledgeApp() {
                     ) : null
                   }
                   toolbarSlot={controller.toolbarSlot}
+                  saveStatus={<KnowledgeSaveStatus controller={controller} />}
                   onSaveStatusChange={controller.setDraftStatus}
-                  saveStatus={mobile ? <KnowledgeSaveStatus controller={controller} /> : undefined}
                 />
               </>
-            ) : (
-              <KnowledgeHome controller={controller} />
             )}
           </div>
         </main>

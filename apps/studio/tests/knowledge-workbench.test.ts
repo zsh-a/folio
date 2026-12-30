@@ -25,8 +25,6 @@ import {
   toggleFavorite,
   setContext,
   setContextWidth,
-  setSidebar,
-  setSidebarWidth,
   setFolderExpanded,
   revealFolder,
 } from "../src/knowledge/workbench/workbench";
@@ -165,42 +163,13 @@ describe("personal workspace", () => {
       recent: [],
       favorites: ["b"],
       collapsedFolders: [],
-      sidebar: "expanded",
-      sidebarWidth: null,
       context: "hidden",
       contextWidth: null,
     });
-    // 侧栏形态：三种合法值原样回读，缺失/非法一律回落到展开。
-    expect(decodeWorkbench(JSON.stringify({ version: 1, sidebar: "rail" })).sidebar).toBe("rail");
-    expect(decodeWorkbench(JSON.stringify({ version: 1, sidebar: "hidden" })).sidebar).toBe(
-      "hidden",
-    );
-    expect(decodeWorkbench(JSON.stringify({ version: 1, sidebar: "bogus" })).sidebar).toBe(
-      "expanded",
-    );
-    expect(decodeWorkbench(JSON.stringify({ version: 1 })).sidebar).toBe("expanded");
-    // 形态未变时返回同一对象，避免每次渲染都触发一次持久化写入。
     const expanded = emptyWorkbench();
-    expect(setSidebar(expanded, "expanded")).toBe(expanded);
-    expect(setSidebar(expanded, "rail").sidebar).toBe("rail");
-    // 侧栏宽度：null 跟随流体默认，数值夹到 [240, 640] 整像素，脏值回落。
-    expect(decodeWorkbench(JSON.stringify({ version: 1, sidebarWidth: 360 })).sidebarWidth).toBe(
-      360,
-    );
-    expect(decodeWorkbench(JSON.stringify({ version: 1, sidebarWidth: 5000 })).sidebarWidth).toBe(
-      640,
-    );
-    expect(decodeWorkbench(JSON.stringify({ version: 1, sidebarWidth: 1 })).sidebarWidth).toBe(240);
-    expect(decodeWorkbench(JSON.stringify({ version: 1, sidebarWidth: "360" })).sidebarWidth).toBe(
-      null,
-    );
-    expect(decodeWorkbench(JSON.stringify({ version: 1 })).sidebarWidth).toBeNull();
-    expect(setSidebarWidth(expanded, null)).toBe(expanded);
-    expect(setSidebarWidth(expanded, 9000).sidebarWidth).toBe(640);
-    const wide = setSidebarWidth(expanded, 320.4);
-    expect(wide.sidebarWidth).toBe(320);
-    expect(setSidebarWidth(wide, 320)).toBe(wide);
-    expect(setSidebarWidth(wide, null).sidebarWidth).toBeNull();
+    expect(
+      decodeWorkbench(JSON.stringify({ version: 1, sidebar: "rail", sidebarWidth: 280 })),
+    ).toEqual(expanded);
     // 上下文栏形态与宽度：同样回落/夹取/身份返回，宽度跟随 --w-context 时为 null。
     expect(decodeWorkbench(JSON.stringify({ version: 1, context: "hidden" })).context).toBe(
       "hidden",

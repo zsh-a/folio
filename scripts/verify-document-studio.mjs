@@ -94,7 +94,7 @@ if (!(await page.locator(".document-content-card").innerText()).includes("结构
 
 await openTopBar(page);
 await page.getByRole("button", { name: "打开全局搜索" }).click();
-const workspaceSearch = page.getByRole("textbox", { name: "全局搜索" });
+const workspaceSearch = page.getByRole("combobox", { name: "全局搜索" });
 await workspaceSearch.fill("local-first document pipeline");
 // The persistent verification profile can contain the same fixture from an
 // earlier run; select the newest matching result without relying on strict

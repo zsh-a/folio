@@ -1,0 +1,91 @@
+.knowledge-editor .knowledge-selection-tools.cm-tooltip {
+  display: flex;
+  align-items: center;
+  background: var(--color-text);
+  color: var(--color-surface);
+  border: none;
+  border-radius: var(--radius-md);
+  padding: var(--space-1);
+  box-shadow: var(--shadow-menu);
+}
+.knowledge-editor .cm-editor:not(:focus-within) .knowledge-selection-tools.cm-tooltip {
+  visibility: hidden;
+}
+.knowledge-selection-tools button {
+  font: 500 var(--text-sm) var(--font-sans);
+  color: inherit;
+  cursor: pointer;
+  min-width: var(--h-control);
+  height: var(--h-control);
+  padding: 0 var(--space-2);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+}
+.knowledge-selection-tools button:hover {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.knowledge-selection-tools button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  transition:
+    background-color var(--duration-fast),
+    color var(--duration-fast);
+}
+.knowledge-selection-tools button:last-child {
+  margin-inline-start: var(--space-1);
+  position: relative;
+}
+.knowledge-selection-tools button:active {
+  background: color-mix(in srgb, currentColor 24%, transparent);
+}
+.knowledge-selection-tools svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.knowledge-selection-tools button:first-child svg {
+  stroke-width: 2.8;
+}
+@media (pointer: coarse) {
+  .knowledge-selection-tools button {
+    min-width: var(--h-hit-target);
+    height: var(--h-hit-target);
+  }
+}
+
+.knowledge-editor .has-keyboard-tools .knowledge-selection-tools.cm-tooltip {
+  display: none;
+}
+.knowledge-keyboard-tools {
+  position: fixed;
+  z-index: var(--layer-menu);
+  inset-inline: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  box-shadow: 0 -4px 16px color-mix(in srgb, var(--color-text) 5%, transparent);
+  padding: 2px env(safe-area-inset-right) 2px env(safe-area-inset-left);
+}
+.knowledge-keyboard-tools button {
+  min-width: var(--h-hit-target);
+  height: var(--h-hit-target);
+}
+
+.knowledge-selection-tools button:last-child::before {
+  content: "";
+  position: absolute;
+  left: calc(-1 * var(--space-1));
+  height: 1em;
+  width: 1px;
+  background: currentColor;
+  opacity: 0.28;
+}

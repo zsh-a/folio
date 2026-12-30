@@ -33,7 +33,7 @@
   max-width: 100%;
   font: var(--text-xs) / 1.5 var(--font-sans);
 }
-.knowledge-table-tools :is(button, select) {
+.knowledge-table-tools button {
   min-height: var(--h-control);
   border: 0;
   border-radius: var(--radius-sm);
@@ -43,7 +43,7 @@
   font: inherit;
   cursor: pointer;
 }
-.knowledge-table-tools :is(button, select):hover {
+.knowledge-table-tools button:hover {
   color: var(--color-text);
   background: var(--color-raised);
 }
@@ -52,7 +52,7 @@
   opacity: 0.45;
 }
 @media (pointer: coarse) {
-  .knowledge-table-tools :is(button, select) {
+  .knowledge-table-tools button {
     min-height: var(--h-hit-target);
     min-width: var(--h-hit-target);
   }

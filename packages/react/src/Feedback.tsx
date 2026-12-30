@@ -1,54 +1,101 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { IconButton } from "./ui";
+import { useEffect, useRef, type ReactElement, type ReactNode } from "react";
+import { ToastProvider, toastManager } from "./coss/toast";
+import { Tooltip, TooltipTrigger, TooltipPopup, TooltipProvider } from "./coss/tooltip";
+
+export function UIProvider({ children }: { children: ReactNode }) {
+  return (
+    <TooltipProvider delay={450} closeDelay={60}>
+      <ToastProvider>{children}</ToastProvider>
+    </TooltipProvider>
+  );
+}
+
+export function Hint({
+  children,
+  content,
+  side = "top",
+  disabled = false,
+}: {
+  children: ReactElement;
+  content: string;
+  side?: "top" | "bottom" | "left" | "right";
+  disabled?: boolean;
+}) {
+  return (
+    <Tooltip disabled={disabled}>
+      <TooltipTrigger render={children} />
+      <TooltipPopup role="tooltip" side={side} sideOffset={7}>
+        {content}
+      </TooltipPopup>
+    </Tooltip>
+  );
+}
 
 export type NoticeTone = "success" | "info" | "warning" | "error";
 export interface Notice {
   readonly message: string;
   readonly tone: NoticeTone;
+  readonly action?: { label: string; run(): void };
+  readonly timeout?: number;
 }
 
-/** Success and informational feedback expires; actionable failures stay until dismissed. */
+/** Tie each controlled message to its owner without restarting the timer on re-render. */
 export function Toast({ notice, onDismiss }: { notice: Notice | null; onDismiss: () => void }) {
-  return notice ? <ToastNotice key={notice.message} notice={notice} onDismiss={onDismiss} /> : null;
+  const dismiss = useRef(onDismiss);
+  dismiss.current = onDismiss;
+  const action = useRef(notice?.action);
+  action.current = notice?.action;
+  const message = notice?.message,
+    tone = notice?.tone,
+    label = notice?.action?.label,
+    timeout = notice?.timeout;
+  useEffect(() => {
+    if (message === undefined || !tone) return;
+    let current = true;
+    const id = toastManager.add({
+      title: message,
+      type: tone,
+      priority: tone === "error" ? "high" : "low",
+      timeout: timeout ?? (tone === "success" || tone === "info" ? 5000 : 0),
+      actionProps: label
+        ? {
+            children: label,
+            onClick: () => {
+              if (!current) return;
+              action.current?.run();
+              toastManager.close(id);
+            },
+          }
+        : undefined,
+      onClose: () => {
+        if (current) dismiss.current();
+      },
+    });
+    return () => {
+      current = false;
+      toastManager.close(id);
+    };
+  }, [message, tone, label, timeout]);
+  return null;
 }
 
-function ToastNotice({ notice, onDismiss }: { notice: Notice; onDismiss: () => void }) {
-  const [paused, setPaused] = useState(false);
-  const dismissRef = useRef(onDismiss);
-  dismissRef.current = onDismiss;
-  useEffect(() => {
-    if (paused || notice.tone === "error" || notice.tone === "warning") return;
-    const timer = window.setTimeout(() => dismissRef.current(), 5000);
-    return () => window.clearTimeout(timer);
-  }, [notice, paused, dismissRef]);
-  return (
-    <div
-      className="ui-toast"
-      data-tone={notice.tone}
-      role={notice.tone === "error" ? "alert" : "status"}
-      onPointerEnter={() => setPaused(true)}
-      onPointerLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false);
-      }}
-    >
-      <span className="ui-toast-symbol" aria-hidden="true">
-        {notice.tone === "success" ? "✓" : notice.tone === "info" ? "i" : "!"}
-      </span>
-      <span className="ui-toast-message">{notice.message}</span>
-      <IconButton label="关闭提示" className="ui-toast-close" onClick={onDismiss}>
-        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-          <path
-            d="m4 4 8 8M12 4l-8 8"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-          />
-        </svg>
-      </IconButton>
-    </div>
-  );
+/** Replacing an undo message also replaces its action, so only the latest change is offered. */
+export function showUndoToast(message: string, undo: () => void) {
+  const id = "knowledge-undo";
+  toastManager.add({
+    id,
+    title: message,
+    type: "success",
+    timeout: 6000,
+    data: { action: "undo" },
+    actionProps: {
+      children: "撤销",
+      onClick() {
+        toastManager.close(id);
+        undo();
+      },
+    },
+  });
 }
 
 /** A single next action and a short explanation, shared across workspace empty states. */

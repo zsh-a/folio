@@ -8,9 +8,9 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import {
+  ChoiceSelect,
   Button,
   Dialog,
-  Select,
   useLocationSearch,
   useNavigation,
   useRuntimeActivity,
@@ -269,17 +269,16 @@ export default function DebtView() {
                 </p>
                 <label>
                   比较窗口
-                  <Select
-                    aria-label="债务比较窗口"
+                  <ChoiceSelect
+                    label="债务比较窗口"
                     value={state.window}
-                    onChange={(event) =>
-                      update({ window: event.target.value as DebtViewState["window"] })
-                    }
-                  >
-                    <option value="5y">近 5 年</option>
-                    <option value="10y">近 10 年</option>
-                    <option value="all">完整历史</option>
-                  </Select>
+                    onValueChange={(next) => update({ window: next })}
+                    options={[
+                      { value: "5y", label: "近 5 年" },
+                      { value: "10y", label: "近 10 年" },
+                      { value: "all", label: "完整历史" },
+                    ]}
+                  />
                 </label>
               </div>
               <DebtChart {...chartProps} kind={state.mode} />
@@ -305,17 +304,12 @@ export default function DebtView() {
                     if (quarter) update({ quarter, asOf: "quarter" }, true);
                   }}
                 />
-                <Select
-                  aria-label="精确选择债务季度"
+                <ChoiceSelect
+                  label="精确选择债务季度"
                   value={state.quarter}
-                  onChange={(event) =>
-                    update({ quarter: event.target.value, asOf: "quarter" }, true)
-                  }
-                >
-                  {quarters.map((quarter) => (
-                    <option key={quarter}>{quarter}</option>
-                  ))}
-                </Select>
+                  onValueChange={(next) => update({ quarter: next, asOf: "quarter" }, true)}
+                  options={quarters.map((value) => ({ value, label: value }))}
+                />
               </div>
               <footer className="macro-chart-source">
                 <span>
@@ -338,19 +332,12 @@ export default function DebtView() {
                 <h2>从存量到融资变化</h2>
                 <label className="debt-metric-label">
                   观察指标
-                  <Select
-                    aria-label="债务趋势指标"
+                  <ChoiceSelect
+                    label="债务趋势指标"
                     value={state.metric}
-                    onChange={(event) =>
-                      update({ metric: event.target.value as DebtViewState["metric"] })
-                    }
-                  >
-                    {metrics.map((indicator) => (
-                      <option key={indicator.id} value={indicator.id}>
-                        {indicator.name}
-                      </option>
-                    ))}
-                  </Select>
+                    onValueChange={(next) => update({ metric: next })}
+                    options={metrics.map(({ id, name }) => ({ value: id, label: name }))}
+                  />
                 </label>
               </div>
               <div className="debt-chart-controls">
@@ -360,16 +347,15 @@ export default function DebtView() {
                 </p>
                 <label>
                   趋势截止
-                  <Select
-                    aria-label="债务趋势截止方式"
+                  <ChoiceSelect
+                    label="债务趋势截止方式"
                     value={state.asOf}
-                    onChange={(event) =>
-                      update({ asOf: event.target.value as DebtViewState["asOf"] })
-                    }
-                  >
-                    <option value="latest">该指标最新数据</option>
-                    <option value="quarter">所选季度末</option>
-                  </Select>
+                    onValueChange={(next) => update({ asOf: next })}
+                    options={[
+                      { value: "latest", label: "该指标最新数据" },
+                      { value: "quarter", label: "所选季度末" },
+                    ]}
+                  />
                 </label>
               </div>
               <div className="debt-readouts" aria-label="债务指标当前读数">

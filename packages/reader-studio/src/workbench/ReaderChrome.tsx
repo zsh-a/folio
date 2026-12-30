@@ -11,7 +11,14 @@ import {
 } from "lucide-react";
 import { lazy, Suspense, useEffect, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
-import { Button, ResourceSearch, ActionMenu, ActionMenuItem, AppOfflinePanel } from "@folio/react";
+import {
+  Toast,
+  Button,
+  ResourceSearch,
+  ActionMenu,
+  ActionMenuItem,
+  AppOfflinePanel,
+} from "@folio/react";
 import { readerAcceptAttribute, type ReaderBook } from "@folio/reader-core";
 import type { ReaderRestoreDiagnostics, ReaderRuntime } from "../runtime";
 import { openSearchHit } from "../search/readerSearchNavigation";
@@ -155,6 +162,7 @@ export function ReaderHeader(props: {
   onExit: () => void;
   onImport: (files: ReadonlyArray<File>) => void;
   notice: string | null;
+  onDismissNotice: () => void;
   importJob: ImportJob | null;
   onCancelImport: () => void;
   onRetryFailed: () => void;
@@ -273,14 +281,17 @@ export function ReaderHeader(props: {
     <>
       {props.controlsHost && createPortal(controls, props.controlsHost)}
       {props.notice !== null && props.importJob === null && (
-        <div className="reader-toast" role="status" aria-live="polite">
-          <span>{props.notice}</span>
-          {props.onRecoverHandoff !== undefined && (
-            <button type="button" onClick={props.onRecoverHandoff}>
-              打开 Document
-            </button>
-          )}
-        </div>
+        <Toast
+          notice={{
+            message: props.notice,
+            tone: props.onRecoverHandoff ? "warning" : "info",
+            timeout: 0,
+            ...(props.onRecoverHandoff && {
+              action: { label: "打开 Document", run: props.onRecoverHandoff },
+            }),
+          }}
+          onDismiss={props.onDismissNotice}
+        />
       )}
       {props.importJob !== null && (
         <div

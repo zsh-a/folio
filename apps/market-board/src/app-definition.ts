@@ -4,9 +4,9 @@ import type { AppDefinition } from "@folio/shell-contract";
 export const definition = {
   id: "markets",
   title: "Market",
-  displayTitle: "市场行情",
+  displayTitle: "市场",
   path: "/markets",
-  description: "全球宏观、周期与债务、历史事件及行情研究",
+  description: "查看自选走势、行业和全球经济指标",
   section: "research",
   installation: {
     name: "Folio Market Atlas",

@@ -1,3 +1,4 @@
+import { selectChoice } from "./lib/choice.mjs";
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import { chromium } from "playwright";
@@ -76,7 +77,7 @@ try {
     }
   };
   await openAdvancedTypography();
-  await page.getByLabel("正文字重", { exact: true }).selectOption("350");
+  await selectChoice(page.getByRole("combobox", { name: "正文字重", exact: true }), "350");
   const lineHeight = page.getByRole("slider", { name: "正文行高" });
   await lineHeight.focus();
   await lineHeight.press("ArrowRight");
@@ -87,7 +88,10 @@ try {
   await page.getByRole("button", { name: "打开阅读设置", exact: true }).click();
   await page.getByRole("button", { name: "排版", exact: true }).click();
   await openAdvancedTypography();
-  assert.equal(await page.getByLabel("正文字重", { exact: true }).inputValue(), "350");
+  assert.equal(
+    await page.getByRole("combobox", { name: "正文字重", exact: true }).getAttribute("data-value"),
+    "350",
+  );
   assert.equal(await lineHeight.inputValue(), "1.8");
   await page.getByRole("button", { name: "关闭阅读设置" }).click();
   await page.setViewportSize({ width: 375, height: 812 });
@@ -98,7 +102,7 @@ try {
   await page.getByRole("button", { name: "应用小说文学排版" }).click();
   await page.getByText("字体已就绪", { exact: false }).waitFor();
   await openAdvancedTypography();
-  assert(await page.getByLabel("正文字重", { exact: true }).isDisabled());
+  assert(await page.getByRole("combobox", { name: "正文字重", exact: true }).isDisabled());
   const computed = await preview.locator(".reader-typography-sample").evaluate((element) => {
     const style = getComputedStyle(element);
     return { font: style.fontFamily, size: style.fontSize, weight: style.fontWeight };

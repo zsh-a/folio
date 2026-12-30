@@ -8,7 +8,7 @@
   "display": "standalone",
   "orientation": "any",
   "background_color": "#f6f6f7",
-  "theme_color": "#08745d",
+  "theme_color": "#f6f6f7",
   "description": "离线阅读 EPUB、PDF 与 TXT，保存阅读进度和书签",
   "share_target": {
     "action": "/pwa/reader/share",
@@ -35,8 +35,8 @@
   },
   "shortcuts": [
     {
-      "name": "打开书库",
-      "url": "/pwa/reader/?action=library"
+      "name": "打开书架",
+      "url": "/pwa/reader/?view=shelf"
     }
   ],
   "icons": [

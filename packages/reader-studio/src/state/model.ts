@@ -187,13 +187,13 @@ export function readingStatus(percentage = 0): ReaderReadingStatus {
   return percentage >= 1 ? "finished" : percentage > 0 ? "reading" : "unread";
 }
 
-function section(
-  id: string,
-  order: number,
-  label: string,
-  text: string,
-  html: string,
-): ReaderSection {
+function section(id: string, order: number, label: string, html: string): ReaderSection {
+  // This built-in sample uses only literal headings, paragraphs and a quote.
+  // Selection, search and source return must see the same words as the page.
+  const text = html
+    .replace(/<\/(?:p|blockquote|h2)>/gu, "\n")
+    .replace(/<[^>]+>/gu, "")
+    .trim();
   return { id, order, label, kind: "text", text, html };
 }
 
@@ -203,28 +203,24 @@ export function createDemoBook(): ReaderBook {
       "opening",
       0,
       "序章 · 把时间还给阅读",
-      "阅读器不应该把内容藏在按钮后面。它只需要在你打开书的那一刻，安静地把上次离开的地方交还给你。",
       `<p>阅读器不应该把内容藏在按钮后面。它只需要在你打开书的那一刻，安静地把上次离开的地方交还给你。</p><p>这是一个离线优先的阅读空间：书籍属于你的设备，进度跟随内容，搜索也不必离开当前上下文。</p>`,
     ),
     section(
       "chapter-one",
       1,
       "第一章 · 轻量的内核",
-      "一套真正可扩展的阅读器，先定义出版物、章节和定位，再让格式适配器承担解析差异。",
       `<h2>第一章 · 轻量的内核</h2><p>一套真正可扩展的阅读器，先定义出版物、章节和定位，再让格式适配器承担解析差异。</p><p>TXT、Markdown、HTML、EPUB、PDF 与 CBZ 可以共享同一套书库、搜索、书签和阅读进度。区别留在边界，体验保持一致。</p><blockquote>好的抽象不是增加层数，而是让变化停留在应该变化的地方。</blockquote>`,
     ),
     section(
       "chapter-two",
       2,
       "第二章 · 找到下一页",
-      "进度不是一个孤立的百分比，它应该由稳定的 Locator 表达：章节、页码和章节内的相对位置。",
       `<h2>第二章 · 找到下一页</h2><p>进度不是一个孤立的百分比，它应该由稳定的 <code>Locator</code> 表达：章节、页码和章节内的相对位置。</p><p>当窗口宽度、字体大小或排版发生变化时，阅读位置仍然可以回到同一个语义锚点，而不是某个容易漂移的像素。</p>`,
     ),
     section(
       "chapter-three",
       3,
       "第三章 · 让搜索回到内容",
-      "搜索结果应该带着章节和上下文出现。点击命中后，阅读器滚动到原文，而不是把你带离阅读。",
       `<h2>第三章 · 让搜索回到内容</h2><p>搜索结果应该带着章节和上下文出现。点击命中后，阅读器滚动到原文，而不是把你带离阅读。</p><p>本地全文索引可以先用 SQLite FTS5，短查询再由内存 fallback 兜底。数据量增长时，解析与索引可以无缝移动到 Worker。</p>`,
     ),
   ];

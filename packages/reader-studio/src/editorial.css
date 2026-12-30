@@ -278,7 +278,7 @@
 .reader-mark-filters {
   justify-content: space-between;
 }
-.reader-mark-filters select {
+.reader-mark-filters .ui-choice {
   max-width: 65%;
   padding: 8px;
   background: var(--read-raised);

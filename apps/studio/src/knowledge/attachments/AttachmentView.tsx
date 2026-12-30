@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Button, Dialog } from "@folio/react";
+import { ChoiceSelect, Button, Dialog } from "@folio/react";
 import { Download, FileText, ImageOff, LoaderCircle } from "lucide-react";
 import type { KnowledgeAttachments } from "@folio/knowledge-core/attachments";
 import {
@@ -282,15 +282,16 @@ export function AttachmentDialog({
           {isPreviewImage(asset.mime) && onOcrLanguageChange && (
             <label className="knowledge-ocr-language">
               识别语言
-              <select
-                aria-label="图片文字语言"
-                value={ocrLanguage}
+              <ChoiceSelect
+                label="图片文字语言"
+                value={ocrLanguage ?? "en"}
                 disabled={text?.busy}
-                onChange={(event) => onOcrLanguageChange(event.target.value as "en" | "ja")}
-              >
-                <option value="en">英语</option>
-                <option value="ja">日语</option>
-              </select>
+                onValueChange={(next) => onOcrLanguageChange(next)}
+                options={[
+                  { value: "en", label: "英语" },
+                  { value: "ja", label: "日语" },
+                ]}
+              />
             </label>
           )}
           {onReader && (

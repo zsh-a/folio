@@ -1,4 +1,4 @@
-import { buttonStyles } from "@folio/react";
+import { ChoiceSelect, buttonStyles } from "@folio/react";
 import type { ResearchPackagePlan, PreparedResearchPackage, PackageReference } from "../package";
 import type { ResearchPackageTask } from "../packageTask";
 import { hasVolumeOutput, volumeStateLabels, type VolumeTaskStates } from "../packageState";
@@ -73,19 +73,17 @@ export function ResearchPackageExport(props: {
       </p>
       <label className="flex items-center gap-2">
         选择资料包分卷
-        <select
-          aria-label="选择资料包分卷"
-          className="ui-select"
+        <ChoiceSelect
+          label="选择资料包分卷"
+
           disabled={disabled}
           value={volumeIndex}
-          onChange={(event) => setVolumeIndex(Number(event.target.value))}
-        >
-          {plan.volumes.map((_, index) => (
-            <option key={index} value={index}>
-              第 {index + 1}/{plan.volumes.length} 卷
-            </option>
-          ))}
-        </select>
+          onValueChange={(next) => setVolumeIndex(next)}
+          options={plan.volumes.map((_, index) => ({
+            value: index,
+            label: `第 ${index + 1}/${plan.volumes.length} 卷`,
+          }))}
+        />
       </label>
       <ul aria-label="资料包分卷清单" className="max-h-48 space-y-2 overflow-auto">
         {plan.volumes.map((volume, index) => (
@@ -185,19 +183,19 @@ export function ResearchPackageSources(props: {
           )}
           <label>
             按卷查看来源{" "}
-            <select
-              aria-label="按卷查看来源"
-              className="ui-select"
+            <ChoiceSelect
+              label="按卷查看来源"
+
               value={sourceVolume}
-              onChange={(event) => setSourceVolume(Number(event.target.value))}
-            >
-              <option value={0}>全部分卷</option>
-              {Array.from({ length: sourceCatalog.volume.catalog.total }, (_, index) => (
-                <option key={index} value={index + 1}>
-                  第 {index + 1} 卷
-                </option>
-              ))}
-            </select>
+              onValueChange={(next) => setSourceVolume(next)}
+              options={[
+                { value: 0, label: "全部分卷" },
+                ...Array.from({ length: sourceCatalog.volume.catalog.total }, (_, index) => ({
+                  value: index + 1,
+                  label: `第 ${index + 1} 卷`,
+                })),
+              ]}
+            />
           </label>
           <button type="button" className={button} disabled={disabled} onClick={refreshSources}>
             重新核验来源状态

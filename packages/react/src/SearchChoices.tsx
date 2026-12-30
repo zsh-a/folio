@@ -1,5 +1,6 @@
 import { Combobox, ComboboxItem, ComboboxPrimitive } from "./coss/combobox";
 import { Popover, PopoverTrigger, PopoverPopup } from "./coss/popover";
+import { useOverlayHost } from "./overlayHost";
 import { Search, X } from "lucide-react";
 import { useRef, useState, type ReactElement, type ReactNode, type Ref } from "react";
 import "./search-choices.css";
@@ -123,7 +124,7 @@ export function SearchChoices<T extends { id: string }>({
   );
 }
 
-/** Keep the search inside its local surface, including native top-layer dialogs. */
+/** Portal to the nearest overlay host, not the scrollable search row. */
 export function SearchPopover({
   label,
   trigger,
@@ -133,14 +134,14 @@ export function SearchPopover({
   trigger: ReactElement;
   children: (close: () => void) => ReactNode;
 }) {
-  const host = useRef<HTMLDivElement>(null);
+  const [host, attach] = useOverlayHost();
   const [open, setOpen] = useState(false);
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger render={trigger} />
-      <div ref={host} style={{ display: "contents" }} />
+      <div ref={attach} style={{ display: "contents" }} />
       <PopoverPopup
-        portalProps={{ container: host }}
+        portalProps={host ? { container: host } : {}}
         positionerProps={{ className: "ui-search-positioner", positionMethod: "fixed" }}
         sideOffset={6}
         align="end"

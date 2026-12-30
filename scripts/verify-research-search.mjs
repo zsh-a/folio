@@ -1,3 +1,4 @@
+import { selectChoice } from "./lib/choice.mjs";
 import { openTopBar } from "./lib/topbar.mjs";
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
@@ -13,7 +14,7 @@ const note = () => page.getByRole("textbox", { name: /^笔记：/u });
 const saved = () => page.getByRole("status").filter({ hasText: "已保存到本地" }).waitFor();
 async function search(query) {
   await page.getByRole("button", { name: "工作区搜索", exact: true }).click();
-  await page.getByRole("textbox", { name: "全局搜索", exact: true }).fill(query);
+  await page.getByRole("combobox", { name: "全局搜索", exact: true }).fill(query);
 }
 async function collection() {
   await page.getByRole("button", { name: /资料集合 ·/u }).click();
@@ -22,7 +23,7 @@ async function create(name) {
   await page.getByLabel("新集合名称").fill(name);
   await page.getByRole("button", { name: "创建集合", exact: true }).click();
   await saved();
-  return page.getByLabel("当前集合", { exact: true }).inputValue();
+  return page.getByRole("combobox", { name: "当前集合", exact: true }).getAttribute("data-value");
 }
 try {
   await page.goto(`${origin}/reader`, { waitUntil: "networkidle" });
@@ -42,7 +43,7 @@ try {
   await saved();
   await collection();
   const second = await create("笔记集合乙");
-  await page.getByLabel("当前集合", { exact: true }).selectOption(first);
+  await selectChoice(page.getByRole("combobox", { name: "当前集合", exact: true }), first);
   const savedNote = "背景理解。".repeat(450) + "独特笔记证据ＡＬＰＨＡ";
   await note().fill(savedNote);
   await page.getByRole("button", { name: "保存笔记", exact: true }).click();
@@ -52,9 +53,9 @@ try {
   await page.getByText("没有找到匹配内容", { exact: true }).waitFor();
   await search("独特笔记证据alpha");
   await page.getByRole("tab", { name: /^资料集合/u }).click();
-  await page.getByLabel("集合搜索范围").selectOption(second);
+  await selectChoice(page.getByRole("combobox", { name: "集合搜索范围", exact: true }), second);
   await page.getByText("没有找到匹配内容", { exact: true }).waitFor();
-  await page.getByLabel("集合搜索范围").selectOption(first);
+  await selectChoice(page.getByRole("combobox", { name: "集合搜索范围", exact: true }), first);
   const result = page
     .getByRole("listbox", { name: "搜索结果" })
     .getByRole("option")
@@ -92,13 +93,13 @@ try {
   await page.getByText("没有找到匹配内容", { exact: true }).waitFor();
   await search("更新后的笔记标记");
   await page.getByRole("listbox", { name: "搜索结果" }).getByRole("option").first().click();
-  await page.getByLabel(/^移动目标：/u).selectOption(second);
+  await selectChoice(page.getByRole("combobox", { name: /^移动目标：/u }), second);
   await page.getByRole("button", { name: "移动摘录", exact: true }).click();
   await saved();
   await search("更新后的笔记标记");
-  await page.getByLabel("集合搜索范围").selectOption(first);
+  await selectChoice(page.getByRole("combobox", { name: "集合搜索范围", exact: true }), first);
   await page.getByText("没有找到匹配内容", { exact: true }).waitFor();
-  await page.getByLabel("集合搜索范围").selectOption(second);
+  await selectChoice(page.getByRole("combobox", { name: "集合搜索范围", exact: true }), second);
   await page
     .getByRole("listbox", { name: "搜索结果" })
     .getByRole("option")

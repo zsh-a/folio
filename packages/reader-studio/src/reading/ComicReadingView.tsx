@@ -1,4 +1,4 @@
-import { Button } from "@folio/react";
+import { Checkbox, ChoiceSelect, Button } from "@folio/react";
 import { useSectionContent } from "../content/useSectionContent";
 import {
   loadSectionContent,
@@ -183,31 +183,32 @@ export function ComicReadingView({ book }: { book: ReaderBook }) {
     <div className="reader-comic-controls reader-comic-preferences">
       <label>
         阅读方向
-        <select
-          aria-label="漫画阅读方向"
+        <ChoiceSelect
+          label="漫画阅读方向"
           value={direction}
-          onChange={(event) => patch({ direction: event.target.value as "ltr" | "rtl" })}
-        >
-          <option value="ltr">从左向右</option>
-          <option value="rtl">从右向左</option>
-        </select>
+          onValueChange={(next) => patch({ direction: next })}
+          options={[
+            { value: "ltr", label: "从左向右" },
+            { value: "rtl", label: "从右向左" },
+          ]}
+        />
       </label>
       <label>
         画面
-        <select
-          aria-label="漫画画面适配"
+        <ChoiceSelect
+          label="漫画画面适配"
           value={fit}
-          onChange={(event) => patch({ fit: event.target.value as "page" | "width" })}
-        >
-          <option value="page">适合整页</option>
-          <option value="width">适合宽度</option>
-        </select>
+          onValueChange={(next) => patch({ fit: next })}
+          options={[
+            { value: "page", label: "适合整页" },
+            { value: "width", label: "适合宽度" },
+          ]}
+        />
       </label>
       <label>
-        <input
-          type="checkbox"
+        <Checkbox
           checked={preferences?.spread ?? book.rendition?.spread === "both"}
-          onChange={(event) => patch({ spread: event.target.checked })}
+          onCheckedChange={(checked) => patch({ spread: checked })}
         />
         横屏双页
       </label>

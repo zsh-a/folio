@@ -123,15 +123,6 @@
 .ma-watch-rows > div:hover .ma-watch-open b {
   color: var(--color-text);
 }
-.ma-watch-rows input[type="checkbox"] {
-  cursor: pointer;
-  width: 16px;
-  height: 16px;
-  flex: none;
-}
-.ma-watch-rows input[type="checkbox"]:disabled {
-  cursor: not-allowed;
-}
 .ma-watch-rows .ui-btn[aria-pressed="true"] svg {
   fill: currentColor;
 }
@@ -285,9 +276,6 @@
 .ma-watch-compare .ma-legend {
   margin-bottom: var(--space-2);
 }
-.ma-watch-rows input[type="checkbox"] {
-  accent-color: var(--color-text);
-}
 @container market (width > 68em) {
   .ma-watch-layout:has(.ma-watch-compare) {
     display: grid;
@@ -298,7 +286,7 @@
     min-width: 0;
   }
   .ma-watch-layout:has(.ma-watch-compare) .ma-group-filter {
-    width: 28%;
+    width: min(56%, 360px);
   }
   .ma-watch-controls .ma-tabs {
     gap: var(--space-2);
@@ -361,4 +349,30 @@
   .ma-watch-compare {
     grid-template-columns: 100%;
   }
+}
+
+.ma-compare-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-block: var(--space-3);
+  color: var(--color-muted);
+}
+.ma-compare-actions small {
+  margin-right: auto;
+  font-size: var(--text-sm);
+}
+.ma-watch-compare .ma-range.ui-resource-views {
+  width: auto;
+}
+.ma-watch-compare .ma-between small {
+  font-weight: 400;
+  margin-left: var(--space-1);
+}
+.ma-watch-compare .ma-caption summary {
+  cursor: pointer;
+  padding-block: var(--space-2);
+}
+.ma-watch-rows .ui-btn[aria-pressed="true"] svg {
+  color: var(--color-accent);
 }

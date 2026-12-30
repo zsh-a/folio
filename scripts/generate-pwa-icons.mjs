@@ -42,7 +42,7 @@ for (const [name, icon] of Object.entries(icons)) {
 for (const [key, drawing] of drawings) {
   await writeFile(
     `${directory}/${key}-icon.svg`,
-    `<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192"><rect width="192" height="192" rx="42" fill="#08745d"/><g transform="translate(48 48)">${drawing}</g></svg>\n`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192"><rect width="192" height="192" rx="42" fill="#5148c5"/><g transform="translate(48 48)">${drawing}</g></svg>\n`,
   );
 }
 const browser = await chromium.launch();

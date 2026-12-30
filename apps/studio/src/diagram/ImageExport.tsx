@@ -1,4 +1,4 @@
-import { Button, Dialog, Input, ResourceViews } from "@folio/react";
+import { Checkbox, Button, Dialog, Input, ResourceViews } from "@folio/react";
 import type { DiagramDocument, DiagramScene } from "@folio/diagram-core/model";
 import type { DiagramDraft } from "@folio/diagram-core/store";
 import { Copy, Download } from "lucide-react";
@@ -169,11 +169,7 @@ function ExportDialog({
         )}
         <label className="drawing-option">
           <span>透明背景</span>
-          <input
-            type="checkbox"
-            checked={transparent}
-            onChange={(e) => setTransparent(e.target.checked)}
-          />
+          <Checkbox checked={transparent} onCheckedChange={setTransparent} />
         </label>
       </fieldset>
       {copyError && (

@@ -12,25 +12,25 @@ Tailwind 界面引入 `@folio/react/theme.css`；手写 CSS 的界面引入 `@fo
 
 ## 尺度
 
-| 维度 | 取值                                                                                                                                                                                                                                                                 |
-| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 间距 | `--space-1..8`：4 / 8 / 12 / 16 / 20 / 24 / 32 / 40px                                                                                                                                                                                                                |
-| 圆角 | `--radius-sm` 6px（控件）/ `--radius-md` 8px（卡片）/ `--radius-lg` 12px（对话框、面板）/ `--radius-full`（胶囊）                                                                                                                                                    |
-| 字号 | `--text-xs` 12px / `--text-sm` 13px / `--text-base` 14px / `--text-lg` 16px / `--text-xl` 18–22px / `--text-2xl` 22–32px（含 `--text-*--line-height`）                                                                                                               |
-| 字体 | `--font-sans`（IBM Plex Sans）/ `--font-mono` / `--font-display`（Newsreader Variable，仅标题与字标）                                                                                                                                                                |
-| 桌面 | `--workspace-rail` 52px / `--h-topbar` 与 `--h-toolbar` 46px / `--h-control` 32px / `--h-compact` 28px / `--h-row` 34px / `--h-menu-row` 32px                                                                                                                        |
-| 布局 | `--w-sidebar` 224–268px / `--content-max` 960px。触屏及窄屏工具栏为 52px；控件与列表行的触控目标为 44px。                                                                                                                                                            |
-| 动效 | `--duration-press` 65ms（按下）/ `--duration-fast` 115ms（悬停、浮层出场）/ `--duration-base` 170ms（浮层入场、菜单）/ `--duration-slow` 230ms（面板、位移）/ `--ease-standard`；进出同源不同速，出场约为入场的 2/3                                                  |
-| 层级 | `--layer-tip` 20 / `--layer-menu` 30 / `--layer-scrim` 41 / `--layer-drawer` 42 / `--layer-toast` 60；阴影三档 `--shadow-menu`（菜单）/ `--shadow-floating`（浮标）/ `--shadow-dialog`（对话框），浮层材质 `--surface-menu`（半透明染色面 + 毛玻璃，对话框保持实色） |
+| 维度 | 取值                                                                                                                                                                                                                                                                                       |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 间距 | `--space-1..8`：4 / 8 / 12 / 16 / 20 / 24 / 32 / 40px                                                                                                                                                                                                                                      |
+| 圆角 | `--radius-sm` 6px（控件）/ `--radius-md` 8px（卡片）/ `--radius-lg` 12px（对话框、面板）/ `--radius-full`（胶囊）                                                                                                                                                                          |
+| 字号 | `--text-xs` 12px / `--text-sm` 13px / `--text-base` 14px / `--text-lg` 16px / `--text-xl` 18–22px / `--text-2xl` 22–32px（含 `--text-*--line-height`）                                                                                                                                     |
+| 字体 | `--font-sans`（IBM Plex Sans）/ `--font-mono` / `--font-display`（Newsreader Variable，仅标题与字标）                                                                                                                                                                                      |
+| 桌面 | `--workspace-rail` 52px / `--h-topbar` 与 `--h-toolbar` 46px / `--h-control` 32px / `--h-compact` 28px / `--h-row` 34px / `--h-menu-row` 32px                                                                                                                                              |
+| 布局 | `--w-sidebar` 224–268px / `--content-max` 960px。触屏及窄屏工具栏为 52px；控件与列表行的触控目标为 44px。                                                                                                                                                                                  |
+| 动效 | `--duration-press` 65ms（按下）/ `--duration-fast` 115ms（悬停、浮层出场）/ `--duration-base` 170ms（浮层入场、菜单）/ `--duration-slow` 230ms（面板、位移）/ `--ease-standard`；进出同源不同速，出场约为入场的 2/3                                                                        |
+| 层级 | `--layer-tip` 20 / `--layer-menu` 30 / `--layer-scrim` 41 / `--layer-drawer` 42 / `--layer-dialog` 50 / `--layer-toast` 60；阴影三档 `--shadow-menu`（菜单）/ `--shadow-floating`（浮标）/ `--shadow-dialog`（对话框），浮层材质 `--surface-menu`（半透明染色面 + 毛玻璃，对话框保持实色） |
 
 圆角、间距、字号、动效、层级一律使用令牌；允许的字面量只有 1px 发丝线、`100%`/`auto` 与内容几何（画布、PDF、分页排版内部）。`z-index` 只能写 `var(--layer-*)`，禁止裸数字：浮层之间的顺序由令牌的数值本身表达（提示 < 菜单 < 压暗层 < 抽屉 < 撤销提示）。
 
 ## 交互语言
 
 - 悬停只改变颜色、边框或底色。按下时用 `--color-pressed` 与内阴影 `--shadow-pressed` 表达压力，不移动点击目标。当前应用、列表行和筛选使用中性 `--color-selected`，文档标签以下划线区分。涨跌、错误、链接和焦点使用各自的语义色。
-- 键盘焦点使用 `--color-focus` 的 2px 轮廓。组合输入框由外框显示焦点，不重复描边。原生弹窗共用 `cycleDialogFocus`，Tab 只经过分段控件中当前可聚焦的选项。
+- 键盘焦点使用 `--color-focus` 的 2px 轮廓。组合输入框由外框显示焦点，不重复描边。Coss Dialog 和 Drawer 由 Base UI 管理焦点与 Escape；Tab 只经过分段控件中当前可聚焦的选项。
 - 加载只有 `Spinner`、`Skeleton` 与短状态文案三种表达；`StatusDot` 是静态圆点。
-- 浮层（对话框、弹出层、菜单、面板）必须有进场与退场过渡，统一使用 `ui.css` 的 `@starting-style` + `allow-discrete` 模式。
+- 浮层（对话框、弹出层、菜单、面板）必须有进场与退场过渡，统一使用 `ui.css` 引入的 `surfaces.css` 的 `@starting-style` + `allow-discrete` 模式。
 - 饰色禁令：装饰性径向辉光、扫描线、网格纹理、微抬升 hover、脉冲发光点一律不使用。
 
 ## 响应式
@@ -49,7 +49,7 @@ Tailwind 界面引入 `@folio/react/theme.css`；手写 CSS 的界面引入 `@fo
 
 跨应用布局由 `AdaptiveRegion` 观察工作区实际可用宽度，打开侧边笔记也会触发重新分栏。应用通过 `useAdaptiveLayout()` 读取 `compact`（≤720px）、`medium`（>720px 且 <1100px）或 `expanded`（≥1100px）。没有工作区容器时按视口宽度判断。触控目标按输入设备独立调整。
 
-知识库在紧凑布局下整页切换列表和正文；笔记信息从底部面板变为侧抽屉，再变为常驻右栏。图表列表和自选分组用 `AdaptiveOverlay` 保持同一表单，窄屏从底部打开，中等宽度贴右，宽屏靠近触发按钮。/studio 侧列在 ≤`--bp-md` 收进「面板」抽屉。移动端固定反馈须避开导航和系统安全区。
+笔记在所有宽度下整页切换列表和正文；笔记信息从底部面板变为侧抽屉，再变为常驻右栏。图表列表和自选分组用 `AdaptiveOverlay` 保持同一表单，窄屏从底部打开，中等宽度贴右，宽屏靠近触发按钮。/studio 侧列在 ≤`--bp-md` 收进「面板」抽屉。移动端固定反馈须避开导航和系统安全区。
 
 ### 流体令牌
 
@@ -62,18 +62,18 @@ Tailwind 界面引入 `@folio/react/theme.css`；手写 CSS 的界面引入 `@fo
 
 内部降级随**容器**而非视口：新组件必须容器化（`container: <name> / inline-size` + `@container <name> <阈值>`），禁止用视口媒体查询表达组件内部降级。具名容器阈值是各自容器的局部契约，改动需同步下表与 `scripts/verify-responsive.mjs`：
 
-| 容器         | 元素                                 | 阈值   | 降级                                                  |
-| ------------ | ------------------------------------ | ------ | ----------------------------------------------------- |
-| `home`       | `.studio-home`                       | ≤640px | 搜索框置于快捷操作上方；不足 315px 时工具列表改为单列 |
-| `kb-library` | `.knowledge-sidebar`                 | <316px | 手机列表隐藏筛选计数，保留筛选名称                    |
-| `kb-main`    | `.knowledge-main`                    | <640px | 附件按钮只显示图标，保留可访问名称                    |
-| `kb-doc`     | `.knowledge-document`                | <560px | 标题下的属性和统计信息限制在文档宽度内                |
-| `kb-rail`    | `.knowledge-context`                 | <220px | 收紧视图按钮间距，隐藏视图计数                        |
-| `kb-rail`    | `.knowledge-context`                 | <180px | 隐藏小节计数，大纲缩进减半                            |
-| `dock-panel` | `.studio-dock .dv-content-container` | <420px | 面板按钮 icon-only                                    |
-| `ui-body`    | `.ui-dialog-body`                    | <400px | 表单 label 上置堆叠（单选/复选行除外）                |
+| 容器         | 元素                                 | 阈值   | 降级                                   |
+| ------------ | ------------------------------------ | ------ | -------------------------------------- |
+| `home`       | `.studio-home`                       | <600px | 标题与操作紧排，快捷操作改为单列       |
+| `kb-library` | `.knowledge-library`                 | <420px | 空库创建表单纵向排列                   |
+| `kb-main`    | `.knowledge-main`                    | <640px | 附件按钮只显示图标，保留可访问名称     |
+| `kb-doc`     | `.knowledge-document`                | <560px | 标题下的属性和统计信息限制在文档宽度内 |
+| `kb-rail`    | `.knowledge-context`                 | <220px | 收紧视图按钮间距，隐藏视图计数         |
+| `kb-rail`    | `.knowledge-context`                 | <180px | 隐藏小节计数，大纲缩进减半             |
+| `dock-panel` | `.studio-dock .dv-content-container` | <420px | 面板按钮 icon-only                     |
+| `ui-body`    | `.ui-dialog-body`                    | <400px | 表单 label 上置堆叠（单选/复选行除外） |
 
-知识库目录行的长标题单行截断，给行尾操作留出空间。桌面顶部并排显示「编辑／阅读」，手机仅显示要切换到的模式。源码和附件入口在「更多写作工具」。手机阅读时，工具按钮改为「阅读设置」。仅辅助按钮可省略文字，空态主按钮和菜单项保留文字。
+知识库目录行的长标题单行截断，给行尾操作留出空间。正文直接编辑，源码、只读阅读和附件入口在「更多写作工具」。编辑和阅读时，Aa 单独打开排版与外观设置。桌面和平板使用锚定浮层，手机使用底部面板，调整时正文保持清晰。仅辅助按钮可省略文字，空态主按钮和菜单项保留文字。
 
 ### WCAG 320 基线
 
@@ -86,7 +86,7 @@ Tailwind 界面引入 `@folio/react/theme.css`；手写 CSS 的界面引入 `@fo
 
 在「工作区选项 → 外观」选择「跟随系统 / 浅色 / 深色」，预览图和单选框均可点击。可以将图片拖到背景选择区，也可以点「选择本地图片」。默认跟随系统，选择保存在 `folio/theme`，同源标签页同步；存储不可用时仍可切换但提示不能保存。主题不进入知识库导出或 Git 同步。
 
-浅色采用雾灰和白色，深色采用中性石墨。高对比实心底留给当前任务的主操作，翡翠色仅用于强调。行情涨跌和阅读器纸张沿用各自的配色。两套主题独立校验对比度。
+浅色以冷白为底，深色用墨黑和石墨灰区分层级。靛蓝用于品牌、选中态与焦点。行情涨跌保留独立语义色；阅读器的白昼和夜间与工作区共用强调色，纸张和松石使用各自的色板。两套主题独立校验对比度。
 
 Studio 在开发和构建时将 [主题引导脚本](../apps/studio/src/pwa/theme-bootstrap.js) 内联到各 HTML 入口的头部，先读当前偏好，再回退到旧键或跟随系统，在样式与模块加载前恢复外观。浏览器的 `theme-color` 在首屏与页面底色一致，切换后跟随 `--color-bg`。
 
@@ -108,6 +108,6 @@ Reader 通过根元素的 `data-read-theme` 独立设置正文、顶部工具栏
 - `apps/studio/tests/background.test.ts` 与 `scripts/verify-background.mjs`：图片校验、压缩、保存恢复、异常保护、遮罩与移动端布局。
 - `scripts/verify-theme.mjs`：真实 Chromium 中验证系统跟随、刷新恢复、跨标签页、保存失败、知识库、手机与横屏。
 - `scripts/verify-shell-architecture.mjs`：领域懒加载不覆盖宿主主题。
-- `scripts/verify-responsive.mjs`：响应式 6 组断言——320px reflow（含对话框/抽屉打开态）、400% 缩放等效、连续拉伸三态切换、窄侧栏与容器降级（kb-rail/kb-main/dock-panel/ui-body）、编辑／阅读切换与源码入口、矮窗全屏 sheet 与安全区 max() 兜底、reduced-motion 直达终端。
+- `scripts/verify-responsive.mjs`：响应式 6 组断言——320px reflow（含对话框/抽屉打开态）、400% 缩放等效、连续拉伸三态切换、列表与容器降级（kb-rail/kb-main/dock-panel/ui-body）、只读预览与源码入口、矮窗全屏 sheet 与安全区 max() 兜底、reduced-motion 直达终端。
 
 跨 App 的操作入口、反馈和模态约定见 [工作区交互约定](WORKSPACE-UI.md)。

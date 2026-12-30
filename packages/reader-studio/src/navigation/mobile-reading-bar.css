@@ -26,8 +26,7 @@
   .reader-studio :is(.reader-reading-frame, .reader-comic) > .reader-mobile-nav.is-search {
     grid-template-columns: 44px minmax(0, 1fr) 44px 44px;
   }
-  .reader-mobile-nav
-    :is(.reader-mobile-nav-toc, .reader-mobile-nav-step, .reader-mobile-nav-notes) {
+  .reader-mobile-nav :is(.reader-mobile-nav-toc, .reader-mobile-nav-step, .reader-type-button) {
     display: flex;
     flex-direction: column;
     align-items: center;

@@ -1,3 +1,4 @@
+import { openTree } from "./lib/knowledge-source.mjs";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { launchEphemeralBrowser, collectPageErrors } from "./lib/browser.mjs";
@@ -48,7 +49,9 @@ try {
     .getByLabel("选择知识库备份", { exact: true })
     .setInputFiles({ name: "scale.zip", mimeType: "application/zip", buffer: archive });
   await page.getByRole("button", { name: "确认恢复", exact: true }).click();
-  await tree().locator('[aria-current="page"]').waitFor();
+  await page.locator(".knowledge-result").first().waitFor();
+  await openTree(page);
+  await tree().locator(".knowledge-file-note").first().waitFor();
   await page.waitForFunction(
     () =>
       document.querySelector(".knowledge-note-list .knowledge-file-tree")?.dataset.virtual ===
@@ -78,6 +81,7 @@ try {
   await page.waitForURL((url) => url.searchParams.get("note") === "scale-0299");
   await page.getByLabel("笔记标题", { exact: true }).waitFor();
   assert.equal(await page.getByLabel("笔记标题", { exact: true }).inputValue(), "规模笔记0299");
+  await openTree(page);
   await tree().locator('[aria-current="page"]').press("Home");
   await folder().waitFor({ state: "visible" });
   await folder().press("ArrowLeft");

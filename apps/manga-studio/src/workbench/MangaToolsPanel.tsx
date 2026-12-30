@@ -1,4 +1,4 @@
-import { Button } from "@folio/react";
+import { ChoiceSelect, Button } from "@folio/react";
 import { Download, Languages, PanelRight, Plus, ScanText, Type, X } from "lucide-react";
 import { ModelCacheSummary, ModelStatusNote } from "./ModelStatus";
 import { RegionInspector } from "./RegionInspector";
@@ -7,14 +7,10 @@ import type { MangaModelCacheInfo } from "../models/model-cache";
 import { OCR_MODEL_MANIFESTS, TRANSLATION_MODEL_MANIFESTS } from "../models/catalog";
 import {
   type MangaAdapterExecution,
-  type MangaCleanMode,
   type MangaCleanModelManifest,
-  type MangaOcrAdapterId,
   type MangaOcrAdapterResolution,
-  type MangaOcrDevice,
   type MangaState,
   type MangaTranslationAdapterResolution,
-  type MangaTranslationEngineId,
   type TextRegion,
 } from "../project/model";
 import { fallbackLabel, percent } from "./mangaPresentation";
@@ -101,40 +97,35 @@ export function MangaToolsPanel({
         <div className="manga-config-grid">
           <label>
             <span>源语言</span>
-            <select
-              aria-label="源语言"
+            <ChoiceSelect
+              label="源语言"
               value={state.settings.sourceLanguage}
-              onChange={(event) =>
-                manga.setSettings({ sourceLanguage: event.target.value as "ja" | "en" | "ko" })
-              }
-            >
-              <option value="ja">日本語</option>
-              <option value="en">English</option>
-              <option value="ko">한국어</option>
-            </select>
+              onValueChange={(next) => manga.setSettings({ sourceLanguage: next })}
+              options={[
+                { value: "ja", label: "日本語" },
+                { value: "en", label: "English" },
+                { value: "ko", label: "한국어" },
+              ]}
+            />
           </label>
           <label>
             <span>目标语言</span>
-            <select value="zh" disabled aria-label="目标语言">
-              <option value="zh">简体中文</option>
-            </select>
+            <ChoiceSelect
+              value="zh"
+              disabled
+              label="目标语言"
+              options={[{ value: "zh", label: "简体中文" }]}
+            />
           </label>
         </div>
         <label className="manga-config-wide">
           <span>翻译引擎</span>
-          <select
-            aria-label="翻译引擎"
+          <ChoiceSelect
+            label="翻译引擎"
             value={state.settings.engine}
-            onChange={(event) =>
-              manga.setSettings({ engine: event.target.value as MangaTranslationEngineId })
-            }
-          >
-            {TRANSLATION_MODEL_MANIFESTS.map((manifest) => (
-              <option key={manifest.id} value={manifest.id}>
-                {manifest.label}
-              </option>
-            ))}
-          </select>
+            onValueChange={(next) => manga.setSettings({ engine: next })}
+            options={TRANSLATION_MODEL_MANIFESTS.map(({ id, label }) => ({ value: id, label }))}
+          />
         </label>
         {state.settings.engine === "local" && (
           <>
@@ -156,40 +147,34 @@ export function MangaToolsPanel({
             )}
             <label className="manga-config-wide">
               <span>翻译设备</span>
-              <select
-                aria-label="翻译设备"
+              <ChoiceSelect
+                label="翻译设备"
                 value={state.settings.translationDevice}
-                onChange={(event) =>
-                  manga.setSettings({ translationDevice: event.target.value as MangaOcrDevice })
-                }
-              >
-                <option value="auto">Auto / 自动降级</option>
-                <option value="webgpu">WebGPU / 优先 GPU</option>
-                <option value="wasm">WASM / 兼容模式</option>
-              </select>
+                onValueChange={(next) => manga.setSettings({ translationDevice: next })}
+                options={[
+                  { value: "auto", label: "Auto / 自动降级" },
+                  { value: "webgpu", label: "WebGPU / 优先 GPU" },
+                  { value: "wasm", label: "WASM / 兼容模式" },
+                ]}
+              />
             </label>
           </>
         )}
         <label className="manga-config-wide">
           <span>OCR 引擎</span>
-          <select
-            aria-label="OCR 引擎"
+          <ChoiceSelect
+            label="OCR 引擎"
             value={state.settings.ocrAdapter}
-            onChange={(event) => {
-              const ocrAdapter = event.target.value as MangaOcrAdapterId;
+            onValueChange={(next) => {
+              const ocrAdapter = next;
               const manifest = OCR_MODEL_MANIFESTS.find((candidate) => candidate.id === ocrAdapter);
               manga.setSettings({
                 ocrAdapter,
                 ...(manifest?.model === undefined ? {} : { ocrModel: manifest.model }),
               });
             }}
-          >
-            {OCR_MODEL_MANIFESTS.map((manifest) => (
-              <option key={manifest.id} value={manifest.id}>
-                {manifest.label}
-              </option>
-            ))}
-          </select>
+            options={OCR_MODEL_MANIFESTS.map(({ id, label }) => ({ value: id, label }))}
+          />
         </label>
         {ocrIsLocal && (
           <>
@@ -220,33 +205,31 @@ export function MangaToolsPanel({
             )}
             <label className="manga-config-wide">
               <span>运行设备</span>
-              <select
-                aria-label="OCR 运行设备"
+              <ChoiceSelect
+                label="OCR 运行设备"
                 value={state.settings.ocrDevice}
-                onChange={(event) =>
-                  manga.setSettings({ ocrDevice: event.target.value as MangaOcrDevice })
-                }
-              >
-                <option value="auto">Auto / 自动降级</option>
-                <option value="webgpu">WebGPU / 优先 GPU</option>
-                <option value="wasm">WASM / 兼容模式</option>
-              </select>
+                onValueChange={(next) => manga.setSettings({ ocrDevice: next })}
+                options={[
+                  { value: "auto", label: "Auto / 自动降级" },
+                  { value: "webgpu", label: "WebGPU / 优先 GPU" },
+                  { value: "wasm", label: "WASM / 兼容模式" },
+                ]}
+              />
             </label>
           </>
         )}
         <div className="manga-config-grid manga-typeset-controls">
           <label>
             <span>原文清理</span>
-            <select
-              aria-label="原文清理模式"
+            <ChoiceSelect
+              label="原文清理模式"
               value={state.settings.cleanMode}
-              onChange={(event) =>
-                manga.setSettings({ cleanMode: event.target.value as MangaCleanMode })
-              }
-            >
-              <option value="fill">Fill / 稳定</option>
-              <option value="inpaint">Inpaint / 实验（回退 Fill）</option>
-            </select>
+              onValueChange={(next) => manga.setSettings({ cleanMode: next })}
+              options={[
+                { value: "fill", label: "Fill / 稳定" },
+                { value: "inpaint", label: "Inpaint / 实验（回退 Fill）" },
+              ]}
+            />
           </label>
           <label>
             <span className="manga-range-label">

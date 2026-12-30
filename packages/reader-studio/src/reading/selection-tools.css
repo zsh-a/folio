@@ -1,0 +1,55 @@
+.reader-selection-save {
+  display: flex;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.reader-selection-actions .reader-selection-save .reader-clip {
+  border-radius: 0;
+}
+.reader-selection-actions .reader-selection-save .reader-clip:last-child {
+  padding-inline: 0;
+  background: color-mix(in srgb, var(--color-primary) 90%, var(--color-on-primary));
+}
+.reader-selection-save .reader-clip:hover {
+  filter: brightness(1.12);
+}
+.reader-selection-actions .ink-picker {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: conic-gradient(#d8a632 120deg, #51ab93 120deg 240deg, #d88093 240deg);
+}
+.reader-studio .reader-main .reader-selection-actions {
+  width: max-content;
+  max-width: calc(100cqw - 8px);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+@container reader-pane (width < 490px) {
+  .reader-studio .reader-main .reader-selection-actions {
+    gap: 0;
+    padding: 2px;
+  }
+  .reader-studio .reader-main .reader-selection-actions button {
+    min-height: 44px;
+    min-width: 44px;
+    padding-inline: 6px;
+  }
+  .reader-selection-actions button:not([data-ink]) > span:not(.ink-picker) {
+    display: none;
+  }
+  .reader-selection-actions .reader-clip svg.lucide-quote {
+    display: none;
+  }
+}
+@container reader-pane (width <= 324px) {
+  .reader-studio .reader-main .reader-selection-actions {
+    padding: 1px;
+  }
+}
+
+/* The selection tray, save receipt and jump shortcut share one thumb zone. */
+.reader-main:has(.reader-selection-actions, .reader-receipt) .reader-jump-back,
+.reader-main:has(.reader-selection-actions) .reader-receipt {
+  visibility: hidden;
+}

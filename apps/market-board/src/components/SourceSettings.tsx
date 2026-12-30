@@ -1,6 +1,6 @@
 import { localStore } from "@folio/browser-storage";
 import type { MarketAtlasSnapshot, MarketLandscapeSnapshot } from "@folio/market-data";
-import { Button, Dialog, useRuntimeActivity } from "@folio/react";
+import { Button, AdaptiveOverlay, useRuntimeActivity } from "@folio/react";
 import { useEffect, useState } from "react";
 import { Session } from "../overview/Session";
 import { DataStamp } from "./DataStamp";
@@ -17,6 +17,8 @@ export function SourceSettings({
   onClose,
   demo,
   onSwitch,
+  onRefresh,
+  refreshing,
   snapshot,
   landscape,
   atlasError,
@@ -26,6 +28,8 @@ export function SourceSettings({
   onClose: () => void;
   demo: boolean;
   onSwitch: () => void;
+  onRefresh: (() => void) | null;
+  refreshing: boolean;
   snapshot: MarketAtlasSnapshot | null;
   landscape: MarketLandscapeSnapshot | null;
   atlasError: string;
@@ -51,7 +55,12 @@ export function SourceSettings({
     }
   }
   return (
-    <Dialog open={open} onClose={onClose} title="数据来源与市场时段" className="ma-source-dialog">
+    <AdaptiveOverlay
+      open={open}
+      onClose={onClose}
+      title="数据来源与市场时段"
+      className="ma-source-dialog"
+    >
       <div className="ma-tabs">
         <Button variant="ghost" aria-pressed={!red} onClick={() => choose(false)}>
           绿涨红跌
@@ -59,6 +68,11 @@ export function SourceSettings({
         <Button variant="ghost" aria-pressed={red} onClick={() => choose(true)}>
           红涨绿跌
         </Button>
+        {onRefresh && (
+          <Button onClick={onRefresh} disabled={refreshing}>
+            {refreshing ? "正在刷新…" : "刷新行情"}
+          </Button>
+        )}
         <Button onClick={onSwitch}>{demo ? "退出演示" : "查看演示"}</Button>
       </div>
       {snapshot && (
@@ -91,6 +105,6 @@ export function SourceSettings({
         </section>
       ))}
       <p className="ma-caption">各模块分别标注来源与数据时间。</p>
-    </Dialog>
+    </AdaptiveOverlay>
   );
 }

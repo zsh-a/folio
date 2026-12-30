@@ -39,12 +39,7 @@
   background: var(--color-raised);
   justify-content: center;
 }
-.reader-typography-fields input[type="checkbox"] {
-  width: 20px;
-  min-height: 20px;
-  accent-color: var(--color-accent);
-}
-.reader-typography-fields label:has(input[type="checkbox"]) {
+.reader-typography-fields label:has([data-slot="checkbox"]) {
   grid-column: 1 / -1;
   min-height: var(--h-control-lg);
 }

@@ -1,3 +1,4 @@
+import { selectChoice } from "./lib/choice.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { ensureShots, launchEphemeralBrowser } from "./lib/browser.mjs";
@@ -97,8 +98,8 @@ try {
   assert(
     (await page.evaluate(() => navigator.clipboard.readText())).includes("indicator=inflation"),
   );
-  await page.getByLabel("起始年份", { exact: true }).selectOption("2019");
-  await page.getByLabel("结束年份", { exact: true }).selectOption("2020");
+  await selectChoice(page.getByRole("combobox", { name: "起始年份", exact: true }), "2019");
+  await selectChoice(page.getByRole("combobox", { name: "结束年份", exact: true }), "2020");
   await rangeIs("2019-2020");
   assert(
     (await page.locator(".macro-event-list").innerText()).includes("WHO 将 COVID-19 定性为大流行"),
@@ -120,7 +121,7 @@ try {
   await page.waitForFunction(() => new URLSearchParams(location.search).has("event"));
   await page.getByLabel("重置时间范围", { exact: true }).click();
   await rangeIs("1980-2025");
-  await page.getByLabel("起始年份", { exact: true }).selectOption("2023");
+  await selectChoice(page.getByRole("combobox", { name: "起始年份", exact: true }), "2023");
   await page.getByRole("button", { name: "政策与制度", exact: true }).click();
   const clusterSize = (
     await page.locator(".macro-event-card .macro-event-year").allTextContents()
@@ -165,7 +166,7 @@ try {
   await page.getByRole("button", { name: "播放历史轨迹", exact: true }).click();
   await page.waitForFunction(() => Number(document.querySelector("#macro-year")?.value) > 2008);
   await page.getByRole("button", { name: "暂停历史播放", exact: true }).click();
-  await page.getByLabel("结束年份", { exact: true }).selectOption("2000");
+  await selectChoice(page.getByRole("combobox", { name: "结束年份", exact: true }), "2000");
   assert.equal(await page.getByLabel("相位图年份", { exact: true }).inputValue(), "2000");
   await page.screenshot({ path: `${shots}/macro-phase.png` });
   await page.evaluate(() => (document.documentElement.dataset.theme = "light"));

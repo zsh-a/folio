@@ -1,4 +1,4 @@
-import { setSource } from "./lib/knowledge-source.mjs";
+import { setSource, readNote } from "./lib/knowledge-source.mjs";
 import assert from "node:assert/strict";
 import { collectPageErrors, launchEphemeralBrowser } from "./lib/browser.mjs";
 
@@ -78,7 +78,7 @@ try {
     };
   });
 
-  await page.getByRole("button", { name: "阅读", exact: true }).click();
+  await readNote(page);
   const images = page.locator(".knowledge-prose .knowledge-image-preview");
   await page.waitForFunction(
     () => document.querySelectorAll(".knowledge-prose .knowledge-image-preview").length === 8,

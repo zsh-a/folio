@@ -1,3 +1,4 @@
+import { selectChoice } from "./lib/choice.mjs";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { trackModuleRequests } from "./lib/modules.mjs";
@@ -126,7 +127,7 @@ try {
   await page.getByRole("button", { name: "打开阅读设置", exact: true }).click();
   if ((await page.locator("details.reader-advanced-typography[open]").count()) === 0)
     await page.locator("details.reader-advanced-typography").locator("summary").first().click();
-  await page.getByLabel("TXT 分页段落", { exact: true }).selectOption("spaced");
+  await selectChoice(page.getByRole("combobox", { name: "TXT 分页段落", exact: true }), "spaced");
   await page.getByLabel("关闭阅读设置", { exact: true }).click();
   await settled();
   assert(
@@ -141,7 +142,12 @@ try {
   await page.getByRole("button", { name: "打开阅读设置", exact: true }).click();
   if ((await page.locator("details.reader-advanced-typography[open]").count()) === 0)
     await page.locator("details.reader-advanced-typography").locator("summary").first().click();
-  assert.equal(await page.getByLabel("TXT 分页段落", { exact: true }).inputValue(), "spaced");
+  assert.equal(
+    await page
+      .getByRole("combobox", { name: "TXT 分页段落", exact: true })
+      .getAttribute("data-value"),
+    "spaced",
+  );
   assert.deepEqual(errors, []);
   console.log(
     "TXT page height PASSED: consistent line grid, bounded widow correction, complete lines, mobile/desktop/spread/landscape, bounded content and persisted paragraph preference",

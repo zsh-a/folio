@@ -11,7 +11,7 @@ import {
 } from "@folio/research-core/management";
 import type { SearchIndex } from "@folio/core";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { buttonStyles, SectionLabel } from "@folio/react";
+import { ChoiceSelect, buttonStyles, SectionLabel } from "@folio/react";
 import { ResearchPackagePanel } from "./ResearchPackagePanel";
 import { ResearchReview } from "./ResearchReview";
 import { ResearchBackupPanel } from "./ResearchBackupPanel";
@@ -169,23 +169,24 @@ export function ResearchPanel(props: {
         <label className="text-xs text-faint" htmlFor="research-collection">
           当前集合
         </label>
-        <select
+        <ChoiceSelect
           id="research-collection"
           value={collection?.id ?? ""}
-          onChange={(event) => {
-            props.onSelect(event.target.value);
+          onValueChange={(next) => {
+            props.onSelect(next);
             setEditing(false);
             setDeleting(false);
           }}
-          className="ui-select min-w-0 flex-1"
-        >
-          {!collection && <option value="">请选择集合</option>}
-          {props.library.collections.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.name} · {item.excerpts.length}
-            </option>
-          ))}
-        </select>
+          className="min-w-0 flex-1"
+          label="当前集合"
+          options={[
+            ...(!collection ? [{ value: "", label: "请选择集合" }] : []),
+            ...props.library.collections.map((item) => ({
+              value: item.id,
+              label: `${item.name} · ${item.excerpts.length}`,
+            })),
+          ]}
+        />
         <button
           type="button"
           className={button}
@@ -318,21 +319,22 @@ export function ResearchPanel(props: {
           <div className="flex flex-wrap gap-2">
             <label className="flex min-w-0 flex-1 items-center gap-2">
               引用状态
-              <select
-                aria-label="引用状态筛选"
+              <ChoiceSelect
+                label="引用状态筛选"
                 value={stateFilter}
-                onChange={(event) => setStateFilter(event.target.value as typeof stateFilter)}
-                className="ui-select min-w-0 flex-1"
-              >
-                <option value="all">全部状态</option>
-                <option value="unverified">待核验</option>
-                <option value="archived">历史快照</option>
-                <option value="missing">来源缺失</option>
-                <option value="changed">正文变化</option>
-                <option value="ambiguous">多处匹配</option>
-                <option value="relocated">已重新定位</option>
-                <option value="exact">来源一致</option>
-              </select>
+                onValueChange={(next) => setStateFilter(next)}
+                className="min-w-0 flex-1"
+                options={[
+                  { value: "all", label: "全部状态" },
+                  { value: "unverified", label: "待核验" },
+                  { value: "archived", label: "历史快照" },
+                  { value: "missing", label: "来源缺失" },
+                  { value: "changed", label: "正文变化" },
+                  { value: "ambiguous", label: "多处匹配" },
+                  { value: "relocated", label: "已重新定位" },
+                  { value: "exact", label: "来源一致" },
+                ]}
+              />
             </label>
             <button
               type="button"
@@ -614,19 +616,16 @@ function ExcerptCard(props: {
       )}
       {props.collections.length > 0 && (
         <div className="mt-3 flex gap-2">
-          <select
-            aria-label={`移动目标：${props.item.title}`}
-            className="ui-select min-w-0 flex-1"
+          <ChoiceSelect
+            label={`移动目标：${props.item.title}`}
+            className="min-w-0 flex-1"
             value={target}
-            onChange={(event) => setTarget(event.target.value)}
-          >
-            <option value="">选择目标集合</option>
-            {props.collections.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.name}
-              </option>
-            ))}
-          </select>
+            onValueChange={(next) => setTarget(next)}
+            options={[
+              { value: "", label: "选择目标集合" },
+              ...props.collections.map((item) => ({ value: item.id, label: item.name })),
+            ]}
+          />
           <button
             type="button"
             className={button}

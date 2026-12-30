@@ -263,9 +263,12 @@ try {
       assert((await page.locator(".reader-studio").innerText()).includes("Shared EPUB content"));
     else await page.locator(".reader-pdf-page .is-ready").first().waitFor();
   }
-  await page.goto(`${server.origin}${apps.reader.url}?action=library`);
+  const manifest = await (await fetch(server.origin + apps.reader.manifest)).json();
+  const shelf = manifest.shortcuts.find((item) => item.name === "打开书架");
+  assert.equal(shelf.url, apps.reader.url + "?view=shelf");
+  await page.goto(new URL(shelf.url, server.origin).href);
   await page.waitForFunction(() => !new URLSearchParams(location.search).has("action"));
-  await page.locator(".reader-library-panel").first().waitFor();
+  await page.locator(".reader-library-full").waitFor();
   await context.setOffline(false);
   await openApp("knowledge");
   await share("knowledge", { title: "稍后整理", text: "暂存后重新打开仍应保留。" });

@@ -1,3 +1,4 @@
+import { openLibrary, openTabs } from "./lib/knowledge-source.mjs";
 import assert from "node:assert/strict";
 import { launchEphemeralBrowser, collectPageErrors, ensureShots } from "./lib/browser.mjs";
 
@@ -56,7 +57,7 @@ async function closeNotice() {
 }
 try {
   await page.goto(`${origin}/knowledge`);
-  await page.getByRole("navigation", { name: "笔记列表", exact: true }).waitFor();
+  await openLibrary(page);
   await create("正文右键验证", "普通文字与链接。");
 
   await select(2, 4);
@@ -174,6 +175,7 @@ try {
   await create("异步剪切导航", "新笔记内容");
   await page.evaluate(() => window.resolveCut());
   assert.equal((await read()).text, "新笔记内容");
+  await openTabs(page);
   await page
     .getByRole("navigation", { name: "打开的笔记", exact: true })
     .getByRole("button", { name: "正文右键验证", exact: true })
@@ -341,9 +343,9 @@ try {
   const mobile = await mobileContext.newPage();
   const mobileErrors = collectPageErrors(mobile);
   await mobile.goto(`${origin}/knowledge`);
-  await mobile.getByRole("button", { name: "切换笔记列表", exact: true }).click();
+  await openLibrary(mobile);
   await mobile
-    .getByRole("complementary", { name: "知识库导航", exact: true })
+    .getByRole("main", { name: "笔记库", exact: true })
     .getByRole("button", { name: "新建笔记", exact: true })
     .click();
   const mobileBody = mobile.getByLabel("笔记正文", { exact: true });
@@ -361,6 +363,23 @@ try {
   assert.equal(prevented, false);
   assert.equal(await mobile.getByRole("menu", { name: "正文操作", exact: true }).count(), 0);
   assert.deepEqual(errors, []);
+  await openLibrary(mobile);
+  const row = mobile.locator(".knowledge-result").first();
+  const bounds = await row.boundingBox();
+  const cdpMobile = await mobileContext.newCDPSession(mobile);
+  await cdpMobile.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [{ x: bounds.x + 30, y: bounds.y + 30 }],
+  });
+  const rowMenu = mobile.getByRole("menu", { name: "目录树操作", exact: true });
+  await rowMenu.waitFor();
+  await cdpMobile.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await rowMenu.getByRole("menuitem", { name: "移动到…", exact: true }).waitFor();
+  await mobile.keyboard.press("Escape");
+  await rowMenu.waitFor({ state: "hidden" });
+  await row.tap();
+  await mobileBody.waitFor();
+  assert.equal(await mobileBody.innerText(), "移动端原生选区");
   assert.deepEqual(mobileErrors, []);
   await mobileContext.close();
   console.log(

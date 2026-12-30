@@ -13,11 +13,22 @@
   display: none;
 }
 
-.reader-progress-layer[data-presentation="inline"][open],
+/* The scrubber owns its portal so its range input survives rotation.
+   Lift that stacking context above the book toolbar only while modal. */
+.reader-studio
+  .reader-reading-frame
+  > .reader-mobile-nav:has(.reader-modal-layer[data-open][aria-modal="true"]),
+.reader-studio
+  .reader-comic
+  > .reader-mobile-nav:has(.reader-modal-layer[data-open][aria-modal="true"]) {
+  z-index: var(--layer-dialog);
+}
+
+.reader-progress-layer[data-presentation="inline"][data-open],
 .reader-progress-desktop {
   display: contents;
 }
-.reader-library-layer[data-presentation="inline"][open] {
+.reader-library-layer[data-presentation="inline"][data-open] {
   position: static;
   padding: 0;
   height: 100%;
@@ -30,7 +41,7 @@
   max-height: none;
   height: 100%;
 }
-.reader-search-layer[data-presentation="inline"][open] {
+.reader-search-layer[data-presentation="inline"][data-open] {
   position: absolute;
   inset: calc(var(--h-topbar) + var(--space-2)) var(--space-3) auto auto;
   z-index: var(--layer-menu);
@@ -47,7 +58,7 @@
   max-height: min(560px, calc(100dvh - var(--h-topbar) - var(--space-8)));
 }
 .reader-studio
-  .reader-modal-layer:is([data-presentation="drawer"], [data-presentation="sheet"])[open] {
+  .reader-modal-layer:is([data-presentation="drawer"], [data-presentation="sheet"])[data-open] {
   --reader-modal-top: var(--modal-viewport-top, 0px);
   position: fixed;
   top: var(--reader-modal-top);
@@ -55,14 +66,11 @@
   height: min(var(--modal-viewport-height, 100dvh), 100dvh - var(--reader-modal-top));
   background: transparent;
 }
-.reader-studio .reader-modal-layer[data-presentation="drawer"][open] {
+.reader-studio .reader-modal-layer[data-presentation="drawer"][data-open] {
   --reader-drawer-width: min(410px, 85vw);
   align-items: stretch;
   justify-content: flex-end;
   padding: 0;
-}
-.reader-studio .reader-modal-layer[data-presentation="drawer"].reader-library-manager-layer {
-  --reader-drawer-width: min(620px, 85vw);
 }
 .reader-studio .reader-modal-layer[data-presentation="drawer"].reader-progress-layer {
   --reader-drawer-width: min(560px, 85vw);
@@ -102,7 +110,7 @@
 .reader-studio .reader-modal-layer[data-presentation="drawer"] > .reader-progress-sheet {
   padding-inline: var(--space-5);
 }
-.reader-studio .reader-modal-layer[data-presentation="sheet"][open] {
+.reader-studio .reader-modal-layer[data-presentation="sheet"][data-open] {
   align-items: flex-end;
   justify-content: center;
   padding: max(var(--space-4), env(safe-area-inset-top)) 0 0;
@@ -119,11 +127,6 @@
   position: static;
   height: min(88dvh, 100%);
   padding-bottom: env(safe-area-inset-bottom);
-}
-.reader-studio .reader-modal-layer[data-presentation="sheet"] .reader-library-manager {
-  width: min(100%, 720px);
-  height: min(92dvh, 100%);
-  background: var(--read-bg);
 }
 .reader-studio .reader-modal-layer[data-presentation="sheet"] .reader-note-sheet {
   width: min(100%, 560px);
@@ -193,38 +196,6 @@
   .reader-studio .reader-library-panel .ui-icon-btn {
     min-width: var(--h-hit-target);
     min-height: var(--h-hit-target);
-  }
-}
-/* Short drawers scroll as a whole. Keep management actions and list items reachable
-   when the software keyboard leaves too little height for a separate list. */
-.reader-library-manager {
-  container-type: size;
-}
-@container shelf (height < 490px) {
-  .reader-library-panel.reader-library-full {
-    padding-block: var(--space-2);
-    overflow: auto;
-    overscroll-behavior: contain;
-  }
-  .reader-library-full .reader-library-list {
-    flex: none;
-    overflow: visible;
-  }
-  .reader-library-full .reader-shelf-options {
-    gap: var(--space-1);
-  }
-  .reader-library-full .reader-sidebar-heading {
-    position: sticky;
-    top: calc(-1 * var(--space-2));
-    z-index: var(--layer-menu);
-    background: var(--read-raised);
-    padding-block: var(--space-1);
-  }
-}
-@container shelf (height < 490px) and (width > 530px) {
-  .reader-library-full .reader-sidebar-heading .reader-library-resource-search {
-    order: 0;
-    width: 32%;
   }
 }
 @media (height < 460px) {

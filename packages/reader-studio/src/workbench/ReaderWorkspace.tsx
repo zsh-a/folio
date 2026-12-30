@@ -26,12 +26,13 @@ import { ReaderHistoryBar } from "../navigation/ReaderHistoryBar";
 import { ReaderProgressScrubber } from "../navigation/ReaderProgressScrubber";
 import { ReaderSelectionCapture } from "../reading/ReaderSelectionCapture";
 import { ReaderSearchInput } from "./ReaderChrome";
-import { shelfPreference } from "../library/shelfPreferences";
 import { LibraryPanel } from "../library/ReaderLibrary";
 import { ReaderNavigationProvider } from "../navigation/ReaderNavigation";
 import { ReaderWelcome } from "./ReaderWelcome";
 
 export function ReaderWorkspace(props: {
+  sample: boolean;
+  onShelf: () => void;
   workspaceCollections: boolean;
   searchRef: RefObject<HTMLInputElement | null>;
   onLibraryControlsMount: (element: HTMLDivElement | null) => void;
@@ -41,13 +42,6 @@ export function ReaderWorkspace(props: {
   onToggleMobileChrome: () => void;
 }) {
   const mobile = useReaderMobile();
-  const [shelf, setShelf] = useState(
-    () => !location.search && shelfPreference("start") === "shelf",
-  );
-  const openShelf = () => {
-    if (sidebarOpen) reader.toggleSidebar();
-    setShelf(true);
-  };
   const sidebarOpen = useReader((state) => state.sidebarOpen);
   const searchOpen = useReader((state) => state.searchOpen);
   const settings = useReader((state) => state.settings);
@@ -98,21 +92,6 @@ export function ReaderWorkspace(props: {
           { "--reader-navigation-width": `${settings.navigationWidth ?? 304}px` } as CSSProperties
         }
       >
-        <ReaderSheet
-          open={shelf}
-          onClose={() => setShelf(false)}
-          labelId="reader-library-manager-title"
-          className="reader-library-manager-layer"
-        >
-          <section className="reader-library-manager">
-            <LibraryPanel
-              mode="manage"
-              runtime={props.runtime}
-              onImport={props.onImport}
-              onClose={() => setShelf(false)}
-            />
-          </section>
-        </ReaderSheet>
         <aside className="reader-sidebar" aria-label="本地书库">
           <ReaderSheet
             open={sidebarOpen}
@@ -123,7 +102,11 @@ export function ReaderWorkspace(props: {
             fallbackFocus={() => document.querySelector('.reader-toolbar [aria-label="打开书库"]')}
           >
             <section className="reader-mobile-sheet reader-library-sheet">
-              <LibraryPanel onShelf={openShelf} runtime={props.runtime} onImport={props.onImport} />
+              <LibraryPanel
+                onShelf={props.onShelf}
+                runtime={props.runtime}
+                onImport={props.onImport}
+              />
             </section>
           </ReaderSheet>
         </aside>
@@ -153,14 +136,14 @@ export function ReaderWorkspace(props: {
             <SearchPanel hits={searchHits} searchRef={props.searchRef} />
           </ReaderSheet>
           <ReaderToolbar
-            onShelf={openShelf}
+            onShelf={props.onShelf}
             libraryControlsRef={props.onLibraryControlsMount}
             book={active}
             settings={active.source.format === "pdf" ? { ...settings, layout: "scroll" } : settings}
             onFocusReading={props.onToggleMobileChrome}
           />
           <ReaderSaveNotice runtime={props.runtime} />
-          <ReaderWelcome onImport={props.onImport} />
+          {!props.sample && <ReaderWelcome onImport={props.onImport} />}
           <ReaderSelectionCapture
             onAddAnnotation={openAnnotationComposer}
             book={active}
@@ -181,6 +164,7 @@ export function ReaderWorkspace(props: {
             onSubmit={submitAnnotation}
           />
           <ReadingView
+            onShelf={props.onShelf}
             book={active}
             onToggleMobileChrome={props.onToggleMobileChrome}
             onImport={props.onImport}
