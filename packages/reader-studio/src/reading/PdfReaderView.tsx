@@ -14,6 +14,7 @@ import { getReaderState, reader } from "../state/store";
 import { useReader } from "../state/useReader";
 import { createRenderQueue } from "./renderQueue";
 import { usePdfViewport, usePdfGestures } from "./usePdfViewport";
+import { readerSectionScrollPosition } from "./readingPosition";
 import { PdfPageLinks } from "./PdfPageLinks";
 
 const zoomSteps = [0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4];
@@ -525,11 +526,20 @@ const PdfPageView = memo(function PdfPageView(props: {
     ) {
       focusedMatch.current = focusKey;
       target.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
+      // Centering a hit near the page top can leave the reading probe on
+      // the preceding page, so Back would record the wrong forward target.
+      const scroll = container.closest<HTMLElement>(".reader-reading-scroll");
+      if (scroll) {
+        const start = readerSectionScrollPosition(scroll, props.section.id);
+        if (start && scroll.scrollTop < start.top)
+          scroll.scrollTo({ top: start.top, behavior: "instant" });
+      }
     }
   }, [
     props.query,
     props.citation,
     props.matchStart,
+    props.section.id,
     props.section.text,
     props.navigationSequence,
     textRevision,

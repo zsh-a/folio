@@ -116,9 +116,16 @@ export function useKnowledgeWorkbench() {
   } | null>(null);
   const content = useRef<HTMLDivElement>(null);
   const scrollPositions = useRef(new Map<string, number>());
-  const selectedId = useRouterState({
+  const routeNoteId = useRouterState({
     select: (s) => (s.location.search as { note?: string }).note,
   });
+  // Other workspaces own the URL while Notes is hidden. Keep the mounted
+  // editor and its save guard until an active Notes route changes selection.
+  const retainedNoteId = useRef(routeNoteId);
+  useLayoutEffect(() => {
+    if (active) retainedNoteId.current = routeNoteId;
+  }, [active, routeNoteId]);
+  const selectedId = active ? routeNoteId : retainedNoteId.current;
   const notes = useMemo(
     () =>
       Object.values(state.notes).sort(

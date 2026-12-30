@@ -130,7 +130,7 @@ try {
   await page.getByLabel("笔记标题", { exact: true }).fill("独立 PWA 冒烟笔记");
   await page.getByLabel("笔记正文", { exact: true }).fill("离线阅读字体 Chinese typography");
   await readNote(page);
-  await page.getByRole("button", { name: "更多写作工具", exact: true }).click();
+  await page.getByRole("button", { name: "阅读设置", exact: true }).click();
   await page
     .getByRole("group", { name: "阅读字体", exact: true })
     .getByRole("button", { name: "衬线", exact: true })

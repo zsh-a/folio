@@ -130,13 +130,13 @@ await page.waitForFunction(
   { timeout: 20_000 },
 );
 await page.locator(".manga-region-row").first().click();
-if ((await page.locator("textarea").nth(1).inputValue()) !== "已审校文本") {
+const translation = page.getByRole("textbox", { name: "译文", exact: true });
+if ((await translation.inputValue()) !== "已审校文本") {
   fail("翻译阶段未采用术语表固定译法");
 }
 
-const textareas = page.locator("textarea");
-if ((await textareas.count()) < 2) fail("文本区域 Inspector 未渲染");
-await textareas.nth(1).fill("审校后的译文");
+await page.getByRole("textbox", { name: "原文 OCR 输出", exact: true }).waitFor();
+await translation.fill("审校后的译文");
 if (
   (await page.locator(".manga-page-card-active .manga-page-card-detail").innerText()).includes(
     "translated",
@@ -158,7 +158,7 @@ await page.locator(".manga-studio").waitFor({ timeout: 20_000 });
 // Wait for restored content, not merely for the textarea to exist.
 await page
   .waitForFunction(
-    () => document.querySelectorAll("textarea")[1]?.value === "审校后的译文",
+    () => document.querySelector('textarea[aria-label="译文"]')?.value === "审校后的译文",
     undefined,
     { timeout: 20_000 },
   )

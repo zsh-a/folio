@@ -202,9 +202,7 @@ await page.waitForFunction(
     timeout: 5_000,
   },
 );
-if ((await page.getByRole("button", { name: "退出全屏" }).count()) !== 1) {
-  fail("进入全屏后没有切换为退出全屏操作");
-}
+await page.getByRole("button", { name: "退出全屏", exact: true }).waitFor({ timeout: 5_000 });
 await page.keyboard.press("Escape");
 await page.waitForFunction(() => document.fullscreenElement === null, null, { timeout: 5_000 });
 
@@ -360,15 +358,16 @@ const searchClose = page.getByRole("button", { name: "关闭搜索结果" });
 if ((await searchClose.count()) > 0) await searchClose.click();
 await page.getByRole("button", { name: "打开阅读目录", exact: true }).click();
 await page.getByRole("button", { name: "固定目录侧栏", exact: true }).click();
+const rail = page.getByRole("complementary", { name: "章节目录", exact: true });
 const bookmarkButton = page.getByRole("button", { name: /标记当前位置|移除当前位置书签/ });
 if ((await bookmarkButton.getAttribute("aria-label")) === "标记当前位置") {
   await bookmarkButton.click();
 }
-await page.getByRole("tab", { name: /书签/u }).click();
+await rail.getByRole("tab", { name: /书签/u }).click();
 await page.locator(".reader-chapter-rail .reader-mobile-saved-list").waitFor({ timeout: 5_000 });
 if ((await page.locator(".reader-chapter-rail .reader-mobile-saved-item").count()) < 1)
   fail("书签没有写入当前阅读会话");
-await page.getByRole("tab", { name: /笔记/u }).click();
+await rail.getByRole("tab", { name: /笔记/u }).click();
 if ((await page.locator(".reader-chapter-rail .reader-mobile-saved-item").count()) === 0) {
   await page.getByRole("button", { name: "添加阅读笔记" }).click();
   await page.getByLabel("笔记内容").fill("验证阅读会话恢复");
@@ -494,12 +493,12 @@ if (
   fail("搜索结果恢复后改写了阅读进度");
 }
 await page.getByRole("button", { name: "关闭搜索结果", exact: true }).click();
-await page.getByRole("tab", { name: /书签/u }).click();
+await rail.getByRole("tab", { name: /书签/u }).click();
 if ((await page.locator(".reader-chapter-rail .reader-mobile-saved-item").count()) < 1) {
   fail("刷新后阅读书签未恢复");
 }
 await cdp.send("Emulation.setCPUThrottlingRate", { rate: cpuSlowdown });
-await page.getByRole("tab", { name: /笔记/u }).click();
+await rail.getByRole("tab", { name: /笔记/u }).click();
 if ((await page.locator(".reader-chapter-rail .reader-mobile-saved-item").count()) < 1) {
   fail("刷新后阅读笔记未恢复");
 }
@@ -529,7 +528,7 @@ await page.locator(".reader-reading-intro h1", { hasText: "EPUB 导航验证" })
   timeout: 20_000,
 });
 await page.locator(".reader-import-progress").waitFor({ state: "hidden", timeout: 20_000 });
-await page.getByRole("tab", { name: /目录/u }).click();
+await rail.getByRole("tab", { name: /目录/u }).click();
 if ((await page.locator(".reader-toc-row").count()) < 2) {
   fail("EPUB 出版物导航没有恢复层级目录");
 }

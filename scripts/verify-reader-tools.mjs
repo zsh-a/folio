@@ -156,6 +156,7 @@ try {
   await page.waitForFunction(() => document.querySelectorAll(".reader-search-result").length === 1);
   await page.locator(".reader-search-result").click();
   await page.locator(".reader-pdf-text-layer mark.is-current").waitFor();
+  await page.locator(".reader-search-layer").waitFor({ state: "hidden" });
   assert.equal(
     await page.locator(".reader-pdf-text-layer mark.is-current").textContent(),
     "Readable page 8",
@@ -256,7 +257,7 @@ try {
   await restored.reload();
   await restored.getByRole("combobox", { name: "PDF 缩放" }).waitFor();
   assert.equal(
-    await restored.getByRole("combobox", { name: "PDF 缩放" }).inputValue(),
+    await restored.getByRole("combobox", { name: "PDF 缩放" }).getAttribute("data-value"),
     "1.5",
     "per-book PDF zoom did not survive reload",
   );

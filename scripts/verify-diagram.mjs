@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { launchEphemeralBrowser, ensureShots } from "./lib/browser.mjs";
 import { openWorkspaceOptions, closeTopBar } from "./lib/topbar.mjs";
+import { readNote } from "./lib/knowledge-source.mjs";
 
 const origin = new URL(process.env.BASE_URL ?? "http://localhost:5199").origin;
 const browser = await launchEphemeralBrowser({ headless: true });
@@ -75,8 +76,14 @@ async function drawing() {
 async function saved() {
   await page.locator(".diagram-save-state").filter({ hasText: "已保存" }).waitFor();
 }
-async function drawRectangle(x = 300, y = 650) {
+async function drawRectangle(x, y) {
   await page.getByTestId("toolbar-rectangle").locator("..").click();
+  assert(
+    await page.evaluate(
+      ([x, y]) => document.elementFromPoint(x, y) instanceof HTMLCanvasElement,
+      [x, y],
+    ),
+  );
   await page.mouse.move(x, y);
   await page.mouse.down();
   await page.mouse.move(x + 110, y + 64, { steps: 8 });
@@ -142,13 +149,17 @@ try {
   await page.getByLabel("图表名称", { exact: true }).fill("浏览器架构研究");
   await page.getByLabel("图表名称", { exact: true }).press("Enter");
   await saved();
-  await drawRectangle();
+  // Keep pointer coordinates relative to the drawing surface, clear of both sidebars.
+  const canvas = await page.locator(".diagram-canvas").boundingBox();
+  const x = canvas.x + 300,
+    y = canvas.y + 600;
+  await drawRectangle(x, y);
   const beforeMove = await drawing(),
     beforeMoveIds = new Set(original.elements.map((element) => element.id));
   const toMove = beforeMove.elements.find(
     (element) => element.type === "rectangle" && !beforeMoveIds.has(element.id),
   );
-  await page.mouse.click(325, 650);
+  await page.mouse.click(x + 25, y);
   await page.keyboard.press("ArrowRight");
   await saved();
   const manual = await drawing(),
@@ -159,7 +170,7 @@ try {
   assert.ok(manualShape, "native manual drawing is saved");
   assert.ok(manualShape.x > toMove.x, "editing an existing native element is saved");
   await page.screenshot({ path: `${shots}/diagram-editor-light.png` });
-  await page.mouse.click(325, 650);
+  await page.mouse.click(x + 25, y);
   await page.getByText("整理选中", { exact: true }).waitFor();
   // The selected rectangle must not export other nodes, even after changing format.
   await page.getByRole("button", { name: "导出图片", exact: true }).click();
@@ -178,15 +189,15 @@ try {
   const single = await readFile(await exportedSelection.path(), "utf8");
   assert(single.includes("<svg") && !single.includes("本地存储"));
   await previewDialog.waitFor({ state: "hidden" });
-  await drawRectangle(540, 650);
+  await drawRectangle(x + 240, y);
   const visibleCount = async () => (await drawing()).elements.filter((el) => !el.isDeleted).length;
   const withRectangle = await visibleCount();
   assert.equal(withRectangle, manual.elements.filter((el) => !el.isDeleted).length + 1);
-  await page.mouse.click(350, 740);
+  await page.mouse.click(x + 50, y + 90);
   await page.keyboard.press("Control+z");
   await saved();
   assert.equal(await visibleCount(), withRectangle - 1);
-  await page.mouse.click(350, 740);
+  await page.mouse.click(x + 50, y + 90);
   await page.keyboard.press("Control+Shift+z");
   await saved();
   assert.equal(await visibleCount(), withRectangle);
@@ -391,7 +402,7 @@ try {
   assert.equal(context.pages().length, 1, "a note reference stays in the existing workspace");
   await page.goBack();
   await page.waitForURL(noteUrl);
-  await page.getByRole("button", { name: "阅读", exact: true }).click();
+  await readNote(page);
   await page.getByRole("link", { name: "浏览器架构研究", exact: true }).click();
   await page.waitForURL(originalUrl);
   assert.equal(context.pages().length, 1);

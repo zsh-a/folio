@@ -68,7 +68,9 @@ async function close(d) {
   await popover(d).waitFor({ state: "hidden" });
 }
 async function dismiss(d) {
-  const button = d.page.getByRole("button", { name: "关闭提示", exact: true });
+  const button = d.page
+    .locator(".knowledge-notice")
+    .getByRole("button", { name: "关闭提示", exact: true });
   if (await button.isVisible()) await button.click();
 }
 async function edit(d, text) {

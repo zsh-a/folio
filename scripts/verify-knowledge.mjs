@@ -207,7 +207,9 @@ async function sync(page, conflict = false) {
     await close.waitFor({ state: "hidden" });
   }
   // 上一次同步的提示还挂着时，同样的提示文本不代表新同步已完成；先清掉旧提示。
-  const dismiss = page.getByRole("button", { name: "关闭提示", exact: true });
+  const dismiss = page
+    .locator(".knowledge-notice")
+    .getByRole("button", { name: "关闭提示", exact: true });
   if (await dismiss.isVisible()) {
     await dismiss.click();
     await page.locator(".knowledge-notice").waitFor({ state: "hidden" });
@@ -218,9 +220,13 @@ async function sync(page, conflict = false) {
   // textContent 只要求挂载、不要求可见，隐藏照读。
   await runAndWait(page, popover.locator("button.ui-btn-primary"), "立即同步", true);
   // 同步落定后的顶栏状态行是本轮结果：干净同步为已同步，冲突为 N 处冲突待处理。
-  if (conflict)
+  if (conflict) {
     await page.locator(".knowledge-status-line").filter({ hasText: "冲突待处理" }).waitFor();
-  else await page.locator(".knowledge-status-line").filter({ hasText: "已同步" }).waitFor();
+    // A conflict opens its resolution dialog above the status popover.
+    const resolve = page.getByRole("button", { name: "关闭处理冲突", exact: true });
+    await resolve.click();
+    await resolve.waitFor({ state: "hidden" });
+  } else await page.locator(".knowledge-status-line").filter({ hasText: "已同步" }).waitFor();
   assert.equal(await page.locator(".knowledge-notice.is-error").count(), 0);
   await closeSyncPopover(page);
 }
