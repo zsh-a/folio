@@ -9,7 +9,8 @@ import { useSectionContent } from "../content/useSectionContent";
 import { pdfPageText } from "../adapters/pdfSource";
 import { pdfRenderQueue } from "./renderQueue";
 import { readerSectionScrollPosition } from "./readingPosition";
-import { reportPageRatio, usePageRatio } from "./pdfGeometry";
+import { reportPageRatio } from "./pdfGeometry";
+import { usePageRatio } from "./usePageRatio";
 import { PdfPageLinks } from "./PdfPageLinks";
 import { clamp, readerErrorMessage } from "./readerPresentation";
 

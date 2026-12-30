@@ -1,6 +1,6 @@
 import { PdfDocumentBoundary } from "./PdfDocumentBoundary";
 import { useRef } from "react";
-import { usePageRatio } from "./pdfGeometry";
+import { usePageRatio } from "./usePageRatio";
 import { type ReaderBook } from "@folio/reader-core";
 import { useReader } from "../state/useReader";
 import { PdfPageView } from "./PdfPageView";
