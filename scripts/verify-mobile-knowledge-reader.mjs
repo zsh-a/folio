@@ -94,9 +94,11 @@ try {
   assert.equal(await body.innerText(), "**想法**");
   await keyboardViewport(page.viewportSize().height);
   await tools.waitFor({ state: "hidden" });
-  await page
-    .getByLabel("笔记正文", { exact: true })
-    .fill("# 灵感\n\n把阅读变成思考，再把思考留在笔记里。\n\n## 行动\n\n明天继续。");
+  // Use CodeMirror’s document selection, including Markdown hidden by live preview.
+  await body.press("ControlOrMeta+a");
+  await page.keyboard.insertText(
+    "# 灵感\n\n把阅读变成思考，再把思考留在笔记里。\n\n## 行动\n\n明天继续。",
+  );
   assert.equal(await page.locator(".knowledge-mobile-actions").count(), 0);
   assert((await page.locator(".knowledge-toolbar").boundingBox()).height <= 64);
   await page.locator(".knowledge-status-line").filter({ hasText: "已保存到本机" }).waitFor();
@@ -208,26 +210,25 @@ try {
   // A real long-form note: complete title, compact reading chrome, and reachable final paragraph.
   const longTitle = "OpenCode V2 上手体验与工具适配：在手机上整理长篇阅读笔记";
   await page.getByLabel("笔记标题", { exact: true }).fill(longTitle);
-  await page
-    .getByLabel("笔记正文", { exact: true })
-    .fill(
-      [
-        "# OpenCode V2 上手体验",
-        "## 版本定位",
-        ...Array.from(
-          { length: 5 },
-          () =>
-            "- 这是用于检查手机长文阅读的段落。链接、工具名称与中文内容应自然换行，正文保持清晰可读。",
-        ),
-        "## 变化与亮点",
-        ...Array.from(
-          { length: 12 },
-          () =>
-            "阅读时可以通过目录直接跳转，调整字号和行距，也可以随时返回编辑，继续整理自己的笔记。",
-        ),
-        "长文阅读结束标记。",
-      ].join("\n\n"),
-    );
+  await body.press("ControlOrMeta+a");
+  await page.keyboard.insertText(
+    [
+      "# OpenCode V2 上手体验",
+      "## 版本定位",
+      ...Array.from(
+        { length: 5 },
+        () =>
+          "- 这是用于检查手机长文阅读的段落。链接、工具名称与中文内容应自然换行，正文保持清晰可读。",
+      ),
+      "## 变化与亮点",
+      ...Array.from(
+        { length: 12 },
+        () =>
+          "阅读时可以通过目录直接跳转，调整字号和行距，也可以随时返回编辑，继续整理自己的笔记。",
+      ),
+      "长文阅读结束标记。",
+    ].join("\n\n"),
+  );
   await page.locator(".knowledge-status-line").filter({ hasText: "已保存到本机" }).waitFor();
   await readNote(page);
   for (const width of [320, 390]) {
@@ -306,10 +307,8 @@ try {
   await page.locator(".knowledge-content").evaluate((element) => {
     element.scrollTop = element.scrollHeight;
   });
-  const ending = await page
-    .locator(".knowledge-prose")
-    .getByText("长文阅读结束标记。", { exact: true })
-    .boundingBox();
+  const ending = await page.locator(".knowledge-prose p").last().boundingBox();
+  assert.equal(await page.locator(".knowledge-prose p").last().innerText(), "长文阅读结束标记。");
   assert(
     ending.y >= contentBox.y && ending.y + ending.height <= contentBox.y + contentBox.height,
     "the last paragraph remains above the footer",
