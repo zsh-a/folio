@@ -64,6 +64,8 @@ export function ReaderRecoveryBanner(props: { recovery: ReaderRestoreDiagnostics
 export interface ImportJob {
   readonly total: number;
   readonly completed: number;
+  readonly progress?: number;
+  readonly committing?: boolean;
   readonly current: string;
   readonly cancelled: boolean;
   readonly settled: boolean;
@@ -312,7 +314,11 @@ export function ReaderHeader(props: {
                   ? props.importJob.errors > 0
                     ? `导入完成 · ${props.importJob.errors} 个失败`
                     : "导入完成"
-                  : "正在导入"}
+                  : props.importJob.committing
+                    ? "正在保存书库"
+                    : props.importJob.progress && props.importJob.progress < 1
+                      ? "正在校验文件"
+                      : "正在导入"}
             </strong>
             <span>
               {props.importJob.current || `${props.importJob.completed}/${props.importJob.total}`}
@@ -320,11 +326,21 @@ export function ReaderHeader(props: {
           </div>
           <progress
             max={props.importJob.total}
-            value={props.importJob.completed}
+            value={
+              props.importJob.current && props.importJob.progress === 1
+                ? undefined
+                : props.importJob.completed +
+                  (props.importJob.current ? (props.importJob.progress ?? 0) : 0)
+            }
             aria-label="导入进度"
           />
           {!props.importJob.cancelled && !props.importJob.settled && (
-            <button type="button" className="reader-import-cancel" onClick={props.onCancelImport}>
+            <button
+              type="button"
+              className="reader-import-cancel"
+              disabled={props.importJob.committing}
+              onClick={props.onCancelImport}
+            >
               取消
             </button>
           )}

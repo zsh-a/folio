@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./content-hash": "./src/content-hash.ts",
     ".": "./src/index.ts"
   },
   "dependencies": {

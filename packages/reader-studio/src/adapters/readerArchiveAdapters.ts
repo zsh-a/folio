@@ -1,20 +1,20 @@
 import { attachReaderContent, type SectionContent } from "../content/readerContent";
 import { sectionReadingWeight } from "@folio/reader-core";
-import {
-  BlobReader,
-  BlobWriter,
-  TextWriter,
-  ZipReader,
-  type Entry,
-  type FileEntry,
-} from "@zip.js/zip.js";
+import { BlobReader, ZipReader, type Entry, type FileEntry } from "@zip.js/zip.js";
 import type { ReaderBook, ReaderOpenInput, ReaderSection, ReaderTocItem } from "@folio/reader-core";
 import { makeBook } from "./readerAdapterShared";
-import { escapeHtml, sanitizeHtml } from "./readerMarkup";
+import { escapeHtml } from "./readerMarkup";
 import { firstLocalElement, localName, metadataValue } from "./readerXml";
-import { applyPublicationStyles, publicationImageSize } from "./publicationStyles";
+import { archiveImage, comicImages } from "./archiveImages";
+import {
+  normalizeArchivePath,
+  resolveArchivePath,
+  readArchiveText,
+  readEpubSection,
+  revokeObjectUrls,
+} from "./epubChapter";
 
-const IMAGE_EXTENSIONS = /\.(avif|bmp|gif|jpe?g|png|svg|webp)$/iu;
+export { openCbz } from "./archiveImages";
 
 function entryMap(entries: ReadonlyArray<Entry>): Map<string, FileEntry> {
   return new Map(
@@ -22,57 +22,6 @@ function entryMap(entries: ReadonlyArray<Entry>): Map<string, FileEntry> {
       .filter((entry): entry is FileEntry => !entry.directory)
       .map((entry) => [normalizeArchivePath(entry.filename), entry]),
   );
-}
-
-function normalizeArchivePath(path: string): string {
-  const parts: string[] = [];
-  for (const part of path.replaceAll("\\", "/").split("/")) {
-    if (!part || part === ".") continue;
-    if (part === "..") parts.pop();
-    else parts.push(part);
-  }
-  return parts.join("/");
-}
-
-function resolveArchivePath(base: string, target: string): string {
-  const raw = target.split("#")[0] ?? "";
-  let decoded = raw;
-  try {
-    decoded = decodeURIComponent(raw);
-  } catch {
-    // A malformed href should simply remain unresolved, never abort the whole book.
-  }
-  return normalizeArchivePath(`${base}/${decoded}`);
-}
-
-function archiveMime(path: string): string {
-  const extension = path.split(".").pop()?.toLocaleLowerCase() ?? "";
-  if (extension === "svg") return "image/svg+xml";
-  if (extension === "webp") return "image/webp";
-  if (extension === "gif") return "image/gif";
-  if (extension === "png") return "image/png";
-  if (extension === "avif") return "image/avif";
-  if (extension === "bmp") return "image/bmp";
-  return "image/jpeg";
-}
-
-async function archiveObjectUrl(
-  entry: FileEntry,
-  mime: string,
-  allocated?: string[],
-): Promise<string> {
-  const blob = await entry.getData(new BlobWriter(mime));
-  const url = URL.createObjectURL(blob);
-  allocated?.push(url);
-  return url;
-}
-
-function revokeObjectUrls(urls: ReadonlyArray<string>): void {
-  for (const url of urls) URL.revokeObjectURL(url);
-}
-
-async function readArchiveText(entry: FileEntry): Promise<string> {
-  return entry.getData(new TextWriter());
 }
 
 function archiveDirectory(path: string): string {
@@ -227,105 +176,6 @@ async function epubToc(
   }
 }
 
-async function readEpubSection(
-  files: Map<string, FileEntry>,
-  item: { href: string },
-  order: number,
-  resources: boolean,
-  signal?: AbortSignal,
-): Promise<{ section: ReaderSection; urls: string[]; images: string[]; bytes: number }> {
-  const entry = files.get(item.href)!;
-  const allocatedUrls: string[] = [];
-  const imageResources = new Map<string, { url: string; width?: number; height?: number }>();
-  try {
-    signal?.throwIfAborted();
-    const rawDocument = new DOMParser().parseFromString(await readArchiveText(entry), "text/html");
-    const chapterBase = item.href.split("/").slice(0, -1).join("/");
-    for (const style of rawDocument.querySelectorAll("style, link[rel=stylesheet]")) {
-      const path = style.getAttribute("href");
-      const resource = path === null ? undefined : files.get(resolveArchivePath(chapterBase, path));
-      applyPublicationStyles(
-        rawDocument,
-        resource ? await readArchiveText(resource) : (style.textContent ?? ""),
-      );
-    }
-    // Fixed-layout comics often wrap a single raster page in an SVG image.
-    // Resolve it through the same local resource pipeline as ordinary img.
-    for (const svg of rawDocument.querySelectorAll("svg")) {
-      const embedded = svg.querySelectorAll("image");
-      if (embedded.length !== 1 || svg.querySelector("path, text, rect, circle, polygon")) continue;
-      const source = embedded[0]?.getAttribute("href") ?? embedded[0]?.getAttribute("xlink:href");
-      if (!source) continue;
-      const image = rawDocument.createElement("img");
-      image.setAttribute("src", source);
-      image.setAttribute("alt", svg.querySelector("title")?.textContent ?? "");
-      svg.replaceWith(image);
-    }
-    const parsed = sanitizeHtml(rawDocument.documentElement.outerHTML);
-    const title = parsed.title ?? `Chapter ${order + 1}`;
-    const htmlDocument = new DOMParser().parseFromString(parsed.html, "text/html");
-    for (const image of resources ? htmlDocument.querySelectorAll("img[src], svg image") : []) {
-      const attribute = localName(image) === "image" ? "href" : "src";
-      const source = image.getAttribute(attribute) ?? image.getAttribute("xlink:href");
-      if (!source) continue;
-      const imageEntry = files.get(resolveArchivePath(chapterBase, source));
-      if (imageEntry === undefined) {
-        image.removeAttribute(attribute);
-        image.removeAttribute("xlink:href");
-        continue;
-      }
-      let resource = imageResources.get(imageEntry.filename);
-      if (!resource) {
-        const blob = await imageEntry.getData(
-          new BlobWriter(archiveMime(imageEntry.filename)),
-          signal ? { signal } : {},
-        );
-        const url = URL.createObjectURL(blob);
-        allocatedUrls.push(url);
-        resource = { url, ...(await publicationImageSize(blob)) };
-        imageResources.set(imageEntry.filename, resource);
-      }
-      image.setAttribute(attribute, resource.url);
-      image.removeAttribute("xlink:href");
-      image.setAttribute("data-reader-resource", imageEntry.filename);
-      image.setAttribute("loading", "lazy");
-      image.setAttribute("decoding", "async");
-      if (resource.width && resource.height) {
-        if (!image.hasAttribute("width")) image.setAttribute("width", String(resource.width));
-        if (!image.hasAttribute("height")) image.setAttribute("height", String(resource.height));
-      }
-    }
-    const section: ReaderSection = {
-      // href is the semantic identity; keep it in the id so a refreshed
-      // spine/order does not strand a saved Locator.
-      id: `epub:${item.href}`,
-      order,
-      label: title,
-      kind: "text",
-      text: parsed.text,
-      html: htmlDocument.body?.innerHTML ?? parsed.html,
-      href: item.href,
-    };
-    signal?.throwIfAborted();
-    const images = [...htmlDocument.querySelectorAll<HTMLImageElement>("img[src]")].map((image) =>
-      image.getAttribute("src")!,
-    );
-    const imageBytes = [...imageResources.values()].reduce(
-      (sum, image) => sum + (image.width ?? 1000) * (image.height ?? 1400) * 4,
-      0,
-    );
-    return {
-      section,
-      urls: allocatedUrls,
-      images,
-      bytes: imageBytes + (section.text.length + (section.html?.length ?? 0)) * 2,
-    };
-  } catch (error) {
-    revokeObjectUrls(allocatedUrls);
-    throw error;
-  }
-}
-
 async function epubPackage(entries: Entry[]) {
   const files = entryMap(entries);
   const container = files.get("META-INF/container.xml");
@@ -366,47 +216,20 @@ async function epubPackage(entries: Entry[]) {
   return { files, manifest, packageDocument };
 }
 
-async function epubCover(
-  files: Map<string, FileEntry>,
-  manifest: Awaited<ReturnType<typeof epubPackage>>["manifest"],
-  allocatedUrls?: string[],
-) {
-  const coverItem =
-    [...manifest.values()].find((item) => item.properties.includes("cover-image")) ??
-    [...manifest.values()].find(
-      (item) => item.mediaType.startsWith("image/") && /cover/iu.test(item.href),
-    );
-  if (coverItem !== undefined) {
-    const coverEntry = files.get(coverItem.href);
-    if (coverEntry !== undefined)
-      return archiveObjectUrl(
-        coverEntry,
-        coverItem.mediaType || archiveMime(coverEntry.filename),
-        allocatedUrls,
-      );
-  }
-  return undefined;
-}
-
-function comicImages(entries: Entry[]) {
-  return entries
-    .filter(
-      (entry): entry is FileEntry => !entry.directory && IMAGE_EXTENSIONS.test(entry.filename),
-    )
-    .sort((a, b) => a.filename.localeCompare(b.filename, undefined, { numeric: true }));
-}
-
-/** Read the jacket only. A shelf visit must not parse the entire spine or activate a book. */
-export async function archiveCover(file: File, format: "epub" | "cbz") {
+/** Open just the jacket, never extract a cover as part of opening a publication. */
+export async function archiveCover(file: File, format: "epub" | "cbz", signal: AbortSignal) {
   const reader = new ZipReader(new BlobReader(file));
   try {
     const entries = await reader.getEntries();
-    if (format === "cbz") {
-      const first = comicImages(entries)[0];
-      return first ? await archiveObjectUrl(first, archiveMime(first.filename)) : undefined;
-    }
+    signal.throwIfAborted();
+    if (format === "cbz") return await archiveImage(comicImages(entries)[0], signal);
     const { files, manifest } = await epubPackage(entries);
-    return await epubCover(files, manifest);
+    const cover =
+      [...manifest.values()].find((item) => item.properties.includes("cover-image")) ??
+      [...manifest.values()].find(
+        (item) => item.mediaType.startsWith("image/") && /cover/iu.test(item.href),
+      );
+    return cover ? await archiveImage(files.get(cover.href), signal) : undefined;
   } finally {
     await reader.close();
   }
@@ -427,7 +250,11 @@ export async function openEpub(input: ReaderOpenInput): Promise<ReaderBook> {
       (sum, entry) => sum + entry.uncompressedSize,
       0,
     );
-    deferred = expandedSize >= 256 * 1024 || spineItems.length > 32;
+    deferred =
+      expandedSize >= 256 * 1024 ||
+      spineItems.length > 32 ||
+      [...manifest.values()].some((item) => item.mediaType.startsWith("image/"));
+    const images: FileEntry[][] = [];
     const sections: ReaderSection[] = [];
     for (const [order, id] of spineItems.entries()) {
       if (input.signal?.aborted) throw new DOMException("Aborted", "AbortError");
@@ -437,6 +264,7 @@ export async function openEpub(input: ReaderOpenInput): Promise<ReaderBook> {
       if (entry === undefined) continue;
       const chapter = await readEpubSection(files, item, order, !deferred, input.signal);
       allocatedUrls.push(...chapter.urls);
+      images.push(chapter.imageEntries);
       const section = chapter.section;
       sections.push(
         deferred
@@ -446,7 +274,7 @@ export async function openEpub(input: ReaderOpenInput): Promise<ReaderBook> {
               html: undefined,
               contentInfo: {
                 textLength: section.text.length,
-                imageCount: chapter.images.length,
+                imageCount: chapter.imageEntries.length,
                 readingWeight: sectionReadingWeight(section),
               },
             }
@@ -457,13 +285,15 @@ export async function openEpub(input: ReaderOpenInput): Promise<ReaderBook> {
 
     const toc = await epubToc(files, manifest, sections);
 
-    const coverUrl = await epubCover(files, manifest, allocatedUrls);
     const title = metadataValue(packageDocument, "title");
     const author = metadataValue(packageDocument, "creator");
     const language = metadataValue(packageDocument, "language");
     const publicationSections = deferred
       ? attachReaderContent(sections, {
           budget: { bytes: 48 * 1024 * 1024, entries: 16 },
+          image(index, imageIndex, signal) {
+            return archiveImage(images[index]?.[imageIndex], signal);
+          },
           async read(index, signal, purpose): Promise<SectionContent> {
             const metadata = sections[index]!;
             const chapter = await readEpubSection(
@@ -490,7 +320,6 @@ export async function openEpub(input: ReaderOpenInput): Promise<ReaderBook> {
       ...(title === undefined ? {} : { title }),
       ...(author === undefined ? {} : { author }),
       ...(language === undefined ? {} : { language }),
-      ...(coverUrl === undefined ? {} : { coverUrl }),
       ...(toc.length === 0 ? {} : { toc }),
     });
     succeeded = true;
@@ -620,71 +449,5 @@ export async function openDocx(input: ReaderOpenInput): Promise<ReaderBook> {
     return makeBook(input, sections, metadata);
   } finally {
     await reader.close();
-  }
-}
-
-export async function openCbz(input: ReaderOpenInput): Promise<ReaderBook> {
-  const reader = new ZipReader(new BlobReader(input.file));
-  const allocatedUrls: string[] = [];
-  let succeeded = false,
-    deferred = false;
-  try {
-    const images = comicImages(await reader.getEntries());
-    if (!images.length) throw new Error("CBZ 中没有可读图片");
-    deferred = images.length > 8 || input.file.size >= 256 * 1024;
-    const sections: ReaderSection[] = [];
-    for (const [order, entry] of images.entries()) {
-      input.signal?.throwIfAborted();
-      const text = `Page ${order + 1}`;
-      sections.push({
-        id: `page-${order + 1}`,
-        order,
-        label: `Page ${String(order + 1).padStart(3, "0")}`,
-        kind: "image",
-        text: deferred ? "" : text,
-        imageAlt: entry.filename,
-        ...(deferred
-          ? { contentInfo: { textLength: text.length, imageCount: 1 } }
-          : {
-              imageUrl: await archiveObjectUrl(entry, archiveMime(entry.filename), allocatedUrls),
-            }),
-      });
-    }
-    const coverUrl = deferred
-      ? await archiveObjectUrl(images[0]!, archiveMime(images[0]!.filename), allocatedUrls)
-      : sections[0]?.imageUrl;
-    const content = deferred
-      ? attachReaderContent(sections, {
-          budget: { bytes: 48 * 1024 * 1024, entries: 12 },
-          async read(index, signal, purpose) {
-            signal.throwIfAborted();
-            const text = `Page ${index + 1}`;
-            if (purpose === "text") return { text };
-            const entry = images[index]!;
-            const blob = await entry.getData(
-              new BlobWriter(archiveMime(entry.filename)),
-              signal ? { signal } : {},
-            );
-            signal.throwIfAborted();
-            const size = await publicationImageSize(blob);
-            const imageUrl = URL.createObjectURL(blob);
-            return {
-              text,
-              imageUrl,
-              bytes: (size?.width ?? 1000) * (size?.height ?? 1400) * 4 + blob.size,
-              dispose: () => URL.revokeObjectURL(imageUrl),
-            };
-          },
-          dispose: () => {
-            void reader.close().catch(() => {});
-          },
-        })
-      : sections;
-    const book = makeBook(input, content, coverUrl === undefined ? {} : { coverUrl });
-    succeeded = true;
-    return book;
-  } finally {
-    if (!succeeded) revokeObjectUrls(allocatedUrls);
-    if (!succeeded || !deferred) await reader.close();
   }
 }

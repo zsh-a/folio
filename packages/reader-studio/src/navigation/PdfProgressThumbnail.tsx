@@ -3,9 +3,8 @@ import type { ReaderBook } from "@folio/reader-core";
 import { READER_PDF_DOCUMENT_EVENT, readerPdfDocument } from "../adapters/readerPdfAdapter";
 import { readerRuntime } from "../runtime/readerRuntimeCore";
 import { fileFromSource } from "../persistence/restore";
-import { createRenderQueue } from "../reading/renderQueue";
-
-const thumbnailQueue = createRenderQueue(2);
+import { loadPdfSource } from "../adapters/pdfSource";
+import { pdfRenderQueue } from "../reading/renderQueue";
 
 interface PdfThumbnailCacheEntry {
   readonly image: ImageData;
@@ -75,31 +74,19 @@ export function PdfProgressThumbnail(props: {
     let page: { cleanup: () => void } | undefined;
     setStatus("loading");
     const render = async () => {
-      let temporary: string | undefined;
-      let task: import("pdfjs-dist").PDFDocumentLoadingTask | undefined;
+      let owned: import("pdfjs-dist").PDFDocumentProxy | undefined;
       try {
         let document = readerPdfDocument(props.book);
         const runtime = readerRuntime();
-        let source = props.book.source.objectUrl;
+        let source: Blob | string | undefined = props.book.source.objectUrl;
         if (!document && props.cover && !source && runtime) {
           const file = await fileFromSource(runtime, props.book);
           if (cancelled) return;
-          if (file) {
-            temporary = URL.createObjectURL(file);
-            source = temporary;
-          }
+          source = file;
         }
-        // Small PDFs release their parsing worker before the shelf is shown.
-        // Load only a visible cover, under the same render budget as page thumbnails.
-        if (!document && props.cover && source?.startsWith("blob:")) {
-          const pdfjs = await import("pdfjs-dist");
-          if (cancelled) return;
-          pdfjs.GlobalWorkerOptions.workerSrc = new URL(
-            "pdfjs-dist/build/pdf.worker.mjs",
-            import.meta.url,
-          ).toString();
-          task = pdfjs.getDocument(source);
-          document = await task.promise;
+        if (!document && props.cover && source) {
+          owned = await loadPdfSource(source, controller.signal);
+          document = owned;
           if (cancelled) return;
         }
         if (!document) {
@@ -134,13 +121,12 @@ export function PdfProgressThumbnail(props: {
         if (!cancelled) setStatus("fallback");
       } finally {
         page?.cleanup();
-        if (temporary) URL.revokeObjectURL(temporary);
-        await task?.destroy();
+        await owned?.destroy();
       }
     };
     const controller = new AbortController();
     const frame = window.requestAnimationFrame(
-      () => void thumbnailQueue(controller.signal, render).catch(() => {}),
+      () => void pdfRenderQueue(controller.signal, render).catch(() => {}),
     );
     return () => {
       cancelled = true;

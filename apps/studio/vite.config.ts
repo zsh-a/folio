@@ -101,7 +101,9 @@ export default defineConfig({
             (entry) =>
               entry.type === "chunk" &&
               entry.isEntry &&
-              /reader-(parse|index|txt)\.worker\.ts$/u.test(entry.facadeModuleId ?? ""),
+              /reader-(parse|index|txt|image|import)\.worker\.ts$/u.test(
+                entry.facadeModuleId ?? "",
+              ),
           );
           if (reader) for (const name of Object.keys(bundle)) readerWorkerAssets.add(name);
           const knowledge = Object.values(bundle).some(

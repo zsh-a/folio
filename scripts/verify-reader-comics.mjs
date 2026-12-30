@@ -211,6 +211,7 @@ try {
       await openSettings();
       await selectChoice(page.getByRole("combobox", { name: "漫画画面适配", exact: true }), "page");
       await closeSettings();
+      await page.locator(".reader-comic-settings-sheet").waitFor({ state: "hidden" });
       await page.setViewportSize({ width: 844, height: 390 });
       await page.waitForFunction(() => {
         const root = document.querySelector(".reader-comic-viewport");

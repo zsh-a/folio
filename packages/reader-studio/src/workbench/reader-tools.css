@@ -9,10 +9,7 @@
 .reader-data-card,
 .reader-data-actions,
 .reader-history-bar,
-.reader-history-controls,
-.reader-pdf-tools,
-.reader-pdf-tools form,
-.reader-pdf-tools > div {
+.reader-history-controls {
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -125,8 +122,7 @@
     opacity: 0;
   }
 }
-.reader-history-bar button,
-.reader-pdf-tools button {
+.reader-history-bar button {
   min-width: 44px;
   min-height: 44px;
   display: inline-flex;
@@ -137,71 +133,11 @@
 }
 
 .reader-data-sheet button:disabled,
-.reader-history-bar button:disabled,
-.reader-pdf-tools button:disabled {
+.reader-history-bar button:disabled {
   opacity: 0.4;
   cursor: default;
 }
 
-.reader-pdf-tools {
-  position: sticky;
-  top: 0;
-  z-index: 3;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  width: 100%;
-  min-height: 52px;
-  margin-bottom: var(--space-4);
-  padding: var(--space-1);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-floating);
-  color: var(--color-text);
-}
-.reader-pdf-tools form,
-.reader-pdf-tools > div {
-  gap: var(--space-1);
-}
-.reader-pdf-tools input,
-.reader-pdf-tools .ui-choice {
-  height: 44px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-raised);
-  color: var(--color-text);
-  font: inherit;
-  font-size: var(--text-lg);
-}
-.reader-pdf-tools input {
-  width: 52px;
-  text-align: center;
-  appearance: textfield;
-}
-.reader-pdf-tools input::-webkit-inner-spin-button {
-  appearance: none;
-}
-.reader-pdf-tools .ui-choice {
-  width: 94px;
-}
-.reader-pdf-tools form > span {
-  font-size: var(--text-sm);
-  white-space: nowrap;
-  padding: 0 var(--space-1);
-}
-.reader-pdf-control-label {
-  display: none;
-}
-.reader-pdf-pages {
-  max-width: none;
-  margin-inline: auto;
-}
-.reader-pdf-canvas-shell {
-  min-height: 0;
-  border-radius: 0;
-  background: white;
-  display: block;
-}
 .reader-pdf-canvas-shell .reader-pdf-skeleton {
   position: absolute;
   inset: 0;
@@ -313,40 +249,6 @@
   .reader-data-sheet {
     padding: var(--space-5);
   }
-  .reader-pdf-tools {
-    top: var(--read-overlay-top);
-    justify-content: space-between;
-    flex-wrap: nowrap;
-    gap: 8px;
-    min-height: 54px;
-    border-radius: var(--radius-md);
-    box-shadow: none;
-    background: var(--read-raised);
-  }
-  .reader-pdf-tools :is(.reader-pdf-page-step, .reader-pdf-zoom-step) {
-    display: none;
-  }
-  .reader-pdf-tools :is(form, .reader-pdf-zoom, label) {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    min-width: 0;
-  }
-  .reader-pdf-tools .reader-pdf-control-label {
-    display: inline;
-    flex: none;
-    color: var(--read-muted);
-    font-size: 12px;
-    white-space: nowrap;
-  }
-  .reader-pdf-tools .ui-choice {
-    width: 88px;
-    font-size: 16px;
-  }
-  .reader-pdf-tools input {
-    width: 44px;
-    font-size: 16px;
-  }
 }
 .reader-import-progress {
   grid-template-columns: minmax(0, 1fr) auto;
@@ -361,13 +263,6 @@
   grid-column: 1 / -1;
   min-width: 0;
 }
-@media (max-width: 860px) {
-  .mobile-chrome-hidden .reader-pdf-tools {
-    visibility: hidden;
-    pointer-events: none;
-  }
-}
-
 .reader-selection-capture {
   position: fixed;
   z-index: 60;

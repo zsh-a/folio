@@ -1,3 +1,4 @@
+import { releaseReaderImages } from "./imageVariants";
 import { textVersion } from "@folio/core";
 import {
   makeSearchSnippet,
@@ -24,6 +25,7 @@ export interface ContentSearchHit extends SearchHit {
 }
 export interface ReaderContentProvider {
   read(index: number, signal: AbortSignal, purpose: "display" | "text"): Promise<SectionContent>;
+  image?(index: number, imageIndex: number, signal: AbortSignal): Promise<Blob>;
   search?(
     bookId: string,
     query: string,
@@ -187,6 +189,7 @@ export function subscribeSectionContent(
   return binding ? binding.session.subscribe(binding.index, listener) : () => {};
 }
 export function releaseReaderContent(book: ReaderBook): void {
+  releaseReaderImages(book.id);
   const sessions = new Set(
     book.sections.flatMap((section) => {
       const binding = bindings.get(section);
@@ -202,6 +205,32 @@ export function sectionImages(section: ReaderSection): readonly string[] {
   if (section.imageUrl) return [section.imageUrl];
   return [];
 }
+/** Load only this image. A thumbnail must not pin a display section or its other images. */
+export async function readSectionImage(
+  section: ReaderSection,
+  imageIndex: number,
+  signal: AbortSignal,
+): Promise<Blob> {
+  signal.throwIfAborted();
+  const binding = bindings.get(section);
+  if (binding?.session.provider.image) {
+    const { session, index } = binding;
+    session.assertOpen();
+    const blob = await binding.session.provider.image(index, imageIndex, signal);
+    signal.throwIfAborted();
+    session.assertOpen();
+    return blob;
+  }
+  const source =
+    section.imageUrl ??
+    new DOMParser()
+      .parseFromString(section.html ?? "", "text/html")
+      .querySelectorAll("img[src]")
+      [imageIndex]?.getAttribute("src");
+  if (!source || !/^(?:blob:|data:image\/)/iu.test(source)) throw new Error("图片源不可用");
+  return (await fetch(source, { signal })).blob();
+}
+
 export async function readSectionContent(
   section: ReaderSection,
   signal = new AbortController().signal,
@@ -316,6 +345,10 @@ export function attachDeferredSource(
         throw error;
       }));
   return attachReaderContent(sections, {
+    async image(index, imageIndex, signal) {
+      const book = await source();
+      return readSectionImage(book.sections[index]!, imageIndex, signal);
+    },
     async read(index, signal, purpose) {
       signal.throwIfAborted();
       controller.signal.throwIfAborted();

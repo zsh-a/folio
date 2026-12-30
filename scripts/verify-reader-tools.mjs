@@ -261,6 +261,7 @@ try {
     "1.5",
     "per-book PDF zoom did not survive reload",
   );
+  await verifyLargePdf(browser);
   assert.deepEqual(errors, []);
   console.log(
     "reader tools verification PASSED: occurrence search, return/forward, PDF text selection and zoom, verified ZIP backup, deduplication, independent restore and reload",
@@ -271,7 +272,66 @@ try {
   else await rm(directory, { recursive: true, force: true });
 }
 
-function pdfFixture(count) {
+async function verifyLargePdf(browser) {
+  const desktop = await browser.newPage({ viewport: { width: 1280, height: 820 } });
+  desktop.on("pageerror", (error) => errors.push(error.message));
+  await desktop.goto(base);
+  await desktop.locator(".reader-reading-scroll").waitFor();
+  // A large unrelated object between page data and the cross reference table
+  // must not be read by PDF.js just to reach a page.
+  await desktop.evaluate(() => {
+    window.pdfReads = [];
+    File.prototype.slice = function (...args) {
+      const blob = Blob.prototype.slice.apply(this, args);
+      if (this.name === "long-reader.pdf") window.pdfReads.push(blob.size);
+      return blob;
+    };
+  });
+  const buffer = pdfFixture(1500, 8 * 1024 * 1024);
+  await desktop.getByLabel("导入阅读文件", { exact: true }).setInputFiles({
+    name: "long-reader.pdf",
+    mimeType: "application/pdf",
+    buffer,
+  });
+  const number = desktop.getByRole("spinbutton", { name: "PDF 页码", exact: true });
+  const pageAt = (i) => desktop.locator(`.reader-pdf-page[data-reader-section="page-${i}"]`);
+  await pageAt(1).locator(".is-ready").waitFor();
+  await desktop.locator(".reader-pdf-tools").waitFor();
+  const reads = await desktop.evaluate(() => window.pdfReads);
+  assert(
+    reads.length >= 2 && reads.reduce((sum, n) => sum + n, 0) < buffer.length / 2,
+    "read disjoint ranges without the unused payload",
+  );
+  for (const target of [1499, 1500, 1, 825]) {
+    await number.fill(String(target));
+    await number.press("Enter");
+    const current = pageAt(target);
+    await current.locator(".is-ready").waitFor();
+    await current.getByText(`Readable page ${target}`, { exact: true }).waitFor();
+    assert(
+      await current.evaluate(
+        (el) =>
+          el.getBoundingClientRect().top < innerHeight && el.getBoundingClientRect().bottom > 0,
+      ),
+    );
+    assert(
+      (await desktop.locator(".reader-pdf-page").count()) <= 12,
+      "page window stays bounded across distant jumps",
+    );
+  }
+  await desktop.setViewportSize({ width: 390, height: 844 });
+  await desktop.waitForFunction(
+    () =>
+      document.querySelector(".reader-pdf-page.is-active .reader-pdf-canvas")?.clientWidth < 390,
+  );
+  assert.equal(await number.inputValue(), "825");
+  await desktop.reload();
+  await pageAt(825).locator(".is-ready").waitFor();
+  assert.equal(await number.inputValue(), "825");
+  await desktop.close();
+}
+
+function pdfFixture(count, padding = 0) {
   const objects = [
     "<< /Type /Catalog /Pages 2 0 R >>",
     `<< /Type /Pages /Kids [${Array.from({ length: count }, (_, i) => `${4 + i * 2} 0 R`).join(" ")}] /Count ${count} >>`,
@@ -284,6 +344,7 @@ function pdfFixture(count) {
       `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`,
     );
   }
+  if (padding) objects.push(`<< /Length ${padding} >>\nstream\n${" ".repeat(padding)}\nendstream`);
   let pdf = "%PDF-1.4\n";
   const offsets = [0];
   for (const [i, object] of objects.entries()) {

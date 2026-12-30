@@ -1,12 +1,9 @@
+import { useReaderImports } from "./library/useReaderImports";
+import { useReaderDocumentHandoff } from "./library/useReaderDocumentHandoff";
+import { ImportPdfPreview } from "./library/ImportPdfPreview";
 import { hasOpenOverlay } from "@folio/react";
 import { currentTxtChapter } from "./content/txtChapters";
-import {
-  useAdaptiveLayout,
-  useRuntimeActivity,
-  useNavigation,
-  SharedContentInbox,
-  protectLocalData,
-} from "@folio/react";
+import { useAdaptiveLayout, useRuntimeActivity, SharedContentInbox } from "@folio/react";
 import { readerUsesPagedText } from "./state/model";
 import {
   hasDeferredContent,
@@ -22,39 +19,22 @@ import {
 } from "./researchDocuments";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import type { SearchDocument } from "@folio/core";
-import {
-  consumeDocumentHandoff,
-  getDocumentHandoffMarker,
-  markDocumentHandoffExpired,
-  publishDocumentHandoff,
-} from "@folio/document-core";
 import { useLocationSnapshot, useLocationSearch, useOptionalRuntime } from "@folio/react";
-import {
-  importReaderDocumentHandoff,
-  importReaderExportBundle,
-  importReaderFile,
-  indexBook,
-  prepareReaderDocumentHandoff,
-} from "./runtime";
 import {
   BootScreen,
   ReaderHeader,
   ReaderInstallHelp,
   ReaderRecoveryBanner,
-  type ImportFailure,
-  type ImportJob,
 } from "./workbench/ReaderChrome";
 import { useReaderView } from "./workbench/useReaderView";
 import { LibraryPanel } from "./library/ReaderLibrary";
 import { ReaderWorkspace } from "./workbench/ReaderWorkspace";
 import { activeBook } from "./state/model";
-import { formatBadge, readerImportErrorMessage } from "./reading/readerPresentation";
+import { formatBadge } from "./reading/readerPresentation";
 import { getReaderState, reader } from "./state/store";
 import { useReader } from "./state/useReader";
 import { useReaderPwaInstall } from "./workbench/useReaderPlatform";
 import {
-  isAbortError,
-  persistReaderSnapshot,
   useDebouncedPersist,
   useReaderBoot,
   useReaderPwaUpdate,
@@ -95,7 +75,6 @@ function parseReaderRouteSearch(value: string): ReaderRouteSearch {
 
 export function App(props: { workspaceCollections?: boolean } = {}) {
   const layout = useAdaptiveLayout();
-  const navigation = useNavigation();
   const { runtime, error: runtimeError, recovery } = useReaderBoot();
   const hostServices = useOptionalRuntime();
   const inForeground = useRuntimeActivity();
@@ -105,20 +84,24 @@ export function App(props: { workspaceCollections?: boolean } = {}) {
   const stateError = useReader((state) => state.error);
   const active = useReader((state) => activeBook(state));
   const view = useReaderView();
-  useReadingActivity(view.shelf ? undefined : active);
   const settings = useReader((state) => state.settings);
   const library = useReader((state) => state.library);
   const searchOpen = useReader((state) => state.searchOpen);
   const sidebarOpen = useReader((state) => state.sidebarOpen);
   const searchRef = useRef<HTMLInputElement>(null);
   const [libraryControlsHost, setLibraryControlsHost] = useState<HTMLDivElement | null>(null);
-  const importAbortRef = useRef<AbortController | null>(null);
-  const importDismissRef = useRef<number | null>(null);
-  const handoffRef = useRef<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [handoffRecovery, setHandoffRecovery] = useState(false);
-  const [documentHandoffBusy, setDocumentHandoffBusy] = useState(false);
-  const [importJob, setImportJob] = useState<ImportJob | null>(null);
+  const { importJob, preview, importFiles, retryFailedImports, cancelImport } = useReaderImports(
+    runtime,
+    setNotice,
+  );
+  useReadingActivity(view.shelf || preview ? undefined : active);
+  const { handoffDocument, handoffRecovery, documentHandoffBusy } = useReaderDocumentHandoff(
+    runtime,
+    status,
+    active,
+    setNotice,
+  );
   useReaderPwaUpdate(runtime, documentHandoffBusy || (importJob !== null && !importJob.settled));
   const [installHelpOpen, setInstallHelpOpen] = useState(false);
   const [shortcutHelpOpen, setShortcutHelpOpen] = useState(false);
@@ -307,7 +290,7 @@ export function App(props: { workspaceCollections?: boolean } = {}) {
   }, [hostServices?.search, runtime, status, library]);
 
   useEffect(() => {
-    if (!inForeground || view.shelf) return;
+    if (!inForeground || view.shelf || preview) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || hasOpenOverlay()) return;
       if ((event.metaKey || event.ctrlKey) && event.key.toLocaleLowerCase() === "f") {
@@ -363,247 +346,11 @@ export function App(props: { workspaceCollections?: boolean } = {}) {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [inForeground, view.shelf, searchOpen, sidebarOpen, toggleReadingTools]);
-
-  const cancelImport = useCallback(() => {
-    importAbortRef.current?.abort();
-  }, []);
+  }, [inForeground, view.shelf, preview, searchOpen, sidebarOpen, toggleReadingTools]);
 
   const installReader = useCallback(async () => {
     setInstallHelpOpen(true);
   }, []);
-
-  useEffect(
-    () => () => {
-      importAbortRef.current?.abort();
-      if (importDismissRef.current !== null) window.clearTimeout(importDismissRef.current);
-    },
-    [],
-  );
-
-  const importFiles = useCallback(
-    async (files: ReadonlyArray<File>) => {
-      if (runtime === null || files.length === 0 || importAbortRef.current !== null) return false;
-      if (importDismissRef.current !== null) {
-        window.clearTimeout(importDismissRef.current);
-        importDismissRef.current = null;
-      }
-      const controller = new AbortController();
-      importAbortRef.current = controller;
-      setImportJob({
-        total: files.length,
-        completed: 0,
-        current: "",
-        cancelled: false,
-        settled: false,
-        errors: 0,
-        failedFiles: [],
-      });
-      let errors = 0;
-      let completed = 0;
-      let duplicates = 0;
-      const failedFiles: ImportFailure[] = [];
-      for (const file of files) {
-        if (controller.signal.aborted) break;
-        setImportJob((previous) =>
-          previous === null ? previous : { ...previous, current: file.name },
-        );
-        try {
-          const isExportBundle =
-            /\.json$/iu.test(file.name) ||
-            file.type.toLocaleLowerCase().startsWith("application/json");
-          const book = isExportBundle
-            ? await importReaderExportBundle(runtime, file, controller.signal)
-            : await importReaderFile(runtime, file, controller.signal, getReaderState().library);
-          if (controller.signal.aborted) break;
-          const added = reader.addBook(book);
-          await persistReaderSnapshot(runtime, { durableLibrary: true, strict: true });
-          void protectLocalData();
-          if (added) {
-            await indexBook(runtime, book, controller.signal);
-            setNotice(
-              isExportBundle
-                ? `${book.title} 已从 Export Bundle 加入书库`
-                : `${book.title} 已加入书库`,
-            );
-          } else {
-            duplicates++;
-            setNotice(`${file.name} 已在书库`);
-          }
-        } catch (reason) {
-          if (isAbortError(reason)) break;
-          errors += 1;
-          const message = readerImportErrorMessage(reason);
-          failedFiles.push({ file, error: message });
-          setNotice(message);
-        } finally {
-          if (!controller.signal.aborted) completed += 1;
-          setImportJob((previous) =>
-            previous === null
-              ? previous
-              : {
-                  ...previous,
-                  completed: controller.signal.aborted ? previous.completed : completed,
-                  current: "",
-                  errors,
-                  failedFiles: [...failedFiles],
-                },
-          );
-        }
-      }
-      const cancelled = controller.signal.aborted;
-      if (cancelled) {
-        for (const file of files.slice(completed)) {
-          if (!failedFiles.some((failure) => failure.file === file)) {
-            failedFiles.push({ file, error: "导入已取消" });
-          }
-        }
-      }
-      setImportJob((previous) =>
-        previous === null
-          ? previous
-          : {
-              ...previous,
-              completed,
-              current: "",
-              cancelled,
-              settled: true,
-              errors,
-              failedFiles: [...failedFiles],
-            },
-      );
-      importAbortRef.current = null;
-      const importNotice = cancelled
-        ? "导入已取消"
-        : errors > 0
-          ? `导入完成，${errors} 个文件失败`
-          : duplicates > 0
-            ? `导入完成 · ${duplicates} 个文件已在书库`
-            : "导入完成";
-      setNotice(importNotice);
-      importDismissRef.current = window.setTimeout(
-        () => {
-          setNotice((current) => (current === importNotice ? null : current));
-          setImportJob(null);
-          importDismissRef.current = null;
-        },
-        cancelled && failedFiles.length > 0
-          ? 12_000
-          : cancelled
-            ? 1800
-            : errors > 0
-              ? 12_000
-              : 2400,
-      );
-      return !cancelled && errors === 0;
-    },
-    [runtime],
-  );
-
-  const retryFailedImports = useCallback(() => {
-    const files = importJob?.failedFiles.map((failure) => failure.file) ?? [];
-    if (files.length === 0 || importAbortRef.current !== null) return;
-    setImportJob(null);
-    setNotice(`正在重试 ${files.length} 个失败文件`);
-    void importFiles(files);
-  }, [importFiles, importJob]);
-
-  useEffect(() => {
-    const containsFiles = (event: DragEvent) =>
-      Array.from(event.dataTransfer?.types ?? []).includes("Files");
-    const over = (event: DragEvent) => {
-      if (containsFiles(event)) event.preventDefault();
-    };
-    const drop = (event: DragEvent) => {
-      if (!containsFiles(event)) return;
-      if (event.defaultPrevented) return;
-      event.preventDefault();
-      if (!event.dataTransfer?.files.length) return;
-      void importFiles([...event.dataTransfer.files]);
-    };
-    window.addEventListener("dragover", over);
-    window.addEventListener("drop", drop);
-    return () => {
-      window.removeEventListener("dragover", over);
-      window.removeEventListener("drop", drop);
-    };
-  }, [importFiles]);
-
-  const handoffDocument = useCallback(() => {
-    if (active === undefined || runtime === null || documentHandoffBusy) return;
-    const hostArtifacts = hostServices?.artifacts;
-    if (hostArtifacts === undefined) {
-      setNotice("请从 Studio Shell 打开 Reader，才能把内容交给 Document Studio");
-      return;
-    }
-    setDocumentHandoffBusy(true);
-    void prepareReaderDocumentHandoff(runtime, hostArtifacts, active)
-      .then(({ file, sourceRef, content, contentRef }) => {
-        const handoffId = publishDocumentHandoff({
-          jobId: active.id,
-          target: "document",
-          name: active.source.name,
-          format: content.format,
-          file,
-          size: active.source.size,
-          sourceRef,
-          contentRef,
-          content,
-        });
-        setNotice(`${active.title} 正在交给 Document Studio；结构化内容与源文件已托管`);
-        window.location.assign(`/documents?handoff=${encodeURIComponent(handoffId)}`);
-      })
-      .catch((reason: unknown) => {
-        setNotice(
-          `交给 Document Studio 失败：${reason instanceof Error ? reason.message : String(reason)}`,
-        );
-      })
-      .finally(() => setDocumentHandoffBusy(false));
-  }, [active, documentHandoffBusy, hostServices?.artifacts, runtime]);
-
-  useEffect(() => {
-    if (runtime === null || status !== "ready") return;
-    const handoffId = new URLSearchParams(window.location.search).get("document");
-    if (handoffId === null || handoffId === handoffRef.current) return;
-    handoffRef.current = handoffId;
-    const handoff = consumeDocumentHandoff(handoffId, "reader");
-    navigation.navigate("/reader", true);
-    if (handoff === undefined) {
-      const marker = getDocumentHandoffMarker();
-      markDocumentHandoffExpired(handoffId, "reader");
-      setHandoffRecovery(true);
-      setNotice(
-        marker?.id !== handoffId || marker.target !== "reader"
-          ? "Document handoff 已过期；请从 Document Studio 重新导入源文件"
-          : `Document handoff「${marker.name}」已过期；请从 Document Studio 重新导入源文件`,
-      );
-      return;
-    }
-    setHandoffRecovery(false);
-    void (async () => {
-      try {
-        const book = await importReaderDocumentHandoff(runtime, handoff, hostServices?.artifacts);
-        const added = reader.addBook(book);
-        await persistReaderSnapshot(runtime, { durableLibrary: true });
-        if (added) {
-          await indexBook(runtime, book);
-          setNotice(
-            handoff.translation !== undefined || handoff.translationRef !== undefined
-              ? `${book.title} 已从 Translation Package 加入书库`
-              : handoff.content !== undefined || handoff.contentRef !== undefined
-                ? `${book.title} 已从 Content Package 加入书库`
-                : `${book.title} 已从源 Artifact 加入书库`,
-          );
-        } else {
-          setNotice(`${handoff.name} 已在书库`);
-        }
-      } catch (reason) {
-        const message = reason instanceof Error ? reason.message : String(reason);
-        setHandoffRecovery(true);
-        setNotice(message);
-      }
-    })();
-  }, [hostServices?.artifacts, runtime, status]);
 
   if (status === "booting" || runtime === null) {
     return <BootScreen error={runtimeError} />;
@@ -677,9 +424,9 @@ export function App(props: { workspaceCollections?: boolean } = {}) {
         book={active}
         onExit={() => window.location.assign("/")}
         onImport={(files) => void importFiles(files)}
-        notice={notice}
+        notice={preview ? null : notice}
         onDismissNotice={() => setNotice(null)}
-        importJob={importJob}
+        importJob={preview ? null : importJob}
         onCancelImport={cancelImport}
         onRetryFailed={retryFailedImports}
         onRecoverHandoff={handoffRecovery ? () => window.location.assign("/documents") : undefined}
@@ -709,7 +456,9 @@ export function App(props: { workspaceCollections?: boolean } = {}) {
       {recovery !== null && recovery.skippedBooks.length > 0 && (
         <ReaderRecoveryBanner recovery={recovery} />
       )}
-      {view.shelf ? (
+      {preview && importJob ? (
+        <ImportPdfPreview preview={preview} job={importJob} onCancel={cancelImport} />
+      ) : view.shelf ? (
         <main
           className="reader-library-manager"
           id="reader-content"

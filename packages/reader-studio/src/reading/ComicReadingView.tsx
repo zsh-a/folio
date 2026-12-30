@@ -1,12 +1,6 @@
 import { Checkbox, ChoiceSelect, Button } from "@folio/react";
-import { useSectionContent } from "../content/useSectionContent";
-import {
-  loadSectionContent,
-  sectionImages,
-  subscribeSectionContent,
-} from "../content/readerContent";
-import type { ReaderSection } from "@folio/reader-core";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { ComicImage, useComicPages, useComicPreload } from "./ComicImage";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Minus, Plus, Images, SlidersHorizontal, X } from "lucide-react";
 import { createLocator, type ReaderBook } from "@folio/reader-core";
 import { getReaderState, reader } from "../state/store";
@@ -41,56 +35,14 @@ export function ComicReadingView({ book }: { book: ReaderBook }) {
     window.addEventListener("resize", resize);
     return () => window.removeEventListener("resize", resize);
   }, []);
-  const pages = useMemo(
-    () =>
-      book.sections.flatMap((section) => {
-        if (section.contentInfo?.imageCount)
-          return Array.from({ length: section.contentInfo.imageCount }, (_, index) => ({
-            section,
-            index,
-            count: section.contentInfo!.imageCount!,
-            src: "",
-          }));
-        if (section.imageUrl) return [{ section, index: 0, count: 1, src: section.imageUrl }];
-        const document = new DOMParser().parseFromString(section.html ?? "", "text/html");
-        const images = [...document.querySelectorAll<HTMLImageElement>("img[src]")];
-        return images.map((image, index) => ({
-          section,
-          index,
-          count: images.length,
-          src: image.getAttribute("src") ?? "",
-        }));
-      }),
-    [book],
-  );
-  const current = Math.max(
-    0,
-    pages.findIndex(
-      (page) =>
-        page.section.id === progress?.locator.sectionId &&
-        page.index === (progress.locator.imageAnchor?.index ?? 0),
-    ),
-  );
+  const { pages, current } = useComicPages(book, progress?.locator);
   const page = pages[current];
   const direction = preferences?.direction ?? book.rendition?.direction ?? "ltr";
   const fit = preferences?.fit ?? "page";
   const spread = (preferences?.spread ?? book.rendition?.spread === "both") && landscape;
-  useEffect(() => {
-    const visible = new Set(
-      pages.slice(current, current + (spread ? 2 : 1)).map((item) => item.section),
-    );
-    const adjacent = [
-      ...new Set(
-        [
-          ...pages.slice(Math.max(0, current - (spread ? 2 : 1)), current),
-          ...pages.slice(current + (spread ? 2 : 1), current + (spread ? 4 : 2)),
-        ].map((item) => item.section),
-      ),
-    ].filter((section) => !visible.has(section));
-    const releases = adjacent.map((section) => subscribeSectionContent(section, () => {}));
-    for (const section of adjacent) void loadSectionContent(section).catch(() => undefined);
-    return () => releases.forEach((release) => release());
-  }, [pages, current, spread]);
+  const displayEdge =
+    mobile && fit === "page" && viewportHeight * window.devicePixelRatio <= 1024 ? 1024 : 2048;
+  useComicPreload(book.id, pages, current, spread, displayEdge);
   const patch = (value: NonNullable<typeof preferences>) => {
     const books = getReaderState().settings.books ?? {};
     reader.setSettings({ books: { ...books, [book.id]: { ...books[book.id], ...value } } });
@@ -357,13 +309,12 @@ export function ComicReadingView({ book }: { book: ReaderBook }) {
             style={{ width: `${zoom * 100}%`, direction }}
           >
             {pages.slice(current, current + (spread ? 2 : 1)).map((item, offset) => (
-              <ContentImage
-                key={`${item.section.id}:${item.index}`}
-                section={item.section}
-                index={item.index}
-                fallback={item.src}
+              <ComicImage
+                key={`${book.id}:${item.section.id}:${item.index}`}
+                bookId={book.id}
+                page={item}
+                edge={zoom > 1 ? 0 : displayEdge}
                 alt={`第 ${current + offset + 1} 页 · ${item.section.label}`}
-                draggable={false}
                 style={
                   fit === "page" && viewportHeight > 0
                     ? { maxHeight: `${viewportHeight * zoom}px` }
@@ -520,7 +471,7 @@ export function ComicReadingView({ book }: { book: ReaderBook }) {
               return (
                 <button
                   type="button"
-                  key={index}
+                  key={`${book.id}:${index}`}
                   aria-label={`前往漫画第 ${index + 1} 页`}
                   aria-current={index === current ? "page" : undefined}
                   onClick={() => {
@@ -528,12 +479,7 @@ export function ComicReadingView({ book }: { book: ReaderBook }) {
                     setThumbnails(false);
                   }}
                 >
-                  <ContentImage
-                    section={item.section}
-                    index={item.index}
-                    fallback={item.src}
-                    alt=""
-                  />
+                  <ComicImage bookId={book.id} page={item} edge={256} alt="" />
                   <span>{index + 1}</span>
                 </button>
               );
@@ -542,34 +488,5 @@ export function ComicReadingView({ book }: { book: ReaderBook }) {
         </section>
       </ReaderSheet>
     </section>
-  );
-}
-
-function ContentImage(props: {
-  section: ReaderSection;
-  index: number;
-  fallback: string;
-  alt: string;
-  draggable?: boolean;
-  style?: React.CSSProperties | undefined;
-  onLoad?: () => void;
-}) {
-  const content = useSectionContent(props.section);
-  const src = sectionImages(props.section)[props.index] ?? props.fallback;
-  if (content.error)
-    return (
-      <button type="button" onClick={content.retry}>
-        图片加载失败，重试
-      </button>
-    );
-  if (!content.ready || !src) return <span role="status">正在加载图片…</span>;
-  return (
-    <img
-      src={src}
-      alt={props.alt}
-      draggable={props.draggable}
-      style={props.style}
-      onLoad={props.onLoad}
-    />
   );
 }

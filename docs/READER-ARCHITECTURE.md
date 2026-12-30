@@ -31,18 +31,22 @@ Reader 提供本地书库、全文搜索、书签、笔记与进度恢复。在�
 
 ## PDF
 
+单独导入至少 2 MiB 的 PDF 时，首屏就绪即可翻页和缩放。校验和保存原件在后台继续；保存完成后沿用预览中选择的页码与缩放比例。取消导入会关闭临时预览，预览不会单独出现在书库或历史记录中。
+
 | 操作     | 当前行为                                                   |
 | -------- | ---------------------------------------------------------- |
 | 定位     | 支持页序、PDF 页面标签、目录与缩略图；输入错误在控件旁显示 |
 | 缩放     | 适宽、整页与 10%–400% 自定义缩放，窗口变化时重新计算适配   |
-| 触屏     | 双指缩放与双击放大，保留手势附近的页面位置                 |
+| 手势     | 双指、双击或按住 Ctrl/Cmd 滚动，以手势位置为中心缩放       |
+| 裁白边   | 根据当前页的左右留白放大正文，再次点击恢复适宽；不修改原件 |
+| 专注     | 按 F 隐藏工具栏，按 Esc 恢复                               |
 | 文字     | PDF.js 文字层支持选字、复制与搜索高亮                      |
 | 链接     | 支持文档内目标跳转与经过协议校验的外部链接                 |
 | 页面浏览 | 缩略图分组按需加载，打开时显示当前页，可随时定位当前页     |
 | 记录     | 书签和笔记保留页内位置，恢复时回到对应页面区域             |
 | 配色     | 原色、纸张与夜间配色；缩略图跟随内容配色                   |
 
-Canvas、文字层与链接层使用一致的页面几何。视口附近才渲染页面，离屏释放位图和文字 DOM；渲染队列限制并发与单页像素预算。页面占位仍保留原始宽高比，避免加载时跳动。
+超过 256 KiB 的本地 PDF 通过 [PDF 数据源](../packages/reader-studio/src/adapters/pdfSource.ts) 分段读取。大文档从第一页估计页面比例，首次渲染各页时修正旋转与混合尺寸。超过 24 页时，[页面窗口](../packages/reader-studio/src/reading/PdfPageWindow.tsx) 只挂载视口附近和跳转目标页。画布、文字和链接共用页面坐标。当前页优先于预读和缩略图，离屏释放位图及文字层。
 
 扫描页没有可提取文字时明确提示；Reader 当前不提供 PDF OCR 或可填写表单。源文件缺失或读取失败时提供重新导入入口。
 
@@ -90,6 +94,8 @@ Reader 使用书库写锁避免多个页面同时覆盖记录。第二个页面�
 
 大文件正文通过 provider 按需读取，读取文字锚点前必须等待内容就绪。EPUB 按章节、CBZ 按图片、PDF 按页面文字读取；结构化文本可使用可重建的正文块缓存。搜索读取不填满显示缓存，备份以原始源文件为依据。
 
+至少 2 MiB 的文件由独立 Worker 流式计算内容摘要。文件入库仍使用原始内容标识去重。CBZ 和 EPUB 漫画分别按封面、缩略图和阅读尺寸[生成预览](../packages/reader-studio/src/content/imageVariants.ts)。放大时读取原图；当前画面与预读、缩略图使用独立队列。缩略图最长边为 256 像素，归档封面最长边为 512 像素，缓存按压缩大小和解码像素估算成本。
+
 TXT 分页由浏览器测量真实行断点，再按 UTF-16 游标连续取页；只保留当前页、动画目标与有界预读。字号或视口改变时从锚点重排，页脚展示全书百分比，不预排整本书计算固定页数。长章节与超长段落仍有排版成本，缓存预算不等于浏览器总内存上限。
 
 设计依据：[章节识别](TXT-CHAPTER-RESEARCH.md)、[分页高度](TXT-PAGINATION-RESEARCH.md)。运行时所有权与源码组织见 [Runtime 架构](RUNTIME-ARCHITECTURE.md#领域服务与代码职责)。
@@ -98,15 +104,16 @@ TXT 分页由浏览器测量真实行断点，再按 UTF-16 游标连续取页�
 
 先按[开发指南](DEVELOPMENT.md#验证)启动服务器，再运行对应检查：
 
-| 检查                                                                    | 覆盖                                         |
-| ----------------------------------------------------------------------- | -------------------------------------------- |
-| `verify-reader-library.mjs`、`verify-reader-capture.mjs`                | 书架管理、引用定位与批量摘录                 |
-| `verify-reader-studio.mjs`                                              | 多格式导入、搜索、批注与刷新                 |
-| `verify-reader-pdf-experience.mjs`                                      | PDF 适配、定位、链接、缩略图、手势与搜索续载 |
-| `verify-reader-txt-flow.mjs`                                            | 逐字分页、跨缓存回翻、位置恢复与动画         |
-| `verify-reader-content.mjs`                                             | 延迟加载、资源释放与源文件重建               |
-| `verify-reader-tools.mjs`、`verify-reader-restore-records.mjs`          | 搜索历史、备份与同源记录合并                 |
-| `verify-mobile-knowledge-reader.mjs`、`verify-reader-navigation-ui.mjs` | 窄屏工具、弹层焦点、进度与导航               |
-| `bun run test:pwa`                                                      | 生产版离线冷启动、写入保护与更新             |
+| 检查                                                                    | 覆盖                                                |
+| ----------------------------------------------------------------------- | --------------------------------------------------- |
+| `verify-reader-library.mjs`、`verify-reader-capture.mjs`                | 书架管理、引用定位与批量摘录                        |
+| `verify-reader-studio.mjs`                                              | 多格式导入、搜索、批注与刷新                        |
+| `verify-reader-comics.mjs`                                              | 漫画页定位、横屏适配与触屏翻页                      |
+| `verify-reader-pdf-experience.mjs`                                      | PDF 适配、定位、链接、缩略图、手势与搜索续载        |
+| `verify-reader-txt-flow.mjs`                                            | 逐字分页、跨缓存回翻、位置恢复与动画                |
+| `verify-reader-content.mjs`                                             | 延迟加载、资源释放与源文件重建                      |
+| `verify-reader-tools.mjs`、`verify-reader-restore-records.mjs`          | 长 PDF 分段读取与跳页、搜索历史、备份与同源记录合并 |
+| `verify-mobile-knowledge-reader.mjs`、`verify-reader-navigation-ui.mjs` | 窄屏工具、弹层焦点、进度与导航                      |
+| `bun run test:pwa`                                                      | 生产版离线冷启动、写入保护与更新                    |
 
 脚本位于 `scripts/`，套件归属以[浏览器检查清单](../scripts/lib/browser-suites.mjs)为准。MOBI、AZW3 和 CBR 尚不支持；iOS 键盘、安全区及低端设备性能仍需真机验证。

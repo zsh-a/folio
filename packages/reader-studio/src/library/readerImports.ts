@@ -1,7 +1,8 @@
+import { importDigest, LARGE_IMPORT_BYTES } from "./importDigest";
 import { storeStructuredContent } from "../content/structuredContent";
 import { openLazyTxt, LAZY_TXT_MIN_BYTES } from "../content/lazyTxt";
 import { materializeReaderContent, releaseBookResources } from "../content/readerContent";
-import { contentHash, hashReadableStream, type ArtifactRef, type ArtifactStore } from "@folio/core";
+import { contentHash, type ArtifactRef, type ArtifactStore } from "@folio/core";
 import { MemoryStore } from "@folio/storage-opfs";
 import { Effect } from "effect";
 import type { ReaderBook } from "@folio/reader-core";
@@ -57,53 +58,88 @@ async function parseReaderSource(
   }
 }
 
+export interface ImportFeedback {
+  readonly onProgress: (bytes: number) => void;
+  readonly onPreview?: (book: ReaderBook) => void;
+}
+
+/** Open a private PDF session while the original is being hashed. Only the
+ * final, content-addressed book can be handed to library and sync consumers. */
 export async function importReaderFile(
   runtime: ReaderRuntime,
   file: File,
   signal?: AbortSignal,
   knownBooks: ReadonlyArray<ReaderBook> = [],
+  feedback?: ImportFeedback,
 ): Promise<ReaderBook> {
-  if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
-  const hash = await hashReadableStream(file.stream());
-  if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
+  signal?.throwIfAborted();
   const format = formatForFile(file);
-  const storage: ArtifactRef["storage"] = runtime.binary instanceof MemoryStore ? "memory" : "opfs";
-  const ref: ArtifactRef = {
-    id: `reader/${hash}`,
-    type: "file/publication",
-    storage,
-    format: file.type || format,
-    hash,
-  };
-  const existed = await Effect.runPromise(runtime.artifacts.has(ref));
-  const existing = knownBooks.find(
-    (book) => !book.preserveSectionSnapshot && book.source.ref?.hash === hash,
-  );
-  if (existing && existed && (existing.source.format !== "pdf" || existing.source.objectUrl))
-    return existing;
+  const controller = new AbortController();
+  const cancel = () => controller.abort(signal?.reason);
+  signal?.addEventListener("abort", cancel, { once: true });
   let parsed: ReaderBook | undefined;
-  try {
-    await Effect.runPromise(runtime.artifacts.putStream(ref, file.stream()));
-    if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
-    const book = await parseReaderFile(runtime, file, `book-${hash.slice(0, 16)}`, signal);
+  let staged: ArtifactRef | undefined;
+  const preview = async () => {
+    if (format !== "pdf" || !feedback?.onPreview) return;
+    const book = await openReaderFile(file, "import-preview", controller.signal);
+    if (controller.signal.aborted) {
+      releaseBookResources(book);
+      controller.signal.throwIfAborted();
+    }
     parsed = book;
+    if (file.size >= LARGE_IMPORT_BYTES) feedback.onPreview(book);
+  };
+  try {
+    const [hash] = await Promise.all([
+      importDigest(file, controller.signal, feedback?.onProgress),
+      preview(),
+    ]);
+    signal?.throwIfAborted();
+    const storage = runtime.binary instanceof MemoryStore ? "memory" : "opfs";
+    const ref: ArtifactRef = {
+      id: `reader/${hash}`,
+      type: "file/publication",
+      storage,
+      format: file.type || format,
+      hash,
+    };
+    const existed = await Effect.runPromise(runtime.artifacts.has(ref));
+    const existing = knownBooks.find(
+      (book) => !book.preserveSectionSnapshot && book.source.ref?.hash === hash,
+    );
+    signal?.throwIfAborted();
+    if (existing && existed && (existing.source.format !== "pdf" || existing.source.objectUrl)) {
+      if (parsed) releaseBookResources(parsed);
+      return existing;
+    }
+    if (!existed) staged = ref;
+    const stream = file.stream();
+    await Effect.runPromise(
+      runtime.artifacts.putStream(
+        ref,
+        signal ? stream.pipeThrough(new TransformStream(), { signal }) : stream,
+      ),
+    );
+    signal?.throwIfAborted();
+    const id = `book-${hash.slice(0, 16)}`;
+    parsed ??= await parseReaderFile(runtime, file, id, signal);
+    signal?.throwIfAborted();
     return {
-      ...book,
+      ...parsed,
+      id,
       source: {
-        ...book.source,
-        ref: {
-          id: ref.id,
-          hash,
-          storage: storage === "memory" ? "memory" : "opfs",
-          mime: file.type || book.source.mime,
-          size: file.size,
-        },
+        ...parsed.source,
+        ref: { id: ref.id, hash, storage, mime: file.type || parsed.source.mime, size: file.size },
       },
     };
   } catch (reason) {
+    controller.abort();
     if (parsed) releaseBookResources(parsed);
-    if (!existed) await Effect.runPromise(runtime.artifacts.delete(ref)).catch(() => undefined);
+    if (staged) await Effect.runPromise(runtime.artifacts.delete(staged)).catch(() => undefined);
+    signal?.throwIfAborted();
     throw reason;
+  } finally {
+    signal?.removeEventListener("abort", cancel);
   }
 }
 
@@ -116,7 +152,7 @@ export async function importReaderContentPackage(
   signal?: AbortSignal,
 ): Promise<ReaderBook> {
   if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
-  const hash = await hashReadableStream(file.stream());
+  const hash = await importDigest(file, signal);
   if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
   const storage: ArtifactRef["storage"] = runtime.binary instanceof MemoryStore ? "memory" : "opfs";
   const ref: ArtifactRef = {

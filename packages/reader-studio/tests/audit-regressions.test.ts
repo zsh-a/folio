@@ -8,6 +8,8 @@ import { readerBookmarksDocument } from "../src/navigation/bookmarkExport";
 import { getReaderState, reader } from "../src/state/store";
 import { attachReaderContent } from "../src/content/readerContent";
 import { importReaderFile } from "../src/library/readerImports";
+import * as adapters from "../src/adapters/adapters";
+import { LARGE_IMPORT_BYTES } from "../src/library/importDigest";
 import { searchReaderDetailed } from "../src/search/readerSearch";
 import { openSearchHit } from "../src/search/readerSearchNavigation";
 import {
@@ -40,6 +42,63 @@ const book = createDemoBook();
 beforeEach(() => reader.hydrate([book], {}, DEFAULT_READER_SETTINGS, {}, book.id));
 
 describe("Reader audit regressions", () => {
+  it.each(["save", "cancel", "fail"])(
+    "keeps PDF preview private until the digest worker finishes (%s)",
+    async (outcome) => {
+      const rt = await runtime();
+      const bytes = new Uint8Array(LARGE_IMPORT_BYTES);
+      const file = new File([bytes], "large.pdf", { type: "application/pdf" });
+      const hash = contentHash(bytes);
+      const worker = { postMessage: vi.fn(), terminate: vi.fn(), onmessage: vi.fn() };
+      vi.stubGlobal(
+        "Worker",
+        class {
+          constructor() {
+            return worker;
+          }
+        },
+      );
+      const dispose = vi.fn();
+      const sections = attachReaderContent(book.sections, { read: vi.fn(), dispose });
+      const open = vi.spyOn(adapters, "openReaderFile").mockImplementation(async (_, id) => ({
+        ...book,
+        sections,
+        id,
+        source: { name: file.name, format: "pdf", mime: file.type, size: file.size },
+      }));
+      const controller = new AbortController();
+      try {
+        const pending = importReaderFile(rt, file, controller.signal, [], {
+          onProgress: vi.fn(),
+          onPreview(preview) {
+            expect(preview.source.ref).toBeUndefined();
+            expect(getReaderState().library).not.toContain(preview);
+            expect(worker.postMessage).toHaveBeenCalledWith(file);
+            if (outcome === "cancel") controller.abort();
+            else
+              worker.onmessage({ data: outcome === "fail" ? { error: "read failed" } : { hash } });
+          },
+        });
+        if (outcome === "save") {
+          const saved = await pending;
+          expect(saved.id).toBe(`book-${hash.slice(0, 16)}`);
+          expect(saved.source.ref?.hash).toBe(hash);
+          expect(saved.sections).toBe(sections);
+          expect(dispose).not.toHaveBeenCalled();
+        } else {
+          if (outcome === "cancel")
+            await expect(pending).rejects.toMatchObject({ name: "AbortError" });
+          else await expect(pending).rejects.toThrow("read failed");
+          expect(dispose).toHaveBeenCalledOnce();
+        }
+        expect(open).toHaveBeenCalledOnce();
+        expect(worker.terminate).toHaveBeenCalledOnce();
+      } finally {
+        open.mockRestore();
+        vi.unstubAllGlobals();
+      }
+    },
+  );
   it("retains renamed metadata during source restoration and validates favorite preferences", () => {
     reader.renameBook(book.id, "  自定义书名  ");
     reader.toggleFavorite(book.id);

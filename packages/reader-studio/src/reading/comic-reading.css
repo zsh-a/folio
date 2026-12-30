@@ -81,12 +81,19 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
 }
-.reader-comic-thumbnails img {
+.reader-comic-thumbnails img,
+.reader-comic-thumbnails .reader-comic-missing {
   display: block;
   flex: none;
   width: 100%;
   height: 120px;
   object-fit: contain;
+}
+.reader-comic-thumbnails .reader-comic-missing {
+  display: grid;
+  place-items: center;
+  background: var(--read-canvas);
+  color: var(--read-muted);
 }
 .reader-comic-thumbnails button > span {
   font-size: 12px;

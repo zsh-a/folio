@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { createLocator, type ReaderBook } from "@folio/reader-core";
 import { getReaderState, reader } from "../state/store";
+import { measurePdfContent } from "./pdfContentFit";
 import { readerProbeTopOffset } from "./readingPosition";
 
 export function fitPdfPage(width: number, height: number, aspectRatio: number): number {
@@ -24,6 +25,10 @@ export function usePdfViewport(root: RefObject<HTMLDivElement | null>, ratio: nu
           12,
       );
       const width = element.clientWidth;
+      // A zoomed page grows toward the right. Retain the reading column's
+      // right margin so a pointer anchor can pan equally in either direction.
+      const gutter = Math.max(0, (scroll.clientWidth - width) / 2);
+      element.style.setProperty("--pdf-pan-gutter", `${gutter}px`);
       setSize((previous) =>
         previous.width === width && previous.height === height ? previous : { width, height },
       );
@@ -50,7 +55,7 @@ export function usePdfGestures(
   root: RefObject<HTMLDivElement | null>,
   book: ReaderBook,
   zoom: number,
-  changeZoom: (value: number) => void,
+  changeZoom: (value: number, center?: number) => void,
 ) {
   const latest = useRef({ zoom, changeZoom });
   latest.current = { zoom, changeZoom };
@@ -82,7 +87,7 @@ export function usePdfGestures(
       }, 400);
     };
     const click = (event: MouseEvent) => {
-      if (suppressClick) {
+      if (suppressClick && (event.target as Element).closest(".reader-pdf-canvas-shell")) {
         event.preventDefault();
         event.stopPropagation();
       }
@@ -97,11 +102,10 @@ export function usePdfGestures(
         y: (point.y - rect.top) / rect.height,
       };
     };
-    const commit = (anchor: ReturnType<typeof capture>, next: number) => {
+    const commit = (anchor: ReturnType<typeof capture>, next: number, center?: number) => {
       const section = book.sections.find((s) => s.id === anchor.sectionId);
       if (!section) return;
-      window.dispatchEvent(new Event("folio-reader-capture-progress"));
-      latest.current.changeZoom(next);
+      latest.current.changeZoom(next, center);
       const sequence = getReaderState().navigationSequence;
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
@@ -113,7 +117,8 @@ export function usePdfGestures(
           return;
         const rect = anchor.canvas.getBoundingClientRect();
         const bounds = scroll.getBoundingClientRect();
-        const x = anchor.x + (bounds.left + bounds.width * 0.5 - anchor.point.x) / rect.width;
+        const x =
+          center ?? anchor.x + (bounds.left + bounds.width * 0.5 - anchor.point.x) / rect.width;
         const y =
           anchor.y + (bounds.top + readerProbeTopOffset(scroll) - anchor.point.y) / rect.height;
         reader.seekLocator({
@@ -122,7 +127,88 @@ export function usePdfGestures(
         });
       });
     };
+    const smartZoom = (canvas: HTMLElement, point: { x: number; y: number }) => {
+      const anchor = capture(point, canvas);
+      if (latest.current.zoom > 1.01) {
+        commit(anchor, 1);
+        return;
+      }
+      const content = measurePdfContent(canvas);
+      commit(anchor, content?.zoom ?? 2, content?.center);
+    };
+    const mouseDown = (event: MouseEvent) => {
+      // A double click in the page margins can select the nearest text line
+      // even when the pointer is well outside it. Preserve native word selection
+      // on actual text, but keep blank paper available for smart zoom.
+      const target = event.target as Element;
+      if (
+        event.detail === 2 &&
+        event.button === 0 &&
+        target.closest(".reader-pdf-canvas-shell") &&
+        !target.closest("a,button,input,select,span[role='presentation']")
+      )
+        event.preventDefault();
+    };
+    const doubleClick = (event: MouseEvent) => {
+      const target = event.target as Element;
+      const canvas = target.closest<HTMLElement>(".reader-pdf-canvas-shell");
+      if (
+        suppressClick ||
+        event.button !== 0 ||
+        !canvas ||
+        target.closest("a,button,input,select,span[role='presentation']") ||
+        window.getSelection()?.isCollapsed === false
+      )
+        return;
+      event.preventDefault();
+      blockClick();
+      smartZoom(canvas, { x: event.clientX, y: event.clientY });
+    };
+    // Preview each trackpad burst in the compositor. A full relayout and
+    // re-render happens only when the wheel settles, anchored at the pointer.
+    let wheel: { anchor: ReturnType<typeof capture>; zoom: number; sequence: number } | undefined;
+    let wheelTimer = 0;
+    const finishWheel = (apply: boolean) => {
+      window.clearTimeout(wheelTimer);
+      if (!wheel) return;
+      const { anchor, zoom, sequence } = wheel;
+      wheel = undefined;
+      anchor.canvas.style.transform = "";
+      anchor.canvas.style.transformOrigin = "";
+      if (
+        apply &&
+        anchor.canvas.isConnected &&
+        getReaderState().navigationSequence === sequence &&
+        getReaderState().activeBookId === book.id
+      )
+        commit(anchor, zoom);
+    };
+    const wheelZoom = (event: WheelEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || gesture || !event.deltaY) return;
+      const target = event.target as Element;
+      const canvas = target.closest<HTMLElement>(".reader-pdf-canvas-shell");
+      if (!canvas || target.closest("a,button,input,select")) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (window.getSelection()?.isCollapsed === false) return;
+      if (!wheel) {
+        wheel = {
+          anchor: capture({ x: event.clientX, y: event.clientY }, canvas),
+          zoom: latest.current.zoom,
+          sequence: getReaderState().navigationSequence,
+        };
+      }
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? scroll.clientHeight : 1;
+      const factor = Math.exp(Math.max(-0.5, Math.min(0.5, -event.deltaY * unit * 0.002)));
+      wheel.zoom = Math.max(0.1, Math.min(4, wheel.zoom * factor));
+      const { anchor } = wheel;
+      anchor.canvas.style.transformOrigin = `${anchor.x * 100}% ${anchor.y * 100}%`;
+      anchor.canvas.style.transform = `scale(${wheel.zoom / latest.current.zoom})`;
+      window.clearTimeout(wheelTimer);
+      wheelTimer = window.setTimeout(() => finishWheel(true), 120);
+    };
     const touchStart = (event: TouchEvent) => {
+      finishWheel(false);
       const touch = event.touches[0];
       if (!touch) return;
       const canvas = (event.target as Element).closest<HTMLElement>(".reader-pdf-canvas-shell");
@@ -135,7 +221,7 @@ export function usePdfGestures(
         x: (touch.clientX + second.clientX) / 2,
         y: (touch.clientY + second.clientY) / 2,
       };
-      window.getSelection()?.removeAllRanges();
+      if (window.getSelection()?.isCollapsed === false) return;
       gesture = {
         ...capture(point, canvas),
         distance: Math.max(
@@ -203,19 +289,23 @@ export function usePdfGestures(
       ) {
         event.preventDefault();
         blockClick();
-        commit(
-          capture({ x: touch.clientX, y: touch.clientY }, canvas),
-          latest.current.zoom > 1.1 ? 1 : 2,
-        );
+        smartZoom(canvas, { x: touch.clientX, y: touch.clientY });
         lastTap = undefined;
       } else lastTap = { time, x: touch.clientX, y: touch.clientY };
     };
+    element.addEventListener("wheel", wheelZoom, { passive: false });
+    element.addEventListener("mousedown", mouseDown);
+    element.addEventListener("dblclick", doubleClick);
     element.addEventListener("touchstart", touchStart, { passive: false });
     element.addEventListener("touchmove", touchMove, { passive: false });
     element.addEventListener("touchend", touchEnd, { passive: false });
     element.addEventListener("touchcancel", touchEnd, { passive: false });
     element.addEventListener("click", click, true);
     return () => {
+      finishWheel(false);
+      element.removeEventListener("wheel", wheelZoom);
+      element.removeEventListener("mousedown", mouseDown);
+      element.removeEventListener("dblclick", doubleClick);
       element.removeEventListener("touchstart", touchStart);
       element.removeEventListener("touchmove", touchMove);
       element.removeEventListener("touchend", touchEnd);

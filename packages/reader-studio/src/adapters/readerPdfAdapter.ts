@@ -1,3 +1,4 @@
+import { loadPdfSource, pdfPageText } from "./pdfSource";
 import { attachReaderContent } from "../content/readerContent";
 import type { ReaderBook, ReaderOpenInput, ReaderSection, ReaderTocItem } from "@folio/reader-core";
 import type { PDFDocumentProxy } from "pdfjs-dist";
@@ -149,18 +150,11 @@ export async function openPdf(
   input: ReaderOpenInput,
   options: { retainDocument?: boolean } = {},
 ): Promise<ReaderBook> {
-  const pdfjs = await import("pdfjs-dist");
-  pdfjs.GlobalWorkerOptions.workerSrc = new URL(
-    "pdfjs-dist/build/pdf.worker.mjs",
-    import.meta.url,
-  ).toString();
+  const document = await loadPdfSource(input.file, input.signal);
   const objectUrl = URL.createObjectURL(input.file);
-  const loadingTask = pdfjs.getDocument(objectUrl);
   let retained = false;
   try {
-    // Let PDF.js stream the Blob URL in its own worker; avoid eagerly copying
-    // the entire document into a main-thread ArrayBuffer.
-    const document = await loadingTask.promise;
+    input.signal?.throwIfAborted();
     let toc: ReadonlyArray<ReaderTocItem> | undefined;
     try {
       const outline = await document.getOutline();
@@ -175,12 +169,14 @@ export async function openPdf(
     const deferred =
       options.retainDocument || document.numPages > 32 || input.file.size >= 256 * 1024;
     const labels = await document.getPageLabels().catch(() => null);
+    // The first page provides a size estimate. Do not fetch every page
+    // dictionary just to allocate an outline for a thousand-page book.
     const sections: ReaderSection[] = [];
     for (let pageNumber = 1; pageNumber <= document.numPages; pageNumber += 1) {
       if (input.signal?.aborted) throw new DOMException("Aborted", "AbortError");
-      const page = await document.getPage(pageNumber);
-      const content = deferred ? undefined : await page.getTextContent();
-      const viewport = page.getViewport({ scale: 1 });
+      const page = !deferred || pageNumber === 1 ? await document.getPage(pageNumber) : undefined;
+      const content = !deferred && page ? await pdfPageText(document, page) : undefined;
+      const viewport = page?.getViewport({ scale: 1 });
       const text = content?.items
         .map((item) => ("str" in item ? item.str : ""))
         .join("")
@@ -193,9 +189,9 @@ export async function openPdf(
         text: deferred ? "" : text || `PDF page ${pageNumber}`,
         ...(deferred ? { contentInfo: { textLength: 0 } } : {}),
         pageNumber,
-        pageAspectRatio: viewport.width / viewport.height,
+        ...(viewport ? { pageAspectRatio: viewport.width / viewport.height } : {}),
       });
-      page.cleanup();
+      page?.cleanup();
     }
     const contentSections = deferred
       ? attachReaderContent(sections, {
@@ -203,7 +199,7 @@ export async function openPdf(
             signal.throwIfAborted();
             const page = await document.getPage(index + 1);
             try {
-              const content = await page.getTextContent();
+              const content = await pdfPageText(document, page);
               signal.throwIfAborted();
               const text = content.items
                 .map((item) => ("str" in item ? item.str : ""))
@@ -215,7 +211,7 @@ export async function openPdf(
             }
           },
           dispose: () => {
-            void loadingTask.destroy().catch(() => {});
+            void document.destroy().catch(() => {});
           },
         })
       : sections;
@@ -231,6 +227,6 @@ export async function openPdf(
     URL.revokeObjectURL(objectUrl);
     throw reason;
   } finally {
-    if (!retained) await loadingTask.destroy();
+    if (!retained) await document.destroy();
   }
 }

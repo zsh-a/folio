@@ -2,10 +2,8 @@ import type { ReaderBook } from "@folio/reader-core";
 import { useEffect, useRef, useState } from "react";
 import { readerRuntime } from "../runtime/readerRuntimeCore";
 import { fileFromSource } from "../persistence/restore";
-import { createRenderQueue } from "../reading/renderQueue";
+import { readerImage } from "../content/imageVariants";
 import { PdfProgressThumbnail } from "../navigation/PdfProgressThumbnail";
-
-const jacketQueue = createRenderQueue(2);
 
 export function BookCover({ book }: { book: ReaderBook }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -28,20 +26,26 @@ export function BookCover({ book }: { book: ReaderBook }) {
     const controller = new AbortController();
     const { signal } = controller;
     let current: string | undefined;
-    void jacketQueue(signal, async () => {
-      const { archiveCover } = await import("../adapters/readerArchiveAdapters");
-      const file = await fileFromSource(runtime, book);
-      if (!file || signal.aborted) return;
-      const url = await archiveCover(file, format);
-      if (!url) return;
-      if (signal.aborted) URL.revokeObjectURL(url);
-      else {
-        current = url;
-        setLoadedCover(url);
-      }
-    }).catch(() => {
-      /* Missing originals still have a title jacket. */
-    });
+    void readerImage(
+      book.id,
+      "cover",
+      512,
+      async () => {
+        const { archiveCover } = await import("../adapters/readerArchiveAdapters");
+        const file = await fileFromSource(runtime, book);
+        if (!file || signal.aborted) return;
+        return archiveCover(file, format, signal);
+      },
+      signal,
+    )
+      .then((blob) => {
+        if (!blob || signal.aborted) return;
+        current = URL.createObjectURL(blob);
+        setLoadedCover(current);
+      })
+      .catch(() => {
+        /* Missing originals still have a title jacket. */
+      });
     return () => {
       controller.abort();
       if (current) URL.revokeObjectURL(current);
@@ -73,7 +77,7 @@ export function BookCover({ book }: { book: ReaderBook }) {
       style={{ backgroundColor: color }}
     >
       {cover ? (
-        <img src={cover} loading="lazy" alt="" />
+        <img src={cover} loading="lazy" decoding="async" alt="" />
       ) : (
         <>
           <b>{book.title}</b>
