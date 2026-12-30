@@ -161,10 +161,6 @@
   font-size: var(--text-xs);
   color: var(--color-faint);
 }
-/* Inherited visibility must switch atomically so the returning row can receive focus. */
-.knowledge-library :is(.knowledge-note-list, .knowledge-note-list *) {
-  transition-property: color, background-color, opacity;
-}
 .knowledge-note-list {
   min-height: calc(var(--h-hit-target) * 3);
   overscroll-behavior: contain;
