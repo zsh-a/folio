@@ -10,7 +10,7 @@ import {
 } from "react";
 import { searchTextRanges } from "@folio/reader-core";
 import { useSectionContent } from "../content/useSectionContent";
-import { loadPdfReflow, type PdfFlowBlock, type PdfFlowPage } from "./pdfReflow";
+import { cachedPdfReflow, loadPdfReflow, type PdfFlowBlock, type PdfFlowPage } from "./pdfReflow";
 import { PdfPageView } from "./PdfPageView";
 import { usePageRatio } from "./usePageRatio";
 import "./pdf-flow.css";
@@ -64,7 +64,9 @@ export const PdfFlowPageView = memo(function PdfFlowPageView(props: Props) {
   const content = useSectionContent(section);
   const root = useRef<HTMLElement>(null);
   const ratio = usePageRatio(section, book.sections[0]?.pageAspectRatio ?? 1 / Math.SQRT2);
-  const [page, setPage] = useState<PdfFlowPage | null>();
+  const [page, setPage] = useState<PdfFlowPage | null | undefined>(() =>
+    cachedPdfReflow(document, pageNumber),
+  );
   useEffect(() => {
     const controller = new AbortController();
     void loadPdfReflow(document, pageNumber, book, controller.signal).then(

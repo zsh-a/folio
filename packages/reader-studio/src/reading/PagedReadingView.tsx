@@ -195,6 +195,17 @@ export function PagedReadingView(props: {
       return;
     targetPage.current = null;
     setPage(index);
+    // Multiple short PDF pages can share one screen. Opening a tool or
+    // switching views must not replace a visible search hit with the first
+    // paragraph under the reading probe.
+    if (props.pdf) {
+      const locator = getReaderState().progressByBook[props.book.id]?.locator;
+      const selected = sections.find((item) => item.id === locator?.sectionId);
+      if (locator && selected) {
+        const position = readerLocatorScrollPosition(viewport, selected, locator, true);
+        if (position && Math.floor(position.left / viewport.clientWidth) === index) return;
+      }
+    }
     const mapped = readerLocatorAtScroll(props.book, viewport, section.id);
     const locator =
       mapped?.locator.textAnchor === undefined &&
@@ -203,7 +214,7 @@ export function PagedReadingView(props: {
         ? createLocator(section, index / Math.max(1, countRef.current))
         : mapped.locator;
     reader.setLocator(locator);
-  }, [props.book, section, activeContent.ready, txt.enabled, txt.flush]);
+  }, [props.book, props.pdf, section, sections, activeContent.ready, txt.enabled, txt.flush]);
 
   useLayoutEffect(() => {
     const viewport = viewportRef.current;

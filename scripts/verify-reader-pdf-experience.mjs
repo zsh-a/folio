@@ -287,7 +287,26 @@ async function verifyFlow(page) {
   const view = page.locator(".reader-pdf-view");
   assert.equal(await view.getAttribute("data-mode"), "smart");
   await page.locator(".reader-studio.mobile-chrome-hidden").waitFor();
-  await page.touchscreen.tap(186, 330);
+  const paper = await page.locator(".reader-pdf-page.is-active canvas").elementHandle();
+  const bounds = await paper.boundingBox();
+  for (const visible of [true, false, true]) {
+    await page.touchscreen.tap(186, 330);
+    await page.waitForFunction((visible) => {
+      const bars = document.querySelectorAll(".reader-toolbar, .reader-mobile-nav");
+      return (
+        bars.length === 2 &&
+        [...bars].every((el) => Number(getComputedStyle(el).opacity) === Number(visible))
+      );
+    }, visible);
+    assert.deepEqual(
+      await paper.boundingBox(),
+      bounds,
+      "tapping the page must not move or replace the canvas",
+    );
+    assert(
+      await paper.evaluate((el) => el.width > 0 && getComputedStyle(el).visibility === "visible"),
+    );
+  }
   await button("打开阅读设置").click();
   await button("舒适阅读").click();
   await button("增大字号").click();
@@ -316,8 +335,12 @@ async function verifyFlow(page) {
     .first();
   await hit.waitFor();
   await page.waitForFunction(() => {
+    // A hit can briefly cross the viewport before neighboring pages finish reflowing.
+    if (document.querySelector(".reader-pdf-flow-pending")) return false;
     const rect = document
-      .querySelector(".reader-pdf-flow-page mark.is-current")
+      .querySelector(
+        '.reader-pdf-view[data-page="16"] [data-reader-section="page-16"] mark.is-current',
+      )
       ?.getBoundingClientRect();
     return rect && rect.top >= 0 && rect.bottom < innerHeight;
   });
@@ -329,6 +352,7 @@ async function verifyFlow(page) {
     .locator('.reader-page-content [data-reader-section="page-16"]')
     .getByText("Reference website 16", { exact: true })
     .waitFor();
+  await page.locator('.reader-page-viewport[aria-busy="false"]').waitFor();
   await button("查看 PDF 原页").click();
   await page
     .locator('.reader-pdf-view[data-page="16"] .reader-pdf-page.is-active .is-ready')

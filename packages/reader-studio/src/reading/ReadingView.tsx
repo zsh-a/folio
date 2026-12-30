@@ -1,3 +1,4 @@
+import type { PDFDocumentProxy } from "pdfjs-dist";
 import { readerUsesComic, readerUsesPagedText } from "../state/model";
 import { PdfDocumentBoundary } from "./PdfDocumentBoundary";
 import { hasDeferredContent } from "../content/readerContent";
@@ -8,6 +9,7 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type CSSProperties,
@@ -58,32 +60,32 @@ export function ReadingView(props: ReadingViewProps) {
     settings,
     (!pdf || settings.books?.[props.book.id]?.pdfMode === "flow") && !comicMode,
   );
-  if (comicMode) {
-    const view = (
-      <ComicReadingView key={props.book.id} book={props.book} toggle={props.onToggleMobileChrome} />
-    );
-    return props.book.source.format === "pdf" ? (
-      <PdfDocumentBoundary key={props.book.id} book={props.book} onImport={props.onImport}>
-        {() => view}
-      </PdfDocumentBoundary>
-    ) : (
-      view
-    );
-  }
-  if (pdf && readerUsesPagedText(props.book, settings))
+  const paged = readerUsesPagedText(props.book, settings);
+  const comic = comicMode && (
+    <ComicReadingView key={props.book.id} book={props.book} toggle={props.onToggleMobileChrome} />
+  );
+  // Keep a single PDF.js document (and its decoded pages) across layout
+  // changes. Only the presentation changes; the source has not changed.
+  if (pdf)
     return (
       <PdfDocumentBoundary key={props.book.id} book={props.book} onImport={props.onImport}>
-        {(document) => (
-          <PagedReadingView
-            book={props.book}
-            pdf={document}
-            fontsReady={fonts.status !== "loading"}
-            onToggleMobileChrome={props.onToggleMobileChrome}
-          />
-        )}
+        {(document) =>
+          comic ||
+          (paged ? (
+            <PagedReadingView
+              book={props.book}
+              pdf={document}
+              fontsReady={fonts.status !== "loading"}
+              onToggleMobileChrome={props.onToggleMobileChrome}
+            />
+          ) : (
+            <ContinuousReadingView {...props} pdf={document} />
+          ))
+        }
       </PdfDocumentBoundary>
     );
-  return readerUsesPagedText(props.book, settings) ? (
+  if (comic) return comic;
+  return paged ? (
     <PagedReadingView
       key={props.book.id}
       book={props.book}
@@ -95,7 +97,7 @@ export function ReadingView(props: ReadingViewProps) {
   );
 }
 
-function ContinuousReadingView(props: ReadingViewProps) {
+function ContinuousReadingView(props: ReadingViewProps & { pdf?: PDFDocumentProxy }) {
   const press = useRef<{ x: number; y: number; time: number } | null>(null);
   const { docked } = useReadingNavigation();
   const settings = useBookSettings(props.book.id);
@@ -106,6 +108,14 @@ function ContinuousReadingView(props: ReadingViewProps) {
   const citation = useReader((state) => state.citation);
   const searchQuery = useReader((state) => state.query);
   const searchReveal = useReader((state) => state.searchReveal);
+  // Even small PDFs with eagerly loaded text get their flow geometry asynchronously.
+  // Keep the navigation transaction in charge while the virtual window settles.
+  const reflow =
+    props.book.source.format === "pdf" && settings.books?.[props.book.id]?.pdfMode === "flow";
+  const deferredLayout = useMemo(
+    () => reflow || hasDeferredContent(props.book),
+    [props.book, reflow],
+  );
   const activeContent = useSectionContent(
     props.book.sections.find((section) => section.id === activeSectionId),
   );
@@ -369,7 +379,7 @@ function ContinuousReadingView(props: ReadingViewProps) {
             reader.setLocator(mapped.locator, mapped.percentage);
         }
       }
-      if (hasDeferredContent(props.book) && searchReveal) reader.clearSearchReveal(searchReveal.id);
+      if (deferredLayout && searchReveal) reader.clearSearchReveal(searchReveal.id);
     });
     return () => {
       cancelled = true;
@@ -390,7 +400,7 @@ function ContinuousReadingView(props: ReadingViewProps) {
   useEffect(() => {
     const reveal = searchReveal;
     if (
-      hasDeferredContent(props.book) ||
+      deferredLayout ||
       !activeContent.ready ||
       reveal === null ||
       reveal.bookId !== props.book.id ||
@@ -426,6 +436,7 @@ function ContinuousReadingView(props: ReadingViewProps) {
     activeSectionId,
     contentReadyVersion,
     props.book.id,
+    deferredLayout,
     searchQuery,
     searchReveal,
     activeContent.ready,
@@ -562,7 +573,7 @@ function ContinuousReadingView(props: ReadingViewProps) {
         onScroll={() => {
           if (layoutCalibrationRef.current || !activeContent.ready) return;
           if (programmaticScrollRef.current) {
-            if (hasDeferredContent(props.book)) return;
+            if (deferredLayout) return;
             const expected = programmaticScrollTargetRef.current;
             // content-visibility can replace placeholder heights above a distant
             // destination. Let the layout transaction measure again after reflow.
@@ -607,12 +618,8 @@ function ContinuousReadingView(props: ReadingViewProps) {
       >
         <div className="reader-reading-column">
           <ReadingIntro book={props.book} />
-          {props.book.source.format === "pdf" ? (
-            <PdfReaderView
-              book={props.book}
-              onImport={props.onImport}
-              onReady={() => setContentReadyVersion((version) => version + 1)}
-            />
+          {props.pdf ? (
+            <PdfReaderView book={props.book} document={props.pdf} />
           ) : props.book.sections.length > SECTION_WINDOW_THRESHOLD ? (
             <VirtualPublicationSections
               key={props.book.id}

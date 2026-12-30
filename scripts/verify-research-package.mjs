@@ -239,7 +239,8 @@ try {
       .then((parts) => parts.join("")),
     "EPUB资料包EPUB迁",
   );
-  await restored.getByRole("img", { name: "随源文件恢复的插图" }).evaluate((img) => {
+  await restored.getByRole("img", { name: "随源文件恢复的插图" }).evaluate(async (img) => {
+    await img.decode();
     if (!img.complete || img.naturalWidth !== 80) throw new Error("EPUB illustration not restored");
   });
   await restored.reload({ waitUntil: "networkidle" });

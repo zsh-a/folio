@@ -14,7 +14,6 @@ import { loadPdfSource } from "../adapters/pdfSource";
 export function PdfDocumentBoundary(props: {
   book: ReaderBook;
   onImport: (files: ReadonlyArray<File>) => void;
-  onReady?: (() => void) | undefined;
   children: (document: PDFDocumentProxy) => ReactNode;
 }) {
   const fileInput = useRef<HTMLInputElement>(null);
@@ -48,7 +47,6 @@ export function PdfDocumentBoundary(props: {
         if (shared) {
           setPdfDocument(shared);
           setLoading(false);
-          props.onReady?.();
           return;
         }
         const document = await loadPdfSource(sourceUrl, controller.signal);
@@ -60,7 +58,6 @@ export function PdfDocumentBoundary(props: {
         registerReaderPdfDocument(props.book, document);
         setPdfDocument(document);
         setLoading(false);
-        props.onReady?.();
       } catch (reason) {
         if (cancelled) return;
         setError(readerErrorMessage(reason, "PDF 打开失败"));

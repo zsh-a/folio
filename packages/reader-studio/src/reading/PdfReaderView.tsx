@@ -4,7 +4,6 @@ import type { PDFDocumentProxy } from "pdfjs-dist";
 import { useReader } from "../state/useReader";
 import { pdfReadingMode } from "../state/model";
 import { useReaderMobile } from "../workbench/useReaderMobile";
-import { PdfDocumentBoundary } from "./PdfDocumentBoundary";
 import { usePageRatio } from "./usePageRatio";
 import { PdfPageView } from "./PdfPageView";
 import { PdfFlowPageView } from "./PdfFlowPageView";
@@ -55,11 +54,7 @@ export function PdfSection({ book, section, document, paged }: PageProps) {
   );
 }
 
-export function PdfReaderView(props: {
-  book: ReaderBook;
-  onImport: (files: ReadonlyArray<File>) => void;
-  onReady?: () => void;
-}) {
+export function PdfReaderView(props: { book: ReaderBook; document: PDFDocumentProxy }) {
   const activeSectionId = useReader((state) => state.activeSectionId);
   const settings = useReader((state) => state.settings);
   const mobile = useReaderMobile();
@@ -94,32 +89,23 @@ export function PdfReaderView(props: {
       data-page={currentPage}
     >
       {!mobile && mode === "original" && toolbar}
-      <PdfDocumentBoundary
+      <PdfPageWindow
         key={props.book.id}
-        book={props.book}
-        onImport={props.onImport}
-        onReady={props.onReady}
+        sections={props.book.sections}
+        active={currentPage - 1}
+        zoom={zoom}
+        mode={mode}
+        compact={mobile}
       >
-        {(document) => (
-          <PdfPageWindow
-            key={props.book.id}
-            sections={props.book.sections}
-            active={currentPage - 1}
-            zoom={zoom}
-            mode={mode}
-            compact={mobile}
-          >
-            {(section) => (
-              <PdfSection
-                key={section.id}
-                document={document}
-                book={props.book}
-                section={section}
-              />
-            )}
-          </PdfPageWindow>
+        {(section) => (
+          <PdfSection
+            key={section.id}
+            document={props.document}
+            book={props.book}
+            section={section}
+          />
         )}
-      </PdfDocumentBoundary>
+      </PdfPageWindow>
     </div>
   );
 }

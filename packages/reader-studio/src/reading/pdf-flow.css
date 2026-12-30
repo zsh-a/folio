@@ -1,3 +1,8 @@
+/* Virtualizer offsets correct page measurements, not user gestures. An
+   animated correction can continue after the destination has settled. */
+.reader-reading-scroll:has(.reader-pdf-view[data-mode="flow"]) {
+  scroll-behavior: auto;
+}
 .reader-pdf-flow-page {
   display: flow-root;
   overflow-wrap: anywhere;

@@ -206,6 +206,10 @@ async function read(
   }
 }
 
+export function cachedPdfReflow(document: PDFDocumentProxy, pageNumber: number) {
+  return pages.get(document)?.get(pageNumber);
+}
+
 export async function loadPdfReflow(
   document: PDFDocumentProxy,
   pageNumber: number,

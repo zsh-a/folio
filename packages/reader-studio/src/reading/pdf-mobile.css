@@ -57,3 +57,18 @@
   > .reader-quiet-workspace:not(:focus-visible) {
   visibility: hidden;
 }
+
+/* Keep both bars in the same layer and position. Never slide a solid bar
+   across the page, or expose the quiet overlays mid-transition. */
+.reader-studio[data-reader-pdf] :is(.reader-toolbar, .reader-mobile-nav) {
+  transform: none;
+  transition:
+    opacity 120ms ease-out,
+    visibility 120ms;
+}
+.reader-studio[data-reader-pdf].mobile-chrome-hidden :is(.reader-toolbar, .reader-mobile-nav) {
+  pointer-events: none;
+}
+.reader-studio[data-reader-pdf] :is(.reader-quiet-heading, .reader-quiet-status) {
+  transition: none;
+}
