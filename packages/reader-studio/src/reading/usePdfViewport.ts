@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { createLocator, type ReaderBook } from "@folio/reader-core";
 import { getReaderState, reader } from "../state/store";
+import { setPdfMode, setPdfZoom } from "./pdfPreferences";
 import { measurePdfContent } from "./pdfContentFit";
 import { readerProbeTopOffset } from "./readingPosition";
 
@@ -110,12 +111,19 @@ export function usePdfGestures(
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         if (
-          !anchor.canvas.isConnected ||
+          getReaderState().activeSectionId === null ||
           getReaderState().activeBookId !== book.id ||
           getReaderState().navigationSequence !== sequence
         )
           return;
-        const rect = anchor.canvas.getBoundingClientRect();
+        // Switching from a cropped viewport to manual zoom replaces the clip wrapper.
+        const target = anchor.canvas.isConnected
+          ? anchor.canvas
+          : root.current?.querySelector<HTMLElement>(
+              `[data-reader-section="${CSS.escape(section.id)}"] .reader-pdf-canvas-shell`,
+            );
+        if (!target) return;
+        const rect = target.getBoundingClientRect();
         const bounds = scroll.getBoundingClientRect();
         const x =
           center ?? anchor.x + (bounds.left + bounds.width * 0.5 - anchor.point.x) / rect.width;
@@ -129,11 +137,19 @@ export function usePdfGestures(
     };
     const smartZoom = (canvas: HTMLElement, point: { x: number; y: number }) => {
       const anchor = capture(point, canvas);
+      if (canvas.closest(".reader-pdf-crop")) {
+        setPdfZoom("width");
+        return;
+      }
       if (latest.current.zoom > 1.01) {
         commit(anchor, 1);
         return;
       }
       const content = measurePdfContent(canvas);
+      if (root.current?.dataset.compact && root.current.dataset.mode === "original" && content) {
+        setPdfMode("smart");
+        return;
+      }
       commit(anchor, content?.zoom ?? 2, content?.center);
     };
     const mouseDown = (event: MouseEvent) => {
@@ -228,7 +244,7 @@ export function usePdfGestures(
           1,
           Math.hypot(touch.clientX - second.clientX, touch.clientY - second.clientY),
         ),
-        zoom: latest.current.zoom,
+        zoom: canvas.getBoundingClientRect().width / Math.max(1, element.clientWidth),
         scale: 1,
       };
       blockClick();

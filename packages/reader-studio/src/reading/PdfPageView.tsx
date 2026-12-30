@@ -1,6 +1,9 @@
 import { mediaCache } from "../content/imageVariants";
-import { MAX_PAGE_PIXELS, mediaPixelBudget } from "./mediaBudget";
-import { memo, useEffect, useRef, useState } from "react";
+import { pdfRasterScale } from "./mediaBudget";
+import { cachedPdfFrame, measurePdfFrame } from "./pdfSmartCrop";
+import { PDF_PREFETCH, usePdfQuality } from "./usePdfQuality";
+import "./pdf-smart-crop.css";
+import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { searchTextRanges, type ReaderBook, type ReaderSection } from "@folio/reader-core";
 import { Skeleton } from "@folio/react";
@@ -12,17 +15,16 @@ import { readerSectionScrollPosition } from "./readingPosition";
 import { reportPageRatio } from "./pdfGeometry";
 import { usePageRatio } from "./usePageRatio";
 import { PdfPageLinks } from "./PdfPageLinks";
-import { clamp, readerErrorMessage } from "./readerPresentation";
+import { readerErrorMessage } from "./readerPresentation";
 
 type PdfPageStatus = "idle" | "loading" | "ready" | "error";
-
-const prefetchMargin = 600;
 
 export const PdfPageView = memo(function PdfPageView(props: {
   document: PDFDocumentProxy;
   book: ReaderBook;
   section: ReaderSection;
   active: boolean;
+  smart?: boolean;
   query?: string;
   citation?: { matchStart: number; matchLength: number } | null;
   navigationSequence?: number;
@@ -41,7 +43,16 @@ export const PdfPageView = memo(function PdfPageView(props: {
   const focusedMatch = useRef("");
   const [hasText, setHasText] = useState(true);
   const [hasBitmap, setHasBitmap] = useState(false);
-  const [nearViewport, setNearViewport] = useState(props.active);
+  const quality = usePdfQuality(pageShellRef, props.active);
+  const nearViewport = quality !== "off";
+  const [frame, setFrame] = useState(() => cachedPdfFrame(props.section));
+  const crop = props.smart && frame;
+  const textLayout = useRef<{
+    section: ReaderSection;
+    document: PDFDocumentProxy;
+    width: number;
+    smart: boolean | undefined;
+  } | null>(null);
   const ratio = usePageRatio(
     props.section,
     props.book.sections[0]?.pageAspectRatio ?? 1 / Math.SQRT2,
@@ -69,23 +80,12 @@ export const PdfPageView = memo(function PdfPageView(props: {
     return () => observer.disconnect();
   }, []);
 
-  useEffect(() => {
-    const element = pageShellRef.current;
-    if (element === null) return;
-    if (typeof IntersectionObserver === "undefined") {
-      setNearViewport(true);
-      return;
-    }
-    const root = element.closest<HTMLElement>(".reader-reading-scroll");
-    const observer = new IntersectionObserver(
-      (entries) => {
-        setNearViewport(entries.some((entry) => entry.isIntersecting));
-      },
-      { root, rootMargin: `${prefetchMargin}px 0px` },
-    );
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
+  useLayoutEffect(() => {
+    if (crop)
+      pageShellRef.current?.dispatchEvent(
+        new Event("folio-reader-content-ready", { bubbles: true }),
+      );
+  }, [crop]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -95,6 +95,8 @@ export const PdfPageView = memo(function PdfPageView(props: {
       canvas.width = 0;
       canvas.height = 0;
       textStrings.current = [];
+      textLayout.current = null;
+      textRef.current?.replaceChildren();
       setHasBitmap(false);
       setStatus("idle");
       return;
@@ -105,7 +107,17 @@ export const PdfPageView = memo(function PdfPageView(props: {
     let renderTask: { cancel: () => void; promise: Promise<unknown> } | undefined;
     let textLayer: { cancel: () => void } | undefined;
     let page: { cleanup: () => void } | undefined;
-    setStatus("loading");
+    const layout = textLayout.current;
+    const sameLayout =
+      layout?.section === props.section &&
+      layout.document === props.document &&
+      layout.width === contentWidth &&
+      layout.smart === props.smart;
+    if (!sameLayout) {
+      textLayout.current = null;
+      textRef.current?.replaceChildren();
+      setStatus("loading");
+    }
     setError(null);
     const render = async () => {
       try {
@@ -117,20 +129,28 @@ export const PdfPageView = memo(function PdfPageView(props: {
         }
         const baseViewport = loadedPage.getViewport({ scale: 1 });
         reportPageRatio(props.section, baseViewport.width / baseViewport.height);
-        const targetWidth = Math.max(1, contentWidth - 2);
-        // Account for the visible strip, both prefetch margins and up to two
-        // simultaneous back buffers. The vector text and link layers stay at CSS scale.
-        const aspect = baseViewport.width / baseViewport.height;
-        const pixelBudget = mediaPixelBudget(window.innerWidth);
-        const pageHeight = targetWidth / aspect;
-        const surfaces = 3 + Math.ceil((window.innerHeight + 2 * prefetchMargin) / pageHeight);
-        const pagePixels = Math.min(MAX_PAGE_PIXELS, pixelBudget / surfaces);
-        const deviceScale = Math.min(
-          clamp(window.devicePixelRatio || 1, 1, 2),
-          Math.sqrt(pagePixels / (targetWidth * pageHeight)),
+        // Desktop paper has a border. Compact and cropped paper are edge-to-edge.
+        const shell = canvas.parentElement!;
+        const targetWidth = Math.max(1, contentWidth - 2 * shell.clientLeft);
+        const existing = props.smart ? cachedPdfFrame(props.section) : null;
+        // Reserve modest headroom on the first render; the same unfiltered
+        // bitmap supplies both the ink envelope and the reading surface.
+        const width = targetWidth / (existing === undefined ? 0.78 : (existing?.width ?? 1));
+        const height = (width * baseViewport.height) / baseViewport.width;
+        const deviceScale = pdfRasterScale(
+          width,
+          height,
+          window.innerWidth,
+          window.innerHeight,
+          window.devicePixelRatio || 1,
+          PDF_PREFETCH,
+          quality === "sharp",
+          existing === undefined ? 0.75 : existing?.height,
         );
-        const cssScale = targetWidth / baseViewport.width;
-        const viewport = loadedPage.getViewport({ scale: cssScale * deviceScale });
+        const viewport = loadedPage.getViewport({
+          scale: (width * deviceScale) / baseViewport.width,
+        });
+        if (sameLayout && canvas.width >= Math.ceil(viewport.width)) return;
         const context = buffer.getContext("2d");
         if (context === null) throw new Error("Canvas 2D 不可用");
         buffer.width = Math.ceil(viewport.width);
@@ -138,6 +158,11 @@ export const PdfPageView = memo(function PdfPageView(props: {
         renderTask = loadedPage.render({ canvas: buffer, canvasContext: context, viewport });
         await renderTask.promise;
         if (cancelled) return;
+        const bounds = props.smart
+          ? measurePdfFrame(props.book.sections, props.section, buffer)
+          : null;
+        if (props.smart) setFrame(bounds);
+        const cssScale = targetWidth / (bounds?.width ?? 1) / baseViewport.width;
         canvas.width = buffer.width;
         canvas.height = buffer.height;
         mediaCache.reserve(canvas);
@@ -145,10 +170,11 @@ export const PdfPageView = memo(function PdfPageView(props: {
         buffer.width = buffer.height = 0;
         setHasBitmap(true);
         const container = textRef.current;
-        if (container !== null) {
+        // A sharp bitmap replaces the preview without invalidating a live
+        // selection, search highlight or link on the unchanged text layer.
+        if (container !== null && !sameLayout) {
           const { TextLayer } = await import("pdfjs-dist");
           if (cancelled) return;
-          container.replaceChildren();
           container.style.setProperty("--total-scale-factor", String(cssScale));
           const layer = new TextLayer({
             textContentSource: await pdfPageText(props.document, loadedPage),
@@ -162,13 +188,20 @@ export const PdfPageView = memo(function PdfPageView(props: {
           }
           await layer.render();
           if (cancelled) return;
+          textLayout.current = {
+            section: props.section,
+            document: props.document,
+            width: contentWidth,
+            smart: props.smart,
+          };
           textStrings.current = layer.textContentItemsStr;
           setHasText(layer.textContentItemsStr.some((text) => text.trim()));
           setTextRevision((value) => value + 1);
         }
         if (!cancelled) setStatus("ready");
       } catch (reason) {
-        if (cancelled) return;
+        // A failed quality upgrade must not cover a usable preview.
+        if (cancelled || sameLayout) return;
         setStatus("error");
         setError(readerErrorMessage(reason, "页面渲染失败"));
       } finally {
@@ -187,13 +220,22 @@ export const PdfPageView = memo(function PdfPageView(props: {
       controller.abort();
       renderTask?.cancel();
       textLayer?.cancel();
-      textRef.current?.replaceChildren();
       page?.cleanup();
       buffer.width = 0;
       buffer.height = 0;
       if (!canvas.isConnected) canvas.width = canvas.height = 0;
     };
-  }, [contentWidth, nearViewport, pageNumber, props.document, props.section, renderAttempt]);
+  }, [
+    contentWidth,
+    nearViewport,
+    quality,
+    pageNumber,
+    props.document,
+    props.book.sections,
+    props.section,
+    props.smart,
+    renderAttempt,
+  ]);
 
   useEffect(() => {
     const container = textRef.current;
@@ -274,41 +316,64 @@ export const PdfPageView = memo(function PdfPageView(props: {
       aria-current={props.active ? "page" : undefined}
       aria-label={`PDF 第 ${pageNumber} 页`}
     >
-      <div className="reader-pdf-page-meta">
-        <span>{props.section.label}</span>
-        {props.active && !hasText && status === "ready" && <strong>扫描页 · 无法搜索或选字</strong>}
-      </div>
-      <div
-        className={`reader-pdf-canvas-shell is-${status} ${hasBitmap ? "has-preview" : ""}`}
-        style={{ aspectRatio: ratio }}
-      >
-        {status === "idle" && <span className="reader-pdf-placeholder">滚动到此处加载页面</span>}
-        {status === "loading" && !hasBitmap && (
-          <>
-            <Skeleton className="reader-pdf-skeleton" />
-            <span className="reader-media-loading">渲染中…</span>
-          </>
-        )}
-        {status === "error" && (
-          <div className="reader-media-error" role="alert">
-            <CircleAlert className="reader-icon" />
-            <span>{error ?? "页面加载失败"}</span>
-            <button
-              type="button"
-              className="reader-media-retry"
-              onClick={() => setRenderAttempt((attempt) => attempt + 1)}
-            >
-              重试本页
-            </button>
-          </div>
-        )}
-        <canvas ref={canvasRef} className="reader-pdf-canvas" />
-        <div ref={textRef} className="reader-pdf-text-layer" />
-        {props.navigationSequence !== undefined &&
-          nearViewport &&
-          (status === "ready" || hasBitmap) && (
-            <PdfPageLinks document={props.document} book={props.book} pageNumber={pageNumber} />
+      {!props.smart && (
+        <div className="reader-pdf-page-meta">
+          <span>{props.section.label}</span>
+          {props.active && !hasText && status === "ready" && (
+            <strong>扫描页 · 无法搜索或选字</strong>
           )}
+        </div>
+      )}
+      {props.smart && props.active && !hasText && status === "ready" && (
+        <span className="sr-only" role="status">
+          扫描页 · 无法搜索或选字
+        </span>
+      )}
+      <div
+        className={`reader-pdf-frame${props.smart ? " is-smart" : ""}${crop ? " reader-pdf-crop" : ""}`}
+        style={crop ? { aspectRatio: (ratio * crop.width) / crop.height } : undefined}
+      >
+        <div
+          className={`reader-pdf-canvas-shell is-${status} ${hasBitmap ? "has-preview" : ""}`}
+          style={
+            crop
+              ? {
+                  width: `${100 / crop.width}%`,
+                  height: `${100 / crop.height}%`,
+                  left: `${(-100 * crop.x) / crop.width}%`,
+                  top: `${(-100 * crop.y) / crop.height}%`,
+                }
+              : { aspectRatio: ratio }
+          }
+        >
+          {status === "idle" && <span className="reader-pdf-placeholder">滚动到此处加载页面</span>}
+          {status === "loading" && !hasBitmap && (
+            <>
+              <Skeleton className="reader-pdf-skeleton" />
+              <span className="reader-media-loading">渲染中…</span>
+            </>
+          )}
+          {status === "error" && (
+            <div className="reader-media-error" role="alert">
+              <CircleAlert className="reader-icon" />
+              <span>{error ?? "页面加载失败"}</span>
+              <button
+                type="button"
+                className="reader-media-retry"
+                onClick={() => setRenderAttempt((attempt) => attempt + 1)}
+              >
+                重试本页
+              </button>
+            </div>
+          )}
+          <canvas ref={canvasRef} className="reader-pdf-canvas" />
+          <div ref={textRef} className="reader-pdf-text-layer" />
+          {props.navigationSequence !== undefined &&
+            nearViewport &&
+            (status === "ready" || hasBitmap) && (
+              <PdfPageLinks document={props.document} book={props.book} pageNumber={pageNumber} />
+            )}
+        </div>
       </div>
     </section>
   );

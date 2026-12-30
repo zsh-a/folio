@@ -3,7 +3,14 @@ import { createLocator, normalizeLocator, sameLocator, type ReaderBook } from "@
 import { fitPdfPage } from "../src/reading/usePdfViewport";
 import { safePdfLink } from "../src/reading/PdfPageLinks";
 import { normalizeReaderProgress } from "../src/state/session-contract";
-import { createDemoBook, DEFAULT_READER_SETTINGS, normalizeBookSettings } from "../src/state/model";
+import {
+  createDemoBook,
+  DEFAULT_READER_SETTINGS,
+  bookReadingSettings,
+  pdfReadingMode,
+  readerUsesPagedText,
+  normalizeBookSettings,
+} from "../src/state/model";
 import { getReaderState, reader } from "../src/state/store";
 
 const book: ReaderBook = {
@@ -118,4 +125,37 @@ describe("Reader search continuation", () => {
     }
     releaseReaderContent(deferred);
   });
+});
+
+it("keeps PDF flow typography local, restores manual zoom and prefers content on phones", () => {
+  const settings = {
+    ...DEFAULT_READER_SETTINGS,
+    books: normalizeBookSettings({
+      small: { pdfZoom: 0.93, pdfZoomMode: "custom" },
+      large: { pdfZoom: 1.5 },
+      [book.id]: {
+        pdfMode: "flow",
+        pdfText: { fontSize: 19, layout: "paged", fontFamily: "serif", lineHeight: 1.9 },
+      },
+      other: { pdfMode: "flow", pdfText: { layout: "broken", fontFamily: "bad", lineHeight: NaN } },
+      invalid: { pdfMode: "broken" },
+    }),
+  };
+  expect(pdfReadingMode(settings, "small", true)).toBe("smart");
+  expect(pdfReadingMode(settings, "small", false)).toBe("original");
+  expect(pdfReadingMode(settings, "large", true)).toBe("original");
+  expect(pdfReadingMode(settings, book.id, false)).toBe("flow");
+  expect(readerUsesPagedText(book, settings)).toBe(true);
+  expect(bookReadingSettings(settings, book.id)).toMatchObject({
+    layout: "paged",
+    fontSize: 19,
+    lineHeight: 1.9,
+    fontFamily: "serif",
+  });
+  expect(bookReadingSettings(settings, "other")).toMatchObject({
+    layout: "scroll",
+    fontSize: 18,
+    lineHeight: 1.75,
+  });
+  expect(bookReadingSettings(settings, "invalid")).toBe(settings);
 });

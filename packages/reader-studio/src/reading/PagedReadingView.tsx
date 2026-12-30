@@ -1,3 +1,5 @@
+import type { PDFDocumentProxy } from "pdfjs-dist";
+import { PdfSection } from "./PdfReaderView";
 import { ReaderPageContext } from "./ReaderPageContext";
 import { useTxtPageFlow } from "../pagination/useTxtPageFlow";
 import { TxtPageContent } from "../pagination/TxtPageContent";
@@ -24,7 +26,7 @@ import {
 } from "../navigation/ReaderNavigation";
 import { SectionView } from "./SectionView";
 import { getReaderState, reader } from "../state/store";
-import { useReader } from "../state/useReader";
+import { useReader, useBookSettings } from "../state/useReader";
 import { readerLineWidth, readerTypographyStyle } from "../typography/readerTypography";
 import {
   readerInternalLinkScrollPosition,
@@ -45,10 +47,11 @@ import { settleReaderLayout } from "./readingRestore";
 export function PagedReadingView(props: {
   book: ReaderBook;
   fontsReady: boolean;
+  pdf?: PDFDocumentProxy;
   onToggleMobileChrome: () => void;
 }) {
   const { docked } = useReadingNavigation();
-  const settings = useReader((state) => state.settings);
+  const settings = useBookSettings(props.book.id);
   const activeId = useReader((state) => state.activeSectionId);
   const navigation = useReader((state) => state.navigationSequence);
   const seekSequence = useReader((state) => state.seekSequence);
@@ -194,7 +197,9 @@ export function PagedReadingView(props: {
     setPage(index);
     const mapped = readerLocatorAtScroll(props.book, viewport, section.id);
     const locator =
-      mapped?.locator.textAnchor === undefined && mapped?.locator.imageAnchor === undefined
+      mapped?.locator.textAnchor === undefined &&
+      mapped?.locator.imageAnchor === undefined &&
+      (!props.pdf || !mapped)
         ? createLocator(section, index / Math.max(1, countRef.current))
         : mapped.locator;
     reader.setLocator(locator);
@@ -236,7 +241,7 @@ export function PagedReadingView(props: {
       if (
         locatedSection &&
         locator &&
-        (sections.length > 1 || locator.textAnchor || locator.imageAnchor)
+        (sections.length > 1 || locator.textAnchor || locator.pageAnchor || locator.imageAnchor)
       ) {
         const position = readerLocatorScrollPosition(viewport, locatedSection, locator, true);
         if (position !== undefined) target = Math.floor(position.left / width);
@@ -563,14 +568,24 @@ export function PagedReadingView(props: {
       >
         <div
           ref={contentRef}
-          className={`reader-page-content ${props.book.source.format === "txt" ? `reader-page-text-flow ${settings.txtParagraphStyle !== "spaced" ? "reader-page-text-indent" : ""} reader-txt-pages` : ""}`}
+          className={`reader-page-content ${props.pdf ? `reader-pdf-color-${settings.books?.[props.book.id]?.pdfColor ?? (settings.theme === "night" ? "night" : "original")}` : ""} ${props.book.source.format === "txt" ? `reader-page-text-flow ${settings.txtParagraphStyle !== "spaced" ? "reader-page-text-indent" : ""} reader-txt-pages` : ""}`}
         >
           {txt.enabled ? (
             <TxtPageContent spreads={txt.spreads} query={query} />
           ) : (
-            sections.map((item) => (
-              <SectionView key={item.id} section={item} searchQuery={query} active />
-            ))
+            sections.map((item) =>
+              props.pdf ? (
+                <PdfSection
+                  key={item.id}
+                  book={props.book}
+                  section={item}
+                  document={props.pdf}
+                  paged
+                />
+              ) : (
+                <SectionView key={item.id} section={item} searchQuery={query} active />
+              ),
+            )
           )}
         </div>
         {!txt.enabled && (

@@ -1,0 +1,19 @@
+.reader-settings-sheet .reader-preferences .pdf-reading-modes.ui-resource-views {
+  width: 100%;
+  max-width: none;
+  padding: 3px;
+  gap: 2px;
+  background: var(--color-hover);
+  border-radius: var(--radius-md);
+}
+
+.reader-settings-sheet .pdf-reading-modes.ui-resource-views button[aria-pressed="true"] {
+  color: var(--read-text);
+  background: var(--read-raised);
+  box-shadow: var(--shadow-sm);
+}
+
+.reader-settings-sheet .pdf-reading-modes.ui-resource-views button {
+  color: var(--read-muted);
+  white-space: normal;
+}

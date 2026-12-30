@@ -1,5 +1,5 @@
 import { pdfFixture } from "./lib/reader-pdf-fixture.mjs";
-import { selectChoice } from "./lib/choice.mjs";
+import { choosePdfZoom, jumpPdf, showPdfTools } from "./lib/reader-pdf-mobile.mjs";
 import { libraryTool } from "./lib/reader-library.mjs";
 import assert from "node:assert/strict";
 import { mkdtemp, rm } from "node:fs/promises";
@@ -71,9 +71,15 @@ try {
     .getByLabel("导入阅读文件", { exact: true })
     .setInputFiles({ name: "selectable.pdf", mimeType: "application/pdf", buffer: pdfFixture(12) });
   await page.locator(".reader-pdf-canvas-shell.is-ready").first().waitFor();
-  const pdfControls = page.locator(".reader-pdf-tools");
-  const pdfControlsBounds = await pdfControls.boundingBox();
-  assert(pdfControlsBounds.height <= 56, "mobile PDF controls wrap into multiple rows");
+  await showPdfTools(page);
+  const pdf = page.locator(".reader-pdf-view");
+  assert.equal(await pdf.getAttribute("data-mode"), "smart");
+  assert.equal(await page.locator(".reader-pdf-tools").count(), 0);
+  const controls = page.locator(".reader-mobile-nav.is-pdf");
+  assert(
+    await controls.evaluate((el) => el.scrollWidth <= el.clientWidth),
+    "PDF navigation overflows",
+  );
   assert.equal(
     await page.getByRole("button", { name: "PDF 下一页", exact: true }).count(),
     0,
@@ -95,20 +101,19 @@ try {
   });
   assert.match(selected, /Readable page 1/);
   await page.evaluate(() => window.getSelection().removeAllRanges());
-  await page.getByRole("spinbutton", { name: "PDF 页码" }).fill("8");
-  await page.getByRole("spinbutton", { name: "PDF 页码" }).press("Enter");
+  await jumpPdf(page, 8);
   await page.waitForTimeout(500);
   await page.locator(".reader-pdf-page").nth(7).locator(".is-ready").waitFor();
   await page.waitForFunction(() => {
     const page = document.querySelectorAll(".reader-pdf-page")[7];
-    const controls = document.querySelector(".reader-pdf-tools");
+    const controls = document.querySelector(".reader-toolbar");
     return page.getBoundingClientRect().top >= controls.getBoundingClientRect().bottom;
   });
   const widthBefore = await page
     .locator(".reader-pdf-page")
     .nth(7)
     .evaluate((element) => element.clientWidth);
-  await selectChoice(page.getByRole("combobox", { name: "PDF 缩放" }), "2");
+  await choosePdfZoom(page, "2");
   await page.locator(".reader-pdf-page").nth(7).locator(".is-ready").waitFor();
   await page.waitForTimeout(300);
   const widthAfter = await page
@@ -120,19 +125,14 @@ try {
     element.scrollLeft = 120;
   });
   await page.waitForTimeout(150);
-  const pannedTools = await page.locator(".reader-pdf-tools").boundingBox();
+  const pannedTools = await controls.boundingBox();
   assert(
     pannedTools && pannedTools.x >= 0 && pannedTools.x < 32,
     "horizontal pan hid PDF controls",
   );
-  assert.equal(
-    await page.getByRole("spinbutton", { name: "PDF 页码" }).inputValue(),
-    "8",
-    "zoom changed current page",
-  );
-  await selectChoice(page.getByRole("combobox", { name: "PDF 缩放" }), "1");
-  await page.getByRole("spinbutton", { name: "PDF 页码" }).fill("12");
-  await page.getByRole("spinbutton", { name: "PDF 页码" }).press("Enter");
+  assert.equal(await pdf.getAttribute("data-page"), "8", "zoom changed current page");
+  await choosePdfZoom(page, "1");
+  await jumpPdf(page, 12);
   const rotated = page.locator(".reader-pdf-page").nth(11);
   await rotated.locator(".is-ready").waitFor();
   const rotationBounds = await rotated.evaluate((element) => {
@@ -149,8 +149,7 @@ try {
     Object.values(rotationBounds).every((delta) => delta < 2),
     "rotated PDF text layer is misaligned",
   );
-  await page.getByRole("spinbutton", { name: "PDF 页码" }).fill("6");
-  await page.getByRole("spinbutton", { name: "PDF 页码" }).press("Enter");
+  await jumpPdf(page, 6);
   await page.locator(".reader-pdf-page").nth(5).locator(".is-ready").waitFor();
   await page.keyboard.press("Control+f");
   await page.getByLabel("在书库中搜索", { exact: true }).fill("Readable page 8");
@@ -163,40 +162,13 @@ try {
     "Readable page 8",
   );
   await page.locator(".reader-import-progress").waitFor({ state: "hidden" });
-  // Search navigation and PDF rendering can still adjust the sticky layout.
-  // Compare against the actual mobile chrome, allowing subpixel rounding.
-  await page.waitForFunction(() => {
-    const tools = document.querySelector(".reader-pdf-tools")?.getBoundingClientRect();
-    const chrome = document.querySelector(".reader-toolbar")?.getBoundingClientRect();
-    return (
-      tools &&
-      chrome &&
-      tools.top >= chrome.bottom - 1 &&
-      tools.top < chrome.bottom + 64 &&
-      tools.bottom <= innerHeight
-    );
-  });
-  await page.getByRole("spinbutton", { name: "PDF 页码" }).click({ trial: true });
+  await page.locator(".reader-mobile-nav.is-search").waitFor();
   await page.screenshot({ path: join(directory, "pdf-mobile.png") });
-  const toolbar = await page.locator(".reader-pdf-tools").boundingBox();
-  const chrome = await page.locator(".reader-toolbar").boundingBox();
-  assert(
-    toolbar !== null &&
-      chrome !== null &&
-      toolbar.y >= chrome.y + chrome.height - 1 &&
-      toolbar.y < chrome.y + chrome.height + 64,
-    `PDF toolbar must stay reachable below mobile chrome: ${JSON.stringify({ toolbar, chrome })}`,
-  );
-
   await page.getByRole("button", { name: "退出搜索导航", exact: true }).click();
-  await page.getByRole("button", { name: "调整阅读进度", exact: true }).click();
-  await page
-    .getByRole("dialog", { name: "阅读进度", exact: true })
-    .getByRole("button", { name: "返回原处", exact: true })
-    .click();
+  await page.getByRole("button", { name: "返回原处", exact: true }).click();
   await page.waitForTimeout(500);
   assert.equal(
-    await page.getByRole("spinbutton", { name: "PDF 页码" }).inputValue(),
+    await pdf.getAttribute("data-page"),
     "6",
     "PDF history was overridden by the old search match",
   );
@@ -204,7 +176,7 @@ try {
   await page.getByRole("button", { name: "查看跳转历史", exact: true }).click();
   await page.getByRole("button", { name: "前进到跳转位置", exact: true }).click();
   await page.waitForTimeout(500);
-  assert.equal(await page.getByRole("spinbutton", { name: "PDF 页码" }).inputValue(), "8");
+  assert.equal(await pdf.getAttribute("data-page"), "8");
   await page.getByRole("button", { name: "打开书库", exact: true }).click();
   await libraryTool(page, "备份与恢复");
   await page.getByRole("button", { name: "生成完整备份", exact: true }).click();
@@ -252,13 +224,13 @@ try {
   );
   await restored.setViewportSize({ width: 812, height: 375 });
   await restored.emulateMedia({ reducedMotion: "reduce" });
-  await selectChoice(restored.getByRole("combobox", { name: "PDF 缩放" }), "page");
-  await selectChoice(restored.getByRole("combobox", { name: "PDF 缩放" }), "1.5");
+  await choosePdfZoom(restored, "page");
+  await choosePdfZoom(restored, "1.5");
   await restored.waitForTimeout(1100);
   await restored.reload();
-  await restored.getByRole("combobox", { name: "PDF 缩放" }).waitFor();
+  await restored.locator(".reader-pdf-view").waitFor();
   assert.equal(
-    await restored.getByRole("combobox", { name: "PDF 缩放" }).getAttribute("data-value"),
+    await restored.locator(".reader-pdf-view").getAttribute("data-zoom"),
     "1.5",
     "per-book PDF zoom did not survive reload",
   );
@@ -323,17 +295,18 @@ async function verifyLargePdf(browser) {
   await desktop.setViewportSize({ width: 390, height: 844 });
   await desktop.waitForFunction(
     () =>
-      document.querySelector(".reader-pdf-page.is-active .reader-pdf-canvas")?.clientWidth < 390,
+      document.querySelector(".reader-pdf-page.is-active .reader-pdf-frame")?.clientWidth === 390,
   );
-  assert.equal(await number.inputValue(), "825");
+  assert.equal(await desktop.locator(".reader-pdf-view").getAttribute("data-page"), "825");
   await desktop.reload();
   await pageAt(825).locator(".is-ready").waitFor();
-  assert.equal(await number.inputValue(), "825");
-  await verifyPdfComic(desktop, number);
+  assert.equal(await desktop.locator(".reader-pdf-view").getAttribute("data-page"), "825");
+  await showPdfTools(desktop);
+  await verifyPdfComic(desktop);
   await desktop.close();
 }
 
-async function verifyPdfComic(page, number) {
+async function verifyPdfComic(page) {
   const button = (name) => page.getByRole("button", { name, exact: true });
   const toggle = async () => {
     await button("更多阅读操作").click();
@@ -366,5 +339,9 @@ async function verifyPdfComic(page, number) {
   assert((await page.locator("[data-comic-index]").count()) <= 12, "bounded comic page window");
   await toggle();
   await page.locator('.reader-pdf-page[data-reader-section="page-1250"] .is-ready').waitFor();
-  assert.equal(await number.inputValue(), "1250", "PDF and comic view share a locator");
+  assert.equal(
+    await page.locator(".reader-pdf-view").getAttribute("data-page"),
+    "1250",
+    "PDF and comic view share a locator",
+  );
 }

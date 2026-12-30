@@ -77,6 +77,7 @@ async function shellUrls() {
     // Import, indexing, metadata and backup are needed for the first offline import,
     // even when the user only visited the bundled sample book while online.
     addManifestEntry(manifest, "reader-offline-workers", urls, visited);
+    for (const path of manifest["reader-text-resources"]?.assets ?? []) urls.add("/" + path);
     // A PDF shared while offline may be the first PDF this installation opens.
     for (const key of Object.keys(manifest)) {
       if (/\/pdf(?:\.worker)?\.mjs$|sqlite3-opfs-async-proxy/u.test(key))

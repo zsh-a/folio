@@ -106,7 +106,12 @@ export function useReaderImports(
               reader.setSettings({
                 books: {
                   ...books,
-                  [id]: { ...books?.[id], pdfZoomMode: "custom", pdfZoom: position.zoom },
+                  [id]: {
+                    ...books?.[id],
+                    pdfMode: "original",
+                    pdfZoomMode: "custom",
+                    pdfZoom: position.zoom,
+                  },
                 },
               });
             }

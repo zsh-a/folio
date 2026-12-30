@@ -18,6 +18,7 @@ export type {
   SearchHit,
 } from "@folio/reader-core";
 
+export type PdfMode = "flow" | "smart" | "original";
 export type ReaderTheme = "day" | "paper" | "night" | "sage";
 export type ReaderLayout = "scroll" | "paged";
 export type ReaderPageAnimation = "slide" | "fade" | "paper" | "none";
@@ -40,6 +41,8 @@ export interface ReaderSettings {
     Record<
       string,
       {
+        readonly pdfMode?: PdfMode;
+        readonly pdfText?: PdfTextSettings;
         readonly pdfZoom?: number;
         readonly pdfZoomMode?: "width" | "page" | "custom";
         readonly pdfColor?: "original" | "paper" | "night";
@@ -70,10 +73,53 @@ export function readerUsesComic(book: ReaderBook, settings: ReaderSettings): boo
   );
 }
 
+/** Prefer content width on phones; retain explicit original-page zoom choices. */
+export function pdfReadingMode(settings: ReaderSettings, bookId: string, mobile: boolean): PdfMode {
+  const saved = settings.books?.[bookId];
+  if (saved?.pdfMode) return saved.pdfMode;
+  if (!mobile || saved?.pdfZoomMode === "page" || (saved?.pdfZoom ?? 1) > 1) return "original";
+  return "smart";
+}
+
+export type PdfTextSettings = Partial<
+  Pick<ReaderSettings, "fontSize" | "lineHeight" | "fontFamily" | "layout">
+>;
+
+function normalizePdfText(raw: object): PdfTextSettings {
+  const { fontSize, lineHeight, layout, fontFamily } = raw as Record<string, unknown>;
+  return {
+    ...(typeof fontSize === "number" && Number.isFinite(fontSize)
+      ? { fontSize: Math.round(Math.min(26, Math.max(15, fontSize))) }
+      : {}),
+    ...(typeof lineHeight === "number" && Number.isFinite(lineHeight)
+      ? { lineHeight: Math.min(2.4, Math.max(1.3, lineHeight)) }
+      : {}),
+    ...(layout === "paged" || layout === "scroll" ? { layout } : {}),
+    ...(fontFamily === "serif" || fontFamily === "sans" || fontFamily === "kai"
+      ? { fontFamily }
+      : {}),
+  };
+}
+
+export function bookReadingSettings(settings: ReaderSettings, id: string): ReaderSettings {
+  const prefs = settings.books?.[id];
+  return prefs?.pdfMode === "flow"
+    ? {
+        ...settings,
+        layout: "scroll",
+        fontSize: 18,
+        lineHeight: 1.75,
+        paragraphSpacing: 0.8,
+        ...prefs.pdfText,
+      }
+    : settings;
+}
+
 export function readerUsesPagedText(book: ReaderBook, settings: ReaderSettings): boolean {
-  return (
-    settings.layout === "paged" && book.source.format !== "pdf" && !readerUsesComic(book, settings)
-  );
+  if (readerUsesComic(book, settings)) return false;
+  if (book.source.format !== "pdf") return settings.layout === "paged";
+  const prefs = settings.books?.[book.id];
+  return prefs?.pdfMode === "flow" && prefs.pdfText?.layout === "paged";
 }
 
 export interface ReaderSearchSession {
@@ -101,6 +147,16 @@ export function normalizeBookSettings(raw: unknown): NonNullable<ReaderSettings[
           [
             id,
             {
+              ...(source.pdfText &&
+              typeof source.pdfText === "object" &&
+              !Array.isArray(source.pdfText)
+                ? { pdfText: normalizePdfText(source.pdfText) }
+                : {}),
+              ...(source.pdfMode === "flow" ||
+              source.pdfMode === "smart" ||
+              source.pdfMode === "original"
+                ? { pdfMode: source.pdfMode }
+                : {}),
               ...(typeof source.pdfZoom === "number" && Number.isFinite(source.pdfZoom)
                 ? { pdfZoom: Math.max(0.1, Math.min(4, source.pdfZoom)) }
                 : {}),

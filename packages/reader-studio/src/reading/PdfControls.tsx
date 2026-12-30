@@ -2,13 +2,13 @@ import { ChoiceSelect, IconButton, Input } from "@folio/react";
 import { ChevronLeft, ChevronRight, Crop, Minus, Plus } from "lucide-react";
 import { useLayoutEffect, useEffect, useRef, useState, type RefObject } from "react";
 import type { ReaderBook } from "@folio/reader-core";
-import { getReaderState, reader } from "../state/store";
+import { pdfZoomSteps as zoomSteps, setPdfZoom } from "./pdfPreferences";
+import { reader } from "../state/store";
 import { useReader } from "../state/useReader";
 import { clamp } from "./readerPresentation";
 import { usePdfViewport, usePdfGestures } from "./usePdfViewport";
 import { measurePdfContent } from "./pdfContentFit";
 
-const zoomSteps = [0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4];
 type Scale = number | "width" | "page";
 
 export function usePdfControls(
@@ -16,12 +16,17 @@ export function usePdfControls(
   book: ReaderBook,
   currentPage: number,
   pageAspectRatio: number,
+  original: boolean,
 ) {
   const preferences = useReader((state) => state.settings.books?.[book.id]);
   const mode = preferences?.pdfZoomMode ?? (preferences?.pdfZoom ? "custom" : "width");
   const fitted = usePdfViewport(root, pageAspectRatio);
   const zoom =
-    mode === "width" ? 1 : mode === "page" ? fitted : clamp(preferences?.pdfZoom ?? 1, 0.1, 4);
+    !original || mode === "width"
+      ? 1
+      : mode === "page"
+        ? fitted
+        : clamp(preferences?.pdfZoom ?? 1, 0.1, 4);
   const [crop, setCrop] = useState<{ id: string; zoom: number } | null>(null);
   const cropped = mode === "custom" && crop?.id === book.id && zoom === crop.zoom;
   const [notice, setNotice] = useState("");
@@ -36,27 +41,7 @@ export function usePdfControls(
     setCrop(
       typeof value === "number" && center !== undefined ? { id: book.id, zoom: value } : null,
     );
-    window.dispatchEvent(new Event("folio-reader-capture-progress"));
-    const locator = getReaderState().progressByBook[book.id]?.locator;
-    const books = getReaderState().settings.books ?? {};
-    reader.setSettings({
-      books: {
-        ...books,
-        [book.id]: {
-          ...books[book.id],
-          pdfZoomMode: typeof value === "number" ? "custom" : value,
-          ...(typeof value === "number" ? { pdfZoom: clamp(value, 0.1, 4) } : {}),
-        },
-      },
-    });
-    if (locator) {
-      // Crop is a viewport operation only. Text, links and annotations retain
-      // their original page coordinates, including the current vertical anchor.
-      if (center !== undefined) {
-        const y = locator.pageAnchor?.y ?? locator.progression;
-        reader.seekLocator({ ...locator, pageAnchor: { x: center, y } });
-      } else reader.seekLocator(locator);
-    }
+    setPdfZoom(value, center);
   };
   const toggleCrop = () => {
     if (cropped) {

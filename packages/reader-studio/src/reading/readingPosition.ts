@@ -167,6 +167,13 @@ export function readerProbeTopOffset(container: HTMLElement): number {
     return (
       Math.max(0, Number.parseFloat(getComputedStyle(tools).top) || 0) + tools.offsetHeight + 50
     );
+  // Mobile PDF controls overlay the viewport. Don't reserve a second
+  // toolbar when calculating a bookmark or a search result position.
+  if (container.querySelector(".reader-pdf-view[data-compact]"))
+    return Math.min(
+      container.clientHeight * 0.3,
+      (parseFloat(getComputedStyle(container).scrollPaddingTop) || 0) + 12,
+    );
   const bounds = container.getBoundingClientRect();
   const chrome = container
     .closest(".reader-studio")
@@ -304,13 +311,30 @@ function readerTextLocatorAtPoint(
   const sectionId = sectionElement.dataset.readerSection;
   const sectionIndex = sectionId === undefined ? -1 : (sectionIndexMap(book).get(sectionId) ?? -1);
   const section = book.sections[sectionIndex];
-  if (section === undefined || section.kind !== "text" || section.text.length === 0) {
+  if (
+    section === undefined ||
+    (section.kind !== "text" && !prose.hasAttribute("data-pdf-top")) ||
+    section.text.length === 0
+  ) {
     return undefined;
   }
   const rendered = readerRenderedText(prose);
   const offset = readerTextNodeOffset(rendered, caret.node, caret.offset);
   if (offset === undefined || rendered.value.length === 0) return undefined;
   if (prose.dataset.readerTextStart !== undefined) {
+    if (section.kind === "pdf-page") {
+      const inBlock = Math.min(offset, rendered.value.length - 1);
+      const from = Number(prose.dataset.readerTextStart) + inBlock;
+      const top = Number(prose.dataset.pdfTop),
+        bottom = Number(prose.dataset.pdfBottom);
+      const y = top + ((bottom - top) * inBlock) / rendered.value.length;
+      const locator = createTextLocator(
+        section,
+        from,
+        from + Math.min(80, rendered.value.length - inBlock),
+      );
+      return { locator: { ...locator, pageAnchor: { x: 0.5, y } }, sectionIndex };
+    }
     const sourceOffset = Number(prose.dataset.readerTextStart) + offset;
     const total = Number(prose.dataset.readerTextLength);
     const exact = rendered.value.slice(offset, offset + 96);
@@ -403,6 +427,39 @@ function readerTextAnchorRange(
   locator: ReaderLocator,
 ): Range | undefined {
   const exact = locator.textAnchor?.exact;
+  if (sectionElement.classList.contains("reader-pdf-flow-page")) {
+    // Search, bookmarks and restored page coordinates all converge on a
+    // canonical character offset. Never choose the first repeated phrase.
+    const blocks = [...sectionElement.querySelectorAll<HTMLElement>("[data-pdf-top]")];
+    const start = locator.textAnchor?.start;
+    const y = locator.pageAnchor?.y;
+    const offset =
+      start ?? Math.floor(locator.progression * Number(blocks[0]?.dataset.readerTextLength));
+    const byHeight = y !== undefined && start === undefined;
+    const block =
+      blocks.find((b) =>
+        byHeight
+          ? Number(b.dataset.pdfBottom) >= y
+          : Number(b.dataset.readerTextStart) + (b.textContent?.length ?? 0) > offset,
+      ) ?? blocks.at(-1);
+    if (!block) return;
+    const rendered = readerRenderedText(block);
+    const top = Number(block.dataset.pdfTop);
+    const local = byHeight
+      ? Math.floor(
+          (rendered.value.length * (y - top)) /
+            Math.max(0.001, Number(block.dataset.pdfBottom) - top),
+        )
+      : offset - Number(block.dataset.readerTextStart);
+    const at = clamp(local, 0, rendered.value.length - 1);
+    const a = readerDomPointAtOffset(rendered, at),
+      b = readerDomPointAtOffset(rendered, at + 1);
+    if (!a || !b) return;
+    const range = document.createRange();
+    range.setStart(a.node, a.offset);
+    range.setEnd(b.node, b.offset);
+    return range;
+  }
   const prose = sectionElement.querySelector<HTMLElement>(".reader-prose, .reader-pdf-text-layer");
   if (exact === undefined || exact.length === 0 || prose === null) return undefined;
   const rendered = readerRenderedText(prose);
@@ -465,7 +522,9 @@ function readerElementScrollPosition(
     ? Math.max(0, Number.parseFloat(getComputedStyle(pdfTools).top) || 0) +
       pdfTools.offsetHeight +
       12
-    : 28 + (Number.parseFloat(getComputedStyle(container).scrollPaddingTop) || 0);
+    : target.closest(".reader-pdf-view[data-compact]")
+      ? readerProbeTopOffset(container)
+      : 28 + (Number.parseFloat(getComputedStyle(container).scrollPaddingTop) || 0);
   return {
     top: Math.min(
       maxTop,
@@ -499,6 +558,10 @@ export function readerLocatorScrollPosition(
   );
   if (target === null) return undefined;
   const canvas = target.querySelector<HTMLElement>(".reader-pdf-canvas-shell");
+  if (canvas && horizontal) {
+    // A mixed-layout page is one indivisible column in the flow pager.
+    return readerElementScrollPosition(container, target);
+  }
   if (canvas && locator.pageAnchor) {
     const rect = canvas.getBoundingClientRect();
     const bounds = container.getBoundingClientRect();
@@ -613,7 +676,7 @@ export function readerUsesHorizontalPaging(
   container: HTMLElement,
   layout: ReaderSettings["layout"],
 ): boolean {
-  if (layout !== "paged") return false;
+  if (layout !== "paged" || container.querySelector(".reader-pdf-view")) return false;
   const horizontalMax = Math.max(0, container.scrollWidth - container.clientWidth);
   const verticalMax = Math.max(0, container.scrollHeight - container.clientHeight);
   return horizontalMax > verticalMax;

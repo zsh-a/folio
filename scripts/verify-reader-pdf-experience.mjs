@@ -1,4 +1,4 @@
-import { selectChoice } from "./lib/choice.mjs";
+import { choosePdfZoom, jumpPdf } from "./lib/reader-pdf-mobile.mjs";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 const browser = await chromium.launch();
@@ -20,32 +20,28 @@ try {
   });
   await page.locator(".reader-pdf-page").first().locator(".is-ready").waitFor();
   await page.locator(".reader-import-progress").waitFor({ state: "hidden" });
-  const zoom = page.getByRole("combobox", { name: "PDF 缩放" });
-  const pageInput = page.getByRole("spinbutton", { name: "PDF 页码" });
+  assert.equal(await page.locator(".reader-pdf-tools").count(), 0);
+  const pdf = page.locator(".reader-pdf-view");
   const go = async (number) => {
-    await pageInput.fill(String(number));
-    await pageInput.press("Enter");
-    await page.waitForFunction(
-      (n) => document.querySelector('[aria-label="PDF 页码"]').value === String(n),
-      number,
-    );
-    await page
-      .locator(".reader-pdf-page")
-      .nth(number - 1)
-      .locator(".is-ready")
-      .waitFor();
+    await jumpPdf(page, number);
     await page.waitForTimeout(350);
   };
-  await selectChoice(zoom, "page");
+  await verifyFlow(page);
+  await choosePdfZoom(page, "page");
   const fit = async () => {
     await page.waitForFunction(() => {
       const canvas = document
         .querySelector(".reader-pdf-page.is-active .reader-pdf-canvas")
         .getBoundingClientRect();
       const footer = document.querySelector(".reader-mobile-nav").getBoundingClientRect();
-      return canvas.width <= innerWidth && canvas.top >= 100 && canvas.bottom <= footer.top + 2;
+      return (
+        canvas.width <= innerWidth &&
+        canvas.top >=
+          document.querySelector(".reader-toolbar").getBoundingClientRect().bottom - 1 &&
+        canvas.bottom <= footer.top + 2
+      );
     });
-    assert.equal(await zoom.getAttribute("data-value"), "page");
+    assert(Number(await pdf.getAttribute("data-zoom")) <= 1);
   };
   await fit();
   await page.setViewportSize({ width: 812, height: 375 });
@@ -91,7 +87,7 @@ try {
     Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => {}))),
   );
   await page.screenshot({ path: "/tmp/folio-reader-pdf-night.png" });
-  await selectChoice(zoom, "width");
+  await choosePdfZoom(page, "width");
   await go(1);
   const links = page.locator(".reader-pdf-page").first().locator(".reader-pdf-links a");
   await links.first().waitFor();
@@ -99,9 +95,9 @@ try {
   assert.equal(await links.first().getAttribute("href"), "https://example.com/reference");
   assert.equal(await links.first().getAttribute("rel"), "noopener noreferrer");
   await links.nth(1).click();
-  await page.waitForFunction(() => document.querySelector('[aria-label="PDF 页码"]').value === "4");
+  await page.waitForFunction(() => document.querySelector(".reader-pdf-view").dataset.page === "4");
   await page.getByRole("button", { name: "返回原处", exact: true }).click();
-  await page.waitForFunction(() => document.querySelector('[aria-label="PDF 页码"]').value === "1");
+  await page.waitForFunction(() => document.querySelector(".reader-pdf-view").dataset.page === "1");
   await go(16);
   await page.getByRole("button", { name: "目录", exact: true }).click();
   assert.equal(
@@ -146,9 +142,9 @@ try {
     .locator(".reader-pdf-browser")
     .getByRole("button", { name: "跳转", exact: true })
     .click();
-  await page.waitForFunction(() => document.querySelector('[aria-label="PDF 页码"]').value === "2");
+  await page.waitForFunction(() => document.querySelector(".reader-pdf-view").dataset.page === "2");
   await go(4);
-  await selectChoice(zoom, "2");
+  await choosePdfZoom(page, "2");
   await page.waitForTimeout(700);
   const scroll = page.locator(".reader-reading-scroll");
   await scroll.evaluate((el) => {
@@ -156,18 +152,18 @@ try {
     el.scrollTo({ left: 160, behavior: "instant" });
   });
   await page.waitForTimeout(700);
-  assert.equal(await pageInput.inputValue(), "4");
+  assert.equal(await pdf.getAttribute("data-page"), "4");
   assert(Math.abs((await scroll.evaluate((el) => el.scrollLeft)) - 160) < 3);
   await page.reload();
   await page.locator(".reader-pdf-page").nth(3).locator(".is-ready").waitFor();
   await page.waitForTimeout(600);
-  assert.equal(await pageInput.inputValue(), "4");
-  assert.equal(await zoom.getAttribute("data-value"), "2");
+  assert.equal(await pdf.getAttribute("data-page"), "4");
+  assert.equal(await pdf.getAttribute("data-zoom"), "2");
   assert(
     Math.abs((await scroll.evaluate((el) => el.scrollLeft)) - 160) < 3,
     "reload loses horizontal position",
   );
-  await selectChoice(zoom, "1");
+  await choosePdfZoom(page, "1");
   await go(1);
   const cdp = await context.newCDPSession(page);
   const chromeBefore = await page.locator(".reader-studio").getAttribute("class");
@@ -184,7 +180,7 @@ try {
   await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   await page.waitForTimeout(800);
   assert(
-    Math.abs(Number(await zoom.getAttribute("data-value")) - 2) < 0.1,
+    Math.abs(Number(await pdf.getAttribute("data-zoom")) - 2) < 0.1,
     "pinch does not change document scale",
   );
   assert.equal(
@@ -204,15 +200,13 @@ try {
     });
     await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   }
-  await page.waitForFunction(
-    () => document.querySelector('[aria-label="PDF 缩放"]').dataset.value === "1",
-  );
+  await page.waitForFunction(() => document.querySelector(".reader-pdf-view").dataset.zoom === "1");
   assert.equal(
     await page.locator(".reader-studio").getAttribute("class"),
     chromeBefore,
     "double tap toggles reading chrome",
   );
-  await selectChoice(zoom, "width");
+  await choosePdfZoom(page, "width");
   await go(1);
   await page
     .locator(".reader-pdf-page")
@@ -288,6 +282,61 @@ try {
   await browser.close();
 }
 
+async function verifyFlow(page) {
+  const button = (name) => page.getByRole("button", { name, exact: true });
+  const view = page.locator(".reader-pdf-view");
+  assert.equal(await view.getAttribute("data-mode"), "smart");
+  await page.locator(".reader-studio.mobile-chrome-hidden").waitFor();
+  await page.touchscreen.tap(186, 330);
+  await button("打开阅读设置").click();
+  await button("舒适阅读").click();
+  await button("增大字号").click();
+  await button("关闭阅读设置").click();
+  const source = page.locator('[data-reader-section="page-1"]');
+  const flow = page.locator('.reader-pdf-flow-page[data-reader-section="page-2"]');
+  await flow.waitFor();
+  await source.locator(".reader-pdf-links a").first().waitFor();
+  assert.equal(
+    await source.locator(".reader-pdf-links a").count(),
+    2,
+    "keep interactive page links",
+  );
+  assert.equal(
+    await flow
+      .locator(".reader-prose")
+      .first()
+      .evaluate((el) => getComputedStyle(el).fontSize),
+    "19px",
+  );
+  await page.keyboard.press("Control+f");
+  await page.getByLabel("在书库中搜索", { exact: true }).fill("Reference website 16");
+  await page.locator(".reader-search-result").first().click();
+  const hit = page
+    .locator('.reader-pdf-flow-page[data-reader-section="page-16"] mark.is-current')
+    .first();
+  await hit.waitFor();
+  await page.waitForFunction(() => {
+    const rect = document
+      .querySelector(".reader-pdf-flow-page mark.is-current")
+      ?.getBoundingClientRect();
+    return rect && rect.top >= 0 && rect.bottom < innerHeight;
+  });
+  await button("退出搜索导航").click();
+  await button("打开阅读设置").click();
+  await button("分页阅读").click();
+  await button("关闭阅读设置").click();
+  await page
+    .locator('.reader-page-content [data-reader-section="page-16"]')
+    .getByText("Reference website 16", { exact: true })
+    .waitFor();
+  await button("查看 PDF 原页").click();
+  await page
+    .locator('.reader-pdf-view[data-page="16"] .reader-pdf-page.is-active .is-ready')
+    .waitFor();
+  assert.equal(await view.getAttribute("data-mode"), "original");
+  await jumpPdf(page, 1);
+}
+
 function pdfFixture(count) {
   const linkId = 4 + count * 2;
   const objects = [
@@ -296,7 +345,7 @@ function pdfFixture(count) {
     "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
   ];
   for (let i = 0; i < count; i++) {
-    const stream = `BT /F1 20 Tf 30 700 Td (Readable page ${i + 1}) Tj 0 -60 Td (Reference website) Tj 0 -50 Td (Jump to page 4) Tj ET`;
+    const stream = `BT /F1 20 Tf 30 700 Td (Readable page ${i + 1}) Tj 0 -60 Td (Reference website ${i + 1}) Tj 0 -50 Td (Jump to page 4) Tj ET`;
     objects.push(
       `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 500 750] /Resources << /Font << /F1 3 0 R >> >> /Contents ${5 + i * 2} 0 R ${i === 0 ? `/Annots [${linkId} 0 R ${linkId + 1} 0 R]` : ""} >>`,
       `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`,

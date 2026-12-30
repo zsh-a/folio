@@ -1,4 +1,4 @@
-import { readerUsesComic } from "../state/model";
+import { readerUsesComic, readerUsesPagedText } from "../state/model";
 import { PdfDocumentBoundary } from "./PdfDocumentBoundary";
 import { hasDeferredContent } from "../content/readerContent";
 import { useSectionContent } from "../content/useSectionContent";
@@ -38,7 +38,7 @@ import { VirtualPublicationSections, SECTION_WINDOW_THRESHOLD } from "./VirtualP
 import { SectionView } from "./SectionView";
 import { PagedReadingView } from "./PagedReadingView";
 import { getReaderState, reader } from "../state/store";
-import { useReader } from "../state/useReader";
+import { useReader, useBookSettings } from "../state/useReader";
 import { READER_CAPTURE_PROGRESS_EVENT } from "../workbench/useReaderRuntime";
 import { ComicReadingView } from "./ComicReadingView";
 import { settleReaderLayout } from "./readingRestore";
@@ -51,9 +51,13 @@ interface ReadingViewProps {
 }
 
 export function ReadingView(props: ReadingViewProps) {
-  const settings = useReader((state) => state.settings);
+  const settings = useBookSettings(props.book.id);
   const comicMode = readerUsesComic(props.book, settings);
-  const fonts = useReaderFonts(settings, props.book.source.format !== "pdf" && !comicMode);
+  const pdf = props.book.source.format === "pdf";
+  const fonts = useReaderFonts(
+    settings,
+    (!pdf || settings.books?.[props.book.id]?.pdfMode === "flow") && !comicMode,
+  );
   if (comicMode) {
     const view = (
       <ComicReadingView key={props.book.id} book={props.book} toggle={props.onToggleMobileChrome} />
@@ -66,7 +70,20 @@ export function ReadingView(props: ReadingViewProps) {
       view
     );
   }
-  return settings.layout === "paged" && props.book.source.format !== "pdf" ? (
+  if (pdf && readerUsesPagedText(props.book, settings))
+    return (
+      <PdfDocumentBoundary key={props.book.id} book={props.book} onImport={props.onImport}>
+        {(document) => (
+          <PagedReadingView
+            book={props.book}
+            pdf={document}
+            fontsReady={fonts.status !== "loading"}
+            onToggleMobileChrome={props.onToggleMobileChrome}
+          />
+        )}
+      </PdfDocumentBoundary>
+    );
+  return readerUsesPagedText(props.book, settings) ? (
     <PagedReadingView
       key={props.book.id}
       book={props.book}
@@ -81,7 +98,7 @@ export function ReadingView(props: ReadingViewProps) {
 function ContinuousReadingView(props: ReadingViewProps) {
   const press = useRef<{ x: number; y: number; time: number } | null>(null);
   const { docked } = useReadingNavigation();
-  const settings = useReader((state) => state.settings);
+  const settings = useBookSettings(props.book.id);
   const activeSectionId = useReader((state) => state.activeSectionId);
   const navigationSequence = useReader((state) => state.navigationSequence);
   const savedProgress = useReader((state) => state.progressByBook[props.book.id]);

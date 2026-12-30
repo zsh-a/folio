@@ -33,6 +33,8 @@ import { useReader } from "../state/useReader";
 import { ReaderTocTree } from "./ReaderTocTree";
 import { visibleTocRows } from "./tocTree";
 import { openReaderTocItem, resolveReaderTocTarget } from "./navigation";
+import { useReaderMobile } from "../workbench/useReaderMobile";
+import { readerUsesComic } from "../state/model";
 import { PdfPageBrowser } from "./PdfPageBrowser";
 import type { NavigationState, NavigationPanel } from "./ReaderNavigation";
 const EMPTY_BOOKMARKS: ReadonlyArray<ReaderBookmark> = [];
@@ -55,6 +57,8 @@ export function NavigationContent(props: {
   const onNavigate = () => {
     if (!props.pinned) navigation.close();
   };
+  const mobile = useReaderMobile();
+  const comic = useReader((state) => readerUsesComic(props.book, state.settings));
   const contentRef = useRef<HTMLElement>(null);
   const tocPinned = useReader((state) => state.settings.tocPinned ?? false);
   const activeSectionId = useReader((state) => state.activeSectionId);
@@ -199,6 +203,7 @@ export function NavigationContent(props: {
               book={props.book}
               activeSectionId={activeSectionId}
               onNavigate={navigateToSection}
+              {...(mobile && !comic ? { onHistoryNavigate: onNavigate } : {})}
             />
           </TabsContent>
         )}

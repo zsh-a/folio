@@ -72,7 +72,7 @@ function progressMarkers(book: ReaderBook): readonly ReaderProgressMarker[] {
   );
 }
 
-function ReadingMarks({ book }: { book: ReaderBook }) {
+export function ReadingMarks({ book }: { book: ReaderBook }) {
   const bookmarks = useReader((s) => s.bookmarksByBook[book.id]);
   const notes = useReader((s) => s.annotationsByBook[book.id]);
   const marks = useMemo(() => {

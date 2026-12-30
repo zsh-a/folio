@@ -1,17 +1,20 @@
 import { defaultRangeExtractor, useVirtualizer } from "@tanstack/react-virtual";
 import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { ReaderSection } from "@folio/reader-core";
+import type { PdfMode } from "../state/model";
 import { pageRatio } from "./pdfGeometry";
 
 interface WindowProps {
   sections: readonly ReaderSection[];
   active: number;
   zoom: number;
+  mode: PdfMode;
+  compact: boolean;
   children: (section: ReaderSection) => ReactNode;
 }
 
 export function PdfPageWindow(props: WindowProps) {
-  if (props.sections.length > 24) return <VirtualPages {...props} />;
+  if (props.sections.length > 24 || props.mode === "flow") return <VirtualPages {...props} />;
   return (
     <div
       className="reader-pdf-pages"
@@ -25,7 +28,7 @@ export function PdfPageWindow(props: WindowProps) {
 
 /** Mount the jump destination in the same commit as the navigation request.
  * ReadingView can then use the real section, even for a distant link or bookmark. */
-function VirtualPages({ sections, active, zoom, children }: WindowProps) {
+function VirtualPages({ sections, active, zoom, mode, compact, children }: WindowProps) {
   const root = useRef<HTMLDivElement>(null);
   const [layout, setLayout] = useState({ width: 720, gap: 0, top: 0 });
   const getScrollElement = useCallback(
@@ -39,9 +42,13 @@ function VirtualPages({ sections, active, zoom, children }: WindowProps) {
     scrollMargin: layout.top,
     gap: layout.gap,
     overscan: 2,
-    // Two 1px borders and the 38px page label. Measure mounted pages to
-    // correct estimates for rotated sheets and documents with mixed sizes.
-    estimateSize: (index) => 40 + (layout.width - 2) / pageRatio(sections[index]!, firstRatio),
+    // Until paragraphs are measured, budget about 800 full-width characters
+    // at the default 18px / 1.75 leading, plus paragraph breaks.
+    estimateSize: (index) =>
+      mode === "flow"
+        ? Math.ceil((800 * 18) / layout.width) * (18 * 1.75) + 100
+        : (compact || mode === "smart" ? 0 : 40) +
+          (layout.width - 2) / pageRatio(sections[index]!, firstRatio),
     rangeExtractor: useCallback(
       (range: Parameters<typeof defaultRangeExtractor>[0]) => {
         const indexes = defaultRangeExtractor(range);
@@ -74,12 +81,13 @@ function VirtualPages({ sections, active, zoom, children }: WindowProps) {
     observer.observe(list);
     observer.observe(scroll);
     return () => observer.disconnect();
-  }, [getScrollElement, zoom]);
+  }, [getScrollElement, zoom, mode, compact]);
 
   useLayoutEffect(() => {
     virtualizer.measure();
+    for (const child of root.current?.children ?? []) virtualizer.measureElement(child);
     root.current?.dispatchEvent(new Event("folio-reader-content-ready", { bubbles: true }));
-  }, [virtualizer, layout.width, sections]);
+  }, [virtualizer, layout.width, sections, mode, compact]);
 
   return (
     <div

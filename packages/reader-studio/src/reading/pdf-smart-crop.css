@@ -1,0 +1,19 @@
+.reader-pdf-crop {
+  overflow: clip;
+  position: relative;
+  width: 100%;
+}
+
+.reader-pdf-frame.is-smart > .reader-pdf-canvas-shell {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.reader-pdf-crop > .reader-pdf-canvas-shell {
+  position: absolute;
+}
+
+.reader-pdf-crop > .reader-pdf-canvas-shell > .reader-pdf-canvas {
+  object-fit: fill;
+}

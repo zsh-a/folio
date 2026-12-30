@@ -101,7 +101,7 @@ export default defineConfig({
             (entry) =>
               entry.type === "chunk" &&
               entry.isEntry &&
-              /reader-(parse|index|txt|image|import)\.worker\.ts$/u.test(
+              /(?:reader-(?:parse|index|txt|image|import)|pdfReflow)\.worker\.ts$/u.test(
                 entry.facadeModuleId ?? "",
               ),
           );

@@ -1,7 +1,8 @@
-import { Button } from "@folio/react";
+import { Button, IconButton } from "@folio/react";
 import { useEffect, useId, useRef, useState } from "react";
-import { Check, ChevronLeft, ChevronRight, LocateFixed } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, LocateFixed, ArrowLeft, History } from "lucide-react";
 import type { ReaderBook } from "@folio/reader-core";
+import { ReaderHistoryList } from "./ReaderHistoryList";
 import { PdfProgressThumbnail } from "./PdfProgressThumbnail";
 import { useReader } from "../state/useReader";
 
@@ -10,16 +11,19 @@ export function PdfPageBrowser({
   book,
   activeSectionId,
   onNavigate,
+  onHistoryNavigate,
 }: {
   book: ReaderBook;
   activeSectionId: string | null;
   onNavigate: (id: string) => void;
+  onHistoryNavigate?: () => void;
 }) {
   const activeIndex = Math.max(
     0,
     book.sections.findIndex((s) => s.id === activeSectionId),
   );
   const [start, setStart] = useState(Math.floor(activeIndex / PAGE_GROUP) * PAGE_GROUP);
+  const [history, setHistory] = useState(false);
   const [input, setInput] = useState("");
   const [error, setError] = useState("");
   const errorId = useId();
@@ -40,7 +44,22 @@ export function PdfPageBrowser({
     // Wait for the parent dialog to enter the top layer before measuring.
     const frame = requestAnimationFrame(revealCurrent);
     return () => cancelAnimationFrame(frame);
-  }, [activeIndex, start]);
+  }, [activeIndex, start, history]);
+  if (history && onHistoryNavigate)
+    return (
+      <div className="reader-progress-history pdf-jump-history">
+        <Button
+          variant="ghost"
+          autoFocus
+          onClick={() => setHistory(false)}
+          aria-label="返回页面浏览"
+        >
+          <ArrowLeft size={16} />
+          跳转历史
+        </Button>
+        <ReaderHistoryList showForward onNavigate={onHistoryNavigate} />
+      </div>
+    );
   const end = Math.min(book.sections.length, start + PAGE_GROUP);
   return (
     <div className={`reader-pdf-browser reader-pdf-color-${color}`}>
@@ -50,8 +69,7 @@ export function PdfPageBrowser({
           const value = input.trim();
           const numeric = /^\d+$/.test(value) ? Number(value) : NaN;
           const section =
-            book.sections.find((s) => s.label === value) ??
-            (Number.isInteger(numeric) ? book.sections[numeric - 1] : undefined);
+            book.sections[numeric - 1] ?? book.sections.find((s) => s.label === value);
           if (!section) {
             setError("请输入有效页码或页面标签");
             return;
@@ -79,6 +97,11 @@ export function PdfPageBrowser({
         <Button type="submit" size="lg">
           跳转
         </Button>
+        {onHistoryNavigate && (
+          <IconButton label="查看跳转历史" type="button" onClick={() => setHistory(true)}>
+            <History size={18} />
+          </IconButton>
+        )}
       </form>
       {error && (
         <p id={errorId} role="alert">

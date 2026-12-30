@@ -1,7 +1,15 @@
 import { Button, IconButton, ChoiceSelect, ResourceViews, useAdaptiveLayout } from "@folio/react";
 import { useEffect, useState } from "react";
 import { Check, Minus, Plus, X } from "lucide-react";
-import type { ReaderSettings, ReaderTheme } from "../state/model";
+import { useReaderMobile } from "./useReaderMobile";
+import { pdfZoomSteps, setPdfMode, setPdfZoom } from "../reading/pdfPreferences";
+import {
+  pdfReadingMode,
+  type PdfMode,
+  type PdfTextSettings,
+  type ReaderSettings,
+  type ReaderTheme,
+} from "../state/model";
 import {
   READER_CJK_FONT_OPTIONS,
   READER_LATIN_FONT_OPTIONS,
@@ -13,6 +21,31 @@ import { useReader } from "../state/useReader";
 import { ReaderTypographySettings } from "../typography/ReaderTypographySettings";
 
 import { ReaderSheet } from "./ReaderSheet";
+import "./pdf-settings.css";
+
+function PdfZoomChoice({ zoom }: { zoom: number | "width" | "page" }) {
+  const steps =
+    typeof zoom === "number" && !pdfZoomSteps.includes(zoom)
+      ? [zoom, ...pdfZoomSteps]
+      : pdfZoomSteps;
+  return (
+    <section className="reader-mobile-setting-group reader-quick-type">
+      <div className="reader-typeface">
+        页面缩放
+        <ChoiceSelect<number | "width" | "page">
+          label="PDF 缩放"
+          value={zoom}
+          options={[
+            { value: "width", label: "适合宽度" },
+            { value: "page", label: "适合整页" },
+            ...steps.map((step) => ({ value: step, label: `${Math.round(step * 1000) / 10}%` })),
+          ]}
+          onValueChange={setPdfZoom}
+        />
+      </div>
+    </section>
+  );
+}
 
 export function ReaderSettingsSheet(props: {
   txt: boolean;
@@ -25,9 +58,22 @@ export function ReaderSettingsSheet(props: {
 }) {
   const layout = useAdaptiveLayout();
   const bookId = useReader((state) => state.activeBookId);
-  const pdfColor = useReader((state) =>
-    bookId ? state.settings.books?.[bookId]?.pdfColor : undefined,
-  );
+  const mobile = useReaderMobile();
+  const bookSettings = bookId ? props.settings.books?.[bookId] : undefined;
+  const pdfColor = bookSettings?.pdfColor;
+  const pdfMode =
+    bookId && props.fixedLayout && !props.comicMode
+      ? pdfReadingMode(props.settings, bookId, mobile)
+      : undefined;
+  const zoomMode = bookSettings?.pdfZoomMode ?? (bookSettings?.pdfZoom ? "custom" : "width");
+  const setText = (change: PdfTextSettings) => {
+    if (pdfMode !== "flow" || !bookId) return reader.setSettings(change);
+    const { books } = getReaderState().settings;
+    const prefs = books?.[bookId];
+    reader.setSettings({
+      books: { ...books, [bookId]: { ...prefs, pdfText: { ...prefs?.pdfText, ...change } } },
+    });
+  };
   const fixed = props.fixedLayout || props.comicMode;
   const [tab, setTab] = useState<"reading" | "typography">("reading");
   useEffect(() => {
@@ -64,6 +110,24 @@ export function ReaderSettingsSheet(props: {
         </div>
         <div key={tab} className="reader-mobile-settings-scroll">
           <div className="reader-preferences" hidden={tab !== "reading"}>
+            {pdfMode && (
+              <ResourceViews<PdfMode>
+                className="pdf-reading-modes"
+                label="PDF 阅读模式"
+                views={[
+                  { id: "flow", label: "舒适阅读" },
+                  { id: "smart", label: "智能适宽" },
+                  { id: "original", label: "原版阅读" },
+                ]}
+                value={pdfMode}
+                onValueChange={setPdfMode}
+              />
+            )}
+            {mobile && pdfMode === "original" && (
+              <PdfZoomChoice
+                zoom={zoomMode === "custom" ? (bookSettings?.pdfZoom ?? 1) : zoomMode}
+              />
+            )}
             <section className="reader-mobile-setting-group" aria-labelledby="reader-theme-label">
               <span id="reader-theme-label" className="reader-mobile-setting-label">
                 阅读主题
@@ -86,7 +150,7 @@ export function ReaderSettingsSheet(props: {
                 ))}
               </div>
             </section>
-            {!fixed && (
+            {(!fixed || pdfMode === "flow") && (
               <>
                 <section
                   className="reader-mobile-setting-group"
@@ -98,7 +162,7 @@ export function ReaderSettingsSheet(props: {
                   <div className="reader-mobile-font-stepper">
                     <IconButton
                       onClick={() =>
-                        reader.setSettings({
+                        setText({
                           fontSize: clamp(props.settings.fontSize - 1, 15, 26),
                         })
                       }
@@ -118,7 +182,7 @@ export function ReaderSettingsSheet(props: {
                     </span>
                     <IconButton
                       onClick={() =>
-                        reader.setSettings({
+                        setText({
                           fontSize: clamp(props.settings.fontSize + 1, 15, 26),
                         })
                       }
@@ -139,7 +203,7 @@ export function ReaderSettingsSheet(props: {
                         value: font.id,
                         label: font.label,
                       }))}
-                      onValueChange={(fontFamily) => reader.setSettings({ fontFamily })}
+                      onValueChange={(fontFamily) => setText({ fontFamily })}
                     />
                   </div>
                   <label>
@@ -151,7 +215,7 @@ export function ReaderSettingsSheet(props: {
                       max={2.4}
                       step={0.05}
                       value={props.settings.lineHeight}
-                      onChange={(e) => reader.setSettings({ lineHeight: Number(e.target.value) })}
+                      onChange={(e) => setText({ lineHeight: Number(e.target.value) })}
                     />
                     <output>{props.settings.lineHeight.toFixed(2)}</output>
                   </label>
@@ -170,32 +234,37 @@ export function ReaderSettingsSheet(props: {
                       { id: "paged", label: "分页阅读" },
                     ]}
                     value={props.settings.layout}
-                    onValueChange={(layout) => reader.setSettings({ layout })}
+                    onValueChange={(layout) => setText({ layout })}
                   />
                 </section>
-                <section
-                  className="reader-mobile-setting-group"
-                  aria-labelledby="reader-width-label"
-                >
-                  <span id="reader-width-label" className="reader-mobile-setting-label">
-                    正文宽度
-                  </span>
-                  <ResourceViews
-                    className="reader-width-switch"
-                    label="正文宽度"
-                    value={props.settings.contentWidth}
-                    views={[
-                      { id: "narrow", label: "舒适" },
-                      { id: "wide", label: "宽屏" },
-                    ]}
-                    onValueChange={(contentWidth: ReaderSettings["contentWidth"]) =>
-                      reader.setSettings({ contentWidth })
-                    }
-                  />
-                </section>
+                {!fixed && (
+                  <section
+                    className="reader-mobile-setting-group"
+                    aria-labelledby="reader-width-label"
+                  >
+                    <span id="reader-width-label" className="reader-mobile-setting-label">
+                      正文宽度
+                    </span>
+                    <ResourceViews
+                      className="reader-width-switch"
+                      label="正文宽度"
+                      value={props.settings.contentWidth}
+                      views={[
+                        { id: "narrow", label: "舒适" },
+                        { id: "wide", label: "宽屏" },
+                      ]}
+                      onValueChange={(contentWidth: ReaderSettings["contentWidth"]) =>
+                        reader.setSettings({ contentWidth })
+                      }
+                    />
+                  </section>
+                )}
               </>
             )}
-            {props.fixedLayout && (
+            {pdfMode === "flow" && (
+              <p className="reader-typography-note">图表、扫描页等不适合重排的页面保留原版。</p>
+            )}
+            {props.fixedLayout && pdfMode !== "flow" && (
               <section className="reader-mobile-setting-group" aria-label="PDF 页面颜色">
                 <span className="reader-mobile-setting-label">PDF 页面颜色</span>
                 <div
@@ -233,7 +302,11 @@ export function ReaderSettingsSheet(props: {
                   ))}
                 </div>
                 <p className="reader-typography-note">
-                  双指缩放查看细节，双击在放大与适合宽度间切换。图片、图表需要准确配色时请选择原色。
+                  {pdfMode === "smart"
+                    ? "自动收起页面留白，切到原版阅读可查看完整页面。"
+                    : pdfMode === "original"
+                      ? "双指缩放查看细节。图片、图表需要准确配色时请选择原色。"
+                      : "双指缩放查看细节，双击在放大与适合宽度间切换。图片、图表需要准确配色时请选择原色。"}
                 </p>
               </section>
             )}

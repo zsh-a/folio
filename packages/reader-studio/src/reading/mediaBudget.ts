@@ -35,3 +35,24 @@ export function comicRasterPlan(
     pixels,
   };
 }
+
+/** Keep the full original page in memory even when a crop clips the margins:
+ * links and selectable PDF text are positioned in the original coordinates.
+ * Reserve the two concurrent back buffers and partial pages at either end. */
+export function pdfRasterScale(
+  width: number,
+  height: number,
+  viewportWidth: number,
+  viewportHeight: number,
+  dpr: number,
+  prefetch: number,
+  sharp: boolean,
+  frameHeight = 1,
+) {
+  const visibleHeight = Math.max(1, height * frameHeight);
+  const surfaces = 3 + Math.ceil((viewportHeight + 2 * prefetch) / visibleHeight);
+  const pixels = Math.min(MAX_PAGE_PIXELS, mediaPixelBudget(viewportWidth) / surfaces);
+  const edge = Math.max(width, height);
+  const target = sharp ? Math.max(1, Math.min(dpr, 3)) : Math.min(1.25, 896 / edge);
+  return Math.min(target, Math.sqrt(pixels / (width * height)), 8192 / edge);
+}

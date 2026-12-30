@@ -1,3 +1,4 @@
+import { useReaderMobile } from "./workbench/useReaderMobile";
 import { trackDerivedSources } from "./content/derivedCache";
 import { useIdleTextIndex } from "./search/useIdleTextIndex";
 import { useReaderImports } from "./library/useReaderImports";
@@ -128,6 +129,7 @@ export function App(props: { workspaceCollections?: boolean } = {}) {
         ?.focus({ preventScroll: true }),
     );
   }, []);
+  const mobilePdf = useReaderMobile() && active?.source.format === "pdf" && !view.shelf;
   const immersive =
     view.focus || (routeSearch.book === active?.id && Boolean(active) && !routeSearch.section);
   const comic = !!active && !view.shelf && !preview && readerUsesComic(active, settings);
@@ -141,10 +143,10 @@ export function App(props: { workspaceCollections?: boolean } = {}) {
             section.imageUrl ||
             section.html?.includes("<img"),
         )
-      : immersive && !!active;
+      : mobilePdf || (immersive && !!active);
     revealArmed.current = !focus;
     setMobileChromeVisible(!focus);
-  }, [active?.id, immersive, comic]);
+  }, [active?.id, immersive, comic, mobilePdf]);
   useEffect(() => {
     if (searchOpen || sidebarOpen) setMobileChromeVisible(true);
   }, [searchOpen, sidebarOpen]);
@@ -363,7 +365,7 @@ export function App(props: { workspaceCollections?: boolean } = {}) {
           return;
         const y = e.touches[0]!.clientY;
         if (Math.abs(touchY.current - y) < 38) return;
-        setMobileChromeVisible(y > touchY.current);
+        setMobileChromeVisible(!mobilePdf && y > touchY.current);
         touchY.current = y;
       }}
       onWheel={(e) => {
@@ -376,9 +378,10 @@ export function App(props: { workspaceCollections?: boolean } = {}) {
           !window.getSelection()?.toString()
         )
           setMobileChromeVisible(false);
-        if (!comic && e.deltaY < -12) setMobileChromeVisible(true);
+        if (!comic && !mobilePdf && e.deltaY < -12) setMobileChromeVisible(true);
       }}
       data-ui-overlay-host=""
+      data-reader-pdf={(mobilePdf && !comic) || undefined}
       data-reader-layout={layout}
       data-read-theme={settings.theme}
       className={`reader-studio ${comic ? "reader-comic-session" : ""} ${readerUsesPagedText(active, settings) ? "reader-paged-session" : ""} ${mobileChromeVisible ? "mobile-chrome-visible" : "mobile-chrome-hidden"}`}

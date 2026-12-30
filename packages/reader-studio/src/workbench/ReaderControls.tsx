@@ -1,6 +1,8 @@
 import { Button, IconButton, Textarea, WorkspaceTrigger } from "@folio/react";
+import { setPdfMode } from "../reading/pdfPreferences";
 import { currentTxtChapter } from "../content/txtChapters";
 import {
+  FileScan,
   NotebookPen,
   ChevronDown,
   Scan,
@@ -40,6 +42,19 @@ export function ReaderToolbar(props: {
   const activeSectionId = useReader((state) => state.activeSectionId);
   const searching = useReader((state) => Boolean(state.query.trim()));
   const comic = readerUsesComic(props.book, props.settings);
+  const original = !comic &&
+    props.book.source.format === "pdf" &&
+    props.settings.books?.[props.book.id]?.pdfMode === "flow" && (
+      <IconButton
+        type="button"
+        className={mobile ? "reader-mobile-toolbar-button" : ""}
+        label="查看 PDF 原页"
+        title="查看 PDF 原页"
+        onClick={() => setPdfMode("original")}
+      >
+        <FileScan className="reader-icon" />
+      </IconButton>
+    );
   const locator = useReader((state) => state.progressByBook[props.book.id]?.locator);
   const bookmarked = useReader((state) => {
     if (locator === undefined) return false;
@@ -119,6 +134,7 @@ export function ReaderToolbar(props: {
       <div className="reader-toolbar-actions reader-toolbar-actions-desktop ui-header-actions">
         {/* Keep the T shortcut available when mobile search replaces the footer. */}
         {(comic || mobile) && <ReaderNavigationButton />}
+        {!mobile && original}
         <IconButton
           type="button"
           label="在当前读物中搜索"
@@ -155,6 +171,7 @@ export function ReaderToolbar(props: {
         )}
       </div>
       <div className="reader-mobile-toolbar-actions ui-header-actions" aria-label="常用阅读操作">
+        {mobile && original}
         <IconButton
           type="button"
           className="reader-mobile-toolbar-button"

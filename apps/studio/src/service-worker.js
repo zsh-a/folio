@@ -54,6 +54,7 @@ async function shellUrls() {
   // 原子预缓存。重度按需资产（PDF worker、sqlite 代理、wasm）仍走运行时缓存。
   addManifestEntry(manifest, "index.html", urls, visited);
   addManifestEntry(manifest, "src/reader-main.tsx", urls, visited);
+  for (const path of manifest["reader-text-resources"]?.assets ?? []) urls.add("/" + path);
   addManifestEntry(manifest, "src/studio-main.tsx", urls, visited);
   addManifestEntry(manifest, "knowledge-analysis-workers", urls, visited);
   // These features leave the static entry graph but retain first-use offline support.

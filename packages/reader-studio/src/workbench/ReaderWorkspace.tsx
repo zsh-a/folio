@@ -10,7 +10,7 @@ import {
   type CSSProperties,
 } from "react";
 import { type ReaderLocator, type SearchHit } from "@folio/reader-core";
-import { activeBook, readerUsesPagedText } from "../state/model";
+import { activeBook, bookReadingSettings, readerUsesPagedText } from "../state/model";
 import { AnnotationComposer, ReaderToolbar } from "./ReaderControls";
 import { ReadingView } from "../reading/ReadingView";
 import { loadReaderSelection } from "../reading/readingPosition";
@@ -137,7 +137,7 @@ export function ReaderWorkspace(props: {
             onShelf={props.onShelf}
             libraryControlsRef={props.onLibraryControlsMount}
             book={active}
-            settings={active.source.format === "pdf" ? { ...settings, layout: "scroll" } : settings}
+            settings={bookReadingSettings(settings, active.id)}
             onFocusReading={props.onToggleMobileChrome}
           />
           <ReaderSaveNotice runtime={props.runtime} />

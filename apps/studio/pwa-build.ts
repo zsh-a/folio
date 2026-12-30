@@ -23,6 +23,17 @@ export function pwaBuildManifest(
           "knowledge-analysis-workers": {
             assets: [...knowledgeWorkerAssets].filter((name) => name in bundle).sort(),
           },
+          // Reflow can be the first typography request after an offline launch.
+          // Cache the font declarations, never the hundreds of font subsets.
+          "reader-text-resources": {
+            assets: Object.keys(bundle)
+              .filter((name) =>
+                /^assets\/(?:pdfReflow\.worker-[^/]+\.js|(?:noto-(?:sans|serif)-sc|lxgwwenkai-regular|literata|atkinson-hyperlegible-next)-[^/]+\.css)$/u.test(
+                  name,
+                ),
+              )
+              .sort(),
+          },
           "reader-offline-workers": {
             assets: [...readerWorkerAssets]
               .filter((name) => name in bundle)

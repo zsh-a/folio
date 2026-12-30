@@ -1,3 +1,4 @@
+import { jumpPdf } from "./lib/reader-pdf-mobile.mjs";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 
@@ -16,18 +17,21 @@ try {
   await page.goto(base);
   await page.locator(".reader-reading-scroll").waitFor();
   await page.getByRole("button", { name: "打开阅读设置", exact: true }).click();
+  await page.getByRole("dialog", { name: "阅读设置" }).waitFor();
+  await page.waitForFunction(() => !!document.activeElement.closest('[role="dialog"], dialog'));
   assert(
-    await page.evaluate(() => !!document.activeElement.closest("dialog")),
+    await page.evaluate(() => !!document.activeElement.closest('[role="dialog"], dialog')),
     "opening a sheet must move focus inside",
   );
   for (let index = 0; index < 45; index++) {
     await page.keyboard.press("Tab");
     assert(
-      await page.evaluate(() => !!document.activeElement.closest("dialog")),
+      await page.evaluate(() => !!document.activeElement.closest('[role="dialog"], dialog')),
       "focus escaped the modal",
     );
   }
   await page.keyboard.press("Escape");
+  await page.getByRole("dialog", { name: "阅读设置" }).waitFor({ state: "hidden" });
   assert.equal(
     await page.evaluate(() => document.activeElement.getAttribute("aria-label")),
     "打开阅读设置",
@@ -119,27 +123,20 @@ try {
       live: canvases.filter((c) => c.width > 0).length,
       bytes: canvases.reduce((n, c) => n + c.width * c.height * 4, 0),
     }));
+  const original = await page.locator(".reader-pdf-canvas").first().elementHandle();
   for (const index of [10, 20, 30, 39]) {
-    await page.locator(".reader-pdf-page").nth(index).scrollIntoViewIfNeeded();
-    await page
-      .locator(".reader-pdf-page")
-      .nth(index)
-      .locator(".is-ready")
-      .waitFor({ timeout: 20000 });
+    await jumpPdf(page, index + 1);
     await page.waitForTimeout(400);
     const usage = await allocation();
     assert(usage.live <= 8, `offscreen canvases retained: ${usage.live}`);
     assert(usage.bytes < 32 * 1024 * 1024, `canvas allocation exceeded budget: ${usage.bytes}`);
   }
   assert.equal(
-    await page
-      .locator(".reader-pdf-canvas")
-      .first()
-      .evaluate((c) => c.width),
+    await original.evaluate((canvas) => canvas.width),
     0,
+    "offscreen canvas retained pixels",
   );
-  await page.locator(".reader-pdf-page").first().scrollIntoViewIfNeeded();
-  await page.locator(".reader-pdf-page").first().locator(".is-ready").waitFor();
+  await jumpPdf(page, 1);
   assert.deepEqual(errors, []);
   console.log(
     "reader mobile verification PASSED: pagination, restore, stable chrome, modal focus, landscape, PDF eviction",

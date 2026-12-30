@@ -20,6 +20,7 @@ import { ReaderSheet } from "../workbench/ReaderSheet";
 import { ReaderHistoryBar } from "./ReaderHistoryBar";
 import { currentReaderTocItem } from "./navigation";
 import { tocAncestors, tocBranches, visibleTocRows } from "./tocTree";
+import { PdfMobileProgress } from "./PdfMobileProgress";
 import { ReaderProgressScrubber } from "./ReaderProgressScrubber";
 import { useReaderMobile } from "../workbench/useReaderMobile";
 import { ReaderSearchBar } from "./ReaderSearchBar";
@@ -240,6 +241,7 @@ export function MobileReadingBar(props: {
   const query = useReader((state) => state.query);
   const mobile = useReaderMobile();
   const navigation = useReadingNavigation();
+  const pdf = mobile && props.book.source.format === "pdf" && !query.trim();
   const activeIndex = Math.max(
     0,
     props.book.sections.findIndex((section) => section.id === activeSectionId),
@@ -273,8 +275,12 @@ export function MobileReadingBar(props: {
   return (
     <>
       <nav
+        data-pdf={
+          (mobile && props.book.source.format === "pdf" && props.book.sections.length > 1) ||
+          undefined
+        }
         data-single={(!props.pagination && navigationCount === 1) || undefined}
-        className={`reader-mobile-nav ${mobile && query.trim() ? "is-search" : ""}`}
+        className={`reader-mobile-nav ${pdf ? "is-pdf" : mobile && query.trim() ? "is-search" : ""}`}
         aria-label={mobile && query.trim() ? "搜索结果导航" : "阅读导航"}
       >
         {mobile && query.trim() ? (
@@ -301,6 +307,7 @@ export function MobileReadingBar(props: {
               <button
                 type="button"
                 className="reader-mobile-nav-toc"
+                aria-label="目录"
                 onClick={() => navigation.openPanel("toc")}
                 aria-expanded={navigation.open || navigation.docked}
                 aria-controls={
@@ -308,7 +315,7 @@ export function MobileReadingBar(props: {
                 }
               >
                 <List className="reader-icon" />
-                <span>目录</span>
+                {!pdf && <span>目录</span>}
               </button>
             )}
             <button
@@ -320,10 +327,23 @@ export function MobileReadingBar(props: {
               title={`上一${stepUnit}`}
             >
               <ChevronLeft className="reader-icon" />
-              {mobile && <span>上{stepUnit}</span>}
+              {mobile && !pdf && <span>上{stepUnit}</span>}
             </button>
             <div className="reader-mobile-nav-current">
-              <ReaderProgressScrubber book={props.book} {...(mobile ? { detail: position } : {})} />
+              {pdf ? (
+                <PdfMobileProgress
+                  key={props.book.id}
+                  book={props.book}
+                  current={activeIndex + 1}
+                  expanded={navigation.open && navigation.panel === "pages"}
+                  onOpen={() => navigation.openPanel("pages")}
+                />
+              ) : (
+                <ReaderProgressScrubber
+                  book={props.book}
+                  {...(mobile ? { detail: position } : {})}
+                />
+              )}
               {!mobile && <span className="reader-mobile-nav-current-meta">{position}</span>}
             </div>
             <button
@@ -339,9 +359,9 @@ export function MobileReadingBar(props: {
               title={`下一${stepUnit}`}
             >
               <ChevronRight className="reader-icon" />
-              {mobile && <span>下{stepUnit}</span>}
+              {mobile && !pdf && <span>下{stepUnit}</span>}
             </button>
-            {mobile && <ReadingTypeButton />}
+            {mobile && <ReadingTypeButton iconOnly={pdf} />}
             {!mobile && (
               <div className="reader-navigation-end">
                 <ReaderHistoryBar />

@@ -33,5 +33,14 @@ export function pageAtOffset(offset: number, width: number, count: number): numb
 /** Structured publications retain their publisher-defined chapter boundaries.
  * TXT uses TxtPageLayout and does not create paragraph-group page boundaries. */
 export function paginationGroups(book: ReaderBook) {
+  // Small runs avoid a half-empty screen at every printed page break.
+  // Keep the analysis and page-rendering window bounded on long PDFs.
+  if (book.source.format === "pdf") {
+    const size = 4;
+    return Array.from({ length: Math.ceil(book.sections.length / size) }, (_, i) => ({
+      start: i * size,
+      end: Math.min(book.sections.length, (i + 1) * size),
+    }));
+  }
   return book.sections.map((_, start) => ({ start, end: start + 1 }));
 }
