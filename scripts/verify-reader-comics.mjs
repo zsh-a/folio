@@ -136,13 +136,18 @@ try {
     await page.getByRole("menuitemcheckbox", { name: "漫画模式", exact: true }).click();
     await page.locator(".reader-comic-viewport img").waitFor();
     assert.equal(await page.locator(".reader-comic-viewport img").count(), 1);
+    const reveal = async () => {
+      const viewport = page.locator(".reader-comic-viewport");
+      await viewport.click();
+      await page.getByRole("button", { name: "打开漫画画面设置", exact: true }).waitFor();
+    };
+    await reveal();
     const openSettings = async () => {
-      if (page.viewportSize().width <= 860)
-        await page.getByRole("button", { name: "打开漫画画面设置", exact: true }).click();
+      await page.getByRole("button", { name: "打开漫画画面设置", exact: true }).click();
     };
     const closeSettings = async () => {
-      if (page.viewportSize().width <= 860)
-        await page.getByRole("button", { name: "关闭漫画画面设置", exact: true }).click();
+      await page.getByRole("button", { name: "关闭漫画画面设置", exact: true }).click();
+      await page.locator(".reader-comic-settings-sheet").waitFor({ state: "hidden" });
     };
     if (width === 375) {
       await page.setViewportSize({ width: 320, height: 740 });
@@ -169,6 +174,7 @@ try {
     await page.waitForTimeout(1100);
     await page.reload();
     await page.locator(".reader-comic-viewport img").waitFor();
+    await reveal();
     assert.match(await page.locator(".reader-comic-viewport img").getAttribute("alt"), /第 6 页/);
     await openSettings();
     assert.equal(
@@ -211,7 +217,6 @@ try {
       await openSettings();
       await selectChoice(page.getByRole("combobox", { name: "漫画画面适配", exact: true }), "page");
       await closeSettings();
-      await page.locator(".reader-comic-settings-sheet").waitFor({ state: "hidden" });
       await page.setViewportSize({ width: 844, height: 390 });
       await page.waitForFunction(() => {
         const root = document.querySelector(".reader-comic-viewport");
@@ -221,7 +226,7 @@ try {
         );
       });
       const bounds = await page.locator(".reader-comic-viewport").boundingBox();
-      assert(bounds.height > 150, `landscape comic viewport is only ${bounds.height}px`);
+      assert(bounds.height >= 388, `landscape comic viewport is only ${bounds.height}px`);
       const touch = await context.newCDPSession(page);
       const y = bounds.y + bounds.height / 2;
       const x = bounds.x + bounds.width / 2;
@@ -257,7 +262,9 @@ try {
                 '<meta property="rendition:layout">pre-paginated</meta><meta property="rendition:spread">both</meta></metadata>',
               )
               .replace("<spine>", '<spine page-progression-direction="rtl">')
-          : value,
+          : name === "chapter.xhtml"
+            ? value.replace(/<p>[^<]*<\/p>/gu, "")
+            : value,
       ),
     );
   const fixed = Buffer.from(await (await fixedWriter.close()).arrayBuffer());
@@ -271,17 +278,37 @@ try {
     .getByLabel("导入阅读文件", { exact: true })
     .setInputFiles({ name: "fixed-comic.epub", mimeType: "application/epub+zip", buffer: fixed });
   await fixedPage.locator(".reader-comic-viewport img").first().waitFor();
+  const fixedButton = (name) => fixedPage.getByRole("button", { name, exact: true });
+  assert.equal(
+    await fixedPage.locator(".reader-comic-viewport img").count(),
+    1,
+    "cover stays alone",
+  );
+  await fixedPage.keyboard.press("Escape");
+  await fixedButton("打开漫画画面设置").click();
+  assert.equal(await fixedButton("双页").getAttribute("aria-pressed"), "true");
   assert.equal(
     await fixedPage
       .getByRole("combobox", { name: "漫画阅读方向", exact: true })
       .getAttribute("data-value"),
     "rtl",
   );
+  await fixedPage.getByRole("switch", { name: "封面单页" }).click();
+  await fixedButton("关闭漫画画面设置").click();
+  await fixedPage.locator(".reader-comic-viewport img").nth(1).waitFor();
   assert.equal(
     await fixedPage.locator(".reader-comic-viewport img").count(),
     2,
     "fixed-layout spread metadata was ignored",
   );
+  for (const first of [3, 5, 7]) {
+    await fixedButton("下一页").click();
+    await fixedButton(`${first}–${first + 1} / 8 页`).waitFor();
+    await fixedPage.locator(`[data-comic-index="${first}"] img`).waitFor();
+  }
+  assert(await fixedButton("下一页").isDisabled(), "last spread cannot show its final leaf twice");
+  await fixedButton("上一页").click();
+  await fixedButton("5–6 / 8 页").waitFor();
   await fixedContext.close();
   console.log(
     "reader comics verification PASSED: EPUB image anchors, reload/reflow, landscape fit and touch swipe",

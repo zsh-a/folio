@@ -41,6 +41,7 @@ export function persistBook(book: ReaderBook): PersistedBook {
         ? { html: section.html }
         : {}),
       ...(section.pageNumber === undefined ? {} : { pageNumber: section.pageNumber }),
+      ...(section.pageSide === undefined ? {} : { pageSide: section.pageSide }),
       ...(section.pageAspectRatio === undefined
         ? {}
         : { pageAspectRatio: section.pageAspectRatio }),

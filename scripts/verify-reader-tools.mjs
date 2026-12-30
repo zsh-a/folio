@@ -328,7 +328,44 @@ async function verifyLargePdf(browser) {
   await desktop.reload();
   await pageAt(825).locator(".is-ready").waitFor();
   assert.equal(await number.inputValue(), "825");
+  await verifyPdfComic(desktop, number);
   await desktop.close();
+}
+
+async function verifyPdfComic(page, number) {
+  const button = (name) => page.getByRole("button", { name, exact: true });
+  const toggle = async () => {
+    await button("更多阅读操作").click();
+    await page.getByRole("menuitemcheckbox", { name: "漫画模式", exact: true }).click();
+  };
+  await toggle();
+  const frame = (i) => page.locator(`[data-comic-index="${i - 1}"] canvas`);
+  await frame(825).waitFor();
+  await page.locator(".reader-comic-session.mobile-chrome-hidden").waitFor();
+  await page.keyboard.press("Escape");
+  await button("打开漫画画面设置").click();
+  await button("条漫").click();
+  await button("关闭漫画画面设置").click();
+  await button("浏览漫画页").click();
+  await page.getByRole("spinbutton", { name: "跳到页码" }).fill("1250");
+  await button("跳转").click();
+  await frame(1250).waitFor();
+  await page.waitForFunction(() => {
+    const el = document.querySelector('[data-comic-index="1249"] canvas');
+    return el?.width > 0 && Math.abs(el.getBoundingClientRect().top) < 2;
+  });
+  assert(
+    await frame(1250).evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      const next = document.querySelector('[data-comic-index="1250"]').getBoundingClientRect();
+      return Math.abs(next.top - rect.bottom) < 1;
+    }),
+    "vertical strip has no gutters",
+  );
+  assert((await page.locator("[data-comic-index]").count()) <= 12, "bounded comic page window");
+  await toggle();
+  await page.locator('.reader-pdf-page[data-reader-section="page-1250"] .is-ready').waitFor();
+  assert.equal(await number.inputValue(), "1250", "PDF and comic view share a locator");
 }
 
 function pdfFixture(count, padding = 0) {

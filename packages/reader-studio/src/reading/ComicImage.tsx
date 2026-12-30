@@ -1,44 +1,53 @@
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ReaderBook, ReaderLocator, ReaderSection } from "@folio/reader-core";
 import { readSectionImage } from "../content/readerContent";
 import { readerImage } from "../content/imageVariants";
+import { PdfProgressThumbnail } from "../navigation/PdfProgressThumbnail";
+import { comicCrop } from "./comicCrop";
+import { renderComicPdf } from "./comicPdf";
+import "./comic-surface.css";
 
-interface Page {
+export interface ComicPage {
   section: ReaderSection;
   index: number;
   count: number;
 }
+
+function imageCount(section: ReaderSection) {
+  if (section.kind === "pdf-page") return 1;
+  if (section.contentInfo?.imageCount !== undefined) return section.contentInfo.imageCount;
+  if (section.imageUrl) return 1;
+  if (!section.html) return 0;
+  return new DOMParser().parseFromString(section.html, "text/html").querySelectorAll("img[src]")
+    .length;
+}
+
 export function useComicPages(book: ReaderBook, locator?: ReaderLocator) {
   const pages = useMemo(
     () =>
       book.sections.flatMap((section) => {
-        const count =
-          section.contentInfo?.imageCount ??
-          (section.imageUrl
-            ? 1
-            : section.html
-              ? new DOMParser()
-                  .parseFromString(section.html, "text/html")
-                  .querySelectorAll("img[src]").length
-              : 0);
+        const count = imageCount(section);
         return Array.from({ length: count }, (_, index) => ({ section, index, count }));
       }),
     [book.sections],
   );
-  const section = locator?.sectionId;
+  const sectionId = locator?.sectionId;
   const index = locator?.imageAnchor?.index ?? 0;
-  const current = useMemo(
-    () =>
-      Math.max(
-        0,
-        pages.findIndex((page) => page.section.id === section && page.index === index),
-      ),
-    [pages, section, index],
-  );
+  const current = useMemo(() => {
+    const first = pages.findIndex((page) => page.section.id === sectionId);
+    if (first < 0) return 0;
+    return first + Math.min(index, pages[first]!.count - 1);
+  }, [pages, sectionId, index]);
   return { pages, current };
 }
 
-function loadPage(bookId: string, page: Page, edge: number, signal: AbortSignal, preload = false) {
+function loadPage(
+  bookId: string,
+  page: ComicPage,
+  edge: number,
+  signal: AbortSignal,
+  preload = false,
+) {
   return readerImage(
     bookId,
     `${page.section.id}:${page.index}`,
@@ -49,101 +58,159 @@ function loadPage(bookId: string, page: Page, edge: number, signal: AbortSignal,
   );
 }
 
-/** Prefetch only the display variant of the adjacent spreads. Never pin their original images. */
+/** Prefetch adjacent display variants, never the original image or PDF bitmap. */
 export function useComicPreload(
-  bookId: string,
-  pages: Page[],
-  current: number,
-  spread: boolean,
+  book: ReaderBook,
+  pages: readonly ComicPage[],
+  indexes: readonly number[],
   edge: number,
 ) {
+  const targets = indexes.join(",");
+  const preheat = useEffectEvent(async (page: ComicPage, signal: AbortSignal) => {
+    if (page.section.kind === "pdf-page") await renderComicPdf(book, page.section, edge, signal);
+    else if (edge > 0) await loadPage(book.id, page, edge, signal, true);
+  });
   useEffect(() => {
     const controller = new AbortController();
-    const step = spread ? 2 : 1;
-    for (const item of [
-      ...pages.slice(current + step, current + step * 2),
-      ...pages.slice(Math.max(0, current - step), current),
-    ])
-      void loadPage(bookId, item, edge, controller.signal, true).catch(() => {
-        /* A visible request retries. */
-      });
+    for (const target of indexes) {
+      const page = pages[target];
+      if (page)
+        void preheat(page, controller.signal).catch(() => {
+          /* A visible request retries. */
+        });
+    }
     return () => controller.abort();
-  }, [bookId, pages, current, spread, edge]);
+  }, [book.id, pages, targets, edge]);
 }
 
-export function ComicImage({
-  bookId,
-  page,
-  edge,
-  alt,
-  style,
-  onLoad,
-}: {
-  bookId: string;
-  page: Page;
-  /** Zero requests the unmodified source for zooming. */
+interface Props {
+  book: ReaderBook;
+  page: ComicPage;
+  position: number;
+  thumb?: boolean;
+  zoom?: number;
+  crop?: boolean;
+  /** Zero fetches the original image or a zoomed PDF raster. */
   edge: number;
   alt: string;
-  style?: CSSProperties | undefined;
-  onLoad?: () => void;
-}) {
-  const [source, setSource] = useState<Blob>();
+  onSize?: (position: number, ratio: number, originalRatio: number) => void;
+}
+
+export function ComicImage(props: Props) {
+  const { book, page, thumb } = props;
+  return (
+    <span className="reader-comic-surface">
+      {thumb && page.section.kind === "pdf-page" ? (
+        <PdfProgressThumbnail
+          book={book}
+          pageNumber={page.section.pageNumber ?? page.section.order + 1}
+          width={props.edge / 2}
+          height={props.edge / 2}
+          visible
+        />
+      ) : (
+        <Surface key={`${book.id}:${page.section.id}:${page.index}`} {...props} />
+      )}
+    </span>
+  );
+}
+
+function Surface({ book, page, edge, position, alt, onSize, crop, thumb, zoom = 1 }: Props) {
+  const pdf = page.section.kind === "pdf-page";
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const image = useRef<HTMLImageElement>(null);
   const [url, setUrl] = useState<string>();
+  const [ratio, setRatio] = useState(0);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const [bounds, setBounds] = useState<ReturnType<typeof comicCrop>>(null);
+  // Quantize raster size so fine zoom adjustments can reuse the previous page.
+  const resolution = pdf && edge === 0 ? Math.min(4096, Math.ceil(zoom * 4) * 512) : edge;
+  const load = useEffectEvent(async (signal: AbortSignal) => {
+    if (pdf && canvas.current) {
+      const size = await renderComicPdf(book, page.section, resolution, signal, canvas.current);
+      signal.throwIfAborted();
+      setRatio(size);
+      return;
+    }
+    const blob = await loadPage(book.id, page, resolution, signal);
+    signal.throwIfAborted();
+    if (!blob) throw new Error("找不到这张图片");
+    const next = URL.createObjectURL(blob);
+    const preview = new Image();
+    const abort = () => preview.removeAttribute("src");
+    signal.addEventListener("abort", abort, { once: true });
+    try {
+      preview.src = next;
+      await preview.decode();
+      signal.throwIfAborted();
+      setUrl(next);
+      setRatio(preview.naturalWidth / preview.naturalHeight);
+    } catch (error) {
+      URL.revokeObjectURL(next);
+      throw error;
+    } finally {
+      signal.removeEventListener("abort", abort);
+    }
+  });
   useEffect(() => {
     const controller = new AbortController();
     setFailed(false);
-    void loadPage(bookId, page, edge, controller.signal).then(
-      (blob) => {
-        if (controller.signal.aborted) return;
-        if (blob) setSource(blob);
-        else setFailed(true);
-      },
-      () => {
-        if (!controller.signal.aborted) setFailed(true);
-      },
-    );
+    void load(controller.signal).catch(() => {
+      if (!controller.signal.aborted) setFailed(true);
+    });
     return () => controller.abort();
-  }, [bookId, page, edge, attempt]);
+  }, [page.section, resolution, attempt]);
+  useEffect(
+    () => () => {
+      if (url) URL.revokeObjectURL(url);
+    },
+    [url],
+  );
 
-  // Retain the fitted preview while fetching the original for a zoom gesture.
-  useEffect(() => {
-    if (!source) return;
-    const next = URL.createObjectURL(source);
-    setUrl(next);
-    return () => URL.revokeObjectURL(next);
-  }, [source]);
-  if (failed)
-    return edge === 256 ? (
-      <span className="reader-comic-missing">无法预览</span>
-    ) : (
-      <button
-        type="button"
-        onClick={() => {
-          setSource(undefined);
-          setUrl(undefined);
-          setAttempt((n) => n + 1);
-        }}
-      >
-        图片加载失败，重试
-      </button>
-    );
-  if (!url)
-    return edge === 256 ? (
-      <span className="reader-comic-missing" aria-hidden="true" />
-    ) : (
-      <span role="status">正在加载图片…</span>
-    );
+  const report = useEffectEvent((value: number) => onSize?.(position, value, ratio));
+  useLayoutEffect(() => {
+    if (!ratio || thumb) return;
+    const media = canvas.current ?? image.current;
+    if (!media) return;
+    const area = crop ? comicCrop(page.section, page.index, media) : null;
+    setBounds(area);
+    report(area ? (ratio * area.width) / area.height : ratio);
+  }, [page, ratio, crop, position, thumb, url]);
+
+  const style = bounds
+    ? {
+        width: `${100 / bounds.width}%`,
+        height: `${100 / bounds.height}%`,
+        transform: `translate(${-100 * bounds.x}%, ${-100 * bounds.y}%)`,
+      }
+    : undefined;
   return (
-    <img
-      decoding="async"
-      src={url}
-      alt={alt}
-      draggable={false}
-      style={style}
-      onLoad={onLoad}
-      onError={() => setFailed(true)}
-    />
+    <>
+      {pdf ? (
+        <canvas ref={canvas} role="img" aria-label={alt} style={style} />
+      ) : url ? (
+        <img
+          ref={image}
+          decoding="async"
+          src={url}
+          alt={alt}
+          draggable={false}
+          style={style}
+          onError={() => setFailed(true)}
+        />
+      ) : null}
+      {failed ? (
+        thumb ? (
+          <span className="reader-comic-missing">无法预览</span>
+        ) : (
+          <button type="button" onClick={() => setAttempt((n) => n + 1)}>
+            加载失败，重试
+          </button>
+        )
+      ) : !thumb && !ratio ? (
+        <span role="status">正在加载…</span>
+      ) : null}
+    </>
   );
 }

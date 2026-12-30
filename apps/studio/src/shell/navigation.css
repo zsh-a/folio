@@ -209,6 +209,10 @@
   .studio-shell-frame[data-app="reader"]:has(.reader-studio[data-read-theme="sage"]) {
     --color-sidebar: #e0e9e1;
   }
+  .studio-shell-frame[data-app="reader"]:has(.reader-comic-session.mobile-chrome-hidden)
+    > .workspace-rail {
+    display: none;
+  }
   .studio-shell-frame[data-app="reader"]:has(.reader-studio.mobile-chrome-hidden)
     > .workspace-rail {
     border-color: transparent;

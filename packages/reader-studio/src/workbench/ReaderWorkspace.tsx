@@ -22,8 +22,6 @@ import { useReaderFullscreen } from "./useReaderPlatform";
 import { persistReaderSnapshot } from "./useReaderRuntime";
 import { ReaderSheet } from "./ReaderSheet";
 import { useReaderMobile } from "./useReaderMobile";
-import { ReaderHistoryBar } from "../navigation/ReaderHistoryBar";
-import { ReaderProgressScrubber } from "../navigation/ReaderProgressScrubber";
 import { ReaderSelectionCapture } from "../reading/ReaderSelectionCapture";
 import { ReaderSearchInput } from "./ReaderChrome";
 import { LibraryPanel } from "../library/ReaderLibrary";
@@ -169,14 +167,6 @@ export function ReaderWorkspace(props: {
             onToggleMobileChrome={props.onToggleMobileChrome}
             onImport={props.onImport}
           />
-          {!mobile &&
-            (settings.books?.[active.id]?.comic ??
-              (active.source.format === "cbz" || active.rendition?.layout === "pre-paginated")) && (
-              <div className="reader-comic-footer">
-                <ReaderProgressScrubber book={active} />
-                <ReaderHistoryBar />
-              </div>
-            )}
         </main>
       </div>
     </ReaderNavigationProvider>

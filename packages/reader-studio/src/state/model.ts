@@ -24,6 +24,8 @@ export type ReaderPageAnimation = "slide" | "fade" | "paper" | "none";
 export type ReaderFontFamily = "sans" | "serif" | "kai";
 export type ReaderLatinFontFamily = "sans" | "serif" | "mono" | "literata" | "atkinson";
 
+export type ComicLayout = "single" | "spread" | "scroll" | "strip";
+
 export interface ReaderSettings {
   readonly textAlign?: "start" | "justify";
   readonly txtParagraphStyle?: "indent" | "spaced";
@@ -45,6 +47,9 @@ export interface ReaderSettings {
         readonly direction?: "ltr" | "rtl";
         readonly fit?: "page" | "width";
         readonly spread?: boolean;
+        readonly comicLayout?: ComicLayout;
+        readonly comicCrop?: boolean;
+        readonly coverAlone?: boolean;
       }
     >
   >;
@@ -57,11 +62,18 @@ export interface ReaderSettings {
   readonly contentWidth: "narrow" | "wide";
 }
 
-export function readerUsesPagedText(book: ReaderBook, settings: ReaderSettings): boolean {
-  const comic =
+export function readerUsesComic(book: ReaderBook, settings: ReaderSettings): boolean {
+  return (
     settings.books?.[book.id]?.comic ??
-    (book.source.format === "cbz" || book.rendition?.layout === "pre-paginated");
-  return settings.layout === "paged" && book.source.format !== "pdf" && !comic;
+    book.rendition?.comic ??
+    (book.source.format === "cbz" || book.rendition?.layout === "pre-paginated")
+  );
+}
+
+export function readerUsesPagedText(book: ReaderBook, settings: ReaderSettings): boolean {
+  return (
+    settings.layout === "paged" && book.source.format !== "pdf" && !readerUsesComic(book, settings)
+  );
 }
 
 export interface ReaderSearchSession {
@@ -103,6 +115,14 @@ export function normalizeBookSettings(raw: unknown): NonNullable<ReaderSettings[
                 ? { direction: source.direction }
                 : {}),
               ...(source.fit === "page" || source.fit === "width" ? { fit: source.fit } : {}),
+              ...(source.comicLayout === "single" ||
+              source.comicLayout === "spread" ||
+              source.comicLayout === "scroll" ||
+              source.comicLayout === "strip"
+                ? { comicLayout: source.comicLayout }
+                : {}),
+              ...(typeof source.comicCrop === "boolean" ? { comicCrop: source.comicCrop } : {}),
+              ...(typeof source.coverAlone === "boolean" ? { coverAlone: source.coverAlone } : {}),
               ...(typeof source.spread === "boolean" ? { spread: source.spread } : {}),
             },
           ],

@@ -5,6 +5,7 @@ import type { ReaderBook, ReaderOpenInput, ReaderSection, ReaderTocItem } from "
 import { makeBook } from "./readerAdapterShared";
 import { escapeHtml } from "./readerMarkup";
 import { firstLocalElement, localName, metadataValue } from "./readerXml";
+import { epubPageSide, epubRendition } from "./epubRendition";
 import { archiveImage, comicImages } from "./archiveImages";
 import {
   normalizeArchivePath,
@@ -242,10 +243,13 @@ export async function openEpub(input: ReaderOpenInput): Promise<ReaderBook> {
   let deferred = false;
   try {
     const { files, packageDocument, manifest } = await epubPackage(await reader.getEntries());
-    const spineItems = [...packageDocument.getElementsByTagName("*")]
-      .filter((candidate) => localName(candidate) === "itemref")
-      .map((candidate) => candidate.getAttribute("idref"))
-      .filter((id): id is string => id !== null);
+    const spine = firstLocalElement(packageDocument, "spine");
+    const spineItems = spine ? directChildren(spine, "itemref") : [];
+    const chapters = spineItems.flatMap((ref) => {
+      const item = manifest.get(ref.getAttribute("idref") ?? "");
+      if (!item || !files.has(item.href)) return [];
+      return [{ item, pageSide: epubPageSide(ref.getAttribute("properties")) }];
+    });
     const expandedSize = [...files.values()].reduce(
       (sum, entry) => sum + entry.uncompressedSize,
       0,
@@ -256,16 +260,18 @@ export async function openEpub(input: ReaderOpenInput): Promise<ReaderBook> {
       [...manifest.values()].some((item) => item.mediaType.startsWith("image/"));
     const images: FileEntry[][] = [];
     const sections: ReaderSection[] = [];
-    for (const [order, id] of spineItems.entries()) {
+    let comic = true;
+    for (const [order, { item, pageSide }] of chapters.entries()) {
       if (input.signal?.aborted) throw new DOMException("Aborted", "AbortError");
-      const item = manifest.get(id);
-      if (item === undefined) continue;
-      const entry = files.get(item.href);
-      if (entry === undefined) continue;
       const chapter = await readEpubSection(files, item, order, !deferred, input.signal);
       allocatedUrls.push(...chapter.urls);
       images.push(chapter.imageEntries);
-      const section = chapter.section;
+      // Fixed layout alone says nothing about captions, overlays or reading order.
+      comic &&= chapter.imageOnly;
+      const section =
+        pageSide && chapter.imageEntries.length === 1
+          ? { ...chapter.section, pageSide }
+          : chapter.section;
       sections.push(
         deferred
           ? {
@@ -275,7 +281,9 @@ export async function openEpub(input: ReaderOpenInput): Promise<ReaderBook> {
               contentInfo: {
                 textLength: section.text.length,
                 imageCount: chapter.imageEntries.length,
-                readingWeight: sectionReadingWeight(section),
+                readingWeight: chapter.imageOnly
+                  ? chapter.imageEntries.length * 1000
+                  : sectionReadingWeight(section),
               },
             }
           : section,
@@ -298,7 +306,7 @@ export async function openEpub(input: ReaderOpenInput): Promise<ReaderBook> {
             const metadata = sections[index]!;
             const chapter = await readEpubSection(
               files,
-              { href: metadata.href! },
+              chapters[index]!.item,
               metadata.order,
               purpose === "display",
               signal,
@@ -327,19 +335,14 @@ export async function openEpub(input: ReaderOpenInput): Promise<ReaderBook> {
       [...packageDocument.getElementsByTagName("*")]
         .find((node) => node.getAttribute("property") === property)
         ?.textContent?.trim();
-    const spine = firstLocalElement(packageDocument, "spine");
     return {
       ...book,
-      rendition: {
-        layout: meta("rendition:layout") === "pre-paginated" ? "pre-paginated" : "reflowable",
-        direction: spine?.getAttribute("page-progression-direction") === "rtl" ? "rtl" : "ltr",
-        spread:
-          meta("rendition:spread") === "none"
-            ? "none"
-            : meta("rendition:spread") === "both"
-              ? "both"
-              : "auto",
-      },
+      rendition: epubRendition(
+        meta("rendition:layout"),
+        spine?.getAttribute("page-progression-direction"),
+        meta("rendition:spread"),
+        comic,
+      ),
     };
   } finally {
     if (!succeeded) revokeObjectUrls(allocatedUrls);

@@ -36,6 +36,7 @@ export interface PersistedBook {
     readonly html?: string | undefined;
     readonly pageNumber?: number | undefined;
     readonly pageAspectRatio?: number | undefined;
+    readonly pageSide?: ReaderBook["sections"][number]["pageSide"];
     readonly href?: string | undefined;
     readonly imageAlt?: string | undefined;
   }>;

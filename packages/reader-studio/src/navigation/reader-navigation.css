@@ -168,25 +168,6 @@
 .reader-chapter-rail.is-resizing .reader-navigation-resize {
   background: color-mix(in srgb, var(--color-accent) 24%, transparent);
 }
-.reader-comic-footer {
-  position: relative;
-  display: flex;
-  min-height: 52px;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  padding: 4px 16px;
-  border-top: 1px solid var(--color-border);
-  background: var(--color-raised);
-}
-.reader-comic-footer .reader-history-bar {
-  position: static;
-  transform: none;
-  width: auto;
-  box-shadow: none;
-  border: 0;
-  padding: 0;
-}
 @media (max-width: 860px) {
   .reader-navigation-sheet .reader-mobile-sheet-heading .ui-icon-btn {
     min-width: 44px;
@@ -223,8 +204,5 @@
   }
   .reader-progress-dock-meta strong {
     display: block;
-  }
-  .reader-comic-footer {
-    padding-bottom: max(4px, env(safe-area-inset-bottom));
   }
 }

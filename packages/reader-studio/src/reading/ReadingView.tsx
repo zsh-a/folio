@@ -1,3 +1,5 @@
+import { readerUsesComic } from "../state/model";
+import { PdfDocumentBoundary } from "./PdfDocumentBoundary";
 import { hasDeferredContent } from "../content/readerContent";
 import { useSectionContent } from "../content/useSectionContent";
 import { LibraryBig, NotebookPen } from "lucide-react";
@@ -50,12 +52,20 @@ interface ReadingViewProps {
 
 export function ReadingView(props: ReadingViewProps) {
   const settings = useReader((state) => state.settings);
-  const comic = settings.books?.[props.book.id]?.comic;
-  const comicMode =
-    comic ??
-    (props.book.source.format === "cbz" || props.book.rendition?.layout === "pre-paginated");
+  const comicMode = readerUsesComic(props.book, settings);
   const fonts = useReaderFonts(settings, props.book.source.format !== "pdf" && !comicMode);
-  if (comicMode) return <ComicReadingView book={props.book} />;
+  if (comicMode) {
+    const view = (
+      <ComicReadingView key={props.book.id} book={props.book} toggle={props.onToggleMobileChrome} />
+    );
+    return props.book.source.format === "pdf" ? (
+      <PdfDocumentBoundary key={props.book.id} book={props.book} onImport={props.onImport}>
+        {() => view}
+      </PdfDocumentBoundary>
+    ) : (
+      view
+    );
+  }
   return settings.layout === "paged" && props.book.source.format !== "pdf" ? (
     <PagedReadingView
       key={props.book.id}

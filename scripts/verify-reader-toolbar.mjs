@@ -80,6 +80,10 @@ try {
         "搜索书库",
       );
       await page.keyboard.press("Escape");
+      await page
+        .getByRole("dialog", { name: "阅读快捷键", exact: true })
+        .waitFor({ state: "hidden" });
+      await trigger.and(page.locator(":focus")).waitFor();
       assert(
         await trigger.evaluate((element) => element === document.activeElement),
         "Escape returns focus to the overflow trigger",
@@ -103,6 +107,10 @@ try {
         .click();
       await page.getByRole("dialog", { name: "阅读快捷键", exact: true }).waitFor();
       await page.keyboard.press("Escape");
+      await page
+        .getByRole("dialog", { name: "阅读快捷键", exact: true })
+        .waitFor({ state: "hidden" });
+      await trigger.and(page.locator(":focus")).waitFor();
       assert(
         await trigger.evaluate((element) => element === document.activeElement),
         "help modal restores the overflow trigger",

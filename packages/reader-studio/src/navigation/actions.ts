@@ -125,7 +125,8 @@ export function createReaderNavigationActions(port: ReaderStatePort) {
     if (
       currentProgress !== undefined &&
       currentProgress.locator.sectionId === nextProgress.locator.sectionId &&
-      sameLocalPosition
+      sameLocalPosition &&
+      (percentage === undefined || currentProgress.percentage === percentage)
     ) {
       return;
     }

@@ -1,10 +1,10 @@
 import { useReaderImports } from "./library/useReaderImports";
 import { useReaderDocumentHandoff } from "./library/useReaderDocumentHandoff";
 import { ImportPdfPreview } from "./library/ImportPdfPreview";
-import { hasOpenOverlay } from "@folio/react";
+import { useReadingShortcuts } from "./workbench/useReadingShortcuts";
 import { currentTxtChapter } from "./content/txtChapters";
-import { useAdaptiveLayout, useRuntimeActivity, SharedContentInbox } from "@folio/react";
-import { readerUsesPagedText } from "./state/model";
+import { useAdaptiveLayout, SharedContentInbox } from "@folio/react";
+import { activeBook, readerUsesPagedText, readerUsesComic } from "./state/model";
 import {
   hasDeferredContent,
   searchReaderContent,
@@ -29,7 +29,6 @@ import {
 import { useReaderView } from "./workbench/useReaderView";
 import { LibraryPanel } from "./library/ReaderLibrary";
 import { ReaderWorkspace } from "./workbench/ReaderWorkspace";
-import { activeBook } from "./state/model";
 import { formatBadge } from "./reading/readerPresentation";
 import { getReaderState, reader } from "./state/store";
 import { useReader } from "./state/useReader";
@@ -52,6 +51,7 @@ import "./navigation/mobile-reading-bar.css";
 import "./reading/pdf-reading.css";
 import "./editorial.css";
 import "./studio.css";
+import "./reading/comic-reading.css";
 import { useReadingActivity } from "./insights/useReadingActivity";
 import { connectReaderBrowserHistory } from "./navigation/browserHistory";
 import { ReaderShortcutHelp } from "./workbench/ReaderShortcutHelp";
@@ -77,7 +77,6 @@ export function App(props: { workspaceCollections?: boolean } = {}) {
   const layout = useAdaptiveLayout();
   const { runtime, error: runtimeError, recovery } = useReaderBoot();
   const hostServices = useOptionalRuntime();
-  const inForeground = useRuntimeActivity();
   const pwaInstall = useReaderPwaInstall();
   const routeSearch = parseReaderRouteSearch(useLocationSearch());
   const status = useReader((state) => state.status);
@@ -112,22 +111,28 @@ export function App(props: { workspaceCollections?: boolean } = {}) {
     revealArmed.current = false;
     setMobileChromeVisible((visible) => !visible);
     requestAnimationFrame(() =>
-      document.querySelector<HTMLElement>(".reader-reading-scroll")?.focus({ preventScroll: true }),
+      document
+        .querySelector<HTMLElement>(".reader-reading-scroll, .reader-comic-viewport")
+        ?.focus({ preventScroll: true }),
     );
   }, []);
   const immersive =
     view.focus || (routeSearch.book === active?.id && Boolean(active) && !routeSearch.section);
+  const comic = !!active && !view.shelf && !preview && readerUsesComic(active, settings);
   useEffect(() => {
-    const focus =
-      immersive &&
-      active &&
-      !(
-        settings.books?.[active.id]?.comic ??
-        (active.source.format === "cbz" || active.rendition?.layout === "pre-paginated")
-      );
+    const focus = comic
+      ? active.source.format === "pdf" ||
+        active.sections.some(
+          (section) =>
+            section.kind === "image" ||
+            section.contentInfo?.imageCount ||
+            section.imageUrl ||
+            section.html?.includes("<img"),
+        )
+      : immersive && !!active;
     revealArmed.current = !focus;
     setMobileChromeVisible(!focus);
-  }, [active?.id, immersive]);
+  }, [active?.id, immersive, comic]);
   useEffect(() => {
     if (searchOpen || sidebarOpen) setMobileChromeVisible(true);
   }, [searchOpen, sidebarOpen]);
@@ -289,64 +294,14 @@ export function App(props: { workspaceCollections?: boolean } = {}) {
     );
   }, [hostServices?.search, runtime, status, library]);
 
-  useEffect(() => {
-    if (!inForeground || view.shelf || preview) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || hasOpenOverlay()) return;
-      if ((event.metaKey || event.ctrlKey) && event.key.toLocaleLowerCase() === "f") {
-        event.preventDefault();
-        if (getReaderState().searchScope !== "library") reader.setSearchScope("library");
-        reader.setSearchOpen(true);
-        window.setTimeout(() => searchRef.current?.focus(), 0);
-      }
-      if (event.key === "Escape") {
-        if (document.fullscreenElement !== null) return;
-        if (searchOpen) reader.setSearchOpen(false);
-        else if (sidebarOpen) reader.toggleSidebar();
-        else setMobileChromeVisible(true);
-      }
-      const editable =
-        event.target instanceof Element &&
-        event.target.closest("input, textarea, select, [contenteditable='true']");
-      if (
-        editable ||
-        event.isComposing ||
-        event.repeat ||
-        event.altKey ||
-        event.ctrlKey ||
-        event.metaKey
-      )
-        return;
-      const key = event.key.toLocaleLowerCase();
-      if (
-        key === "f" &&
-        document.querySelector(".reader-reading-scroll") &&
-        !window.getSelection()?.toString()
-      ) {
-        event.preventDefault();
-        if (searchOpen) reader.setSearchOpen(false);
-        else toggleReadingTools();
-      } else if (key === "?") {
-        event.preventDefault();
-        setShortcutHelpOpen(true);
-      } else if (key === "b") {
-        event.preventDefault();
-        window.dispatchEvent(new Event("folio-reader-capture-progress"));
-        reader.toggleBookmark();
-      } else if (key === "t" || key === "s") {
-        const button = document.querySelector<HTMLButtonElement>(
-          key === "t" ? '[aria-label="打开阅读目录"]' : '[aria-label="打开阅读设置"]',
-        );
-        if (button) {
-          event.preventDefault();
-          setMobileChromeVisible(true);
-          button.click();
-        }
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [inForeground, view.shelf, preview, searchOpen, sidebarOpen, toggleReadingTools]);
+  const captureShortcut = useReadingShortcuts({
+    reading: !view.shelf && !preview,
+    searchRef,
+    toggleReadingTools,
+    setShortcutHelpOpen,
+    setMobileChromeVisible,
+    mobileChromeVisible,
+  });
 
   const installReader = useCallback(async () => {
     setInstallHelpOpen(true);
@@ -360,6 +315,7 @@ export function App(props: { workspaceCollections?: boolean } = {}) {
   }
   return (
     <div
+      onKeyDownCapture={captureShortcut}
       onPointerMove={(e) => {
         if (e.clientY >= 42 && e.clientY <= innerHeight - 42) revealArmed.current = true;
         if (
@@ -408,12 +364,12 @@ export function App(props: { workspaceCollections?: boolean } = {}) {
           !window.getSelection()?.toString()
         )
           setMobileChromeVisible(false);
-        if (e.deltaY < -12) setMobileChromeVisible(true);
+        if (!comic && e.deltaY < -12) setMobileChromeVisible(true);
       }}
       data-ui-overlay-host=""
       data-reader-layout={layout}
       data-read-theme={settings.theme}
-      className={`reader-studio ${readerUsesPagedText(active, settings) ? "reader-paged-session" : ""} ${mobileChromeVisible ? "mobile-chrome-visible" : "mobile-chrome-hidden"}`}
+      className={`reader-studio ${comic ? "reader-comic-session" : ""} ${readerUsesPagedText(active, settings) ? "reader-paged-session" : ""} ${mobileChromeVisible ? "mobile-chrome-visible" : "mobile-chrome-hidden"}`}
     >
       <ReaderEffects runtime={runtime} />
       <a className="reader-skip-link" href="#reader-content">

@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { type CSSProperties, type FormEvent } from "react";
 import { sameLocator, type ReaderBook, type ReaderLocator } from "@folio/reader-core";
-import type { ReaderSettings } from "../state/model";
+import { readerUsesComic, type ReaderSettings } from "../state/model";
 import { getReaderState, reader } from "../state/store";
 import { useReader } from "../state/useReader";
 
@@ -39,9 +39,7 @@ export function ReaderToolbar(props: {
   const sidebarOpen = useReader((state) => state.sidebarOpen);
   const activeSectionId = useReader((state) => state.activeSectionId);
   const searching = useReader((state) => Boolean(state.query.trim()));
-  const comic =
-    props.settings.books?.[props.book.id]?.comic ??
-    (props.book.source.format === "cbz" || props.book.rendition?.layout === "pre-paginated");
+  const comic = readerUsesComic(props.book, props.settings);
   const locator = useReader((state) => state.progressByBook[props.book.id]?.locator);
   const bookmarked = useReader((state) => {
     if (locator === undefined) return false;

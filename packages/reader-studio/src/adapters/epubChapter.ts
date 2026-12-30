@@ -1,6 +1,6 @@
 import { TextWriter, type FileEntry } from "@zip.js/zip.js";
 import type { ReaderSection } from "@folio/reader-core";
-import { sanitizeHtml } from "./readerMarkup";
+import { safeUrl, sanitizeHtml } from "./readerMarkup";
 import { localName } from "./readerXml";
 import { archiveImage } from "./archiveImages";
 import { applyPublicationStyles, publicationImageSize } from "./publicationStyles";
@@ -34,14 +34,81 @@ export async function readArchiveText(entry: FileEntry): Promise<string> {
   return entry.getData(new TextWriter());
 }
 
+/** Only unwrap simple image containers. A path, overlay, transform or clip can
+ * carry part of the page and must remain in the original document. */
+function unwrapPageImages(document: Document) {
+  let aspect: number | undefined;
+  for (const svg of document.querySelectorAll("svg")) {
+    const embedded = svg.querySelectorAll("image");
+    if (
+      embedded.length !== 1 ||
+      svg.matches("[transform], [clip-path], [mask]") ||
+      svg.querySelector(":not(image, title, desc, g), [transform], [clip-path], [mask]")
+    )
+      continue;
+    const source = embedded[0]?.getAttribute("href") ?? embedded[0]?.getAttribute("xlink:href");
+    if (!source) continue;
+    const image = document.createElement("img");
+    image.setAttribute("src", source);
+    image.setAttribute("alt", svg.querySelector("title")?.textContent ?? "");
+    const box = svg
+      .getAttribute("viewBox")
+      ?.trim()
+      .split(/[\s,]+/u);
+    if (box?.length === 4) {
+      const width = Number(box[2]),
+        height = Number(box[3]);
+      if (width > 0 && height > 0 && Number.isFinite(width + height)) aspect = width / height;
+    }
+    svg.replaceWith(image);
+  }
+  return aspect;
+}
+
+/** The metadata pass only needs ordered ZIP entries for image-only pages.
+ * Never expose raw markup from the shortcut: display still runs the sanitizer. */
+function imageOnlyPage(
+  document: Document,
+  files: Map<string, FileEntry>,
+  base: string,
+  aspect: number | undefined,
+) {
+  const body = document.body;
+  if (
+    body.textContent?.trim() ||
+    body.querySelector(":not(div, section, article, main, p, span, figure, br, img, a), a[href]")
+  )
+    return;
+  const images = [...body.querySelectorAll("img")];
+  if (!images.length) return;
+  const entries: FileEntry[] = [];
+  for (const node of images) {
+    const source = node.getAttribute("src")?.trim();
+    if (!source || safeUrl(source) !== source) return;
+    const entry = files.get(resolveArchivePath(base, source));
+    if (!entry) return;
+    entries.push(entry);
+  }
+  const first = images[0]!;
+  const ratio =
+    aspect ?? Number(first.getAttribute("width")) / Number(first.getAttribute("height"));
+  return {
+    entries,
+    ...(images.length === 1 && ratio > 0 && Number.isFinite(ratio)
+      ? { pageAspectRatio: ratio }
+      : {}),
+  };
+}
+
 export async function readEpubSection(
   files: Map<string, FileEntry>,
-  item: { href: string },
+  item: { href: string; mediaType: string },
   order: number,
   resources: boolean,
   signal?: AbortSignal,
 ): Promise<{
   section: ReaderSection;
+  imageOnly: boolean;
   urls: string[];
   images: string[];
   imageEntries: FileEntry[];
@@ -53,8 +120,43 @@ export async function readEpubSection(
   const imageResources = new Map<string, { url: string; width?: number; height?: number }>();
   try {
     signal?.throwIfAborted();
-    const rawDocument = new DOMParser().parseFromString(await readArchiveText(entry), "text/html");
     const chapterBase = item.href.split("/").slice(0, -1).join("/");
+    // Some image collections reference a raster directly from the spine.
+    const direct = item.mediaType.startsWith("image/") && item.mediaType !== "image/svg+xml";
+    const rawDocument = new DOMParser().parseFromString(
+      direct ? "<img>" : await readArchiveText(entry),
+      "text/html",
+    );
+    signal?.throwIfAborted();
+    if (direct)
+      rawDocument
+        .querySelector("img")!
+        .setAttribute("src", encodeURIComponent(item.href.split("/").pop()!));
+    const aspect = unwrapPageImages(rawDocument);
+    const metadata = {
+      // A refreshed spine must not strand a saved locator.
+      id: `epub:${item.href}`,
+      order,
+      kind: "text" as const,
+      href: item.href,
+    };
+    const fallback = `Chapter ${order + 1}`;
+    const page = imageOnlyPage(rawDocument, files, chapterBase, aspect);
+    if (page && !resources) {
+      return {
+        section: {
+          ...metadata,
+          label: rawDocument.title.trim() || fallback,
+          text: "",
+          pageAspectRatio: page.pageAspectRatio,
+        },
+        imageOnly: true,
+        imageEntries: page.entries,
+        images: [],
+        urls: [],
+        bytes: 0,
+      };
+    }
     for (const style of rawDocument.querySelectorAll("style, link[rel=stylesheet]")) {
       const path = style.getAttribute("href");
       const resource = path === null ? undefined : files.get(resolveArchivePath(chapterBase, path));
@@ -63,20 +165,8 @@ export async function readEpubSection(
         resource ? await readArchiveText(resource) : (style.textContent ?? ""),
       );
     }
-    // Fixed-layout comics often wrap a single raster page in an SVG image.
-    // Resolve it through the same local resource pipeline as ordinary img.
-    for (const svg of rawDocument.querySelectorAll("svg")) {
-      const embedded = svg.querySelectorAll("image");
-      if (embedded.length !== 1 || svg.querySelector("path, text, rect, circle, polygon")) continue;
-      const source = embedded[0]?.getAttribute("href") ?? embedded[0]?.getAttribute("xlink:href");
-      if (!source) continue;
-      const image = rawDocument.createElement("img");
-      image.setAttribute("src", source);
-      image.setAttribute("alt", svg.querySelector("title")?.textContent ?? "");
-      svg.replaceWith(image);
-    }
     const parsed = sanitizeHtml(rawDocument.documentElement.outerHTML);
-    const title = parsed.title ?? `Chapter ${order + 1}`;
+    const title = parsed.title ?? fallback;
     const htmlDocument = new DOMParser().parseFromString(parsed.html, "text/html");
     for (const image of htmlDocument.querySelectorAll("img[src], svg image")) {
       const attribute = localName(image) === "image" ? "href" : "src";
@@ -110,15 +200,11 @@ export async function readEpubSection(
       }
     }
     const section: ReaderSection = {
-      // href is the semantic identity; keep it in the id so a refreshed
-      // spine/order does not strand a saved Locator.
-      id: `epub:${item.href}`,
-      order,
+      ...metadata,
       label: title,
-      kind: "text",
+      pageAspectRatio: page?.pageAspectRatio,
       text: parsed.text,
       html: htmlDocument.body?.innerHTML ?? parsed.html,
-      href: item.href,
     };
     signal?.throwIfAborted();
     const images = [...htmlDocument.querySelectorAll<HTMLImageElement>("img[src]")].map((image) =>
@@ -130,6 +216,7 @@ export async function readEpubSection(
     );
     return {
       section,
+      imageOnly: page !== undefined,
       urls: allocatedUrls,
       images,
       imageEntries,

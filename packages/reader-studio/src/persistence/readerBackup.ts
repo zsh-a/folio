@@ -251,6 +251,18 @@ function decodeBackupSettings(raw: unknown): { settings: ReaderSettings; fallbac
   };
 }
 
+function backupRendition(value: unknown): ReaderBook["rendition"] {
+  if (!object(value)) return;
+  const { layout, direction, spread, comic } = value;
+  if (
+    (layout !== "reflowable" && layout !== "pre-paginated") ||
+    (direction !== "rtl" && direction !== "ltr") ||
+    (spread !== "none" && spread !== "auto" && spread !== "both")
+  )
+    return;
+  return { layout, direction, spread, ...(typeof comic === "boolean" ? { comic } : {}) };
+}
+
 /** Validate before opening parsers or writing artifacts. Only format, version and structure fail closed. */
 export function decodeReaderBackup(value: unknown): ReaderBackup {
   const fail = (unsupportedVersion = false): never => {
@@ -367,11 +379,13 @@ export function decodeReaderBackup(value: unknown): ReaderBackup {
     // Keep a narrow, validated projection. Never trust paths/refs/URLs in JSON.
     const persisted = book as unknown as PersistedBook;
     const toc = backupToc(book["toc"], sectionIds);
+    const rendition = source["format"] === "epub" ? backupRendition(book["rendition"]) : undefined;
     return {
       book: {
         id: persisted.id,
         ...(book["preserveSectionSnapshot"] === true ? { preserveSectionSnapshot: true } : {}),
         ...(toc === undefined ? {} : { toc }),
+        ...(rendition === undefined ? {} : { rendition }),
         title: persisted.title,
         shelf: readShelf(book["shelf"]),
         ...(typeof book["favorite"] === "boolean" ? { favorite: book["favorite"] } : {}),
@@ -393,6 +407,11 @@ export function decodeReaderBackup(value: unknown): ReaderBackup {
           ...(section.textRange ? { textRange: section.textRange } : {}),
           ...(typeof section.html === "string" ? { html: sanitizeHtml(section.html).html } : {}),
           ...(finite(section.pageNumber) ? { pageNumber: section.pageNumber } : {}),
+          ...(section.pageSide === "left" ||
+          section.pageSide === "right" ||
+          section.pageSide === "center"
+            ? { pageSide: section.pageSide }
+            : {}),
           ...(finite(section.pageAspectRatio) && section.pageAspectRatio > 0
             ? { pageAspectRatio: section.pageAspectRatio }
             : {}),

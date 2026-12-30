@@ -1,3 +1,4 @@
+import { readerUsesComic } from "../state/model";
 import {
   ArrowLeft,
   BookOpen,
@@ -176,11 +177,7 @@ export function ReaderHeader(props: {
 }) {
   const fileInput = useRef<HTMLInputElement>(null);
   const mobile = useReaderMobile();
-  const comic = useReader(
-    (state) =>
-      state.settings.books?.[props.book.id]?.comic ??
-      (props.book.source.format === "cbz" || props.book.rendition?.layout === "pre-paginated"),
-  );
+  const comic = useReader((state) => readerUsesComic(props.book, state.settings));
   const demo = props.book.tags.includes("DEMO");
   const controls = (
     <>
@@ -223,21 +220,19 @@ export function ReaderHeader(props: {
             交给 Document Studio
           </ActionMenuItem>
         )}
-        {props.book.source.format !== "pdf" && (
-          <ActionMenuItem
-            checked={comic}
-            onClick={() => {
-              window.dispatchEvent(new Event("folio-reader-capture-progress"));
-              const books = getReaderState().settings.books ?? {};
-              reader.setSettings({
-                books: { ...books, [props.book.id]: { ...books[props.book.id], comic: !comic } },
-              });
-            }}
-          >
-            <Columns2 className="reader-icon" />
-            <span>漫画模式</span>
-          </ActionMenuItem>
-        )}
+        <ActionMenuItem
+          checked={comic}
+          onClick={() => {
+            window.dispatchEvent(new Event("folio-reader-capture-progress"));
+            const books = getReaderState().settings.books ?? {};
+            reader.setSettings({
+              books: { ...books, [props.book.id]: { ...books[props.book.id], comic: !comic } },
+            });
+          }}
+        >
+          <Columns2 className="reader-icon" />
+          <span>漫画模式</span>
+        </ActionMenuItem>
         {!mobile && (
           <ActionMenuItem
             aria-label="阅读快捷键帮助"

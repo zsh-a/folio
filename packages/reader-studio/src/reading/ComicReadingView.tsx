@@ -1,492 +1,281 @@
-import { Checkbox, ChoiceSelect, Button } from "@folio/react";
-import { ComicImage, useComicPages, useComicPreload } from "./ComicImage";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Minus, Plus, Images, SlidersHorizontal, X } from "lucide-react";
-import { createLocator, type ReaderBook } from "@folio/reader-core";
-import { getReaderState, reader } from "../state/store";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { ReaderBook } from "@folio/reader-core";
+import { Button } from "@folio/react";
+import { reader, getReaderState } from "../state/store";
 import { useReader } from "../state/useReader";
-import { ReaderSheet } from "../workbench/ReaderSheet";
-import { settleReaderLayout } from "./readingRestore";
-import { useReaderMobile } from "../workbench/useReaderMobile";
-import { ReaderProgressScrubber } from "../navigation/ReaderProgressScrubber";
-import { ReaderSearchBar } from "../navigation/ReaderSearchBar";
-import { ReaderJumpBack } from "../navigation/ReaderJumpBack";
-import "./comic-reading.css";
+import { ComicImage, useComicPages, useComicPreload } from "./ComicImage";
+import { useComicGestures } from "./useComicGestures";
+import { ComicControls, type ComicPreferences } from "./ComicControls";
+import { comicGeometry, comicLocator, comicSpreads, pageAt, type ComicSize } from "./comicLayout";
+import { clamp } from "./readerPresentation";
 
-export function ComicReadingView({ book }: { book: ReaderBook }) {
-  const mobile = useReaderMobile();
-  const query = useReader((state) => state.query);
-  const [settingsOpen, setSettingsOpen] = useState(false);
-  const [pageInput, setPageInput] = useState("1");
-  const preferences = useReader((state) => state.settings.books?.[book.id]);
-  const progress = useReader((state) => state.progressByBook[book.id]);
-  const navigation = useReader((state) => state.navigationSequence);
+function useViewport() {
   const viewport = useRef<HTMLDivElement>(null);
-  const restoring = useRef(false);
-  const cancelRestore = useRef<(() => void) | null>(null);
-  const drag = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
-  const swipe = useRef<{ id: number; x: number; y: number; time: number } | null>(null);
-  const [zoom, setZoom] = useState(1);
-  const [viewportHeight, setViewportHeight] = useState(0);
-  const [thumbnails, setThumbnails] = useState(false);
-  const [landscape, setLandscape] = useState(() => window.innerWidth > window.innerHeight);
-  useEffect(() => {
-    const resize = () => setLandscape(window.innerWidth > window.innerHeight);
-    window.addEventListener("resize", resize);
-    return () => window.removeEventListener("resize", resize);
-  }, []);
-  const { pages, current } = useComicPages(book, progress?.locator);
-  const page = pages[current];
-  const direction = preferences?.direction ?? book.rendition?.direction ?? "ltr";
-  const fit = preferences?.fit ?? "page";
-  const spread = (preferences?.spread ?? book.rendition?.spread === "both") && landscape;
-  const displayEdge =
-    mobile && fit === "page" && viewportHeight * window.devicePixelRatio <= 1024 ? 1024 : 2048;
-  useComicPreload(book.id, pages, current, spread, displayEdge);
-  const patch = (value: NonNullable<typeof preferences>) => {
-    const books = getReaderState().settings.books ?? {};
-    reader.setSettings({ books: { ...books, [book.id]: { ...books[book.id], ...value } } });
-  };
-  const go = (index: number, remember = false) => {
-    const target = pages[Math.max(0, Math.min(pages.length - 1, index))];
-    if (!target) return;
-    const locator = {
-      ...createLocator(target.section, target.index / target.count),
-      imageAnchor: { index: target.index, x: 0.5, y: 0 },
-    };
-    if (remember) reader.seekLocator(locator, undefined, true);
-    else reader.setLocator(locator);
-    setZoom(1);
-  };
-  const restore = () => {
-    const root = viewport.current;
-    const image = root?.querySelector("img");
-    if (!root || !image) return;
-    const anchor = getReaderState().progressByBook[book.id]?.locator.imageAnchor;
-    restoring.current = true;
-    cancelRestore.current?.();
-    cancelRestore.current = settleReaderLayout(
-      root,
-      () => {
-        const rect = image.getBoundingClientRect();
-        const bounds = root.getBoundingClientRect();
-        root.scrollTo({
-          top: root.scrollTop + rect.top - bounds.top + rect.height * (anchor?.y ?? 0),
-          left:
-            root.scrollLeft +
-            rect.left -
-            bounds.left +
-            rect.width * (anchor?.x ?? 0.5) -
-            root.clientWidth / 2,
-          behavior: "instant",
-        });
-      },
-      () => {
-        restoring.current = false;
-      },
-    );
-  };
+  const [size, setSize] = useState({ width: 0, height: 0 });
   useLayoutEffect(() => {
-    restore();
-    return () => cancelRestore.current?.();
-  }, [current, navigation, fit, spread, zoom]);
-  useEffect(() => {
-    const root = viewport.current;
-    if (!root) return;
-    const observer = new ResizeObserver(() => {
-      setViewportHeight(root.clientHeight);
-      restore();
-    });
-    observer.observe(root);
+    const element = viewport.current;
+    if (!element) return;
+    const measure = () => {
+      const width = element.clientWidth,
+        height = element.clientHeight;
+      if (!width || !height) return;
+      setSize((old) => (old.width === width && old.height === height ? old : { width, height }));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
     return () => observer.disconnect();
-  }, [book.id, pages.length]);
-  const save = useCallback(() => {
-    if (restoring.current) return;
-    const root = viewport.current;
-    const image = root?.querySelector("img");
-    if (!root || !image || !page) return;
-    const y = Math.max(
-      0,
-      Math.min(1, root.scrollTop / Math.max(1, image.getBoundingClientRect().height)),
-    );
-    const rect = image.getBoundingClientRect();
-    const x = Math.max(
-      0,
-      Math.min(
-        1,
-        (root.getBoundingClientRect().left + root.clientWidth / 2 - rect.left) /
-          Math.max(1, rect.width),
-      ),
-    );
-    reader.setLocator({
-      ...createLocator(page.section, (page.index + y) / page.count),
-      imageAnchor: { index: page.index, x, y },
-    });
-  }, [book.id, page]);
-  useEffect(() => {
-    window.addEventListener("folio-reader-capture-progress", save);
-    return () => window.removeEventListener("folio-reader-capture-progress", save);
-  }, [save]);
-  const openThumbnails = () => {
-    setPageInput(String(current + 1));
-    setThumbnails(true);
-  };
-  const controls = (
-    <div className="reader-comic-controls reader-comic-preferences">
-      <label>
-        阅读方向
-        <ChoiceSelect
-          label="漫画阅读方向"
-          value={direction}
-          onValueChange={(next) => patch({ direction: next })}
-          options={[
-            { value: "ltr", label: "从左向右" },
-            { value: "rtl", label: "从右向左" },
-          ]}
-        />
-      </label>
-      <label>
-        画面
-        <ChoiceSelect
-          label="漫画画面适配"
-          value={fit}
-          onValueChange={(next) => patch({ fit: next })}
-          options={[
-            { value: "page", label: "适合整页" },
-            { value: "width", label: "适合宽度" },
-          ]}
-        />
-      </label>
-      <label>
-        <Checkbox
-          checked={preferences?.spread ?? book.rendition?.spread === "both"}
-          onCheckedChange={(checked) => patch({ spread: checked })}
-        />
-        横屏双页
-      </label>
-      <button
-        type="button"
-        aria-label="缩小漫画"
-        disabled={zoom <= 1}
-        onClick={() => setZoom(Math.max(1, zoom - 0.5))}
-      >
-        <Minus size={18} />
-      </button>
-      <output aria-label="漫画缩放比例">{zoom * 100}%</output>
-      <button
-        type="button"
-        aria-label="放大漫画"
-        disabled={zoom >= 3}
-        onClick={() => setZoom(Math.min(3, zoom + 0.5))}
-      >
-        <Plus size={18} />
-      </button>
-    </div>
+  }, []);
+  return { viewport, ...size };
+}
+
+export function ComicReadingView({ book, toggle }: { book: ReaderBook; toggle: () => void }) {
+  const preferences = useReader((s) => s.settings.books?.[book.id]);
+  const locator = useReader((s) => s.progressByBook[book.id]?.locator);
+  const navigation = useReader((s) => s.navigationSequence);
+  const { pages, current } = useComicPages(book, locator);
+  const { viewport, width, height } = useViewport();
+  const [zoom, setZoom] = useState(1);
+  const [panel, setPanel] = useState<"pages" | "settings" | null>(null);
+  const [sizes, setSizes] = useState(() => new Map<number, ComicSize>());
+  const [forward, setForward] = useState(true);
+  const direction = preferences?.direction ?? book.rendition?.direction ?? "ltr";
+  const rtl = direction === "rtl";
+  const fit = preferences?.fit ?? "page";
+  const layout =
+    preferences?.comicLayout ??
+    ((preferences?.spread ?? book.rendition?.spread === "both") ? "spread" : "single");
+  const cover = preferences?.coverAlone ?? true;
+  const crop = preferences?.comicCrop ?? false;
+  const continuous = layout === "strip" || layout === "scroll";
+  const spread = layout === "spread" && width >= 560 && width >= height * 1.1;
+  const groups = useMemo(
+    () => (spread ? comicSpreads(pages, sizes, cover, rtl) : []),
+    [pages, sizes, spread, cover, rtl],
   );
+  const { start, end } = groups[current] ?? { start: current, end: current };
+  const from = continuous ? 0 : start,
+    to = continuous ? pages.length - 1 : end;
+  const stage = useMemo(
+    () =>
+      comicGeometry(pages, sizes, {
+        start: from,
+        end: to,
+        zoom,
+        viewportWidth: width,
+        viewportHeight: height,
+        rtl,
+        continuous,
+        strip: layout === "strip",
+        fitWidth: fit === "width",
+      }),
+    [pages, sizes, from, to, zoom, width, height, rtl, continuous, layout, fit],
+  );
+  const { frames } = stage;
+  // Imported and restored percentages are text/section based. Display the last
+  // visible leaf, without replacing its precise locator with an end-of-page anchor.
+  useEffect(() => {
+    if (!pages[current] || !width) return;
+    const progress = getReaderState().progressByBook[book.id];
+    const percent = (end + 1) / pages.length;
+    if (progress && progress.percentage !== percent) reader.setLocator(progress.locator, percent);
+  }, [book.id, pages, width, end, current]);
+  const pendingScroll = useRef<number | null>(null);
+  const cancelScroll = useCallback(() => {
+    if (pendingScroll.current !== null) cancelAnimationFrame(pendingScroll.current);
+    pendingScroll.current = null;
+  }, []);
+  const report = useCallback((i: number, ratio: number, original: number) => {
+    if (!(ratio > 0 && Number.isFinite(ratio))) return;
+    setSizes((old) => {
+      const prev = old.get(i);
+      if (prev?.ratio === ratio && prev.original === original) return old;
+      return new Map(old).set(i, { ratio, original });
+    });
+  }, []);
+  const patch = (value: ComicPreferences) => {
+    const books = getReaderState().settings.books;
+    reader.setSettings({ books: { ...books, [book.id]: { ...books?.[book.id], ...value } } });
+    if (value.fit || value.comicLayout) setZoom(1);
+  };
+  const go = (i: number, remember = false) => {
+    const page = pages[i];
+    if (!page) return;
+    cancelScroll();
+    setForward(i >= current);
+    setZoom(1);
+    reader.seekLocator(comicLocator(page), ((groups[i]?.end ?? i) + 1) / pages.length, remember);
+  };
+  const step = (delta: number) => {
+    if (delta > 0) go(end + 1);
+    else if (start > 0) go(groups[start - 1]?.start ?? start - 1);
+  };
+  const probe = Math.min(140, height * 0.32);
+  const prior = useRef<{ zoom: number; navigation: number } | null>(null);
+  // Keep a normalized page point stable as page measurements arrive. A gesture
+  // handles its own pivot; a seek takes precedence over a simultaneous zoom reset.
+  useLayoutEffect(() => {
+    const el = viewport.current;
+    const previous = prior.current;
+    prior.current = { zoom, navigation };
+    if (!el || !height || !width || !frames.length) return;
+    if (previous && previous.zoom !== zoom && previous.navigation === navigation) return;
+    cancelScroll();
+    const frame = continuous ? frames[current] : frames.find((f) => f.index === current);
+    if (!frame) return;
+    const anchor = locator?.pageAnchor ?? locator?.imageAnchor;
+    const y = anchor?.y ?? 0;
+    const x = anchor?.x ?? 0.5;
+    const top = frame.top + (y > 0 ? frame.height * y - probe : 0);
+    el.scrollTo({ left: frame.left + frame.width * x - width / 2, top, behavior: "instant" });
+  }, [stage, navigation]);
+  const capture = useCallback(() => {
+    cancelScroll();
+    const el = viewport.current;
+    if (!el || !width || !height || !frames.length) return;
+    const line = el.scrollTop + probe;
+    const last =
+      continuous && el.scrollHeight > height && el.scrollHeight - height - el.scrollTop < 1;
+    const frame = continuous
+      ? frames[last ? frames.length - 1 : pageAt(frames, line)]
+      : frames.find((f) => f.index === current);
+    if (!frame) return;
+    const index = frame.index;
+    const x = clamp((el.scrollLeft + width / 2 - frame.left) / frame.width, 0, 1);
+    const y = clamp((line - frame.top) / frame.height, 0, 1);
+    if (index !== current) setForward(index > current);
+    const anchor = locator?.pageAnchor ?? locator?.imageAnchor;
+    const fitted = !continuous && el.scrollHeight <= height + 1 && el.scrollWidth <= width + 1;
+    // Fit-to-page doesn't move a previously saved point within the page.
+    const target =
+      fitted && anchor && locator
+        ? locator
+        : comicLocator(pages[index]!, fitted ? 0.5 : x, fitted ? 0 : y);
+    reader.setLocator(target, ((continuous ? index : end) + 1) / pages.length);
+  }, [
+    cancelScroll,
+    viewport,
+    width,
+    height,
+    frames,
+    continuous,
+    pages,
+    current,
+    end,
+    locator,
+    probe,
+  ]);
+  useEffect(() => {
+    window.addEventListener("folio-reader-capture-progress", capture);
+    return () => {
+      window.removeEventListener("folio-reader-capture-progress", capture);
+      cancelScroll();
+    };
+  }, [capture, cancelScroll]);
+  const onScroll = () => {
+    if (pendingScroll.current === null) pendingScroll.current = requestAnimationFrame(capture);
+  };
+  const zoomAtCenter = useComicGestures(viewport, {
+    zoom,
+    setZoom,
+    rtl,
+    continuous,
+    step,
+    toggle,
+    interact: cancelScroll,
+    disabled: !!panel || !pages.length,
+  });
+  const edge =
+    width <= 860 && fit === "page" && !continuous && height * window.devicePixelRatio <= 1024
+      ? 1024
+      : 2048;
+  const next = end + 1;
+  const adjacent = forward ? [next, next + 1, start - 1] : [start - 1, start - 2, next];
+  useComicPreload(
+    book,
+    pages,
+    continuous || !width ? [] : adjacent.filter((i) => i >= 0 && i < pages.length),
+    edge,
+  );
+
+  if (!pages.length)
+    return (
+      <div className="reader-media-error">
+        这本读物没有可单独浏览的图片。
+        <Button onClick={() => patch({ comic: false })}>返回正文阅读</Button>
+      </div>
+    );
+  const currentFrame = frames[current];
+  const visible =
+    continuous && currentFrame
+      ? frames.slice(
+          pageAt(frames, currentFrame.top - height * 2),
+          pageAt(frames, currentFrame.top + currentFrame.height + height * 2) + 1,
+        )
+      : frames;
   return (
     <section className="reader-comic" aria-label="漫画阅读器">
-      {mobile ? (
-        <div className="reader-comic-mobile-tools">
-          <span>
-            {direction === "rtl" ? "从右向左" : "从左向右"} ·{" "}
-            {fit === "page" ? "适合整页" : "适合宽度"}
-          </span>
-          <button type="button" aria-label="打开漫画画面设置" onClick={() => setSettingsOpen(true)}>
-            <SlidersHorizontal className="reader-icon" />
-            画面设置
-          </button>
-        </div>
-      ) : (
-        controls
-      )}
-      <ReaderSheet
-        open={mobile && settingsOpen}
-        labelId="reader-comic-settings-title"
-        onClose={() => setSettingsOpen(false)}
+      <div
+        ref={viewport}
+        className="reader-comic-viewport"
+        tabIndex={0}
+        onScroll={onScroll}
+        style={{ touchAction: zoom > 1 ? "pan-x pan-y" : "pan-y" }}
+        aria-label="漫画画面，轻触两侧翻页，轻触中央显示工具，双击缩放"
       >
-        <section className="reader-mobile-sheet reader-comic-settings-sheet">
-          <header className="reader-comic-sheet-heading">
-            <h2 id="reader-comic-settings-title">漫画画面</h2>
-            <Button
-              type="button"
-              variant="ghost"
-              size="lg"
-              iconOnly
-              aria-label="关闭漫画画面设置"
-              onClick={() => setSettingsOpen(false)}
-            >
-              <X className="reader-icon" />
-            </Button>
-          </header>
-          {controls}
-          {page && current === pages.length - 1 && (
-            <button
-              type="button"
-              className="reader-comic-complete"
-              onClick={() => {
-                reader.setLocator({
-                  ...createLocator(page.section, 1),
-                  imageAnchor: { index: page.index, x: 0.5, y: 1 },
-                });
-                setSettingsOpen(false);
-              }}
-            >
-              标记为已读完
-            </button>
-          )}
-        </section>
-      </ReaderSheet>
-      {page ? (
-        <div
-          ref={viewport}
-          className="reader-comic-viewport"
-          tabIndex={0}
-          style={{ touchAction: zoom <= 1 ? "pan-y pinch-zoom" : "auto" }}
-          aria-label="漫画画面，方向键翻页，双击缩放"
-          onDoubleClick={() => setZoom(zoom > 1 ? 1 : 2)}
-          onScroll={save}
-          onKeyDown={(event) => {
-            if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
-              event.preventDefault();
-              go(
-                current +
-                  (event.key === "ArrowRight" ? 1 : -1) *
-                    (direction === "rtl" ? -1 : 1) *
-                    (spread ? 2 : 1),
-              );
-            }
-          }}
-          onPointerDown={(event) => {
-            cancelRestore.current?.();
-            restoring.current = false;
-            if (event.pointerType === "touch") {
-              swipe.current =
-                event.isPrimary && zoom <= 1
-                  ? { id: event.pointerId, x: event.clientX, y: event.clientY, time: Date.now() }
-                  : null;
-              return;
-            }
-            if (event.pointerType !== "mouse" || zoom <= 1) return;
-            event.currentTarget.setPointerCapture(event.pointerId);
-            drag.current = {
-              x: event.clientX,
-              y: event.clientY,
-              left: event.currentTarget.scrollLeft,
-              top: event.currentTarget.scrollTop,
-            };
-          }}
-          onPointerMove={(event) => {
-            if (!drag.current) return;
-            event.currentTarget.scrollLeft = drag.current.left + drag.current.x - event.clientX;
-            event.currentTarget.scrollTop = drag.current.top + drag.current.y - event.clientY;
-          }}
-          onPointerUp={(event) => {
-            drag.current = null;
-            const start = swipe.current;
-            swipe.current = null;
-            if (!start || start.id !== event.pointerId || zoom > 1) return;
-            const dx = event.clientX - start.x;
-            const dy = event.clientY - start.y;
-            if (
-              Math.abs(dx) < 60 ||
-              Math.abs(dx) < Math.abs(dy) * 1.3 ||
-              Date.now() - start.time > 1000
-            )
-              return;
-            go(current + (dx < 0 ? 1 : -1) * (direction === "rtl" ? -1 : 1) * (spread ? 2 : 1));
-          }}
-          onPointerCancel={() => {
-            drag.current = null;
-            swipe.current = null;
-          }}
-          onWheel={() => {
-            cancelRestore.current?.();
-            restoring.current = false;
-          }}
-        >
-          <div
-            className={`reader-comic-pages reader-comic-fit-${fit}`}
-            style={{ width: `${zoom * 100}%`, direction }}
-          >
-            {pages.slice(current, current + (spread ? 2 : 1)).map((item, offset) => (
-              <ComicImage
-                key={`${book.id}:${item.section.id}:${item.index}`}
-                bookId={book.id}
-                page={item}
-                edge={zoom > 1 ? 0 : displayEdge}
-                alt={`第 ${current + offset + 1} 页 · ${item.section.label}`}
-                style={
-                  fit === "page" && viewportHeight > 0
-                    ? { maxHeight: `${viewportHeight * zoom}px` }
-                    : undefined
-                }
-                onLoad={restore}
-              />
-            ))}
-          </div>
-        </div>
-      ) : (
-        <p>
-          这本读物没有可单独浏览的图片。
-          <button type="button" onClick={() => patch({ comic: false })}>
-            返回正文阅读
-          </button>
-        </p>
-      )}
-      {mobile ? (
-        <nav
-          className={`reader-mobile-nav ${query.trim() ? "is-search" : ""}`}
-          aria-label={query.trim() ? "搜索结果导航" : "漫画翻页"}
-        >
-          {query.trim() ? (
-            <ReaderSearchBar />
-          ) : (
-            <>
-              <button
-                type="button"
-                className="reader-mobile-nav-toc"
-                aria-label="浏览漫画页"
-                onClick={openThumbnails}
-              >
-                <Images className="reader-icon" />
-                <span>页面</span>
-              </button>
-              <button
-                type="button"
-                className="reader-mobile-nav-step"
-                aria-label="上一页"
-                disabled={current === 0}
-                onClick={() => go(current - (spread ? 2 : 1))}
-              >
-                <ChevronLeft className="reader-icon" />
-                <span>上页</span>
-              </button>
-              <div className="reader-mobile-nav-current">
-                <ReaderProgressScrubber
-                  book={book}
-                  detail={`${current + 1} / ${pages.length} 页`}
-                />
-              </div>
-              <button
-                type="button"
-                className="reader-mobile-nav-step"
-                aria-label="下一页"
-                disabled={current >= pages.length - 1}
-                onClick={() => go(current + (spread ? 2 : 1))}
-              >
-                <ChevronRight className="reader-icon" />
-                <span>下页</span>
-              </button>
-            </>
-          )}
-          <ReaderJumpBack />
-        </nav>
-      ) : (
-        <nav className="reader-comic-controls" aria-label="漫画翻页">
-          <button
-            type="button"
-            disabled={current === 0}
-            onClick={() => go(current - (spread ? 2 : 1))}
-          >
-            <ChevronLeft size={18} />
-            上一页
-          </button>
-          <button type="button" onClick={openThumbnails}>
-            <Images size={18} />
-            {current + 1} / {pages.length} 页
-          </button>
-          <button
-            type="button"
-            disabled={current >= pages.length - 1}
-            onClick={() => go(current + (spread ? 2 : 1))}
-          >
-            下一页
-            <ChevronRight size={18} />
-          </button>
-        </nav>
-      )}
-      {!mobile && page && current === pages.length - 1 && (
-        <button
-          type="button"
-          onClick={() =>
-            reader.setLocator({
-              ...createLocator(page.section, 1),
-              imageAnchor: { index: page.index, x: 0.5, y: 1 },
-            })
-          }
-        >
-          标记为已读完
-        </button>
-      )}
-      <ReaderSheet
-        open={thumbnails}
-        labelId="reader-comic-pages-title"
-        onClose={() => setThumbnails(false)}
-      >
-        <section className="reader-mobile-sheet reader-comic-pages-sheet">
-          <header className="reader-comic-sheet-heading">
-            <h2 id="reader-comic-pages-title">浏览漫画页</h2>
-            <Button
-              type="button"
-              variant="ghost"
-              size="lg"
-              iconOnly
-              aria-label="关闭漫画页面"
-              onClick={() => setThumbnails(false)}
-            >
-              <X className="reader-icon" />
-            </Button>
-          </header>
-          <form
-            className="reader-comic-page-form"
-            onSubmit={(event) => {
-              event.preventDefault();
-              const value = Number(pageInput);
-              if (!Number.isInteger(value) || value < 1 || value > pages.length) return;
-              go(value - 1, true);
-              setThumbnails(false);
-            }}
-          >
-            <label>
-              跳到页码
-              <input
-                type="number"
-                inputMode="numeric"
-                enterKeyHint="go"
-                min={1}
-                max={pages.length}
-                required
-                value={pageInput}
-                onChange={(event) => setPageInput(event.target.value)}
-              />
-            </label>
-            <span>/ {pages.length}</span>
-            <Button type="submit" variant="primary" size="lg">
-              跳转
-            </Button>
-          </form>
-          <div className="reader-comic-thumbnails">
-            {pages.slice(Math.max(0, current - 8), current + 9).map((item, offset) => {
-              const index = Math.max(0, current - 8) + offset;
+        <div className="reader-comic-pages" style={{ width: stage.width, height: stage.height }}>
+          {!!width &&
+            visible.map((frame) => {
+              const page = pages[frame.index]!;
               return (
-                <button
-                  type="button"
-                  key={`${book.id}:${index}`}
-                  aria-label={`前往漫画第 ${index + 1} 页`}
-                  aria-current={index === current ? "page" : undefined}
-                  onClick={() => {
-                    go(index, true);
-                    setThumbnails(false);
+                <div
+                  key={frame.index}
+                  data-comic-index={frame.index}
+                  className="reader-comic-frame"
+                  style={{
+                    width: frame.width,
+                    height: frame.height,
+                    top: frame.top,
+                    left: frame.left,
                   }}
                 >
-                  <ComicImage bookId={book.id} page={item} edge={256} alt="" />
-                  <span>{index + 1}</span>
-                </button>
+                  <ComicImage
+                    book={book}
+                    page={page}
+                    position={frame.index}
+                    zoom={zoom}
+                    crop={crop}
+                    edge={zoom > 1 ? 0 : edge}
+                    alt={`第 ${frame.index + 1} 页 · ${page.section.label}`}
+                    onSize={report}
+                  />
+                </div>
               );
             })}
-          </div>
-        </section>
-      </ReaderSheet>
+        </div>
+      </div>
+      <ComicControls
+        {...{
+          book,
+          pages,
+          current,
+          start,
+          end,
+          rtl,
+          layout,
+          fit,
+          crop,
+          cover,
+          zoom,
+          panel,
+          setPanel,
+          patch,
+          step,
+          toggle,
+        }}
+        onZoom={zoomAtCenter}
+        jump={(index) => go(index, true)}
+      />
     </section>
   );
 }

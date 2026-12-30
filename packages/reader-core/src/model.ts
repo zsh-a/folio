@@ -63,6 +63,8 @@ export interface ReaderSection {
   readonly imageAlt?: string | undefined;
   readonly pageNumber?: number | undefined;
   readonly pageAspectRatio?: number | undefined;
+  /** Explicit side of a spread, in physical (not reading-order) coordinates. */
+  readonly pageSide?: "left" | "right" | "center" | undefined;
   readonly href?: string | undefined;
 }
 
@@ -84,6 +86,8 @@ export interface ReaderBook {
   readonly preserveSectionSnapshot?: boolean;
   readonly rendition?:
     | {
+        /** Image-only pages, independent of the publication's layout declaration. */
+        readonly comic?: boolean;
         readonly layout: "reflowable" | "pre-paginated";
         readonly direction: "ltr" | "rtl";
         readonly spread: "auto" | "none" | "both";

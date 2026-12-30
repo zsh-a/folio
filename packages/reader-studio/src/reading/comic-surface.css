@@ -1,0 +1,35 @@
+.reader-comic-surface {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.reader-comic-surface > :is(img, canvas) {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+  user-select: none;
+}
+.reader-comic-surface > .reader-progress-pdf-thumbnail {
+  width: 100% !important;
+  height: 100% !important;
+}
+.reader-comic-surface > :is(button, span) {
+  position: relative;
+  font-size: var(--text-xs);
+  color: var(--read-muted);
+}
+.reader-comic-surface > button {
+  min-height: 44px;
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--read-raised);
+}
