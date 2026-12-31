@@ -58,16 +58,24 @@
   visibility: hidden;
 }
 
-/* Keep both bars in the same layer and position. Never slide a solid bar
-   across the page, or expose the quiet overlays mid-transition. */
+/* Fade the paper in before its controls and out after them. Otherwise
+   the page text and page counter are briefly legible in the same place. */
 .reader-studio[data-reader-pdf] :is(.reader-toolbar, .reader-mobile-nav) {
   transform: none;
   transition:
-    opacity 120ms ease-out,
+    opacity 60ms ease-out,
     visibility 120ms;
+}
+.reader-studio[data-reader-pdf] :is(.reader-toolbar, .reader-mobile-nav) > * {
+  transition: opacity 60ms ease-out 60ms;
 }
 .reader-studio[data-reader-pdf].mobile-chrome-hidden :is(.reader-toolbar, .reader-mobile-nav) {
   pointer-events: none;
+  transition-delay: 60ms, 0ms;
+}
+.reader-studio[data-reader-pdf].mobile-chrome-hidden :is(.reader-toolbar, .reader-mobile-nav) > * {
+  opacity: 0;
+  transition-delay: 0ms;
 }
 .reader-studio[data-reader-pdf] :is(.reader-quiet-heading, .reader-quiet-status) {
   transition: none;
