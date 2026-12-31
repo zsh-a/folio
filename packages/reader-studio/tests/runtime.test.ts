@@ -537,7 +537,7 @@ describe("reader durable Document handoff", () => {
     const payload = serializeDocumentExport(content, undefined, "json");
     const file = new File([payload.text], "page.json", { type: payload.mime });
 
-    await expect(importReaderExportBundle(runtime, file)).rejects.toThrow("Manga Studio");
+    await expect(importReaderExportBundle(runtime, file)).rejects.toThrow("漫画翻译");
   });
 
   it("mirrors a changed library before waiting for SQLite", async () => {

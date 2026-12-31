@@ -7,7 +7,6 @@ import {
   Monitor,
   Moon,
   PanelRightOpen,
-  SlidersHorizontal,
   Sun,
   Keyboard,
   Paperclip,
@@ -33,6 +32,8 @@ const shortcuts = [
 ];
 
 export function WritingTools({
+  toolsOpen,
+  onToolsOpen,
   mobile,
   view,
   onView,
@@ -42,6 +43,9 @@ export function WritingTools({
   onTemplate,
   disabled,
 }: {
+  /** Opened from 更多操作; the toolbar itself only keeps what is used while writing. */
+  toolsOpen: boolean;
+  onToolsOpen: (open: boolean) => void;
   mobile: boolean;
   view: View;
   onView: (view: View) => void;
@@ -51,16 +55,15 @@ export function WritingTools({
   onTemplate: (template: KnowledgeNote) => void;
   disabled: boolean;
 }) {
-  const tools = useRef<HTMLButtonElement>(null);
   const typography = useRef<HTMLButtonElement>(null);
   const edit = useRef<HTMLButtonElement>(null);
-  const [panel, setPanel] = useState<"tools" | "type" | null>(null);
+  const [typeOpen, setTypeOpen] = useState(false);
   const { settings, updateSettings, error } = useReadingSettings();
   const placement = mobile ? "sheet" : "popover";
   const infoLabel = view === "read" ? "阅读目录" : "大纲、链接与属性";
 
   function run(action: () => void) {
-    setPanel(null);
+    onToolsOpen(false);
     action();
   }
 
@@ -69,9 +72,10 @@ export function WritingTools({
       className="knowledge-mode-controls"
       data-view={view}
       onKeyDown={(event) => {
-        if (panel && !mobile && event.key === "Escape") {
+        if ((toolsOpen || typeOpen) && !mobile && event.key === "Escape") {
           event.stopPropagation();
-          setPanel(null);
+          onToolsOpen(false);
+          setTypeOpen(false);
         }
       }}
     >
@@ -87,106 +91,97 @@ export function WritingTools({
           编辑
         </Button>
       )}
-      {view !== "read" && (
-        <>
-          <IconButton
-            label="更多写作工具"
-            title="更多写作工具"
-            ref={tools}
-            aria-haspopup="dialog"
-            aria-expanded={panel === "tools"}
-            onClick={() => setPanel(panel === "tools" ? null : "tools")}
+      <Dialog
+        title="写作工具"
+        anchorRef={view === "source" ? edit : typography}
+        placement={placement}
+        open={toolsOpen}
+        onClose={() => onToolsOpen(false)}
+        className="ui-adaptive kn-palette knowledge-tools-menu"
+      >
+        <div className="kn-modes">
+          <Button
+            variant="ghost"
+            aria-label="只读阅读"
+            aria-pressed={view === "read"}
+            onClick={() =>
+              run(() => {
+                onView("read");
+                requestAnimationFrame(() => edit.current?.focus({ preventScroll: true }));
+              })
+            }
           >
-            {view === "source" ? <CodeXml size={18} /> : <SlidersHorizontal size={17} />}
-          </IconButton>
-          <Dialog
-            title="写作工具"
-            anchorRef={tools}
-            placement={placement}
-            open={panel === "tools"}
-            onClose={() => setPanel(null)}
-            className="ui-adaptive kn-palette knowledge-tools-menu"
+            <BookOpen size={16} />
+            阅读
+          </Button>
+          <Button
+            variant="ghost"
+            aria-pressed={view === "source"}
+            onClick={() => run(() => onView(view === "source" ? "edit" : "source"))}
           >
-            <div className="kn-modes">
-              <Button
-                variant="ghost"
-                aria-label="只读阅读"
-                onClick={() =>
-                  run(() => {
-                    onView("read");
-                    requestAnimationFrame(() => edit.current?.focus({ preventScroll: true }));
-                  })
-                }
-              >
-                <BookOpen size={16} />
-                阅读
-              </Button>
-              <Button
-                variant="ghost"
-                aria-pressed={view === "source"}
-                onClick={() => run(() => onView(view === "source" ? "edit" : "source"))}
-              >
-                <CodeXml size={16} />
-                源码
-              </Button>
-            </div>
-            <Button variant="ghost" disabled={disabled} onClick={() => run(onAttach)}>
-              <Paperclip size={16} />
-              插入附件
-            </Button>
-            <details className="knowledge-tools-section" key={String(panel === "tools")}>
-              <summary>
-                <LayoutTemplate size={16} />
-                插入模板
-              </summary>
-              <div className="knowledge-tools-list">
-                {templates.length ? (
-                  templates.map((template) => (
-                    <Button
-                      variant="ghost"
-                      disabled={disabled}
-                      key={template.id}
-                      onClick={() => run(() => onTemplate(template))}
-                    >
-                      <span>{template.title || "未命名模板"}</span>
-                    </Button>
-                  ))
-                ) : (
-                  <p className="knowledge-hint">给笔记添加「模板」标签即可在这里选用。</p>
-                )}
+            <CodeXml size={16} />
+            源码
+          </Button>
+        </div>
+        <Button
+          variant="ghost"
+          disabled={disabled || view === "read"}
+          onClick={() => run(onAttach)}
+        >
+          <Paperclip size={16} />
+          插入附件
+        </Button>
+        <details className="knowledge-tools-section" key={String(toolsOpen)}>
+          <summary>
+            <LayoutTemplate size={16} />
+            插入模板
+          </summary>
+          <div className="knowledge-tools-list">
+            {templates.length ? (
+              templates.map((template) => (
+                <Button
+                  variant="ghost"
+                  disabled={disabled || view === "read"}
+                  key={template.id}
+                  onClick={() => run(() => onTemplate(template))}
+                >
+                  <span>{template.title || "未命名模板"}</span>
+                </Button>
+              ))
+            ) : (
+              <p className="knowledge-hint">给笔记添加「模板」标签即可在这里选用。</p>
+            )}
+          </div>
+        </details>
+        <label className="kn-typewriter">
+          <TextCursorInput size={16} />
+          打字机模式
+          <Switch
+            aria-label="打字机模式"
+            checked={settings.typewriter}
+            onCheckedChange={(typewriter) => updateSettings({ typewriter })}
+          />
+        </label>
+        {error && (
+          <p className="knowledge-hint" role="status">
+            {error}
+          </p>
+        )}
+        {!mobile && (
+          <details className="knowledge-tools-section" key={"keys-" + toolsOpen}>
+            <summary>
+              <Keyboard size={16} />
+              快捷键
+            </summary>
+            {shortcuts.map(([name, key]) => (
+              <div key={name} className="kn-shortcut">
+                <span>{name}</span>
+                <Kbd>{key}</Kbd>
               </div>
-            </details>
-            <label className="kn-typewriter">
-              <TextCursorInput size={16} />
-              打字机模式
-              <Switch
-                aria-label="打字机模式"
-                checked={settings.typewriter}
-                onCheckedChange={(typewriter) => updateSettings({ typewriter })}
-              />
-            </label>
-            {error && (
-              <p className="knowledge-hint" role="status">
-                {error}
-              </p>
-            )}
-            {!mobile && (
-              <details className="knowledge-tools-section" key={"keys-" + panel}>
-                <summary>
-                  <Keyboard size={16} />
-                  快捷键
-                </summary>
-                {shortcuts.map(([name, key]) => (
-                  <div key={name} className="kn-shortcut">
-                    <span>{name}</span>
-                    <Kbd>{key}</Kbd>
-                  </div>
-                ))}
-              </details>
-            )}
-          </Dialog>
-        </>
-      )}
+            ))}
+          </details>
+        )}
+      </Dialog>
       {view !== "source" && (
         <>
           <IconButton
@@ -194,8 +189,11 @@ export function WritingTools({
             title="字体与外观"
             ref={typography}
             aria-haspopup="dialog"
-            aria-expanded={panel === "type"}
-            onClick={() => setPanel(panel === "type" ? null : "type")}
+            aria-expanded={typeOpen}
+            onClick={() => {
+              onToolsOpen(false);
+              setTypeOpen(!typeOpen);
+            }}
           >
             <span className="kn-aa" aria-hidden="true">
               Aa
@@ -206,8 +204,8 @@ export function WritingTools({
             anchorRef={typography}
             placement={placement}
             className="ui-adaptive kn-palette kn-typography"
-            open={panel === "type"}
-            onClose={() => setPanel(null)}
+            open={typeOpen}
+            onClose={() => setTypeOpen(false)}
           >
             <Typography />
           </Dialog>

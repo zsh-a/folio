@@ -32,6 +32,16 @@ export function AppToolbar({
   );
 }
 
+/** One way to name an app: its icon and its Chinese name, as in the launcher. */
+export function AppTitle({ icon, children }: { icon: ReactNode; children: ReactNode }) {
+  return (
+    <strong className="ui-app-title">
+      {icon}
+      <span>{children}</span>
+    </strong>
+  );
+}
+
 /** Hosts supply navigation; standalone apps keep their own chrome. */
 export function WorkspaceTrigger({ className = "" }: { className?: string }) {
   const navigation = useContext(WorkspaceContext);

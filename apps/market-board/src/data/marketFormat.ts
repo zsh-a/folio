@@ -1,7 +1,14 @@
 import type { DataQuality, SessionState } from "@folio/market-data";
 
+/** Two decimals without a negative zero. */
+export function fixed(value: number): string {
+  const text = value.toFixed(2);
+  return Number(text) === 0 ? "0.00" : text;
+}
+
 export function signed(value: number): string {
-  return `${value > 0 ? "+" : ""}${value.toFixed(2)}%`;
+  const text = fixed(value);
+  return `${Number(text) > 0 ? "+" : ""}${text}%`;
 }
 
 export function price(value: number): string {

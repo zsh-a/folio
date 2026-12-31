@@ -12,7 +12,6 @@ export function AttachmentDocumentPreview({
   return (
     <details className="knowledge-document-file-preview" open>
       <summary>
-        <ChevronDown size={15} aria-hidden="true" />
         <span>文件内容</span>
         <small>只读预览</small>
       </summary>
@@ -20,4 +19,3 @@ export function AttachmentDocumentPreview({
     </details>
   );
 }
-import { ChevronDown } from "lucide-react";

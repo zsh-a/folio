@@ -106,8 +106,8 @@
   padding-inline: var(--space-4);
 }
 .macro-indicators .ui-btn[aria-pressed="true"] {
-  background: var(--color-accent-dim);
-  color: var(--color-accent);
+  background: var(--color-selected);
+  color: var(--color-text);
 }
 .macro-country-cards {
   display: grid;
@@ -210,7 +210,7 @@
   font-size: var(--text-xs);
 }
 .macro-view-switch .ui-btn[aria-pressed="true"] {
-  background: var(--color-accent-dim);
+  background: var(--color-selected);
   color: var(--color-text);
 }
 .macro-chart-toolbar {

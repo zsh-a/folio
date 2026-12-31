@@ -5,7 +5,7 @@ import { TooltipComponent, GridComponent, DataZoomComponent } from "echarts/comp
 import { SVGRenderer } from "echarts/renderers";
 import type { Line } from "./chartData";
 import { useResearchPalette } from "../research/useResearchPalette";
-import { price } from "../data/marketFormat";
+import { fixed, price } from "../data/marketFormat";
 use([LineChart, GridComponent, DataZoomComponent, TooltipComponent, SVGRenderer]);
 
 export function SeriesChart({
@@ -221,7 +221,7 @@ export function SeriesLegend({ lines, unit }: { lines: Line[]; unit: string }) {
         return (
           <span key={i}>
             <i style={{ background: colors[i] }} />
-            {l.name} <b>{v == null ? "—" : price(v) + unit}</b>
+            {l.name} <b>{v == null ? "—" : unit === "%" ? fixed(v) + unit : price(v) + unit}</b>
           </span>
         );
       })}

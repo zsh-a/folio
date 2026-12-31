@@ -17,7 +17,7 @@ try {
       buffer: Buffer.from("第一章 晨光\n\n树影\n\n第二章 晚风\n\n花园"),
     });
     await page.getByText("导入完成", { exact: true }).waitFor();
-    await page.getByRole("button", { name: "打开书库", exact: true }).click();
+    await page.getByRole("button", { name: "打开书架", exact: true }).click();
     const card = page.locator(".reader-book-row").first();
     await card.waitFor();
     await card.hover();
@@ -36,7 +36,7 @@ try {
     assert(bounds.title.width >= 120, `${width}: title loses width to actions`);
     assert(bounds.card.height >= 44, `${width}: row too small for touch`);
     await page.screenshot({ path: `scripts/shots/reader-library-alignment-${width}.png` });
-    await page.getByRole("button", { name: "收起书库", exact: true }).first().click();
+    await page.getByRole("button", { name: "收起书架", exact: true }).first().click();
     for (const mode of ["连续滚动", "分页阅读"]) {
       await page.getByRole("button", { name: "打开阅读设置", exact: true }).click();
       await page.getByRole("button", { name: mode, exact: true }).click();

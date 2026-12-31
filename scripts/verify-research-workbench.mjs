@@ -44,6 +44,24 @@ await context.route("**/*", async (route) => {
   } else await route.continue();
 });
 const workbench = () => page.locator(".research-workbench");
+/** Layout, sharing and comparison live in one menu at the end of the bar. */
+const researchAction = (name) =>
+  page
+    .getByRole("menu", { name: "更多研究操作", exact: true })
+    .getByRole(/固定参考日|双日对比/u.test(name) ? "menuitemcheckbox" : "menuitem", {
+      name,
+      exact: true,
+    });
+const openResearchMenu = () =>
+  page.getByRole("button", { name: "更多研究操作", exact: true }).click();
+async function pinDate(date) {
+  const field = page.getByLabel("固定联动参考日期", { exact: true });
+  if (!(await field.isVisible())) {
+    await openResearchMenu();
+    await researchAction("固定参考日").click();
+  }
+  await field.fill(date);
+}
 const panel = (metric) => page.locator(`.research-panel[data-metric="${metric}"]`);
 const dialog = () => page.locator("[role=dialog][data-open]");
 const query = () => new URL(page.url()).searchParams;
@@ -144,7 +162,7 @@ try {
       .observations.filter((observation) => observation.value === 0)
       .at(-1);
     assert(zeroPoint, "bundled loanStandards keeps a real zero observation");
-    await page.getByLabel("固定联动参考日期", { exact: true }).fill(zeroPoint.date);
+    await pinDate(zeroPoint.date);
     await assertCursor(zeroPoint.date);
     await assertReading("cycle:loanStandards", "USA", zeroPoint.date, true);
     assert.equal(
@@ -182,7 +200,7 @@ try {
     assert.deepEqual(conditions(), before);
   });
   await step("calendar hover, keyboard and locked cross-frequency cursor", async () => {
-    await page.getByLabel("固定联动参考日期", { exact: true }).fill("2025-02-15");
+    await pinDate("2025-02-15");
     await assertCursor("2025-02-15");
     for (const metric of ["annual:gdp", "cycle:inflation", "debt:debtService"])
       await assertReading(metric, "USA", "2025-02-15", true);
@@ -225,7 +243,8 @@ try {
   });
   await step("local layout, share URL and full reload", async () => {
     const before = conditions();
-    await page.getByRole("button", { name: "保存布局", exact: true }).click();
+    await openResearchMenu();
+    await researchAction("保存布局").click();
     const saved = await page.evaluate(() =>
       JSON.parse(localStorage.getItem("folio:macro-research-layout")),
     );
@@ -236,10 +255,12 @@ try {
       .getByRole("button", { name: "长期背景", exact: true })
       .click();
     await waitParam("rPreset", "history");
-    await page.getByRole("button", { name: "恢复布局", exact: true }).click();
+    await openResearchMenu();
+    await researchAction("恢复布局").click();
     await waitParam("rPreset", "overview");
     assert.deepEqual(conditions(), before);
-    await page.getByRole("button", { name: "复制宏观工作台链接", exact: true }).click();
+    await openResearchMenu();
+    await researchAction("复制宏观工作台链接").click();
     await page.waitForFunction(() =>
       navigator.clipboard.readText().then((text) => text.includes("rPins=")),
     );
@@ -264,10 +285,8 @@ try {
     const metrics = await page
       .locator(".research-panel")
       .evaluateAll((nodes) => nodes.map((node) => node.dataset.metric));
-    const rows = await exportCsv(
-      page.getByRole("button", { name: "导出面板 CSV", exact: true }),
-      "all-panels",
-    );
+    await openResearchMenu();
+    const rows = await exportCsv(researchAction("导出面板 CSV"), "all-panels");
     const records = validateCsv(rows, metrics, ["USA"], "2024-02-15", "2025-07-20", "USA");
     assert.deepEqual(
       [...new Set(records.filter((row) => row[1] === "annual:gdp").map((row) => row[3]))],

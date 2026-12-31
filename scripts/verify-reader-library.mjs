@@ -89,17 +89,17 @@ try {
   await management.getByLabel("筛选书名或作者", { exact: true }).fill("已改名");
   assert.equal(await management.locator(".reader-book-card").count(), 1);
   await management.getByLabel("筛选书名或作者", { exact: true }).fill("");
-  await management.getByRole("combobox", { name: "书库排序", exact: true }).click();
+  await management.getByRole("combobox", { name: "书架排序", exact: true }).click();
   await page.getByRole("option", { name: "收藏优先", exact: true }).click();
   assert.match(
     await management.locator(".reader-book-card").first().innerText(),
     /第一册（已改名）/u,
   );
 
-  await page.getByRole("button", { name: "关闭书库管理", exact: true }).click();
+  await page.getByRole("button", { name: "关闭书架管理", exact: true }).click();
 
   await page.keyboard.press("Control+f");
-  await page.getByLabel("在书库中搜索", { exact: true }).fill("needle");
+  await page.getByLabel("在书架中搜索", { exact: true }).fill("needle");
   await page.waitForFunction(() => window.libraryAudit.getReaderState().searchHits.length === 80);
   const counts = await page.evaluate(() => {
     const state = window.libraryAudit.getReaderState();
@@ -182,7 +182,7 @@ try {
   const remaining = management.getByRole("button", { name: /^继续阅读 第一册（已改名）/u });
   await remaining.waitFor();
   assert.equal(await management.locator(".reader-library-count").innerText(), "1 本");
-  await management.getByRole("button", { name: "关闭书库管理", exact: true }).click();
+  await management.getByRole("button", { name: "关闭书架管理", exact: true }).click();
   await openLibrary(page);
   await page.getByLabel("筛选书名或作者", { exact: true }).waitFor();
   assert.equal(await page.locator(".reader-book-row").count(), 1);
@@ -194,13 +194,13 @@ try {
   const phone = await mobile.newPage();
   phone.on("pageerror", (error) => errors.push(error.message));
   await phone.goto(`${origin}/pwa/reader/`);
-  await phone.getByRole("button", { name: "打开书库", exact: true }).click();
+  await phone.getByRole("button", { name: "打开书架", exact: true }).click();
   await phone
     .locator(".reader-library-panel")
     .getByLabel("导入阅读文件", { exact: true })
     .setInputFiles(files[0]);
   await phone.getByText("导入完成", { exact: true }).waitFor();
-  const libraryButton = phone.getByRole("button", { name: "打开书库", exact: true });
+  const libraryButton = phone.getByRole("button", { name: "打开书架", exact: true });
   if (await libraryButton.isVisible()) await libraryButton.click();
   const action = phone.getByRole("button", { name: "First", exact: true });
   const target = await action.boundingBox();

@@ -56,7 +56,6 @@ class TaskWidget extends WidgetType {
     box.setAttribute("role", "checkbox");
     box.setAttribute("aria-checked", String(this.checked));
     box.setAttribute("aria-label", "任务勾选");
-    if (this.checked) box.textContent = "✓";
     box.addEventListener("click", (event) => {
       event.preventDefault();
       const view = EditorView.findFromDOM(box);
@@ -176,9 +175,10 @@ function toDecorations(
         break;
       case "table-tools":
         ranges.push(
-          Decoration.replace({
+          Decoration.widget({
             widget: new TableToolsWidget(mark.row, mark.column, mark.align, readOnly, mark.columns),
-          }).range(mark.from, mark.to),
+            side: -1,
+          }).range(mark.from),
         );
         break;
       case "code-tools":

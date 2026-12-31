@@ -188,9 +188,9 @@ function backupToc(
 }
 
 const SETTINGS_ENUMS = {
-  theme: ["day", "paper", "night", "sage"],
+  theme: ["auto", "day", "paper", "night", "sage"],
   layout: ["scroll", "paged"],
-  fontFamily: ["sans", "serif", "kai"],
+  fontFamily: ["system", "sans", "serif", "kai"],
   latinFontFamily: ["sans", "serif", "mono", "literata", "atkinson"],
   contentWidth: ["narrow", "wide"],
   pageAnimation: ["slide", "fade", "paper", "none"],
@@ -543,7 +543,7 @@ async function encodeReaderBackup(
           source = { path: `sources/${ref.hash}`, hash: ref.hash, size: ref.size };
           if (!written.has(source.path)) {
             bytes += ref.size;
-            if (bytes > MAX_BYTES) throw new Error("当前备份上限为 512 MiB，请缩小书库后重试");
+            if (bytes > MAX_BYTES) throw new Error("当前备份上限为 512 MiB，请缩小书架后重试");
             const input = await Effect.runPromise(
               runtime.artifacts.getStream({ ...ref, type: "file/publication", format: ref.mime }),
             );
@@ -592,7 +592,7 @@ async function encodeReaderBackup(
           source = { path: `sources/${hash}`, hash, size: blob.size };
           if (!written.has(source.path)) {
             bytes += blob.size;
-            if (bytes > MAX_BYTES) throw new Error("当前备份上限为 512 MiB，请缩小书库后重试");
+            if (bytes > MAX_BYTES) throw new Error("当前备份上限为 512 MiB，请缩小书架后重试");
             await zip.add(source.path, new BlobReader(blob), {
               level: 0,
               ...(signal ? { signal } : {}),
@@ -607,7 +607,7 @@ async function encodeReaderBackup(
     const manifest = readerBackupManifest(state, books);
     const raw = JSON.stringify(manifest);
     if (new Blob([raw]).size > 64 * 1024 * 1024)
-      throw new Error("书库文字快照超过 64 MiB 上限，备份未生成");
+      throw new Error("书架文字快照超过 64 MiB 上限，备份未生成");
     await zip.add(MANIFEST, new TextReader(raw), signal ? { signal } : {});
     check(signal);
     const result = await zip.close();

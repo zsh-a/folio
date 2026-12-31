@@ -92,8 +92,8 @@
   border-radius: 6px;
 }
 .kn-depth [aria-pressed="true"] {
-  color: var(--color-accent);
-  background: var(--color-accent-dim);
+  color: var(--color-text);
+  background: var(--color-selected);
 }
 .kn-graph {
   position: relative;

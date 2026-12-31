@@ -31,7 +31,7 @@ export function ClipsPanel({
   return (
     <div className="reader-mobile-sheet-scroll rd-clips">
       {clips.length === 0 ? (
-        <p>选中正文，点「摘录」保存到知识库。这里会显示这本书关联的笔记。</p>
+        <p>选中正文，点「摘录」保存到笔记。这里会显示这本书关联的笔记。</p>
       ) : (
         <>
           <Input

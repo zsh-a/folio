@@ -15,7 +15,7 @@ import {
 } from "@folio/react";
 import {
   ArrowLeft,
-  NotebookPen,
+  SquarePen,
   Code2,
   Download,
   FileCode2,
@@ -162,7 +162,7 @@ export function DrawingEditor({
         ? new Blob([nativeFile(document)], { type: "application/json" })
         : await imageFile(document.scene, format);
     download(content, document.title, format);
-    setNotice("已导出图表");
+    setNotice("已导出画布");
   }
   async function copyReference() {
     const document = draft.getSnapshot().document;
@@ -175,13 +175,13 @@ export function DrawingEditor({
     if (!research) return;
     await draft.flush();
     const { id, title, revision, scene } = draft.getSnapshot().document;
-    const summary = `图表：${title}（记录时版本 ${revision}，打开来源可查看最新内容）`;
+    const summary = `画布：${title}（记录时版本 ${revision}，打开来源可查看最新内容）`;
     const labels = describeScene(scene)
       .map((item) => item.label.trim())
       .filter(Boolean);
     await research.createNote({
       title,
-      source: "绘图",
+      source: "画布",
       route: "/diagram?diagram=" + encodeURIComponent(id),
       summary,
       text: [summary, ...labels].join("\n"),
@@ -211,13 +211,13 @@ export function DrawingEditor({
       <AppToolbar className="diagram-toolbar">
         <IconButton
           className="diagram-desktop-action"
-          label="返回图表首页"
-          title="返回图表首页"
+          label="返回画布首页"
+          title="返回画布首页"
           onClick={onOverview}
         >
           <ArrowLeft size={18} />
         </IconButton>
-        <IconButton label="我的图表" title="我的图表" onClick={onLibrary}>
+        <IconButton label="我的画布" title="我的画布" onClick={onLibrary}>
           <FolderOpen size={18} />
         </IconButton>
         <DrawingTitle draft={draft} state={state} />
@@ -254,20 +254,20 @@ export function DrawingEditor({
           <Scan size={17} />
         </IconButton>
         <ImageExport draft={draft} selection={selection} disabled={processing} notify={setNotice} />
-        <ActionMenu label="图表操作" variant="menu" className="diagram-actions">
+        <ActionMenu label="画布操作" variant="menu" className="diagram-actions">
           {narrow && (
             <ActionMenuItem onClick={onOverview}>
               <ArrowLeft size={16} />
-              返回图表首页
+              返回画布首页
             </ActionMenuItem>
           )}
           <ActionMenuItem disabled={processing} onClick={onCreate}>
             <Plus size={16} />
-            新建图表
+            新建画布
           </ActionMenuItem>
           <ActionMenuItem disabled={processing} onClick={onImport}>
             <Upload size={16} />
-            导入图表
+            导入画布
           </ActionMenuItem>
           <div className="ui-menu-separator" role="separator" />
           {narrow && (
@@ -308,8 +308,8 @@ export function DrawingEditor({
           </ActionMenuItem>
           {research && (
             <ActionMenuItem disabled={processing} onClick={() => void run(saveToKnowledge)}>
-              <NotebookPen size={16} />
-              保存到知识库
+              <SquarePen size={16} />
+              保存到笔记
             </ActionMenuItem>
           )}
           <div className="ui-menu-separator" role="separator" />
@@ -322,7 +322,7 @@ export function DrawingEditor({
             }}
           >
             <Trash2 size={16} />
-            删除图表
+            删除画布
           </ActionMenuItem>
         </ActionMenu>
       </AppToolbar>
@@ -416,8 +416,8 @@ export function DrawingEditor({
           }}
         />
       )}
-      <Dialog open={deleting} onClose={() => setDeleting(false)} title="删除图表" closable={!busy}>
-        <p>删除“{state.document.title}”？此操作会移除本机保存的图表。</p>
+      <Dialog open={deleting} onClose={() => setDeleting(false)} title="删除画布" closable={!busy}>
+        <p>删除“{state.document.title}”？此操作会移除本机保存的画布。</p>
         {error && (
           <p className="diagram-dialog-error" role="alert">
             {error}
@@ -438,7 +438,7 @@ export function DrawingEditor({
               })
             }
           >
-            删除图表
+            删除画布
           </Button>
         </div>
       </Dialog>

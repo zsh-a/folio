@@ -22,7 +22,13 @@ export function Hint({
   disabled?: boolean;
 }) {
   return (
-    <Tooltip disabled={disabled}>
+    <Tooltip
+      disabled={disabled}
+      onOpenChange={(_open, details) => {
+        // One Escape closes the hint and the sheet it sits in, not the hint alone.
+        if (details.reason === "escape-key") details.allowPropagation();
+      }}
+    >
       <TooltipTrigger render={children} />
       <TooltipPopup role="tooltip" side={side} sideOffset={7}>
         {content}

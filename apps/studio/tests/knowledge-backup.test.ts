@@ -57,7 +57,7 @@ describe("portable knowledge backup", () => {
     expect(store.getSnapshot().notes.note?.body).toBe("original");
     fail = false;
     await store.saveNote({ ...note, body: "new edit" }, note);
-    await expect(store.restoreBackup(incoming, base)).rejects.toThrow("预览后知识库已变化");
+    await expect(store.restoreBackup(incoming, base)).rejects.toThrow("预览后笔记已变化");
     const fresh = contentOf(store.getSnapshot());
     await store.restoreBackup(incoming, fresh);
     expect(store.getSnapshot().notes.note?.body).toBe("backup");

@@ -51,7 +51,7 @@ try {
     () =>
       [...document.querySelectorAll(".manga-stage-status")].length === 9 &&
       [...document.querySelectorAll(".manga-stage-status")].every(
-        (element) => element.textContent === "DONE",
+        (element) => element.textContent === "完成",
       ),
   );
   await manga.evaluate(
@@ -67,7 +67,7 @@ try {
     () =>
       document.querySelectorAll(".manga-stage-status").length === 9 &&
       [...document.querySelectorAll(".manga-stage-status")].every(
-        (element) => element.textContent === "DONE",
+        (element) => element.textContent === "完成",
       ),
   );
   assert.equal(await manga.getByRole("alert").count(), 0);

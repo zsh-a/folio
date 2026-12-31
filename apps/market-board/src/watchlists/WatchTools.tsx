@@ -17,7 +17,7 @@ export type WatchMode = "browse" | "compare" | "edit";
 export const sortOptions = [
   { value: "manual", label: "自定义顺序" },
   { value: "day", label: "当日涨跌" },
-  { value: "period", label: "区间涨跌" },
+  { value: "period", label: "20日涨跌" },
 ];
 export function WatchTools({
   panel,
@@ -117,7 +117,7 @@ export function WatchTools({
           )}
           <Button variant="ghost" onClick={() => run(onSource)}>
             <Settings2 />
-            数据来源与市场时段
+            行情设置
           </Button>
         </>
       )}

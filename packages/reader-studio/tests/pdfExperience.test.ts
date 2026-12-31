@@ -1,3 +1,4 @@
+import { pdfPageColor } from "../src/state/useReaderPaper";
 import { describe, expect, it } from "vitest";
 import { createLocator, normalizeLocator, sameLocator, type ReaderBook } from "@folio/reader-core";
 import { fitPdfPage } from "../src/reading/usePdfViewport";
@@ -158,4 +159,15 @@ it("keeps PDF flow typography local, restores manual zoom and prefers content on
     lineHeight: 1.75,
   });
   expect(bookReadingSettings(settings, "invalid")).toBe(settings);
+});
+
+it("follows the workspace appearance by default, but keeps a color chosen for one book", () => {
+  expect(DEFAULT_READER_SETTINGS).toMatchObject({ theme: "auto", fontFamily: "system" });
+  expect(pdfPageColor(DEFAULT_READER_SETTINGS, "b", "night")).toBe("night");
+  expect(pdfPageColor(DEFAULT_READER_SETTINGS, "b", "day")).toBe("original");
+  const settings = {
+    ...DEFAULT_READER_SETTINGS,
+    books: normalizeBookSettings({ b: { pdfColor: "original" } }),
+  };
+  expect(pdfPageColor(settings, "b", "night")).toBe("original");
 });

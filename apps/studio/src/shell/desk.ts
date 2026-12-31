@@ -22,6 +22,7 @@ export function writePins(pins: readonly RecentWorkspace[]) {
   localStore.setItem(PIN_KEY, JSON.stringify(pins));
 }
 
+/** The book to resume, or null until the reader has opened one of their own. */
 export function readingCard(
   documents: readonly SearchDocument[],
   recent: readonly RecentWorkspace[],
@@ -37,15 +38,8 @@ export function readingCard(
       route: book.route,
       subtitle: book.subtitle,
       percentage: current?.percentage ?? null,
-      sample: false,
     };
-  return {
-    title: "把时间还给阅读",
-    route: "/reader?action=sample",
-    subtitle: "Folio Reader Lab",
-    percentage: null,
-    sample: true,
-  };
+  return null;
 }
 
 /** Merge visits and edits so that quick captures are present even before first opening. */

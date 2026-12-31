@@ -1,7 +1,7 @@
 import { localStore } from "@folio/browser-storage";
-import { Button } from "@folio/react";
+import { Button, IconButton } from "@folio/react";
 import { useRef, useState } from "react";
-import { ArrowRight, Plus } from "lucide-react";
+import { ArrowRight, Plus, X } from "lucide-react";
 import { readerAcceptAttribute } from "@folio/reader-core";
 import { useReader } from "../state/useReader";
 import "./reader-welcome.css";
@@ -30,6 +30,7 @@ export function ReaderWelcome({
   return (
     <section
       className="reader-welcome"
+      data-compact={!onSample || undefined}
       aria-label="开始阅读"
       data-dropping={dropping || undefined}
       onDragOver={(event) => {
@@ -85,7 +86,7 @@ export function ReaderWelcome({
         />
       </svg>
       <div>
-        <h2>{dropping ? "松开以添加读物" : "打开本地读物"}</h2>
+        <h2>{dropping ? "松开以添加读物" : onSample ? "打开本地读物" : "正在阅读示例"}</h2>
         <p>
           <span>可拖入 </span>EPUB、PDF、TXT 等文件，自动保存进度。
         </p>
@@ -94,21 +95,26 @@ export function ReaderWelcome({
             <Plus size={17} />
             导入第一本书
           </Button>
-          <Button
-            variant="ghost"
-            onClick={() => {
-              if (onSample) return onSample();
-              setDismissed(true);
-              try {
-                localStore.setItem(WELCOME_KEY, "true");
-              } catch {
-                /* Dismiss for this session. */
-              }
-            }}
-          >
-            先读示例
-            <ArrowRight size={16} />
-          </Button>
+          {onSample ? (
+            <Button variant="ghost" onClick={onSample}>
+              先读示例
+              <ArrowRight size={16} />
+            </Button>
+          ) : (
+            <IconButton
+              label="关闭导入提示"
+              onClick={() => {
+                setDismissed(true);
+                try {
+                  localStore.setItem(WELCOME_KEY, "true");
+                } catch {
+                  /* Dismiss for this session. */
+                }
+              }}
+            >
+              <X size={16} />
+            </IconButton>
+          )}
         </div>
       </div>
       <input

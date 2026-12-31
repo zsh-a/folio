@@ -218,9 +218,9 @@
   border-bottom: 1px solid var(--color-border);
 }
 .ma-stock-tabs nav button[aria-pressed="true"] {
-  color: var(--color-accent);
+  color: var(--color-text);
   font-weight: 600;
-  background: var(--color-accent-dim);
+  background: var(--color-selected);
 }
 .ma-stock-tabs > span {
   font-size: var(--text-sm);

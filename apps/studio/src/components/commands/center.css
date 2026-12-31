@@ -156,6 +156,49 @@
   font-size: var(--text-sm);
   font-weight: 500;
 }
+.command-center-heading {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+.command-center-heading .command-center-title {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+/* A chapter may be cut before the book it belongs to. */
+.command-center-heading .command-center-subtitle {
+  flex: 1 2 0;
+  min-width: 0;
+}
+.command-center-origin {
+  display: block;
+  margin-top: var(--space-1);
+  color: var(--color-accent);
+  font-size: var(--text-xs);
+}
+.command-center-quote {
+  display: -webkit-box;
+  margin-top: 2px;
+  overflow: hidden;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.command-center-quote mark {
+  border-radius: 2px;
+  background: var(--color-accent-dim);
+  color: var(--color-accent);
+  font-weight: 550;
+}
+.command-center-more {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+.command-center-library {
+  margin-inline-start: auto;
+}
 .studio-command-row .command-center-copy {
   display: flex;
   gap: var(--space-2);

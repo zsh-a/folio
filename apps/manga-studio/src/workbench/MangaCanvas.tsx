@@ -1,11 +1,12 @@
 import { ChoiceSelect, Button } from "@folio/react";
-import { FileImage, Minus, Plus, RotateCcw, ScanText } from "lucide-react";
-import { useState } from "react";
+import { Minus, Plus, RotateCcw } from "lucide-react";
+import { useState, type CSSProperties } from "react";
 import type { MangaState, OutputMode } from "../project/model";
 import { manga } from "../project/store";
+import { regionFontSize, regionName } from "./mangaPresentation";
 
 export function MangaCanvas({ state }: { readonly state: MangaState }) {
-  const [zoom, setZoom] = useState(0.82);
+  const [zoom, setZoom] = useState(1);
 
   return (
     <main className="manga-main">
@@ -13,9 +14,9 @@ export function MangaCanvas({ state }: { readonly state: MangaState }) {
         <div className="manga-view-tabs" role="tablist" aria-label="页面预览模式">
           {(
             [
-              ["translated", "TRANSLATED"],
-              ["clean", "CLEAN PAGE"],
-              ["original", "ORIGINAL"],
+              ["translated", "译文"],
+              ["clean", "清除文字"],
+              ["original", "原图"],
             ] as const
           ).map(([mode, label]) => (
             <button
@@ -46,15 +47,12 @@ export function MangaCanvas({ state }: { readonly state: MangaState }) {
           ]}
         />
         <div className="manga-canvas-tools">
-          <span className="manga-canvas-label">
-            <FileImage className="size-3.5" /> {state.source.name}
-          </span>
           <Button
             type="button"
             variant="ghost"
             iconOnly
             aria-label="缩小页面"
-            onClick={() => setZoom((value) => Math.max(0.55, Number((value - 0.08).toFixed(2))))}
+            onClick={() => setZoom((value) => Math.max(0.5, Number((value - 0.1).toFixed(1))))}
           >
             <Minus className="size-4" />
           </Button>
@@ -64,7 +62,7 @@ export function MangaCanvas({ state }: { readonly state: MangaState }) {
             variant="ghost"
             iconOnly
             aria-label="放大页面"
-            onClick={() => setZoom((value) => Math.min(1.2, Number((value + 0.08).toFixed(2))))}
+            onClick={() => setZoom((value) => Math.min(3, Number((value + 0.1).toFixed(1))))}
           >
             <Plus className="size-4" />
           </Button>
@@ -73,7 +71,7 @@ export function MangaCanvas({ state }: { readonly state: MangaState }) {
             variant="ghost"
             iconOnly
             aria-label="重置缩放"
-            onClick={() => setZoom(0.82)}
+            onClick={() => setZoom(1)}
           >
             <RotateCcw className="size-3.5" />
           </Button>
@@ -82,7 +80,15 @@ export function MangaCanvas({ state }: { readonly state: MangaState }) {
 
       <div className="manga-canvas-area">
         <div className="manga-canvas-scroll">
-          <div className="manga-page-stage" style={{ transform: `scale(${zoom})` }}>
+          <div
+            className="manga-page-stage"
+            style={
+              {
+                "--page-ratio": state.source.width / state.source.height,
+                "--page-zoom": zoom,
+              } as CSSProperties
+            }
+          >
             <div className="manga-page-art">
               <img src={state.source.objectUrl} alt="正在翻译的漫画页面" draggable={false} />
               {state.outputMode !== "original" &&
@@ -101,24 +107,23 @@ export function MangaCanvas({ state }: { readonly state: MangaState }) {
                       transform: `rotate(${region.rotation}deg)`,
                     }}
                     onClick={() => manga.setActiveRegion(region.id)}
-                    aria-label={`${region.label}，${region.translatedText}`}
+                    aria-label={`${regionName(region.label)}，${region.translatedText}`}
                   >
-                    <span className="manga-region-tag">{region.label}</span>
+                    <span className="manga-region-tag">{regionName(region.label)}</span>
                     {state.outputMode === "translated" && (
-                      <span className="manga-region-copy">{region.translatedText}</span>
+                      <span
+                        className="manga-region-copy"
+                        style={{
+                          fontSize: `${(regionFontSize(region, state.source, state.settings) / state.source.width) * 100}cqw`,
+                        }}
+                      >
+                        {region.translatedText}
+                      </span>
                     )}
                   </button>
                 ))}
             </div>
           </div>
-        </div>
-        <div className="manga-canvas-caption">
-          <span>
-            <ScanText className="size-3.5" /> {state.regions.length} 个文字区域 · 点击编辑
-          </span>
-          <span className="manga-caption-right">
-            {state.settings.sourceLanguage.toUpperCase()} → ZH
-          </span>
         </div>
       </div>
     </main>

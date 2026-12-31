@@ -1,3 +1,4 @@
+import { noteTitle } from "@folio/knowledge-core/noteTitle";
 import { AdaptiveOverlay, Button, IconButton } from "@folio/react";
 import { Files, Pin, Search, X } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
@@ -34,7 +35,8 @@ export function NoteTabs({ controller: c }: { controller: KnowledgeWorkbench }) 
       }
     });
   }
-  if (!ids.length) return null;
+  // One open note leaves nothing to switch to; ⋯ and Ctrl/⌘+O still reach the others.
+  if (ids.length < 2 && !open) return null;
   return (
     <>
       <IconButton
@@ -81,7 +83,7 @@ export function NoteTabs({ controller: c }: { controller: KnowledgeWorkbench }) 
           }}
         >
           {ids.map((id) => {
-            const title = state.notes[id]!.title || "未命名笔记";
+            const title = noteTitle(state.notes[id]!);
             const active = note?.id === id;
             const fixed = pinned.includes(id);
             const preview = !tabs.includes(id);

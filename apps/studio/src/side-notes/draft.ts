@@ -126,7 +126,7 @@ export class SideDraft {
         if (draft.target && !existing) throw new Error("原笔记已被移除，请重新选择。");
         this.store.assertNoteWritable(id);
         if (existing && this.storage.getItem(draftStorageKey(id)) !== null)
-          throw new Error("笔记有未保存的草稿，请先在知识库中处理。");
+          throw new Error("笔记有未保存的草稿，请先回到笔记处理。");
         const base = existing ?? entry;
         const now = Date.now();
         const citations = [...base.citations];

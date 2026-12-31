@@ -92,6 +92,11 @@ export function rememberWorkspace(
   ].slice(0, 5);
 }
 
+/** Every section of a book shares its identity; resuming names the book, not a passage. */
+function resource(matches: readonly SearchDocument[]) {
+  return matches.find((item) => item.kind !== "reader-section") ?? matches[0];
+}
+
 export function recentWorkspaceDocument(
   entry: RecentWorkspace,
   app: AppDefinition,
@@ -99,12 +104,16 @@ export function recentWorkspaceDocument(
 ): SearchDocument {
   const id = workspaceIdentity(entry.appId, entry.href);
   const document =
-    documents.find((item) => item.kind !== "app" && item.route === entry.href) ??
+    documents.find(
+      (item) => item.kind !== "app" && item.kind !== "reader-section" && item.route === entry.href,
+    ) ??
     (id !== entry.appId
-      ? documents.find(
-          (item) =>
-            item.route?.startsWith(app.path + "?") &&
-            workspaceIdentity(entry.appId, item.route) === id,
+      ? resource(
+          documents.filter(
+            (item) =>
+              item.route?.startsWith(app.path + "?") &&
+              workspaceIdentity(entry.appId, item.route) === id,
+          ),
         )
       : undefined);
   return {

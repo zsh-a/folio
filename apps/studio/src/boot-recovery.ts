@@ -6,6 +6,7 @@
  * 这类失败重试无用，必须能一键卸掉 Worker 与 Cache Storage 再刷新。
  * 只清 SW 与缓存：localStorage / IndexedDB 里的用户内容绝不动。
  */
+import "./boot-recovery.css";
 
 function action(label: string, run: () => void | Promise<void>): HTMLButtonElement {
   const button = document.createElement("button");
@@ -15,13 +16,17 @@ function action(label: string, run: () => void | Promise<void>): HTMLButtonEleme
   return button;
 }
 
-export function appendBootRecovery(container: HTMLElement): void {
+/** Replace the page with a way out. The raw reason stays one click away. */
+export function showBootFailure(container: HTMLElement, name: string, reason: unknown): void {
+  const screen = document.createElement("div");
+  screen.className = "folio-boot-failure";
+  screen.setAttribute("role", "alert");
+  const title = document.createElement("h1");
+  title.textContent = `${name} 启动失败`;
   const hint = document.createElement("p");
-  hint.className = "folio-bootstrap-hint";
-  hint.textContent =
-    "持续出现时，多半是本地缓存的旧版本与线上资源对不上；清除缓存后会重新加载最新版本，笔记与设置保留。";
+  hint.textContent = "请先重试。仍然打不开时，清除缓存会重新下载最新版本，你的笔记和设置不受影响。";
   const actions = document.createElement("div");
-  actions.className = "folio-bootstrap-actions";
+  actions.className = "folio-boot-actions";
   const reset = action("清除缓存并重载", async () => {
     reset.disabled = true;
     try {
@@ -36,5 +41,12 @@ export function appendBootRecovery(container: HTMLElement): void {
     action("重试", () => location.reload()),
     reset,
   );
-  container.append(hint, actions);
+  const details = document.createElement("details");
+  const summary = document.createElement("summary");
+  summary.textContent = "错误详情";
+  const message = document.createElement("p");
+  message.textContent = reason instanceof Error ? reason.message : String(reason);
+  details.append(summary, message);
+  screen.append(title, hint, actions, details);
+  container.replaceChildren(screen);
 }

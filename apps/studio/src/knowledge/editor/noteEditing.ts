@@ -1,3 +1,4 @@
+import { noteTitle } from "@folio/knowledge-core/noteTitle";
 import {
   acceptCompletion,
   autocompletion,
@@ -148,7 +149,7 @@ export function noteEditing(
                     )
                     .slice(0, 40)
                     .map((note) => ({
-                      label: note.title || "未命名笔记",
+                      label: noteTitle(note),
                       detail: notePath(note),
                       type: "text",
                       apply: noteWikiLink(note),

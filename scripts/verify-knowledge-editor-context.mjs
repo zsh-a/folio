@@ -1,4 +1,4 @@
-import { openLibrary, openTabs } from "./lib/knowledge-source.mjs";
+import { openLibrary, openTabs, newNote } from "./lib/knowledge-source.mjs";
 import assert from "node:assert/strict";
 import { launchEphemeralBrowser, collectPageErrors, ensureShots } from "./lib/browser.mjs";
 
@@ -46,7 +46,7 @@ async function right(pos, modifiers = []) {
 }
 async function create(title, text) {
   const previous = new URL(page.url()).searchParams.get("note");
-  await page.getByRole("button", { name: "新建笔记", exact: true }).click();
+  await newNote(page);
   await page.waitForURL((url) => url.searchParams.get("note") !== previous);
   await page.waitForFunction(() => document.querySelector('[aria-label="笔记标题"]')?.value === "");
   await page.getByLabel("笔记标题", { exact: true }).fill(title);

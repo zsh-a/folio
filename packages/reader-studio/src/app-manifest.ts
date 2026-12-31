@@ -1,5 +1,5 @@
 import { definition } from "./app-definition";
-import { LibraryBig } from "lucide-react";
+import { BookOpen } from "lucide-react";
 import type { AppManifest } from "@folio/shell-contract";
 
 /**
@@ -10,7 +10,7 @@ import type { AppManifest } from "@folio/shell-contract";
  */
 export const manifest = {
   ...definition,
-  icon: LibraryBig,
+  icon: BookOpen,
   load: () => import("./App"),
   validateSearch: (search) => ({
     cite: search["cite"],

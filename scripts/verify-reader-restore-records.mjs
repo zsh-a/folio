@@ -35,7 +35,7 @@ async function attachStore(page) {
   });
 }
 async function openBackup(page) {
-  const library = page.getByRole("button", { name: "打开书库", exact: true });
+  const library = page.getByRole("button", { name: "打开书架", exact: true });
   if (await library.isVisible()) await library.click();
   await libraryTool(page, "备份与恢复");
 }

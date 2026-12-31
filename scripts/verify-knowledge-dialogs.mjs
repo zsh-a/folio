@@ -1,3 +1,4 @@
+import { openWritingTools } from "./lib/knowledge-source.mjs";
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
@@ -152,7 +153,7 @@ try {
   await page.getByRole("menuitem", { name: "恢复 ZIP 备份", exact: true }).click();
   const restore = page.getByRole("dialog", { name: "恢复备份" });
   await restore.waitFor();
-  await restore.locator('section.knowledge-panel[aria-label="恢复知识库备份"]').waitFor();
+  await restore.locator('section.knowledge-panel[aria-label="恢复笔记备份"]').waitFor();
   await restore.getByRole("button", { name: "关闭恢复备份" }).click();
   await restore.waitFor({ state: "hidden" });
   assert.ok(
@@ -181,7 +182,7 @@ try {
     await dialog.waitFor({ state: "hidden" });
   }
 
-  // --- 「更多操作」是工具栏 ⋯ 菜单，与写作工具菜单（更多写作工具）完全分开
+  // --- 「更多操作」是工具栏 ⋯ 菜单，与写作工具菜单完全分开
   await page.setViewportSize({ width: 375, height: 812 });
   await page.getByRole("button", { name: "更多操作", exact: true }).click();
   const overflow = page.locator('div.knowledge-overflow-menu[role="menu"][aria-label="更多操作"]');
@@ -205,7 +206,13 @@ try {
       .evaluate((el) => el === document.activeElement),
   );
   await overflow.getByRole("menuitem", { name: "笔记库管理", exact: true }).click();
-  for (const label of ["新建笔记", "搜索与切换笔记", "导出这篇笔记", "导出知识库", "恢复 ZIP 备份"])
+  for (const label of [
+    "新建笔记",
+    "搜索与切换笔记",
+    "导出这篇笔记",
+    "导出全部笔记",
+    "恢复 ZIP 备份",
+  ])
     await overflow.getByRole("menuitem", { name: label, exact: true }).waitFor();
   await page.keyboard.press("Escape");
   assert(
@@ -222,7 +229,7 @@ try {
     "菜单 Esc",
     page.getByRole("button", { name: "更多操作", exact: true }),
   );
-  await page.getByRole("button", { name: "更多写作工具", exact: true }).click();
+  await openWritingTools(page);
   const tools = page.getByRole("dialog", { name: "写作工具", exact: true });
   await tools.waitFor();
   assert.equal(await tools.getByRole("menuitem").count(), 0);

@@ -30,7 +30,7 @@ export const hostDefinitions = {
   },
   knowledge: {
     id: "knowledge",
-    title: "个人知识库",
+    title: "笔记",
     path: KNOWLEDGE_PATH,
     description: "记录想法，管理资料与关联阅读引用",
     section: "reading",
@@ -43,13 +43,13 @@ export const hostDefinitions = {
   },
   diagram: {
     id: "diagram",
-    title: "绘图",
+    title: "画布",
     path: "/diagram",
     description: "绘制流程与架构，支持 Mermaid 和自由画布",
     section: "reading",
     installation: {
-      name: "Folio 绘图",
-      shortName: "绘图",
+      name: "Folio 画布",
+      shortName: "画布",
       entry: "src/diagram/DiagramApp.tsx",
       boot: "independent",
       precacheDynamicImports: true,

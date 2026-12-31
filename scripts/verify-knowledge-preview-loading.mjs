@@ -1,4 +1,4 @@
-import { setSource, readNote } from "./lib/knowledge-source.mjs";
+import { openWritingTools, setSource, readNote, newNote } from "./lib/knowledge-source.mjs";
 import assert from "node:assert/strict";
 import { collectPageErrors, launchEphemeralBrowser } from "./lib/browser.mjs";
 
@@ -16,9 +16,9 @@ const png = Buffer.from(
 try {
   await page.addInitScript(() => performance.setResourceTimingBufferSize(5000));
   await page.goto(`${origin}/knowledge`);
-  await page.getByRole("button", { name: "新建笔记", exact: true }).click();
+  await newNote(page);
   const choose = page.waitForEvent("filechooser");
-  await page.getByRole("button", { name: "更多写作工具", exact: true }).click();
+  await openWritingTools(page);
   await page.getByRole("button", { name: "插入附件", exact: true }).click();
   await (await choose).setFiles({ name: "预览.png", mimeType: "image/png", buffer: png });
   await page.waitForFunction(() => !document.querySelector(".knowledge-attachment-status"));
@@ -105,7 +105,7 @@ try {
     "scrolling reuses previews",
   );
 
-  await page.getByRole("button", { name: "新建笔记", exact: true }).click();
+  await newNote(page);
   await page.waitForFunction(() => window.__previewUrls.size === 0);
   assert.deepEqual(errors, []);
   console.log("PASS: offscreen image I/O, nearby loading, scroll reuse and Blob URL cleanup");

@@ -1,5 +1,6 @@
+import { noteTitle } from "@folio/knowledge-core/noteTitle";
 import { useMemo, useState } from "react";
-import { Check, ChevronDown, FilePlus2, NotebookPen } from "lucide-react";
+import { Check, ChevronDown, FilePlus2, SquarePen } from "lucide-react";
 import type { KnowledgeNote } from "@folio/knowledge-core/model";
 import { Button, SearchChoices, SearchPopover } from "@folio/react";
 
@@ -12,7 +13,9 @@ interface Props {
 
 export function NoteDestination({ notes, target, disabled, onChoose }: Props) {
   const title = target
-    ? notes[target]?.title || (notes[target] ? "未命名笔记" : "原笔记已移除，请重新选择")
+    ? notes[target]
+      ? noteTitle(notes[target])
+      : "原笔记已移除，请重新选择"
     : "新建笔记";
   return (
     <div className="side-notes-target">
@@ -27,7 +30,7 @@ export function NoteDestination({ notes, target, disabled, onChoose }: Props) {
             title={title}
             data-note-id={target}
           >
-            {target ? <NotebookPen size={16} /> : <FilePlus2 size={16} />}
+            {target ? <SquarePen size={16} /> : <FilePlus2 size={16} />}
             <span>{title}</span>
             <ChevronDown size={15} />
           </Button>
@@ -72,7 +75,7 @@ function Choices({ notes, target, onChoose }: Omit<Props, "disabled">) {
           setLimit(30);
         }}
         onChoose={(note) => onChoose(note.id)}
-        itemLabel={(note) => note.title || "未命名笔记"}
+        itemLabel={(note) => noteTitle(note)}
         label="查找已有笔记"
         listLabel="追加到已有笔记"
         placeholder="搜索标题、目录或标签…"
@@ -91,7 +94,7 @@ function Choices({ notes, target, onChoose }: Omit<Props, "disabled">) {
         {(note) => (
           <>
             <span>
-              <strong>{note.title || "未命名笔记"}</strong>
+              <strong>{noteTitle(note)}</strong>
               <small>
                 {note.path ||
                   note.body.slice(0, 100).trim() ||

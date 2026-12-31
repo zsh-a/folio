@@ -1,8 +1,22 @@
 import { Toast } from "@folio/react";
 import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
-import { Bookmark, History, X } from "lucide-react";
 import {
+  ArrowDownToLine,
+  Bookmark,
+  CalendarDays,
+  GitCompareArrows,
+  History,
+  Link2,
+  ListFilter,
+  Pause,
+  Play,
+  X,
+} from "lucide-react";
+import {
+  ActionMenu,
+  ActionMenuItem,
   Button,
+  IconButton,
   ResourceViews,
   useLocationSearch,
   useNavigation,
@@ -44,13 +58,11 @@ export default function ResearchView() {
   const state = useMemo(() => parseResearchState(search, context), [search]);
   const repository = useEconomicRepository(state.countries);
   const [pending, startTransition] = useTransition();
-  const [tools, setTools] = useState(false);
   const [library, setLibrary] = useState(false),
     [inspected, setInspected] = useState<string | null>(null);
   const [hover, setHover] = useState<string | null>(null),
     [locked, setLocked] = useState<string | null>(null);
-  const [notice, setNotice] = useState(""),
-    [copied, setCopied] = useState(false);
+  const [notice, setNotice] = useState("");
   const palette = useResearchPalette(),
     layout = useSavedResearch();
   const countryKey = state.countries.join(","),
@@ -183,23 +195,25 @@ export default function ResearchView() {
     const [from, to] = eventWindow(event, repository.minDate, repository.maxDate);
     update({ event: event.id, from, to, date: to, asOf: "date" });
   };
+  const release = () => {
+    setPlaying(false);
+    setLocked(null);
+    setHover(null);
+  };
+  const pinDate = () => {
+    setPlaying(false);
+    setLocked(timeline.at(-1) ?? cutoff);
+  };
   const share = async () => {
     try {
       await navigator.clipboard.writeText(
         new URL(researchStateUrl(state, search), location.origin).href,
       );
-      setCopied(true);
+      setNotice("链接已复制，包含当前研究条件。");
     } catch {
       setNotice("可直接复制地址栏链接，研究条件已包含在链接中。");
     }
   };
-  useEffect(() => {
-    if (!copied) return;
-    const timer = window.setTimeout(() => {
-      setCopied(false);
-    }, 3500);
-    return () => clearTimeout(timer);
-  }, [copied]);
   useEffect(() => {
     if (!active) {
       setLibrary(false);
@@ -233,156 +247,141 @@ export default function ResearchView() {
       data-cutoff={cutoff}
       data-cursor={cursor ?? ""}
     >
-      <ResearchToolbar
-        repository={repository}
-        state={state}
-        cutoff={cutoff}
-        onUpdate={update}
-        onExport={() =>
-          downloadResearchCsv(
-            economicCsv([...tracks.values()].flat()),
-            `economic-workbench-${cutoff}.csv`,
-          )
-        }
-        onLibrary={() => setLibrary(true)}
-        onShare={() => void share()}
-        copied={copied}
-      />
-      <div className="research-analysis" data-tools={tools || undefined}>
+      <ResearchToolbar repository={repository} state={state} onUpdate={update}>
+        <div className="research-country-legend" aria-label="研究国家图例">
+          {state.countries.map((id) => (
+            <button
+              type="button"
+              key={id}
+              aria-pressed={state.focus === id}
+              onClick={() => focus(id)}
+            >
+              <i style={{ background: colors[id] }} />
+              {repository.countries.find((country) => country.id === id)?.name ?? id}
+            </button>
+          ))}
+        </div>
+        <div className="research-reading-at">
+          <span aria-live="off">{cursor ? `读数 ${cursor}` : `截止 ${cutoff}`}</span>
+          {locked && (
+            <>
+              <input
+                type="date"
+                aria-label="固定联动参考日期"
+                title="固定参考日"
+                min={range[0]}
+                max={range[1]}
+                value={locked}
+                onChange={(event) => {
+                  setPlaying(false);
+                  setLocked(event.target.value || null);
+                }}
+              />
+              <Button size="sm" variant="ghost" onClick={release}>
+                <X size={12} />
+                读取最新
+              </Button>
+            </>
+          )}
+          {baseline && (
+            <label>
+              对照日
+              <input
+                aria-label="对照日"
+                type="date"
+                min={range[0]}
+                max={range[1]}
+                value={baseline}
+                onChange={(e) => setBaseline(e.target.value || null)}
+              />
+            </label>
+          )}
+        </div>
+        <div className="research-bar-actions">
+          <ResourceViews
+            label="图表布局"
+            className="research-layout"
+            views={[
+              { id: "focus", label: "聚焦" },
+              { id: "grid", label: "矩阵" },
+            ]}
+            value={mode}
+            onValueChange={setMode}
+          />
+          <IconButton
+            label={playing ? "暂停" : "回放"}
+            disabled={timeline.length < 2}
+            onClick={() => {
+              if (!playing && (!locked || locked >= timeline.at(-1)!)) setLocked(timeline[0]!);
+              setPlaying(!playing);
+            }}
+          >
+            {playing ? <Pause size={15} /> : <Play size={15} />}
+          </IconButton>
+          <Button variant="default" onClick={() => setLibrary(true)}>
+            <ListFilter size={14} />
+            指标与钉选
+          </Button>
+          <ActionMenu label="更多研究操作" variant="menu">
+            <ActionMenuItem checked={!!locked} onClick={() => (locked ? release() : pinDate())}>
+              <CalendarDays />
+              固定参考日
+            </ActionMenuItem>
+            <ActionMenuItem
+              checked={!!baseline}
+              onClick={() => setBaseline(baseline ? null : (timeline[0] ?? range[0]))}
+            >
+              <GitCompareArrows />
+              双日对比
+            </ActionMenuItem>
+            <ActionMenuItem
+              className="has-separator"
+              onClick={() =>
+                setNotice(
+                  layout.save(researchStateUrl(state, search))
+                    ? "研究布局已保存到本机。"
+                    : "本机存储不可用，可复制链接保存研究条件。",
+                )
+              }
+            >
+              <Bookmark />
+              保存布局
+            </ActionMenuItem>
+            {layout.saved && (
+              <ActionMenuItem
+                onClick={() => {
+                  const restored = parseResearchState(
+                    new URL(layout.saved!, location.origin).search,
+                    context,
+                  );
+                  navigation.navigate(researchStateUrl(restored));
+                }}
+              >
+                <History />
+                恢复布局
+              </ActionMenuItem>
+            )}
+            <ActionMenuItem className="has-separator" onClick={() => void share()}>
+              <Link2 />
+              复制宏观工作台链接
+            </ActionMenuItem>
+            <ActionMenuItem
+              onClick={() =>
+                downloadResearchCsv(
+                  economicCsv([...tracks.values()].flat()),
+                  `economic-workbench-${cutoff}.csv`,
+                )
+              }
+            >
+              <ArrowDownToLine />
+              导出面板 CSV
+            </ActionMenuItem>
+          </ActionMenu>
+        </div>
+      </ResearchToolbar>
+      <div className="research-analysis">
         {state.countries.length ? (
           <>
-            <Button
-              className="research-tools-toggle"
-              variant="ghost"
-              aria-expanded={tools}
-              onClick={() => setTools(!tools)}
-            >
-              {tools ? "收起工具" : "布局与联动"}
-            </Button>
-            <div className="research-section-head">
-              <ResourceViews
-                label="图表布局"
-                views={[
-                  { id: "focus", label: "聚焦" },
-                  { id: "grid", label: "矩阵" },
-                ]}
-                value={mode}
-                onValueChange={setMode}
-              />
-              <div className="research-layout-actions">
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() =>
-                    setNotice(
-                      layout.save(researchStateUrl(state, search))
-                        ? "研究布局已保存到本机。"
-                        : "本机存储不可用，可复制链接保存研究条件。",
-                    )
-                  }
-                >
-                  <Bookmark size={13} />
-                  保存布局
-                </Button>
-                {layout.saved && (
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => {
-                      const restored = parseResearchState(
-                        new URL(layout.saved!, location.origin).search,
-                        context,
-                      );
-                      navigation.navigate(researchStateUrl(restored));
-                    }}
-                  >
-                    <History size={13} />
-                    恢复布局
-                  </Button>
-                )}
-              </div>
-            </div>
-            <div className="research-readings">
-              <div className="research-country-legend" aria-label="研究国家图例">
-                {state.countries.map((id) => (
-                  <button
-                    type="button"
-                    key={id}
-                    aria-pressed={state.focus === id}
-                    onClick={() => focus(id)}
-                  >
-                    <i style={{ background: colors[id] }} />
-                    {repository.countries.find((country) => country.id === id)?.name ?? id}
-                  </button>
-                ))}
-              </div>
-              <div className="research-cursor-bar">
-                <span aria-live="off">
-                  {cursor ? `联动读数 ${cursor}` : `窗口内最新 · 截止 ${cutoff}`}
-                </span>
-                <label>
-                  固定参考日
-                  <input
-                    type="date"
-                    aria-label="固定联动参考日期"
-                    min={range[0]}
-                    max={range[1]}
-                    value={locked ?? ""}
-                    onChange={(event) => {
-                      setPlaying(false);
-                      setLocked(event.target.value || null);
-                    }}
-                  />
-                </label>
-                {cursor && (
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => {
-                      setPlaying(false);
-                      setLocked(null);
-                      setHover(null);
-                    }}
-                  >
-                    <X size={12} />
-                    读取最新
-                  </Button>
-                )}
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  disabled={timeline.length < 2}
-                  onClick={() => {
-                    if (!playing && (!locked || locked >= timeline.at(-1)!))
-                      setLocked(timeline[0]!);
-                    setPlaying(!playing);
-                  }}
-                >
-                  {playing ? "暂停" : "回放"}
-                </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  aria-pressed={!!baseline}
-                  onClick={() => setBaseline(baseline ? null : (timeline[0] ?? range[0]))}
-                >
-                  双日对比
-                </Button>
-                {baseline && (
-                  <label>
-                    对照日
-                    <input
-                      aria-label="对照日"
-                      type="date"
-                      min={range[0]}
-                      max={range[1]}
-                      value={baseline}
-                      onChange={(e) => setBaseline(e.target.value || null)}
-                    />
-                  </label>
-                )}
-              </div>
-            </div>
             <div className="research-panel-grid" data-mode={mode}>
               {panels.map((metric) => (
                 <MetricPanel
@@ -437,7 +436,10 @@ export default function ResearchView() {
           </p>
         )}
         <footer className="research-footer">
-          <span>WORLD BANK · OECD · BIS · NBS · US OFFICIAL STATISTICS</span>
+          <span>
+            WORLD BANK · OECD · BIS · NBS · US OFFICIAL STATISTICS · 抓取{" "}
+            {repository.fetchedAt.slice(0, 10)}
+          </span>
           <span>
             历史值可能修订；观察截止按参考期，不代表当时已公布信息。BIS 中文说明为非官方译释。
           </span>

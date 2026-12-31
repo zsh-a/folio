@@ -1,4 +1,4 @@
-import { Button, ActionMenu, Dialog, EmptyState, Toast, AppToolbar } from "@folio/react";
+import { Button, ActionMenu, Dialog, EmptyState, Toast, AppToolbar, AppTitle } from "@folio/react";
 import { Database, Download, FileJson, Search, Table2, Upload, X } from "lucide-react";
 import { StatusDot } from "@folio/react";
 import { useRef, useState } from "react";
@@ -51,15 +51,7 @@ export function App() {
       }}
     >
       <AppToolbar className="data-header">
-        <div className="data-brand">
-          <div className="data-brand-mark">
-            <Table2 className="data-icon" />
-          </div>
-          <div>
-            <div className="data-brand-title">Data Studio</div>
-            <div className="data-brand-subtitle">本地表格工作区</div>
-          </div>
-        </div>
+        <AppTitle icon={<Table2 />}>数据表格</AppTitle>
         <div className="data-header-status">
           <StatusDot status={status === "running" ? "running" : "completed"} /> 本地处理
           <span className="data-status-separator">·</span>
@@ -109,9 +101,11 @@ export function App() {
               <X className="data-icon" /> 取消解析
             </Button>
           ) : (
-            <Button type="button" variant="primary" onClick={() => inputRef.current?.click()}>
-              <Upload className="data-icon" /> 导入数据
-            </Button>
+            table !== null && (
+              <Button type="button" onClick={() => inputRef.current?.click()}>
+                <Upload className="data-icon" /> 导入数据
+              </Button>
+            )
           )}
         </div>
       </AppToolbar>
@@ -206,7 +200,7 @@ export function App() {
               </div>
             </div>
             <small className="data-storage-note">
-              仅扫描 <code>data/</code>；当前目录引用与其它工作台 Artifact
+              仅扫描 <code>data/</code>；当前目录引用的文件和其他应用的文件
               自动受保护。移除资产不会立即删源文件，确认回收后才清理未引用对象。
             </small>
           </section>
@@ -236,7 +230,7 @@ export function App() {
         <main className="data-main">
           <div className="data-main-heading">
             <div>
-              <p className="ui-section-label data-eyebrow">TABLE / {table.id.slice(-12)}</p>
+              <p className="ui-section-label data-eyebrow">数据表</p>
               <h1 title={table.sourceName}>{table.sourceName}</h1>
               <p className="data-source-line">
                 {table.format.toUpperCase()} · {stats?.rowCount.toLocaleString("zh-CN")} 行 ·{" "}

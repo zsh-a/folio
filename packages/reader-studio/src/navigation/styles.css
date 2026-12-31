@@ -195,8 +195,8 @@
 }
 
 .reader-navigation-sheet .reader-virtual-toc button.is-active {
-  border-color: color-mix(in srgb, var(--color-accent) 24%, var(--color-border));
-  background: var(--color-accent-dim);
+  border-color: var(--color-border);
+  background: var(--color-selected);
 }
 
 .reader-navigation-sheet .reader-virtual-toc button > span {

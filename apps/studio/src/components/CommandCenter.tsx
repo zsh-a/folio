@@ -47,6 +47,7 @@ export function CommandCenter(props: {
   const [text, setText] = useState("");
   const [selected, setSelected] = useState<SearchFilterId>("all");
   const [active, setActive] = useState(0);
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set());
 
   const input = useRef<HTMLInputElement>(null);
   const [view, setView] = useState<"search" | "research">("search");
@@ -121,7 +122,7 @@ export function CommandCenter(props: {
   const query = parsed.query;
   const contentMode =
     parsed.mode === "scoped" || (props.mode === "search" && parsed.mode === "mixed");
-  const { documents, results } = useSearchResults({
+  const { counts, results } = useSearchResults({
     enabled: open && view === "search" && (contentMode || parsed.mode === "mixed"),
     filter,
     query,
@@ -139,12 +140,14 @@ export function CommandCenter(props: {
           commands,
           results,
           props.active,
+          expanded,
         );
   const row = rows[active];
   const selectedResult = row && "result" in row ? row.result : undefined;
   const changeText = (next: string) => {
     setText(next);
     setActive(0);
+    setExpanded(new Set());
   };
   const insertPrefix = (prefix: string) => {
     const activePrefix = parsed.mode === "commands" ? ">" : parsed.mode === "mixed" ? "" : "@";
@@ -159,6 +162,7 @@ export function CommandCenter(props: {
     setFocus(undefined);
     setView("search");
     setActive(0);
+    setExpanded(new Set());
   }, [open]);
   useLayoutEffect(() => {
     if (open && view === "search") input.current?.focus({ preventScroll: true });
@@ -203,6 +207,9 @@ export function CommandCenter(props: {
     } else if ("command" in item) {
       props.onClose();
       item.command.run();
+    } else if ("more" in item) {
+      setExpanded((books) => new Set(books).add(item.more.book));
+      input.current?.focus();
     } else openResult(item.result);
   };
 
@@ -244,9 +251,24 @@ export function CommandCenter(props: {
         }
       >
         <CommandModes
-          workspaceSearch={props.mode === "search"}
+          filters={
+            view === "search" && contentMode && open ? (
+              <SearchFilters
+                searching={query.trim().length > 0}
+                counts={counts}
+                filters={filters}
+                filter={filter}
+                onSelect={(id) => {
+                  if (props.mode === "search") {
+                    setSelected(id);
+                    changeText(query);
+                  } else
+                    changeText("@" + filters.find((item) => item.id === id)!.label + " " + query);
+                }}
+              />
+            ) : null
+          }
           inLibrary={view === "research"}
-          hasContent={contentMode}
           queryMode={parsed.mode}
           collections={research ? library.collections.length : null}
           onPrefix={insertPrefix}
@@ -292,20 +314,6 @@ export function CommandCenter(props: {
           />
         ) : (
           <>
-            {contentMode && open && (
-              <SearchFilters
-                documents={documents}
-                filters={filters}
-                filter={filter}
-                onSelect={(id) => {
-                  if (props.mode === "search") {
-                    setSelected(id);
-                    changeText(query);
-                  } else
-                    changeText("@" + filters.find((item) => item.id === id)!.label + " " + query);
-                }}
-              />
-            )}
             {contentMode && filter === "research" && (
               <label className="flex items-center gap-2 px-4 py-2 text-xs text-muted">
                 集合范围
@@ -333,7 +341,7 @@ export function CommandCenter(props: {
             />
             <div className="command-center-status">
               <span role="status" aria-live="polite">
-                {rows.length} 项
+                {rows.filter((item) => !("more" in item)).length} 项
               </span>
               <span className="command-keymap">
                 <Kbd>↑</Kbd>
@@ -343,6 +351,8 @@ export function CommandCenter(props: {
               </span>
             </div>
             {research &&
+              // Saving needs a destination; 资料集合 above is where the first one is made.
+              library.collections.length > 0 &&
               selectedResult?.document.kind !== "app" &&
               selectedResult?.document.body?.trim() &&
               citationRoute(selectedResult?.document.route) && (
@@ -353,10 +363,10 @@ export function CommandCenter(props: {
                     value={selectedCollection?.id ?? ""}
                     onValueChange={(next) => setCollectionId(next)}
                     className="min-w-0 flex-1"
-                    options={[
-                      ...(!selectedCollection ? [{ value: "", label: "请先创建资料集合" }] : []),
-                      ...library.collections.map((item) => ({ value: item.id, label: item.name })),
-                    ]}
+                    options={library.collections.map((item) => ({
+                      value: item.id,
+                      label: item.name,
+                    }))}
                   />
                   <Button
                     variant="primary"

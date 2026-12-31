@@ -81,7 +81,7 @@ export function createMangaPipeline(context: MangaExecutionContext) {
     try {
       value = JSON.parse(new TextDecoder().decode(bytes)) as unknown;
     } catch {
-      throw new Error("manga OCR Artifact 不是有效 JSON");
+      throw new Error("识别结果已损坏，请重新识别");
     }
     return decodeMangaOcrArtifact(value);
   }

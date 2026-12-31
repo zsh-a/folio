@@ -108,17 +108,7 @@
   border-left: 1px solid var(--read-border-strong);
 }
 .rd-connections summary {
-  position: relative;
-  cursor: pointer;
   font-weight: 550;
-}
-.rd-connections summary:before {
-  content: "";
-  width: 14px;
-  position: absolute;
-  left: -18px;
-  top: 12px;
-  border-top: 1px solid var(--read-border-strong);
 }
 .rd-connections button {
   padding: 8px 0 4px 14px;
@@ -132,7 +122,6 @@
   color: var(--read-muted);
 }
 .rd-more-quotes summary {
-  cursor: pointer;
   font-size: 14px;
   color: var(--read-accent);
 }

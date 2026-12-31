@@ -23,16 +23,16 @@ page.on("requestfailed", (request) =>
 );
 const shots = ensureShots();
 async function menu(name) {
-  await page.getByRole("button", { name: "图表操作", exact: true }).click();
-  const popup = page.getByRole("menu", { name: "图表操作", exact: true });
+  await page.getByRole("button", { name: "画布操作", exact: true }).click();
+  const popup = page.getByRole("menu", { name: "画布操作", exact: true });
   await popup.getByRole("menuitem", { name, exact: true }).click();
   await popup.waitFor({ state: "hidden" });
 }
 async function checkActionMenu(mobile = false) {
-  const trigger = page.getByRole("button", { name: "图表操作", exact: true });
+  const trigger = page.getByRole("button", { name: "画布操作", exact: true });
   await trigger.focus();
   await trigger.press("ArrowDown");
-  const popup = page.getByRole("menu", { name: "图表操作", exact: true });
+  const popup = page.getByRole("menu", { name: "画布操作", exact: true });
   await popup.waitFor();
   const box = await popup.boundingBox();
   assert.ok(box.width <= 260, "commands use the shared compact menu width");
@@ -55,7 +55,7 @@ async function checkActionMenu(mobile = false) {
   await popup.press("End");
   assert.ok(
     await popup
-      .getByRole("menuitem", { name: "删除图表", exact: true })
+      .getByRole("menuitem", { name: "删除画布", exact: true })
       .evaluate((element) => element === document.activeElement),
     "End navigates to the final command",
   );
@@ -94,19 +94,18 @@ async function drawRectangle(x, y) {
 try {
   await page.goto(`${origin}/diagram`, { waitUntil: "networkidle" });
   await page.getByRole("button", { name: "系统架构", exact: false }).waitFor();
-  assert.equal(
-    (await page.locator(".ui-app-toolbar").boundingBox()).y,
-    (await page.locator(".workspace-view").boundingBox()).y,
-  );
+  // The start page is a content page: a heading, no empty toolbar above it.
+  await page.getByRole("heading", { name: "画布", exact: true }).waitFor();
+  assert.equal(await page.locator(".ui-app-toolbar").count(), 0);
   assert.equal(await page.locator(".studio-navigation-surface").isVisible(), false);
   await page.screenshot({ path: `${shots}/diagram-welcome.png` });
   await page.getByRole("button", { name: "Mermaid", exact: true }).click();
   const composer = page.getByRole("dialog", { name: "从 Mermaid 新建" });
   const source = composer.getByLabel("Mermaid 代码");
   await source.fill("");
-  assert(await composer.getByRole("button", { name: "创建图表" }).isDisabled());
+  assert(await composer.getByRole("button", { name: "创建画布" }).isDisabled());
   await source.fill("flowchart LR\n A[草稿] --> B[预览]");
-  await composer.getByRole("img", { name: "图表预览" }).waitFor();
+  await composer.getByRole("img", { name: "画布预览" }).waitFor();
   await composer.getByRole("button", { name: "取消" }).click();
   assert.equal(
     await page.locator(".diagram-index .diagram-list button").count(),
@@ -146,8 +145,8 @@ try {
     "no font CDN",
   );
 
-  await page.getByLabel("图表名称", { exact: true }).fill("浏览器架构研究");
-  await page.getByLabel("图表名称", { exact: true }).press("Enter");
+  await page.getByLabel("画布名称", { exact: true }).fill("浏览器架构研究");
+  await page.getByLabel("画布名称", { exact: true }).press("Enter");
   await saved();
   // Keep pointer coordinates relative to the drawing surface, clear of both sidebars.
   const canvas = await page.locator(".diagram-canvas").boundingBox();
@@ -205,7 +204,7 @@ try {
   await page.getByRole("button", { name: "从 Mermaid 插入", exact: true }).click();
   const code = page.getByRole("dialog", { name: "从 Mermaid 插入", exact: true });
   await code.getByLabel("Mermaid 代码").fill("flowchart LR\n  A[接收请求] --> B[读取缓存]");
-  const preview = code.getByRole("img", { name: "图表预览" });
+  const preview = code.getByRole("img", { name: "画布预览" });
   await preview.waitFor();
   await preview.evaluate((image) => image.decode());
   await code.getByRole("button", { name: "插入图形", exact: true }).click();
@@ -231,7 +230,7 @@ try {
   await page.reload({ waitUntil: "networkidle" });
   await page.locator(".excalidraw").waitFor();
   await saved();
-  assert.equal(await page.getByLabel("图表名称").inputValue(), "浏览器架构研究");
+  assert.equal(await page.getByLabel("画布名称").inputValue(), "浏览器架构研究");
   assert.equal(page.url(), originalUrl);
   const restored = await drawing();
   assert.ok(restored.elements.some((element) => element.id === "persist"));
@@ -297,8 +296,8 @@ try {
         void navigator.locks.request("bcr-diagrams-write", () => new Promise(() => ready()));
       }),
   );
-  await page.getByLabel("图表名称").fill("过期窗口的修改");
-  await page.getByLabel("图表名称").press("Enter");
+  await page.getByLabel("画布名称").fill("过期窗口的修改");
+  await page.getByLabel("画布名称").press("Enter");
   await page.waitForFunction(async () => {
     const { held, pending } = await navigator.locks.query();
     return (
@@ -312,7 +311,7 @@ try {
   await page.reload({ waitUntil: "networkidle" });
   await page.locator(".excalidraw").waitFor();
   await saved();
-  assert.equal(await page.getByLabel("图表名称").inputValue(), "其他窗口保存");
+  assert.equal(await page.getByLabel("画布名称").inputValue(), "其他窗口保存");
 
   await openWorkspaceOptions(page);
   await page.getByRole("radio", { name: "深色", exact: true }).check();
@@ -335,11 +334,11 @@ try {
     );
     await checkActionMenu(width <= 720);
     if (width <= 720) {
-      for (const name of ["我的图表", "图表操作"]) {
+      for (const name of ["我的画布", "画布操作"]) {
         const target = await page.getByRole("button", { name, exact: true }).boundingBox();
         assert.ok(target.width >= 44 && target.height >= 44, `${name} has a touch target`);
       }
-      assert.ok((await page.getByLabel("图表名称", { exact: true }).boundingBox()).width >= 70);
+      assert.ok((await page.getByLabel("画布名称", { exact: true }).boundingBox()).width >= 70);
       await menu("从 Mermaid 插入");
     } else {
       await page.getByRole("button", { name: "从 Mermaid 插入", exact: true }).click();
@@ -367,31 +366,31 @@ try {
     bound.type === "text" ? { ...bound, id: importedLabel.id } : bound,
   );
   await page.locator('.diagram-app > input[type="file"]').setInputFiles({
-    name: "导入图表.excalidraw",
+    name: "导入画布.excalidraw",
     mimeType: "application/json",
     buffer: Buffer.from(JSON.stringify(importedScene)),
   });
-  await page.getByLabel("图表名称").filter({ visible: true }).waitFor();
+  await page.getByLabel("画布名称").filter({ visible: true }).waitFor();
   await page.waitForFunction(
-    () => document.querySelector('[aria-label="图表名称"]')?.value === "导入图表",
+    () => document.querySelector('[aria-label="画布名称"]')?.value === "导入画布",
   );
   assert.notEqual(page.url(), originalUrl);
   assert.ok((await drawing()).elements.some((element) => element.id === "persist"));
-  await page.getByRole("button", { name: "我的图表", exact: true }).click();
+  await page.getByRole("button", { name: "我的画布", exact: true }).click();
   assert.ok(
     await page
-      .getByRole("dialog", { name: "我的图表", exact: true })
+      .getByRole("dialog", { name: "我的画布", exact: true })
       .getByRole("button", { name: /其他窗口保存/ })
       .isVisible(),
   );
   await page.keyboard.press("Escape");
-  await page.getByRole("dialog", { name: "我的图表", exact: true }).waitFor({ state: "hidden" });
+  await page.getByRole("dialog", { name: "我的画布", exact: true }).waitFor({ state: "hidden" });
 
   await page.keyboard.press("Alt+0");
   await page.locator(".studio-home").waitFor();
   await page.keyboard.press("Control+k");
   const palette = page.getByRole("dialog", { name: "命令面板", exact: true });
-  await palette.getByRole("option", { name: /^打开 个人知识库/ }).click();
+  await palette.getByRole("option", { name: /^打开 笔记/ }).click();
   await page.getByRole("button", { name: "新建笔记", exact: true }).click();
   await page.locator(".knowledge-app .cm-content").fill(reference);
   const noteUrl = page.url();

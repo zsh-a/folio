@@ -145,7 +145,7 @@ export class KnowledgeStore {
       if (this.plans.get(plan) !== JSON.stringify(plan))
         throw new Error("修改计划无效或已执行，请刷新预览");
       if (!same(noteVersions(state.notes), plan.versions))
-        throw new Error("预览后知识库已变化，请刷新预览后重新确认");
+        throw new Error("预览后笔记已变化，请刷新预览后重新确认");
       check();
       if (!plan.changes.length) return state;
       const notes = { ...state.notes };
@@ -235,7 +235,7 @@ export class KnowledgeStore {
     };
   };
   async runSync<T>(action: () => Promise<T>): Promise<T> {
-    if (this.stopping) throw new Error("知识库已关闭");
+    if (this.stopping) throw new Error("笔记已关闭");
     if (this.syncTask) throw new Error("同步正在进行");
     const task = Promise.resolve().then(action);
     this.syncTask = task;
@@ -281,7 +281,7 @@ export class KnowledgeStore {
   }
   /** Retry the owned service in place so search and views retain their subscriptions. */
   retryInitialization(): Promise<void> {
-    if (this.stopping || this.closed) return Promise.reject(new Error("知识库已关闭"));
+    if (this.stopping || this.closed) return Promise.reject(new Error("笔记已关闭"));
     if (this.loaded) return Promise.resolve();
     if (this.retrying) return this.retrying;
     const previous = this.ready;
@@ -320,7 +320,7 @@ export class KnowledgeStore {
     await this.tail.catch(() => undefined);
   }
   update(change: (state: KnowledgeState) => KnowledgeState): Promise<void> {
-    if (this.closed) return Promise.reject(new Error("知识库已关闭，草稿已保留"));
+    if (this.closed) return Promise.reject(new Error("笔记已关闭，草稿已保留"));
     const ready = this.ready;
     const operation = this.tail
       .catch(() => undefined)
@@ -514,8 +514,7 @@ export class KnowledgeStore {
     return this.update((state) => {
       if (this.syncing || state.conflicts.length || state.sync.pending)
         throw new Error("请先完成同步或解决冲突，再恢复备份");
-      if (!same(contentOf(state), base))
-        throw new Error("预览后知识库已变化，请重新选择备份并确认");
+      if (!same(contentOf(state), base)) throw new Error("预览后笔记已变化，请重新选择备份并确认");
       return withKnowledgeHistory(state, restored, "备份恢复前版本");
     });
   }

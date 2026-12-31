@@ -29,7 +29,7 @@
   --color-danger: #ff918e;
   --color-info: #7dcce6;
   --color-success: #80d5b2;
-  --color-primary: var(--color-text);
+  --color-primary: var(--color-accent);
   --color-on-primary: #101113;
   --color-selection: #443d80;
   --color-focus: var(--color-accent);
@@ -111,6 +111,10 @@
   --w-sidebar: clamp(224px, 18vw, 268px);
   --w-context: clamp(200px, 18vw, 260px);
   --content-max: min(960px, 100%);
+  /* 内容页（首页、笔记、画布）共用同一栏宽、起点与标题字号。 */
+  --page-width: 832px;
+  --page-top: clamp(var(--space-6), 7dvh, 72px);
+  --page-gutter: clamp(20px, 5vw, 56px);
 
   /* 断点——唯一事实来源（em，内容驱动）。
    * 媒体/容器条件无法消费 var()，各处一律经 theme(--bp-*) 在构建期取值（桥接见文末）。
@@ -155,7 +159,7 @@
   --color-faint: #646571;
   --color-accent: #5148c5;
   --color-accent-dim: #eeedff;
-  --color-primary: var(--color-text);
+  --color-primary: var(--color-accent);
   --color-on-primary: #ffffff;
   --color-selection: #dcd9ff;
   --color-focus: var(--color-accent);

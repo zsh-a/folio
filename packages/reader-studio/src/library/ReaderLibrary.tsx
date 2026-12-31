@@ -3,13 +3,14 @@ import {
   ArrowRight,
   BookOpen,
   Info,
-  LibraryBig,
   Plus,
   Pencil,
   Star,
   Trash2,
   Upload,
   X,
+  BookPlus,
+  BookText,
 } from "lucide-react";
 import { shelfPreference, saveShelfPreference } from "./shelfPreferences";
 import { ReaderWelcome } from "../workbench/ReaderWelcome";
@@ -99,7 +100,7 @@ export function LibraryPanel(props: {
     const key = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.isComposing || hasOpenOverlay()) return;
       if (!panelRef.current?.getClientRects().length) return;
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "f") {
+      if ((event.ctrlKey || event.metaKey) && !event.shiftKey && event.key.toLowerCase() === "f") {
         event.preventDefault();
         searchInput.current?.focus();
       } else if (event.key === "Escape") {
@@ -139,7 +140,7 @@ export function LibraryPanel(props: {
         {
           id: "wanted",
           label: menuBook.shelf?.wanted ? "移出想读" : "加入想读",
-          icon: <LibraryBig />,
+          icon: <BookPlus />,
           run: () => reader.updateShelf(menuBook.id, { wanted: !menuBook.shelf?.wanted }),
         },
         {
@@ -238,31 +239,31 @@ export function LibraryPanel(props: {
       <div className="reader-sidebar-heading">
         {full && <WorkspaceTrigger />}
         <div>
-          <strong id={full ? "reader-library-manager-title" : "reader-library-title"}>
-            {full ? "书架" : "书库"}
-          </strong>
+          <strong id={full ? "reader-library-manager-title" : "reader-library-title"}>书架</strong>
           <span className="reader-library-count">{personal.length} 本</span>
         </div>
         {full && !!personal.length && searchBox}
-        <Button
-          variant={full ? "primary" : "ghost"}
-          iconOnly={!full}
-          className={full ? "rd-import" : ""}
-          aria-label="添加本地读物"
-          title="添加本地读物"
-          onClick={() => fileInput.current?.click()}
-        >
-          <Plus className="reader-icon" />
-          {full && <span>导入</span>}
-        </Button>
-        <ActionMenu label="书库操作" variant="menu">
+        {(!full || personal.length > 0) && (
+          <Button
+            variant={full ? "primary" : "ghost"}
+            iconOnly={!full}
+            className={full ? "rd-import" : ""}
+            aria-label="添加本地读物"
+            title="添加本地读物"
+            onClick={() => fileInput.current?.click()}
+          >
+            <Plus className="reader-icon" />
+            {full && <span>导入</span>}
+          </Button>
+        )}
+        <ActionMenu label="书架操作" variant="menu">
           {library.some((b) => b.tags.includes("DEMO")) && (
             <ActionMenuItem
               onClick={
                 full ? sample : () => openBook(library.find((b) => b.tags.includes("DEMO"))!.id)
               }
             >
-              <BookOpen />
+              <BookText />
               阅读示例
             </ActionMenuItem>
           )}
@@ -273,7 +274,7 @@ export function LibraryPanel(props: {
               const trigger =
                 panelRef.current?.querySelector<HTMLElement>(
                   `.reader-book-entry[data-book-id="${CSS.escape(activeBookId)}"] > button`,
-                ) ?? panelRef.current?.querySelector<HTMLElement>('[aria-label="书库操作"]');
+                ) ?? panelRef.current?.querySelector<HTMLElement>('[aria-label="书架操作"]');
               if (!trigger) return;
               const box = trigger.getBoundingClientRect();
               setContext({
@@ -294,8 +295,8 @@ export function LibraryPanel(props: {
               setStartHere(!startHere);
             }}
           >
-            <LibraryBig />
-            启动时打开书库
+            <BookOpen />
+            启动时打开书架
           </ActionMenuItem>
           <ActionMenuItem onClick={() => setBackupOpen(true)}>
             <Archive />
@@ -304,8 +305,8 @@ export function LibraryPanel(props: {
         </ActionMenu>
         <IconButton
           onClick={() => (full ? props.onClose?.() : reader.toggleSidebar())}
-          title={full ? "回到阅读" : "收起书库"}
-          label={full ? "关闭书库管理" : "收起书库"}
+          title={full ? "回到阅读" : "收起书架"}
+          label={full ? "关闭书架管理" : "收起书架"}
         >
           {full ? <ArrowRight className="reader-icon" /> : <X className="reader-icon" />}
         </IconButton>

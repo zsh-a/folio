@@ -19,7 +19,8 @@ export function useRuntimeActivity(): boolean {
   return useContext(ActivityContext);
 }
 
-export function RuntimeProvider(props: { services: RuntimeServices; children: ReactNode }) {
+/** `services` is null while a host is still opening; its frame can already render. */
+export function RuntimeProvider(props: { services: RuntimeServices | null; children: ReactNode }) {
   return createElement(
     RuntimeContext.Provider,
     { value: props.services },
@@ -30,7 +31,7 @@ export function RuntimeProvider(props: { services: RuntimeServices; children: Re
 export function useRuntime(): RuntimeServices {
   const services = useContext(RuntimeContext);
   if (services === null) {
-    throw new Error("useRuntime must be used within <RuntimeProvider>");
+    throw new Error("useRuntime must be used within a ready <RuntimeProvider>");
   }
   return services;
 }

@@ -1,3 +1,4 @@
+import { usePdfPageColor } from "../state/useReaderPaper";
 import type { ReaderBook } from "@folio/reader-core";
 import { useRef, useState, type CSSProperties } from "react";
 import { Button } from "@folio/react";
@@ -22,11 +23,7 @@ export function PdfMobileProgress({
   onOpen: () => void;
 }) {
   const progress = useReader((s) => s.progressByBook[book.id]?.percentage ?? 0);
-  const color = useReader(
-    (s) =>
-      s.settings.books?.[book.id]?.pdfColor ??
-      (s.settings.theme === "night" ? "night" : "original"),
-  );
+  const color = usePdfPageColor(book.id);
   const total = book.sections.length;
   const [draft, setDraft] = useState<number | null>(null);
   const pointer = useRef<number | null>(null);

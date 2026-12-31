@@ -23,6 +23,7 @@ export { useMediaQuery } from "./useMediaQuery";
 export { useModalViewport } from "./useModalViewport";
 export {
   AppToolbar,
+  AppTitle,
   WorkspaceTrigger,
   WorkspaceNavigationProvider,
   ActionMenu,

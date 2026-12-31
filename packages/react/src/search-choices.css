@@ -87,8 +87,8 @@
   border-radius: var(--radius-sm);
 }
 .ui-choice-row[data-highlighted] {
-  background: var(--color-accent-dim);
-  color: var(--color-accent);
+  background: var(--color-hover);
+  color: var(--color-text);
 }
 .ui-choice-row > div {
   display: flex;

@@ -1,3 +1,4 @@
+import { useReaderPaper } from "./state/useReaderPaper";
 import { useReaderMobile } from "./workbench/useReaderMobile";
 import { trackDerivedSources } from "./content/derivedCache";
 import { useIdleTextIndex } from "./search/useIdleTextIndex";
@@ -88,6 +89,7 @@ export function App(props: { workspaceCollections?: boolean } = {}) {
   const active = useReader((state) => activeBook(state));
   const view = useReaderView();
   const settings = useReader((state) => state.settings);
+  const paper = useReaderPaper();
   const library = useReader((state) => state.library);
   const searchOpen = useReader((state) => state.searchOpen);
   const sidebarOpen = useReader((state) => state.sidebarOpen);
@@ -187,7 +189,7 @@ export function App(props: { workspaceCollections?: boolean } = {}) {
     if (appliedRouteRef.current === routeKey) return;
     const book = library.find((candidate) => candidate.id === routeSearch.book);
     if (book === undefined) {
-      setNotice("引用的读物不在本地书库中，请先恢复或导入原资料。");
+      setNotice("引用的读物不在本地书架中，请先恢复或导入原资料。");
       return;
     }
     const section = book.sections.find((item) => item.id === routeSearch.section);
@@ -383,7 +385,7 @@ export function App(props: { workspaceCollections?: boolean } = {}) {
       data-ui-overlay-host=""
       data-reader-pdf={(mobilePdf && !comic) || undefined}
       data-reader-layout={layout}
-      data-read-theme={settings.theme}
+      data-read-theme={paper}
       className={`reader-studio ${comic ? "reader-comic-session" : ""} ${readerUsesPagedText(active, settings) ? "reader-paged-session" : ""} ${mobileChromeVisible ? "mobile-chrome-visible" : "mobile-chrome-hidden"}`}
     >
       <ReaderEffects runtime={runtime} />

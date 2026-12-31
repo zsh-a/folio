@@ -69,7 +69,7 @@ export function useKnowledgeWorkbench() {
   const [draftStatus, setDraftStatus] = useState<LocalSaveStatus | null>(null);
   useUpdateParticipant({
     blocked: () =>
-      !ready || busy || store.syncing ? "知识库正在加载、保存或同步，请完成后再更新。" : null,
+      !ready || busy || store.syncing ? "笔记正在加载、保存或同步，请完成后再更新。" : null,
     save: () => store.flush(),
   });
   const [panel, setPanel] = useState<"sync" | "history" | "trash" | "restore" | "conflicts" | null>(
@@ -108,6 +108,7 @@ export function useKnowledgeWorkbench() {
     input = useRef<HTMLInputElement>(null),
     search = useRef<HTMLInputElement>(null);
   const [toolbarSlot, setToolbarSlot] = useState<HTMLDivElement | null>(null);
+  const [toolsOpen, setToolsOpen] = useState(false);
   // Focus a real input during storage and route changes, including the first IME composition.
   const [creation, setCreation] = useState<{
     title: string;
@@ -664,6 +665,8 @@ export function useKnowledgeWorkbench() {
     search,
     toolbarSlot,
     setToolbarSlot,
+    toolsOpen,
+    setToolsOpen,
     content,
     scrollPositions,
     showHome,

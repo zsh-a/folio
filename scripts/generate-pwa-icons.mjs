@@ -1,5 +1,5 @@
 /* Rasterize the existing SVG icon family for install surfaces requiring PNG. */
-import { readFile, writeFile } from "node:fs/promises";
+import { writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
 import { createElement } from "../apps/studio/node_modules/react/index.js";
 import { renderToStaticMarkup } from "../apps/studio/node_modules/react-dom/server.node.js";
@@ -12,6 +12,8 @@ import {
   Database,
   FilePlus2,
   Shapes,
+  SquarePen,
+  BookOpen,
 } from "../apps/studio/node_modules/lucide-react/dist/cjs/lucide-react.js";
 const icons = {
   studio: Blocks,
@@ -22,6 +24,8 @@ const icons = {
   data: Database,
   docgen: FilePlus2,
   diagram: Shapes,
+  knowledge: SquarePen,
+  reader: BookOpen,
 };
 const directory = "apps/studio/public/icons";
 const drawings = new Map([
@@ -39,34 +43,23 @@ for (const [name, icon] of Object.entries(icons)) {
     ),
   );
 }
+const svg = (drawing, size) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 192 192"><rect width="192" height="192" rx="42" fill="#5148c5"/><g transform="translate(48 48)">${drawing}</g></svg>\n`;
 for (const [key, drawing] of drawings) {
-  await writeFile(
-    `${directory}/${key}-icon.svg`,
-    `<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192"><rect width="192" height="192" rx="42" fill="#5148c5"/><g transform="translate(48 48)">${drawing}</g></svg>\n`,
-  );
+  // Reader and Knowledge publish an SVG for both manifest sizes.
+  if (key === "reader" || key === "knowledge") {
+    for (const size of [192, 512])
+      await writeFile(`${directory}/${key}-icon-${size}.svg`, svg(drawing, size));
+  } else await writeFile(`${directory}/${key}-icon.svg`, svg(drawing, 192));
 }
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage();
-  for (const key of [...drawings.keys(), "reader", "knowledge"]) {
-    const svg = await readFile(
-      `${directory}/${key}-icon${["reader", "knowledge"].includes(key) ? "-192" : ""}.svg`,
-      "utf8",
-    );
-    // Reader and Knowledge keep SVGs for both manifest sizes as well as the PNGs.
-    if (key === "reader" || key === "knowledge") {
-      await writeFile(
-        `${directory}/${key}-icon-512.svg`,
-        svg.replace(
-          '<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192"',
-          '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"',
-        ),
-      );
-    }
+  for (const [key, drawing] of drawings) {
     for (const size of [192, 512]) {
       await page.setViewportSize({ width: size, height: size });
       await page.setContent(
-        `<style>body{margin:0}body>svg{width:100vw;height:100vh}</style>${svg}`,
+        `<style>body{margin:0}body>svg{width:100vw;height:100vh}</style>${svg(drawing, 192)}`,
       );
       await page.screenshot({ path: `${directory}/${key}-icon-${size}.png`, omitBackground: true });
     }

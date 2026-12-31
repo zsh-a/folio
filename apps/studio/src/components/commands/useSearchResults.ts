@@ -1,10 +1,12 @@
-import type { SearchDocument, SearchResult } from "@folio/core";
+import type { SearchDocument, SearchDocumentKind, SearchResult } from "@folio/core";
 import { useRuntime } from "@folio/react";
 import { useEffect, useMemo, useState } from "react";
 import { isResearchResult, researchSource } from "@folio/research-core/search";
-import { recentWorkspaceDocument, type RecentWorkspace } from "../../shell/recent-workspaces";
+import { deskRows } from "../../shell/desk";
+import type { RecentWorkspace } from "../../shell/recent-workspaces";
 import { MANIFESTS, LAUNCH_PAD_APPS } from "../../shell/registry";
 import { prepareMarketSearch } from "../../search/marketSearch";
+import { SEARCH_LIMIT } from "./rows";
 import { FILTERS, type SearchFilterId } from "./filters";
 
 function recentResult(document: SearchDocument): SearchResult {
@@ -66,25 +68,14 @@ export function useSearchResults({
     };
     const trimmed = query.trim();
     if (trimmed.length === 0 && filter === "all") {
-      const recent = history.flatMap((entry) => {
-        const app = MANIFESTS.find((item) => item.id === entry.appId);
-        return app ? [recentWorkspaceDocument(entry, app, documents)] : [];
-      });
-      const updated = documents
-        .filter(
-          (document) =>
-            document.kind !== "app" &&
-            document.kind !== "market-instrument" &&
-            document.updatedAt > 0 &&
-            (!isResearchResult(document) || researchReady),
-        )
-        .slice(0, 4);
+      // The same list as the home page: visits merged with edits, without bundled samples.
+      const recent = deskRows(documents, history, false).map((row) => row.document);
       const apps = [
         ...LAUNCH_PAD_APPS,
         ...MANIFESTS.filter((app) => !LAUNCH_PAD_APPS.includes(app)),
       ].flatMap((app) => documents.filter((document) => document.id === `app:${app.id}`));
       const routes = new Set<string>();
-      return [...recent, ...updated, ...apps]
+      return [...recent, ...apps]
         .filter((document) => {
           const key = document.route ?? document.id;
           if (routes.has(key)) return false;
@@ -108,9 +99,27 @@ export function useSearchResults({
           .slice(0, 10)
           .map(recentResult)
       : search
-          .search(trimmed, { ...options, limit: 60 })
+          // Hits are folded per book, so one long text must not use up the page.
+          .search(trimmed, { ...options, limit: SEARCH_LIMIT })
           .filter((result) => !isResearchResult(result.document) || researchReady);
   }, [enabled, query, search, selectedFilter, documents, filter, scope, researchReady, history]);
 
-  return { documents, results };
+  const counts = useMemo(() => {
+    const trimmed = query.trim();
+    let matches: ReadonlyMap<SearchDocumentKind, number> | undefined;
+    if (enabled && trimmed) matches = search?.countMatches?.(trimmed);
+    else {
+      // Before typing, a scope is worth offering when it holds anything at all.
+      const stored = new Map<SearchDocumentKind, number>();
+      for (const { kind } of documents) stored.set(kind, (stored.get(kind) ?? 0) + 1);
+      matches = stored;
+    }
+    const total = (kinds: readonly SearchDocumentKind[]) =>
+      kinds.reduce((sum, kind) => sum + (matches?.get(kind) ?? 0), 0);
+    return new Map(
+      FILTERS.map((item) => [item.id, total(item.kinds ?? [...(matches?.keys() ?? [])])] as const),
+    );
+  }, [enabled, search, query, documents, results]);
+
+  return { counts, results };
 }

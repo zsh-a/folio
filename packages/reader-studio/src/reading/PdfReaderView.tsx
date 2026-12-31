@@ -1,3 +1,4 @@
+import { usePdfPageColor } from "../state/useReaderPaper";
 import { useRef } from "react";
 import type { ReaderBook, ReaderSection } from "@folio/reader-core";
 import type { PDFDocumentProxy } from "pdfjs-dist";
@@ -59,9 +60,7 @@ export function PdfReaderView(props: { book: ReaderBook; document: PDFDocumentPr
   const settings = useReader((state) => state.settings);
   const mobile = useReaderMobile();
   const mode = pdfReadingMode(settings, props.book.id, mobile);
-  const color =
-    settings.books?.[props.book.id]?.pdfColor ??
-    (settings.theme === "night" ? "night" : "original");
+  const color = usePdfPageColor(props.book.id);
   const rootRef = useRef<HTMLDivElement>(null);
   const currentPage =
     Math.max(

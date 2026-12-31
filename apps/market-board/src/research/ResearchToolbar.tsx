@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { ArrowDownToLine, Check, Link2, ListFilter, Search } from "lucide-react";
+import { useMemo, useState, type ReactNode } from "react";
+import { Check, Search } from "lucide-react";
 import { ChoiceSelect, Button, Dialog, Input, ResourceViews } from "@folio/react";
 import type { EconomicRepository } from "@folio/market-data/economy";
 import type { ResearchState } from "./state";
@@ -8,21 +8,14 @@ import { RESEARCH_PRESETS } from "./presets";
 export function ResearchToolbar({
   repository,
   state,
-  cutoff,
   onUpdate,
-  onExport,
-  onLibrary,
-  onShare,
-  copied,
+  children,
 }: {
   repository: EconomicRepository;
   state: ResearchState;
-  cutoff: string;
   onUpdate: (patch: Partial<ResearchState>) => void;
-  onExport: () => void;
-  onLibrary: () => void;
-  onShare: () => void;
-  copied: boolean;
+  /** Everything else on the one row above the charts. */
+  children: ReactNode;
 }) {
   const [filters, setFilters] = useState(false);
   const [choosing, setChoosing] = useState(false),
@@ -44,7 +37,7 @@ export function ResearchToolbar({
   );
   return (
     <>
-      <header className="research-heading">
+      <header className="research-bar">
         <Button
           className="research-filter-toggle"
           aria-expanded={filters}
@@ -52,28 +45,7 @@ export function ResearchToolbar({
         >
           研究条件
         </Button>
-        <div className="research-heading-actions">
-          <Button variant="primary" onClick={onLibrary}>
-            <ListFilter size={14} />
-            指标与钉选
-          </Button>
-          <Button variant="ghost" onClick={onShare} aria-label="复制宏观工作台链接">
-            {copied ? <Check size={14} /> : <Link2 size={14} />}
-          </Button>
-          <Button variant="ghost" onClick={onExport} aria-label="导出面板 CSV" title="导出面板 CSV">
-            <ArrowDownToLine size={14} />
-            <span>导出面板 CSV</span>
-          </Button>
-        </div>
-        <div className="research-status">
-          <span>
-            <i />
-            内置官方资源
-          </span>
-          <span>共同截止 {cutoff}</span>
-
-          <span>抓取 {repository.fetchedAt.slice(0, 10)}</span>
-        </div>
+        {children}
       </header>
       <aside className="research-tools">
         <div data-expanded={filters} className="research-controls" aria-label="统一研究条件">

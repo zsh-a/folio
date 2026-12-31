@@ -1,5 +1,5 @@
 import { readChoices, selectChoice } from "./lib/choice.mjs";
-import { openTopBar } from "./lib/topbar.mjs";
+import { openTopBar, showSearch } from "./lib/topbar.mjs";
 import assert from "node:assert/strict";
 import { readFile, mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
@@ -39,7 +39,7 @@ async function pageIn(context) {
 }
 async function open(page) {
   await openTopBar(page);
-  await page.getByRole("button", { name: "打开全局搜索" }).click();
+  await page.keyboard.press("Control+Shift+f");
   await page.getByRole("button", { name: /资料集合 ·/u }).click();
 }
 const saved = (page) => page.getByRole("status").filter({ hasText: "已保存到本地" }).waitFor();
@@ -92,9 +92,9 @@ try {
   await page.getByRole("button", { name: "创建集合", exact: true }).click();
   await saved(page);
   for (const query of ["Markdown迁移证据", "EPUB迁移证据"]) {
-    await page.getByRole("button", { name: "工作区搜索", exact: true }).click();
+    await showSearch(page);
     await page.getByRole("combobox", { name: "全局搜索", exact: true }).fill(query);
-    await page.getByRole("tab", { name: /^阅读器/u }).click();
+    await page.getByRole("tab", { name: /^书架/u }).click();
     await page.getByRole("listbox", { name: "搜索结果" }).getByRole("option").first().waitFor();
     await page.getByRole("button", { name: "保存当前结果", exact: true }).click();
     await saved(page);

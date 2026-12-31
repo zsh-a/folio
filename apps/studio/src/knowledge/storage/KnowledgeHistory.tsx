@@ -1,3 +1,4 @@
+import { noteTitle, UNTITLED_NOTE } from "@folio/knowledge-core/noteTitle";
 import { useState } from "react";
 import { Checkbox, Button } from "@folio/react";
 import type { KnowledgeState, KnowledgeNote } from "@folio/knowledge-core/model";
@@ -93,7 +94,7 @@ export function KnowledgeHistory({
               <li key={h.id} className="knowledge-history-entry">
                 <div className="knowledge-history-entry-head">
                   <time dateTime={new Date(h.at).toISOString()}>{relativeTime(h.at)}</time>
-                  <strong>{h.note.title || "未命名笔记"}</strong>
+                  <strong>{noteTitle(h.note)}</strong>
                   <span className="knowledge-history-entry-summary">{summary(h.note.body)}</span>
                   <span className="knowledge-history-entry-reason">{h.reason}</span>
                   <Button
@@ -152,7 +153,7 @@ export function KnowledgeHistory({
                       ? entry.date
                       : relativeTime(Date.parse(entry.date))}
                   </time>
-                  <strong>{note?.title || "未命名笔记"}</strong>
+                  <strong>{note ? noteTitle(note) : UNTITLED_NOTE}</strong>
                   <span className="knowledge-history-entry-summary">{entry.message}</span>
                   <span className="knowledge-history-entry-reason">GitHub</span>
                   <Button

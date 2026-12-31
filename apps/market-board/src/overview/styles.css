@@ -257,8 +257,8 @@
   font-weight: 500;
 }
 .ma-chart-tools .ui-btn[aria-pressed="true"] {
-  color: var(--color-accent);
-  background: var(--color-accent-dim);
+  color: var(--color-text);
+  background: var(--color-selected);
 }
 .ma-compare-picker button span {
   max-width: 7rem;
@@ -281,8 +281,8 @@
 }
 .ma-range.ui-resource-views button[aria-pressed="true"],
 .ma-regions.ui-resource-views button[aria-pressed="true"] {
-  background: var(--color-accent-dim);
-  color: var(--color-accent);
+  background: var(--color-selected);
+  color: var(--color-text);
   font-weight: 600;
 }
 .ma-plot-caption {
@@ -318,10 +318,29 @@
 .ma-session-range div:last-child {
   justify-content: end;
 }
-.ma-skeleton {
+.ma-skeleton-panel {
+  height: 240px;
+  border-radius: var(--radius-md);
+}
+.ma-overview-skeleton > div {
   display: grid;
-  place-items: center;
-  height: 40dvh;
+  align-content: start;
+  gap: var(--space-4);
+}
+.ma-skeleton-title {
+  width: 32%;
+  height: 24px;
+}
+.ma-skeleton-price {
+  width: 48%;
+  height: 40px;
+}
+.ma-skeleton-chart {
+  height: min(38dvh, 320px);
+  border-radius: var(--radius-md);
+}
+.ma-skeleton-list > .ui-skeleton {
+  height: var(--h-row);
 }
 @container market (width<=930px) {
   .ma-desk {

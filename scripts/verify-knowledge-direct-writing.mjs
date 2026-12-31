@@ -1,5 +1,5 @@
 import { selectChoice } from "./lib/choice.mjs";
-import { setSource, readNote } from "./lib/knowledge-source.mjs";
+import { openWritingTools, setSource, readNote, newNote } from "./lib/knowledge-source.mjs";
 import assert from "node:assert/strict";
 import { launchEphemeralBrowser, collectPageErrors, ensureShots } from "./lib/browser.mjs";
 import { verifyDirectMobile } from "./lib/knowledge-direct-mobile.mjs";
@@ -35,7 +35,7 @@ async function caret(anchor, head = anchor) {
 }
 try {
   await page.goto(`${origin}/knowledge`);
-  await page.getByRole("button", { name: "新建笔记", exact: true }).click();
+  await newNote(page);
   await body().fill("准备。");
   await page.evaluate(async () => {
     const source = await fetch("/src/knowledge/editor/markdownEditor.ts").then((r) => r.text());
@@ -168,7 +168,7 @@ try {
     return canvas.toDataURL("image/png").split(",")[1];
   });
   const chooser = page.waitForEvent("filechooser");
-  await page.getByRole("button", { name: "更多写作工具", exact: true }).click();
+  await openWritingTools(page);
   await page.getByRole("button", { name: "插入附件", exact: true }).click();
   await (
     await chooser
@@ -288,6 +288,9 @@ try {
     view.dispatch({
       effects: StateEffect.appendConfig.of(Prec.highest(EditorState.readOnly.of(true))),
     });
+    // Table tools only float while someone is working inside the table.
+    view.dispatch({ selection: { anchor: view.state.doc.toString().indexOf("|") + 2 } });
+    view.focus();
   });
   for (const button of await tools().getByRole("button").all())
     assert.equal(await button.isDisabled(), true);

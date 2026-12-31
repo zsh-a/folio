@@ -1,5 +1,4 @@
 import { readChoices } from "./lib/choice.mjs";
-import { openActionMenu } from "./lib/app-controls.mjs";
 /* Manga Studio：单页导入 → 区域审校 → 翻译流水线 → PNG 导出。 */
 import { ensureShots, fail, launchVerifyBrowser } from "./lib/browser.mjs";
 
@@ -14,27 +13,42 @@ page.on("pageerror", (error) => fail(`pageerror: ${error.message}`));
 
 await page.goto(base.toString(), { waitUntil: "domcontentloaded" });
 await page.locator(".manga-studio").waitFor({ timeout: 20_000 });
-if (!(await page.locator("body").innerText()).includes("Manga Studio")) {
+if (!(await page.locator("body").innerText()).includes("漫画翻译")) {
   fail("Manga Studio 主界面未渲染");
 }
 if ((await page.locator(".manga-page-card").count()) < 1) fail("页面队列未渲染");
 if ((await page.locator(".manga-region-row").count()) < 1) fail("演示页文本区域未加载");
 if ((await page.locator(".manga-stage-row").count()) !== 9) fail("翻译流水线阶段不完整");
-const engines = await readChoices(page.getByLabel("OCR 引擎", { exact: true }));
+const openSettings = async () => {
+  await page.locator(".manga-language").click();
+  await page.getByRole("dialog", { name: "翻译设置", exact: true }).waitFor();
+};
+const closeSettings = async () => {
+  await page.keyboard.press("Escape");
+  await page
+    .getByRole("dialog", { name: "翻译设置", exact: true })
+    .waitFor({ state: "hidden", timeout: 5_000 });
+};
+if (await page.locator(".manga-stage-row").first().isVisible()) {
+  fail("处理步骤应默认收起");
+}
+await openSettings();
+const engines = await readChoices(page.getByLabel("识别方式", { exact: true }));
 if (engines.filter((item) => item.value === "manga.onnx").length !== 1) {
   fail("CJK Manga OCR manifest 未出现在 OCR 引擎目录");
 }
 const cleanup = await readChoices(page.getByLabel("原文清理模式", { exact: true }));
-if (cleanup.find((item) => item.value === "inpaint")?.label !== "Inpaint / 实验（回退 Fill）") {
+if (cleanup.find((item) => item.value === "inpaint")?.label !== "智能补全（实验）") {
   fail("清理阶段未声明 Inpaint fallback 能力边界");
 }
+await closeSettings();
 
 await page.getByRole("button", { name: "翻译当前页" }).click();
 await page.waitForFunction(
   () =>
     document.querySelectorAll(".manga-stage-status").length === 9 &&
     [...document.querySelectorAll(".manga-stage-status")].every(
-      (element) => element.textContent === "DONE",
+      (element) => element.textContent === "完成",
     ),
   undefined,
   { timeout: 20_000 },
@@ -66,7 +80,7 @@ await page.waitForFunction(
   () =>
     document.querySelectorAll(".manga-stage-status").length === 9 &&
     [...document.querySelectorAll(".manga-stage-status")].every(
-      (element) => element.textContent === "DONE",
+      (element) => element.textContent === "完成",
     ),
   undefined,
   { timeout: 20_000 },
@@ -93,8 +107,7 @@ await page
   .locator(".manga-page-card", { hasText: "review-page-2.png" })
   .last()
   .waitFor({ timeout: 20_000 });
-await openActionMenu(page, "更多漫画操作");
-await page.getByRole("button", { name: "处理队列" }).click();
+await page.getByRole("button", { name: "翻译未完成的 1 页" }).click();
 await page.waitForFunction(
   () => document.querySelector('[data-batch-status="completed"]') !== null,
   undefined,
@@ -106,6 +119,7 @@ if (!(await page.locator('[data-batch-status="completed"]').innerText()).include
 
 // Glossary edits are project-wide and invalidate translated outputs, so verify
 // the feature after the queue assertion rather than changing its cursor.
+await openSettings();
 if ((await page.locator(".manga-glossary-entry").count()) === 0) {
   await page.getByLabel("原文术语").fill("待识别文本");
   await page.getByLabel("固定译法").fill("已审校文本");
@@ -116,15 +130,16 @@ if ((await page.locator(".manga-glossary-entry").count()) === 0) {
   await entry.locator("input").nth(1).fill("已审校文本");
 }
 if ((await page.locator(".manga-glossary-entry").count()) < 1) fail("术语表未添加条目");
+await closeSettings();
 await page.locator(".manga-region-row").first().click();
-if ((await page.locator(".manga-glossary-hit-active").count()) !== 1) {
+if ((await page.locator(".manga-glossary-hit").count()) !== 1) {
   fail("区域审校未显示术语命中");
 }
 await page.getByRole("button", { name: "翻译当前页" }).click();
 await page.waitForFunction(
   () =>
     [...document.querySelectorAll(".manga-stage-status")].every(
-      (element) => element.textContent === "DONE",
+      (element) => element.textContent === "完成",
     ),
   undefined,
   { timeout: 20_000 },
@@ -135,18 +150,14 @@ if ((await translation.inputValue()) !== "已审校文本") {
   fail("翻译阶段未采用术语表固定译法");
 }
 
-await page.getByRole("textbox", { name: "原文 OCR 输出", exact: true }).waitFor();
+await page.getByRole("textbox", { name: "识别出的原文", exact: true }).waitFor();
 await translation.fill("审校后的译文");
-if (
-  (await page.locator(".manga-page-card-active .manga-page-card-detail").innerText()).includes(
-    "translated",
-  )
-) {
-  fail("编辑译文后未标记为 needs review");
+if ((await page.locator('[class*="ui-btn-primary"]', { hasText: "导出图片" }).count()) !== 1) {
+  fail("编辑译文后主操作应仍是导出，而不是重新翻译");
 }
 
 const downloadPromise = page.waitForEvent("download");
-await page.getByRole("button", { name: "导出当前页面" }).click();
+await page.getByRole("button", { name: "导出图片" }).click();
 const download = await downloadPromise;
 if (!download.suggestedFilename().endsWith("-zh.png")) fail("PNG 导出文件名不正确");
 
@@ -167,9 +178,11 @@ if ((await page.locator(".manga-page-card").count()) < 1) fail("刷新后页面�
 if ((await page.locator('[data-batch-status="completed"]').count()) !== 1) {
   fail("刷新后批处理状态未恢复");
 }
+await openSettings();
 if ((await page.locator(".manga-glossary-entry").count()) < 1) {
   fail("刷新后术语表未恢复");
 }
+await closeSettings();
 
 await page.screenshot({ path: `${dir}/manga-studio.png`, fullPage: true });
 await browser.close();

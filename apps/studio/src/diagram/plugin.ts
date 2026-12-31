@@ -17,7 +17,7 @@ export const diagramPlugin: WorkspacePlugin = {
           kind: "diagram",
           title: item.title,
           body: item.title,
-          subtitle: "绘图",
+          subtitle: "画布",
           route: `/diagram?diagram=${encodeURIComponent(item.id)}`,
           updatedAt: item.updatedAt,
         })),

@@ -91,3 +91,24 @@
     margin-bottom: 0;
   }
 }
+
+/* Above the sample book the prompt is one quiet line, not a second cover. */
+.reader-welcome[data-compact] {
+  padding-block: var(--space-2);
+}
+.reader-welcome[data-compact] :is(.reader-welcome-art, p) {
+  display: none;
+}
+.reader-welcome[data-compact] > div {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.reader-welcome[data-compact] h2 {
+  color: var(--read-muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  letter-spacing: normal;
+}

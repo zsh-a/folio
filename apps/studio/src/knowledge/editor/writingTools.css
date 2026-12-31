@@ -3,8 +3,8 @@
   letter-spacing: -0.05em;
 }
 .knowledge-mode-controls > .ui-btn[aria-expanded="true"] {
-  color: var(--color-accent);
-  background: var(--color-accent-dim);
+  color: var(--color-text);
+  background: var(--color-selected);
 }
 
 /* Writing commands and typography are transient; leave the active text legible. */
@@ -53,8 +53,8 @@
 }
 .kn-modes .ui-btn:hover,
 .kn-modes .ui-btn[aria-pressed="true"] {
-  color: var(--color-accent);
-  background: var(--color-accent-dim);
+  color: var(--color-text);
+  background: var(--color-selected);
 }
 .knowledge-tools-menu .ui-dialog-body > .ui-btn,
 .knowledge-tools-section > summary,

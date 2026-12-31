@@ -9,9 +9,7 @@ import {
 
 describe("reader typography", () => {
   it("uses an explicit Latin face before the Chinese face and system fallback", () => {
-    expect(readerFontStack(DEFAULT_READER_SETTINGS)).toMatch(
-      /^"IBM Plex Sans", "Noto Sans SC Variable"/,
-    );
+    expect(readerFontStack(DEFAULT_READER_SETTINGS)).toMatch(/^"IBM Plex Sans", "PingFang SC"/);
     expect(readerFontStack({ fontFamily: "kai", latinFontFamily: "atkinson" })).toMatch(
       /^"Atkinson Hyperlegible Next Variable", "LXGW WenKai"/,
     );

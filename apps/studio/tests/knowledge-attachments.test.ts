@@ -359,7 +359,7 @@ describe("knowledge attachments", () => {
   });
   it("reads Unicode text in bounded pages without splitting multibyte characters", async () => {
     const d = device(),
-      text = "知识库附件📚\n".repeat(9000);
+      text = "笔记附件📚\n".repeat(9000);
     const asset = await d.store.importAttachment(
       new File([text], "资料.txt", { type: "text/plain" }),
     );

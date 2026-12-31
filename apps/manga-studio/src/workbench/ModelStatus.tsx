@@ -78,7 +78,7 @@ export function ModelCacheSummary({
       ? "检查缓存…"
       : !info.supported
         ? "浏览器缓存不可用"
-        : `${info.entryCount} 个文件 · ${online ? "ONLINE" : "OFFLINE"}`;
+        : `${info.entryCount} 个文件 · ${online ? "已联网" : "离线"}`;
   return (
     <div
       className="manga-model-cache-summary"
@@ -86,7 +86,7 @@ export function ModelCacheSummary({
     >
       <div>
         <span>
-          <Database className="size-3" /> MODEL STORAGE
+          <Database className="size-3" /> 模型文件
         </span>
         <strong>{status}</strong>
       </div>

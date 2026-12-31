@@ -227,4 +227,18 @@ describe("workspace search index", () => {
     expect(index.search("alpha", { limit: -1 })).toHaveLength(1);
     expect(index.search("alpha", { limit: 2.8 })).toHaveLength(2);
   });
+
+  it("counts every match by kind, beyond the listed results", () => {
+    const index = createSearchIndex();
+    index.replaceSource("test", [
+      ...Array.from({ length: 230 }, (_, i) => document(`f${i}`, "alpha", "body")),
+      document("n1", "note", "alpha beta", "knowledge-note"),
+      document("n2", "note", "other", "knowledge-note"),
+    ]);
+    const counts = index.countMatches!("alpha");
+    expect(counts.get("file")).toBe(230);
+    expect(counts.get("knowledge-note")).toBe(1);
+    expect(index.countMatches!("missing").size).toBe(0);
+    expect(index.countMatches!("alpha", ["elsewhere"]).size).toBe(0);
+  });
 });

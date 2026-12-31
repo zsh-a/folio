@@ -17,6 +17,7 @@ export function formatBadge(format: ReaderBook["source"]["format"]): string {
 }
 
 export function themeLabel(theme: ReaderTheme): string {
+  if (theme === "auto") return "跟随外观";
   if (theme === "night") return "夜间";
   if (theme === "sage") return "松石";
   return theme === "day" ? "白昼" : "纸张";

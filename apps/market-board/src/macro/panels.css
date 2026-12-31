@@ -30,8 +30,8 @@
   font-size: var(--text-xs);
 }
 .macro-event-filters .ui-btn[aria-pressed="true"] {
-  color: var(--color-accent);
-  background: var(--color-accent-dim);
+  color: var(--color-text);
+  background: var(--color-selected);
 }
 .macro-history-grid {
   display: grid;

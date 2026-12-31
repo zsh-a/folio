@@ -91,9 +91,7 @@ export async function createRuntimeServices(): Promise<RuntimeSession> {
     },
   );
   try {
-    await restoreFiles(metadata);
-    await restoreTasks(session.scheduler);
-    await search.ready;
+    await Promise.all([restoreFiles(metadata), restoreTasks(session.scheduler), search.ready]);
     return {
       ...session,
       search,

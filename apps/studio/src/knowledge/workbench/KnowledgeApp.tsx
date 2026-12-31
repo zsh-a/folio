@@ -1,3 +1,4 @@
+import { noteTitle, UNTITLED_NOTE } from "@folio/knowledge-core/noteTitle";
 import { importSharedNote } from "../notes/actions";
 import { Input, Button, IconButton, ContextMenu, SharedContentInbox } from "@folio/react";
 import { X } from "lucide-react";
@@ -73,6 +74,7 @@ export function KnowledgeApp() {
     syncing,
     locked,
   } = controller;
+  const deleting = state.notes[confirmDelete ?? ""];
   if (!ready)
     return error ? (
       <KnowledgeBootError
@@ -205,10 +207,7 @@ export function KnowledgeApp() {
             onClose={() => setConfirmDelete(null)}
             error={error}
           >
-            <p>
-              删除「{state.notes[confirmDelete ?? ""]?.title || "未命名笔记"}
-              」？可从本机回收站恢复。
-            </p>
+            <p>删除「{deleting ? noteTitle(deleting) : UNTITLED_NOTE}」？可从本机回收站恢复。</p>
             <div className="knowledge-dialog-actions">
               <Button variant="ghost" onClick={() => setConfirmDelete(null)}>
                 取消
@@ -358,7 +357,7 @@ export function KnowledgeApp() {
                   {state.trash.map(({ id, note: deleted, at }) => (
                     <li key={id} className="knowledge-history-entry">
                       <div className="knowledge-history-entry-head">
-                        <strong>{deleted.title || "未命名笔记"}</strong>
+                        <strong>{noteTitle(deleted)}</strong>
                         <time>{new Date(at).toLocaleString()}</time>
                         <Button
                           size="sm"
@@ -456,6 +455,8 @@ export function KnowledgeApp() {
                     ) : null
                   }
                   toolbarSlot={controller.toolbarSlot}
+                  toolsOpen={controller.toolsOpen}
+                  onToolsOpen={controller.setToolsOpen}
                   saveStatus={<KnowledgeSaveStatus controller={controller} />}
                   onSaveStatusChange={controller.setDraftStatus}
                 />

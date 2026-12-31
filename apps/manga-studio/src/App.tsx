@@ -19,13 +19,15 @@ import {
   usePublishRunningCount,
 } from "@folio/react";
 import { CircleAlert } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { expandMangaArchive, formatForMangaFile } from "./project/archive";
 import { mangaPageToDocumentPackages } from "./documents/document-adapter";
 import { MangaCanvas } from "./workbench/MangaCanvas";
 import { MangaHeader } from "./workbench/MangaHeader";
 import { MangaProjectPanel } from "./workbench/MangaProjectPanel";
-import { MangaToolsPanel } from "./workbench/MangaToolsPanel";
+import { MangaRegionPanel } from "./workbench/MangaRegionPanel";
+import { MangaSettings } from "./workbench/MangaSettings";
+import { isTranslated, regionFontSize } from "./workbench/mangaPresentation";
 import { CLEAN_MODEL_MANIFESTS } from "./models/catalog";
 import {
   resolveMangaCleanMode,
@@ -88,7 +90,7 @@ async function exportCurrentPage(): Promise<void> {
         context.fillStyle = "#182120";
         context.textAlign = "center";
         context.textBaseline = "middle";
-        context.font = `600 ${Math.max(14, Math.min(34, height * 0.38 * state.settings.fontSize))}px IBM Plex Sans, Noto Sans CJK SC, sans-serif`;
+        context.font = `600 ${regionFontSize(region, state.source, state.settings)}px IBM Plex Sans, Noto Sans CJK SC, sans-serif`;
         context.fillText(region.translatedText, x + width / 2, y + height / 2, width * 0.86);
       }
       context.restore();
@@ -101,6 +103,8 @@ async function exportCurrentPage(): Promise<void> {
   downloadBlob(blob, `${basename}-zh.png`);
   manga.log("ok", `export · ${basename}-zh.png · ${state.source.width}×${state.source.height}`);
 }
+
+const LANGUAGES = { ja: "日语", en: "英语", ko: "韩语" } as const;
 
 export function App() {
   const navigation = useNavigation();
@@ -123,10 +127,11 @@ export function App() {
   const [modelRecords, setModelRecords] = useState<ReadonlyArray<MangaModelRecord>>([]);
   const [modelCacheInfo, setModelCacheInfo] = useState<MangaModelCacheInfo | null>(null);
   const [modelActionKey, setModelActionKey] = useState<string | null>(null);
-  const [mobileToolsOpen, setMobileToolsOpen] = useState(false);
+  const [regionsOpen, setRegionsOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState<false | "top" | "glossary">(false);
   const [diagnosticsOpen, setDiagnosticsOpen] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
-  const compactTools = useMediaQuery("(max-width: 960px)");
+  const compactTools = useMediaQuery("(width <= 68.75em)");
 
   useEffect(() => {
     if (state.logs.at(-1)?.level === "error")
@@ -323,27 +328,16 @@ export function App() {
     return () => window.clearInterval(timer);
   }, [runtime, modelRecords]);
 
-  const selectedRegion = useMemo(
-    () => state.regions.find((region) => region.id === state.activeRegionId) ?? null,
-    [state.activeRegionId, state.regions],
-  );
   const activePageIndex = Math.max(
     0,
     state.pages.findIndex((page) => page.id === state.activePageId),
   );
-  const totalSize = state.pages.reduce((sum, page) => sum + page.source.size, 0);
   const batchRunning = state.batch?.status === "running";
-  const batchPaused = state.batch?.status === "paused";
-  const batchError = state.batch?.status === "error";
   const resumableCurrentPage =
     !state.outputReady &&
     state.stages.some((stage) => stage.id !== "import" && stage.status === "done") &&
     state.stages.some((stage) => stage.id !== "import" && stage.status !== "done");
   const pendingPages = state.pages.filter((page) => !page.outputReady).length;
-  const batchProgress =
-    state.batch === undefined || state.batch.pageIds.length === 0
-      ? 0
-      : state.batch.completedPageIds.length / state.batch.pageIds.length;
   const translationResolution = resolveMangaTranslationAdapter(
     state.settings.engine,
     state.settings.sourceLanguage,
@@ -373,7 +367,7 @@ export function App() {
   };
   const clearModelCache = (): void => {
     if (runtime === null || modelActionKey !== null) return;
-    if (!window.confirm("清理 Manga 模型缓存？下次使用需要重新下载。")) return;
+    if (!window.confirm("清理已下载的漫画模型？下次使用需要重新下载。")) return;
     setModelActionKey("clear");
     void runtime.models
       .clearCache()
@@ -648,14 +642,13 @@ export function App() {
     return (
       <div className="manga-boot manga-boot-error">
         <CircleAlert className="size-5" />
-        <span>Runtime 初始化失败：{bootError}</span>
+        <span>漫画翻译没能打开：{bootError}</span>
       </div>
     );
   }
   if (runtime === null) {
     return (
       <div className="manga-boot">
-        <span className="manga-brand-mark">M/01</span>
         <span>
           <strong>正在打开漫画工作台</strong>
           <small>正在恢复本地项目</small>
@@ -664,32 +657,30 @@ export function App() {
     );
   }
 
-  const toolsPanel = (
-    <MangaToolsPanel
-      state={state}
-      selectedRegion={selectedRegion}
-      modelCacheInfo={modelCacheInfo}
-      modelRecords={modelRecords}
-      modelActionKey={modelActionKey}
-      online={online}
-      runtimeReady
-      translationResolution={translationResolution}
-      ocrResolution={ocrResolution}
-      cleanManifest={cleanManifest}
-      cleanFallback={cleanResolution.fallbackReason !== undefined}
-      glossarySource={glossarySource}
-      glossaryTarget={glossaryTarget}
-      exporting={exporting}
-      onRefreshModelCache={refreshModelCache}
-      onClearModelCache={clearModelCache}
-      onPreloadModel={startModelPreload}
-      onGlossarySourceChange={setGlossarySource}
-      onGlossaryTargetChange={setGlossaryTarget}
-      onAddGlossary={addGlossary}
-      onAddRegion={addRegion}
-      onExportPage={exportPage}
-    />
+  const openSettings = (): void => {
+    setRegionsOpen(false);
+    setSettingsOpen("top");
+  };
+  const addTerm = (region: TextRegion): void => {
+    setGlossarySource(region.sourceText);
+    setGlossaryTarget(region.translatedText);
+    setRegionsOpen(false);
+    setSettingsOpen("glossary");
+  };
+  const regionPanel = (
+    <MangaRegionPanel state={state} onAddRegion={addRegion} onAddTerm={addTerm} />
   );
+  const sample = state.source.kind === "fixture";
+  const translated = isTranslated(state.stages);
+  const status = state.running
+    ? "正在翻译"
+    : translated
+      ? "翻译已完成"
+      : state.stages.some((stage) => stage.status === "error")
+        ? "翻译未完成"
+        : sample
+          ? "示例漫画"
+          : "已准备好";
 
   return (
     <div className="manga-studio">
@@ -697,21 +688,20 @@ export function App() {
       <MangaHeader
         state={state}
         fileInputRef={fileInputRef}
-        mobileToolsOpen={mobileToolsOpen}
+        regionsOpen={regionsOpen}
         batchRunning={batchRunning}
-        batchPaused={batchPaused}
-        batchError={batchError}
         documentHandoffBusy={documentHandoffBusy}
-        pendingPages={pendingPages}
+        exporting={exporting}
         resumableCurrentPage={resumableCurrentPage}
-        onOpenTools={() => setMobileToolsOpen(true)}
+        onOpenRegions={() => setRegionsOpen(true)}
+        onOpenSettings={openSettings}
         onOpenDiagnostics={() => setDiagnosticsOpen(true)}
         onImportFiles={(files) => void importFiles(files)}
         onHandoffDocument={handoffDocument}
         onCancelPage={() => runtime?.pipeline.cancelMangaPipeline()}
         onCancelQueue={() => runtime?.pipeline.cancelMangaQueue()}
         onRunPage={run}
-        onRunQueue={() => void runtime?.pipeline.runMangaQueue(hostServices ?? undefined)}
+        onExportPage={exportPage}
       />
 
       <div className="manga-workspace">
@@ -720,23 +710,53 @@ export function App() {
           fileInputRef={fileInputRef}
           batchRunning={batchRunning}
           activePageIndex={activePageIndex}
-          totalSize={totalSize}
-          batchProgress={batchProgress}
-          ocrResolution={ocrResolution}
+          pendingPages={pendingPages}
           onImportFiles={(files) => void importFiles(files)}
+          onRunQueue={() => void runtime?.pipeline.runMangaQueue(hostServices ?? undefined)}
+          onOpenSettings={openSettings}
         />
         <MangaCanvas state={state} />
-        {!compactTools && toolsPanel}
+        {!compactTools && (
+          <aside className="manga-sidebar manga-sidebar-right" aria-label="文字列表">
+            {regionPanel}
+          </aside>
+        )}
       </div>
 
       <Drawer
-        open={compactTools && mobileToolsOpen}
-        title="翻译工具"
-        closeLabel="关闭工具面板"
-        onClose={() => setMobileToolsOpen(false)}
-        className="manga-tools-drawer"
+        open={compactTools && regionsOpen}
+        title="文字列表"
+        onClose={() => setRegionsOpen(false)}
+        className="manga-drawer"
       >
-        {compactTools && toolsPanel}
+        {compactTools && regionPanel}
+      </Drawer>
+      <Drawer
+        open={settingsOpen !== false}
+        title="翻译设置"
+        onClose={() => setSettingsOpen(false)}
+        className="manga-drawer"
+      >
+        <MangaSettings
+          state={state}
+          modelCacheInfo={modelCacheInfo}
+          modelRecords={modelRecords}
+          modelActionKey={modelActionKey}
+          online={online}
+          translationResolution={translationResolution}
+          ocrResolution={ocrResolution}
+          cleanManifest={cleanManifest}
+          cleanFallback={cleanResolution.fallbackReason !== undefined}
+          focusGlossary={settingsOpen === "glossary"}
+          glossarySource={glossarySource}
+          glossaryTarget={glossaryTarget}
+          onRefreshModelCache={refreshModelCache}
+          onClearModelCache={clearModelCache}
+          onPreloadModel={startModelPreload}
+          onGlossarySourceChange={setGlossarySource}
+          onGlossaryTargetChange={setGlossaryTarget}
+          onAddGlossary={addGlossary}
+        />
       </Drawer>
       <Dialog open={diagnosticsOpen} onClose={() => setDiagnosticsOpen(false)} title="运行详情">
         <div className="manga-diagnostics">
@@ -749,25 +769,19 @@ export function App() {
         </div>
       </Dialog>
       <footer className="manga-footer">
-        <span className="manga-footer-log">
-          <StatusDot status={state.running ? "running" : "completed"} />
-          {state.running
-            ? "正在翻译"
-            : state.stages.every((stage) => stage.status === "done")
-              ? "翻译已完成"
-              : state.source.kind === "fixture"
-                ? "示例漫画"
-                : "已准备好"}
+        <span className="manga-footer-status" role="status">
+          <StatusDot status={state.running ? "running" : translated ? "completed" : "idle"} />
+          {status}
         </span>
-        {state.source.kind === "fixture" ? (
-          <Button variant="primary" onClick={() => fileInputRef.current?.click()}>
+        {sample && !state.running && (
+          <Button size="sm" onClick={() => fileInputRef.current?.click()}>
             导入漫画
           </Button>
-        ) : (
-          <Button variant="primary" disabled={state.running || exporting} onClick={exportPage}>
-            导出图片
-          </Button>
         )}
+        <Button variant="ghost" size="sm" className="manga-language" onClick={openSettings}>
+          <span className="manga-language-label">翻译设置</span>
+          {LANGUAGES[state.settings.sourceLanguage]} → 简体中文
+        </Button>
       </footer>
     </div>
   );

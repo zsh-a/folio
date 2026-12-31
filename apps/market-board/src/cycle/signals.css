@@ -13,8 +13,8 @@
   font-size: var(--text-xs);
 }
 .cycle-signal-navigator nav .ui-btn[aria-pressed="true"] {
-  background: var(--color-accent-dim);
-  color: var(--color-accent);
+  background: var(--color-selected);
+  color: var(--color-text);
 }
 .cycle-signal-choices {
   display: grid;

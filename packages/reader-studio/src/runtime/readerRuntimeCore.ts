@@ -52,12 +52,12 @@ export async function createReaderRuntime(): Promise<ReaderRuntime> {
   // Even the localStorage fallback shares durable state between browser tabs.
   const locks = typeof window === "undefined" ? undefined : navigator.locks;
   if (typeof window !== "undefined" && !locks?.request)
-    throw new Error("此浏览器不支持安全的书库写入保护，请使用支持 Web Locks 的浏览器。");
+    throw new Error("此浏览器不支持安全的书架写入保护，请使用支持 Web Locks 的浏览器。");
   let release: (() => Promise<void>) | undefined;
   try {
     release = locks ? await acquireProjectLease(locks, "reader") : undefined;
   } catch (cause) {
-    throw new Error("Reader 已在其他页面打开。请关闭该页面后重试，避免覆盖书库和阅读记录。", {
+    throw new Error("Reader 已在其他页面打开。请关闭该页面后重试，避免覆盖书架和阅读记录。", {
       cause,
     });
   }

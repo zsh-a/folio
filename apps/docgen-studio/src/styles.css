@@ -117,8 +117,10 @@
   display: flex;
   gap: var(--space-2);
   position: sticky;
-  bottom: 0;
-  padding-block: var(--space-2);
+  /* Cover the form's own end padding, or fields show through below the bar. */
+  bottom: calc(-1 * var(--space-5));
+  margin-bottom: calc(-1 * var(--space-5));
+  padding-block: var(--space-2) var(--space-5);
   background: var(--color-bg);
 }
 .docgen-main {
@@ -172,7 +174,7 @@
   .docgen-layout[data-view="preview"] .docgen-form {
     display: none;
   }
-  .docgen-form :is(input, button) {
+  .docgen-form :is(.ui-input, button) {
     min-height: var(--h-control-lg);
   }
   .docgen-preview-toolbar .docgen-tab {

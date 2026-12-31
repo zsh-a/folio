@@ -25,7 +25,12 @@ export function useReadingShortcuts({
     if (!inForeground || !reading) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || hasOpenOverlay()) return;
-      if ((event.metaKey || event.ctrlKey) && event.key.toLocaleLowerCase() === "f") {
+      // With Shift the shortcut searches the whole workspace.
+      if (
+        (event.metaKey || event.ctrlKey) &&
+        !event.shiftKey &&
+        event.key.toLocaleLowerCase() === "f"
+      ) {
         event.preventDefault();
         if (getReaderState().searchScope !== "library") reader.setSearchScope("library");
         reader.setSearchOpen(true);

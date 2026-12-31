@@ -52,11 +52,11 @@ export class DiagramDraft {
     };
   }
   change(patch: { title?: string; scene?: DiagramScene }, expectedRevision?: string) {
-    if (this.closed) throw new Error("图表已关闭，草稿已保留");
+    if (this.closed) throw new Error("画布已关闭，草稿已保留");
     if (expectedRevision && this.value.document.revision !== expectedRevision)
       throw new Error("画布已变化，请重新读取 revision 后修改");
     if (patch.title !== undefined && (!patch.title.trim() || patch.title.length > 200))
-      throw new Error("请输入不超过 200 字的图表名称");
+      throw new Error("请输入不超过 200 字的画布名称");
     this.value = {
       ...this.value,
       document: {
@@ -136,7 +136,7 @@ export class DiagramStore {
     void this.ready.catch(() => undefined);
   }
   private async load() {
-    if (!this.metadata) throw new Error("本地存储不可用，无法保存图表");
+    if (!this.metadata) throw new Error("本地存储不可用，无法保存画布");
     this.items = decodeIndex(await this.metadata.get(DIAGRAM_INDEX));
     this.emit();
   }
@@ -154,15 +154,15 @@ export class DiagramStore {
     return this.accept(() => this.getOrOpen(id));
   }
   private getOrOpen(id: string): Promise<DiagramDraft> {
-    if (!validId(id)) return Promise.reject(new Error("图表 ID 无效"));
+    if (!validId(id)) return Promise.reject(new Error("画布 ID 无效"));
     let draft = this.drafts.get(id);
     if (!draft) {
       draft = this.ready.then(async () => {
-        if (!this.items.some((item) => item.id === id)) throw new Error("图表不存在或已删除");
+        if (!this.items.some((item) => item.id === id)) throw new Error("画布不存在或已删除");
         const raw = await this.metadata!.get(diagramKey(id));
-        if (!raw) throw new Error("图表内容丢失，索引已保留");
+        if (!raw) throw new Error("画布内容丢失，索引已保留");
         const document = decodeDocument(raw);
-        if (document.id !== id) throw new Error("图表内容与索引不匹配");
+        if (document.id !== id) throw new Error("画布内容与索引不匹配");
         return this.makeDraft(document);
       });
       this.drafts.set(id, draft);
@@ -176,7 +176,7 @@ export class DiagramStore {
     return new DiagramDraft(document, (next, base) => this.persist(next, base));
   }
   private accept<T>(run: () => Promise<T>): Promise<T> {
-    if (this.stopping || this.closed) return Promise.reject(new Error("绘图工作区已关闭"));
+    if (this.stopping || this.closed) return Promise.reject(new Error("画布工作区已关闭"));
     const operation = run();
     this.accepted.add(operation);
     const done = () => this.accepted.delete(operation);
@@ -184,7 +184,7 @@ export class DiagramStore {
     return operation;
   }
   private queue<T>(write: () => Promise<T>): Promise<T> {
-    if (this.closed) return Promise.reject(new Error("绘图工作区已关闭"));
+    if (this.closed) return Promise.reject(new Error("画布工作区已关闭"));
     const operation = this.tail
       .catch(() => undefined)
       .then(async () => {
@@ -197,7 +197,7 @@ export class DiagramStore {
     return operation;
   }
   private async commit(document: DiagramDocument, base: string | null) {
-    if (!this.metadata?.batch) throw new Error("本地存储不支持原子保存，无法保存图表");
+    if (!this.metadata?.batch) throw new Error("本地存储不支持原子保存，无法保存画布");
     const raw = JSON.stringify(document);
     decodeDocument(raw);
     const items = decodeIndex(await this.metadata!.get(DIAGRAM_INDEX));
@@ -209,7 +209,7 @@ export class DiagramStore {
       return;
     }
     if ((previous?.revision ?? null) !== base)
-      throw new Error("其他窗口已修改或删除图表，请导出当前草稿后重新打开");
+      throw new Error("其他窗口已修改或删除画布，请导出当前草稿后重新打开");
     const next = [summary(document), ...items.filter((item) => item.id !== document.id)].sort(
       (a, b) => b.updatedAt - a.updatedAt,
     );
@@ -224,15 +224,15 @@ export class DiagramStore {
     return this.queue(() => this.commit(document, base));
   }
   create(
-    title = "未命名图表",
+    title = "未命名画布",
     scene = emptyScene(),
     identity?: { id: string; creationKey: string },
   ): Promise<DiagramDraft> {
     return this.accept(() =>
       this.queue(async () => {
-        if (!title.trim() || title.length > 200) throw new Error("请输入不超过 200 字的图表名称");
+        if (!title.trim() || title.length > 200) throw new Error("请输入不超过 200 字的画布名称");
         const id = identity?.id ?? crypto.randomUUID();
-        if (!validId(id)) throw new Error("图表 ID 无效");
+        if (!validId(id)) throw new Error("画布 ID 无效");
         const existing = await this.metadata!.get(diagramKey(id));
         if (existing) {
           const document = decodeDocument(existing);
@@ -266,10 +266,10 @@ export class DiagramStore {
       await draft.flush();
       return this.queue(async () => {
         if (draft.getSnapshot().document.revision !== revision)
-          throw new Error("图表已变化，请重新确认删除");
+          throw new Error("画布已变化，请重新确认删除");
         const items = decodeIndex(await this.metadata!.get(DIAGRAM_INDEX));
         if (items.find((item) => item.id === id)?.revision !== revision)
-          throw new Error("其他窗口已修改图表，请重新打开");
+          throw new Error("其他窗口已修改画布，请重新打开");
         const next = items.filter((item) => item.id !== id);
         await this.metadata!.batch!([
           [diagramKey(id), undefined],

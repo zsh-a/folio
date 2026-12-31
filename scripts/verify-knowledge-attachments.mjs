@@ -1,4 +1,10 @@
-import { readNote, openLibrary, openTree } from "./lib/knowledge-source.mjs";
+import {
+  openWritingTools,
+  readNote,
+  openLibrary,
+  openTree,
+  newNote,
+} from "./lib/knowledge-source.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { launchEphemeralBrowser, collectPageErrors, ensureShots } from "./lib/browser.mjs";
@@ -62,7 +68,7 @@ async function action(page, name) {
 }
 async function attach(page, name, mimeType, buffer) {
   const chooser = page.waitForEvent("filechooser");
-  await page.getByRole("button", { name: "更多写作工具", exact: true }).click();
+  await openWritingTools(page);
   await page.getByRole("button", { name: "插入附件", exact: true }).click();
   await (await chooser).setFiles({ name, mimeType, buffer });
   await page.waitForFunction(
@@ -113,7 +119,7 @@ function pdf() {
 }
 try {
   const a = await device();
-  await a.page.getByRole("button", { name: "新建笔记", exact: true }).click();
+  await newNote(a.page);
   await a.page.getByLabel("笔记标题", { exact: true }).fill("附件回归");
   await body(a.page).fill("# 附件研究\n\n正文。\n\n");
   await body(a.page).press("Control+End");
@@ -170,7 +176,7 @@ try {
   });
   assert.deepEqual(captured, { paste: true, drop: true, files: 1 });
   const previousUrl = a.page.url();
-  await a.page.getByRole("button", { name: "新建笔记", exact: true }).click();
+  await newNote(a.page);
   await a.page.waitForURL((url) => url.href !== previousUrl);
   await a.page.getByLabel("笔记标题", { exact: true }).fill("切换目标");
   assert(
@@ -268,14 +274,14 @@ try {
   );
   await a.page.screenshot({ path: `${shots}/knowledge-attachments-desktop.png` });
   const download = a.page.waitForEvent("download");
-  await action(a.page, "导出知识库");
+  await action(a.page, "导出全部笔记");
   const archive = await download;
   const backupPath = "/tmp/folio-knowledge-attachments.zip";
   await archive.saveAs(backupPath);
   assert((await readFile(backupPath)).length > png.length);
   const b = await device();
   await action(b.page, "恢复 ZIP 备份");
-  await b.page.getByLabel("选择知识库备份", { exact: true }).setInputFiles(backupPath);
+  await b.page.getByLabel("选择笔记备份", { exact: true }).setInputFiles(backupPath);
   await b.page.getByRole("button", { name: "确认恢复", exact: true }).click();
   await openTree(b.page);
   await b.page

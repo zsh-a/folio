@@ -3,7 +3,7 @@ import { setPdfMode } from "../reading/pdfPreferences";
 import { currentTxtChapter } from "../content/txtChapters";
 import {
   FileScan,
-  NotebookPen,
+  SquarePen,
   ChevronDown,
   Scan,
   Bookmark,
@@ -81,7 +81,7 @@ export function ReaderToolbar(props: {
           <button
             type="button"
             className="reader-mobile-book-title"
-            aria-label={sidebarOpen ? "收起书库" : "打开书库"}
+            aria-label={sidebarOpen ? "收起书架" : "打开书架"}
             aria-expanded={sidebarOpen}
             onClick={() => reader.toggleSidebar()}
           >
@@ -99,21 +99,21 @@ export function ReaderToolbar(props: {
               className="reader-sidebar-toggle"
               onClick={() => reader.toggleSidebar()}
               aria-expanded={sidebarOpen}
-              aria-label={sidebarOpen ? "收起书库" : "打开书库"}
-              title={sidebarOpen ? "收起书库" : "打开书库"}
+              aria-label={sidebarOpen ? "收起书架" : "打开书架"}
+              title={sidebarOpen ? "收起书架" : "打开书架"}
             >
               {sidebarOpen ? (
                 <PanelLeftClose className="reader-icon" />
               ) : (
                 <PanelLeftOpen className="reader-icon" />
               )}
-              <span>书库</span>
+              <span>书架</span>
             </Button>
             <button
               className="reader-title-link"
               onClick={props.onShelf}
-              title={"管理书库 · " + props.book.title}
-              aria-label="我的书库"
+              title={"管理书架 · " + props.book.title}
+              aria-label="我的书架"
             >
               <strong>{props.book.title}</strong>
               <ChevronDown size={14} aria-hidden="true" />
@@ -191,7 +191,7 @@ export function ReaderToolbar(props: {
               title="本书笔记"
               onClick={() => navigation.openPanel("notes")}
             >
-              <NotebookPen className="reader-icon" />
+              <SquarePen className="reader-icon" />
             </IconButton>
           ))}
       </div>

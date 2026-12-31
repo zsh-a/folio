@@ -54,7 +54,7 @@ try {
   await page.keyboard.press("Alt+3");
   await page.waitForURL(note);
   for (const [entry, title] of [
-    ["知识库同步", "同步设置"],
+    ["笔记同步", "同步设置"],
     ["恢复 ZIP 备份", "恢复备份"],
   ]) {
     const settings = await openWorkspaceOptions(page);
@@ -101,7 +101,7 @@ try {
   const workspaceTop = (await page.locator(".workspace-view").boundingBox()).y;
   assert.equal(workspaceTop, 0, "Workspace uses the entire content area");
   assert.equal(before.y, workspaceTop);
-  assert.equal(await page.getByRole("button", { name: "打开全局搜索", exact: true }).count(), 1);
+  assert.equal(await page.getByRole("button", { name: "搜索与命令", exact: true }).count(), 1);
   await page.screenshot({ path: `${shots}/workspace-navigation-hidden.png` });
 
   // Hover leaves the app alone; the launcher opens explicitly and stays open until dismissed.
@@ -146,11 +146,11 @@ try {
   await page.keyboard.press("Escape");
   await options.waitFor({ state: "hidden" });
   await focused("工作区选项");
-  await page.getByRole("button", { name: "打开全局搜索", exact: true }).click();
+  await page.keyboard.press("Control+Shift+f");
   await page.getByRole("dialog", { name: "全局搜索", exact: true }).waitFor();
   assert(!(await surface().isVisible()));
   await page.keyboard.press("Escape");
-  await focused("打开全局搜索");
+  await focused("工作区选项");
   // Collapsing the rail preserves a compact launcher and an explicit way back.
   await page.getByRole("button", { name: "收起导航栏", exact: true }).click();
   assert((await page.locator(".workspace-rail").boundingBox()).width < 70);

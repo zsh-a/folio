@@ -90,14 +90,14 @@ export function ReaderWorkspace(props: {
           { "--reader-navigation-width": `${settings.navigationWidth ?? 304}px` } as CSSProperties
         }
       >
-        <aside className="reader-sidebar" aria-label="本地书库">
+        <aside className="reader-sidebar" aria-label="本地书架">
           <ReaderSheet
             open={sidebarOpen}
             desktopInline
             labelId="reader-library-title"
             className="reader-mobile-sheet-layer reader-library-layer"
             onClose={() => reader.toggleSidebar()}
-            fallbackFocus={() => document.querySelector('.reader-toolbar [aria-label="打开书库"]')}
+            fallbackFocus={() => document.querySelector('.reader-toolbar [aria-label="打开书架"]')}
           >
             <section className="reader-mobile-sheet reader-library-sheet">
               <LibraryPanel
@@ -228,7 +228,7 @@ function SearchPanel(props: {
           label="搜索范围"
           views={[
             { id: "book", label: "当前读物" },
-            { id: "library", label: "整个书库", count: library.length },
+            { id: "library", label: "整个书架", count: library.length },
           ]}
           value={scope}
           onValueChange={(next: typeof scope) => {

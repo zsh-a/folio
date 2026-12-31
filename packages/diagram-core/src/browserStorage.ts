@@ -15,8 +15,8 @@ export function createDiagramStorage(): RuntimeMetadata & { close: () => Promise
         else records.put(value, key);
       }
       transaction.oncomplete = () => resolve();
-      transaction.onabort = () => reject(transaction.error ?? new Error("图表保存失败"));
-      transaction.onerror = () => reject(transaction.error ?? new Error("图表保存失败"));
+      transaction.onabort = () => reject(transaction.error ?? new Error("画布保存失败"));
+      transaction.onerror = () => reject(transaction.error ?? new Error("画布保存失败"));
     });
   }
   return {
@@ -30,11 +30,11 @@ export function createDiagramStorage(): RuntimeMetadata & { close: () => Promise
         const request = transaction.objectStore("records").get(key);
         transaction.oncomplete = () => {
           if (request.result !== undefined && typeof request.result !== "string")
-            reject(new Error("本地图表记录损坏，原数据已保留"));
+            reject(new Error("本地画布记录损坏，原数据已保留"));
           else resolve(request.result as string | undefined);
         };
-        transaction.onabort = () => reject(transaction.error ?? new Error("无法读取图表"));
-        transaction.onerror = () => reject(transaction.error ?? new Error("无法读取图表"));
+        transaction.onabort = () => reject(transaction.error ?? new Error("无法读取画布"));
+        transaction.onerror = () => reject(transaction.error ?? new Error("无法读取画布"));
       });
     },
     set: (key, value) => batch([[key, value]]),

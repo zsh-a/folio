@@ -96,15 +96,15 @@ export function MarketHeader({
                 <Button
                   variant="ghost"
                   className="ma-demo-action"
-                  aria-label="示例行情，数据来源与市场时段"
+                  aria-label="示例行情，行情设置"
                   onClick={onSource}
                 >
                   示例
                 </Button>
               ) : (
                 <IconButton
-                  label="数据来源与市场时段"
-                  title="数据来源与市场时段"
+                  label="行情设置"
+                  title="行情设置 · 涨跌颜色、数据来源"
                   onClick={onSource}
                 >
                   <Settings2 size={17} />

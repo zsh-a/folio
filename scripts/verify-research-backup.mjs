@@ -14,7 +14,7 @@ const errors = [];
 page.on("pageerror", (error) => errors.push(error.message));
 async function openCollections(target = page) {
   await openTopBar(target);
-  await target.getByRole("button", { name: "打开全局搜索" }).click();
+  await target.keyboard.press("Control+Shift+f");
   await target.getByRole("button", { name: /资料集合 ·/u }).click();
 }
 async function openBackup(target = page) {

@@ -207,7 +207,7 @@ async function restoreBook(
           },
         };
       }
-      return { issue: restoreIssue(persisted, "源 Artifact 不可用，无法重新打开二进制出版物") };
+      return { issue: restoreIssue(persisted, "原文件已不在本机，无法重新打开") };
     } catch (reason) {
       return { issue: restoreIssue(persisted, reason) };
     }

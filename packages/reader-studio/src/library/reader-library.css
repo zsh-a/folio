@@ -68,7 +68,7 @@
   background: color-mix(in srgb, var(--color-text) 5%, transparent);
 }
 .reader-book-row.is-active {
-  background: color-mix(in srgb, var(--color-accent-dim) 60%, transparent);
+  background: var(--color-selected);
 }
 .reader-book-row.is-active::before {
   position: absolute;
@@ -226,7 +226,7 @@
   border-color: color-mix(in srgb, var(--color-accent) 40%, var(--color-border));
 }
 .reader-library-full .reader-book-card.is-selected {
-  background: var(--color-accent-dim);
+  background: var(--color-selected);
 }
 .reader-library-full .reader-library-management {
   margin: 0;

@@ -52,7 +52,7 @@ export function ImportPdfPreview({
     >
       <header>
         <strong>{book.title}</strong>
-        <span role="status">{job.progress === 1 ? "正在写入书库" : "正在校验文件"}</span>
+        <span role="status">{job.progress === 1 ? "正在写入书架" : "正在校验文件"}</span>
         <Button size="sm" variant="ghost" onClick={onCancel} disabled={job.committing}>
           取消导入
         </Button>

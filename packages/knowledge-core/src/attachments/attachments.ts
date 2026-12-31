@@ -17,7 +17,7 @@ export class KnowledgeAttachments {
   private persistenceRequested = false;
   constructor(private readonly binary: BinaryStore | undefined) {}
   private storage() {
-    if (!this.binary) throw new Error("附件持久化不可用，请重新打开知识库");
+    if (!this.binary) throw new Error("附件持久化不可用，请重新打开笔记");
     return this.binary;
   }
   async import(file: File, signal?: AbortSignal): Promise<KnowledgeAttachment> {

@@ -9,6 +9,7 @@ import {
   Search,
   Upload,
   X,
+  FileText,
 } from "lucide-react";
 import { lazy, Suspense, useEffect, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
@@ -37,7 +38,7 @@ const ReaderBackupPanel = lazy(() =>
 export function ReaderRecoveryBanner(props: { recovery: ReaderRestoreDiagnostics }) {
   const { recovery } = props;
   return (
-    <section className="reader-recovery-banner" aria-label="书库恢复检查" role="status">
+    <section className="reader-recovery-banner" aria-label="书架恢复检查" role="status">
       <div className="reader-recovery-heading">
         <span className="ui-section-label">RECOVERY CHECK</span>
         <strong>
@@ -45,7 +46,7 @@ export function ReaderRecoveryBanner(props: { recovery: ReaderRestoreDiagnostics
         </strong>
       </div>
       <span className="reader-recovery-copy">
-        {recovery.skippedBooks.length} 个出版物无法从本地 Artifact 重建，原有进度不会被覆盖。
+        {recovery.skippedBooks.length} 本书的原文件读不出来，原有进度不会被覆盖。
       </span>
       <details className="reader-recovery-details">
         <summary>查看恢复问题</summary>
@@ -88,7 +89,7 @@ export function BootScreen(props: { error: string | null }) {
         </div>
         <div>
           <strong>READER STUDIO</strong>
-          <span>{props.error === null ? "正在打开你的书库…" : props.error}</span>
+          <span>{props.error === null ? "正在打开你的书架…" : props.error}</span>
         </div>
         {props.error !== null && <CircleAlert className="reader-boot-alert" />}
         {props.error !== null && (
@@ -147,8 +148,8 @@ export function ReaderSearchInput(props: { searchRef: RefObject<HTMLInputElement
           }
         }
       }}
-      placeholder={scope === "book" ? "搜索当前读物…" : "搜索整个书库…"}
-      aria-label="在书库中搜索"
+      placeholder={scope === "book" ? "搜索当前读物…" : "搜索整个书架…"}
+      aria-label="在书架中搜索"
       role="combobox"
       aria-expanded={searchOpen}
       aria-controls={searchOpen ? "reader-search-results" : undefined}
@@ -201,7 +202,7 @@ export function ReaderHeader(props: {
           }}
         >
           <Search className="reader-icon" />
-          <span>搜索书库</span>
+          <span>搜索书架</span>
           {!mobile && (
             <kbd aria-hidden="true">
               {/Mac|iPhone|iPad/u.test(navigator.platform) ? "⌘F" : "Ctrl+F"}
@@ -216,8 +217,8 @@ export function ReaderHeader(props: {
         )}
         {!demo && (
           <ActionMenuItem disabled={props.documentHandoffBusy} onClick={props.onOpenDocument}>
-            <BookOpen className="reader-icon" />
-            交给 Document Studio
+            <FileText className="reader-icon" />
+            在文档识别中打开
           </ActionMenuItem>
         )}
         <ActionMenuItem
@@ -310,7 +311,7 @@ export function ReaderHeader(props: {
                     ? `导入完成 · ${props.importJob.errors} 个失败`
                     : "导入完成"
                   : props.importJob.committing
-                    ? "正在保存书库"
+                    ? "正在保存书架"
                     : props.importJob.progress && props.importJob.progress < 1
                       ? "正在校验文件"
                       : "正在导入"}
@@ -400,8 +401,8 @@ export function ReaderInstallHelp(props: {
         </div>
         <p>
           {props.installed
-            ? "已安装，可从桌面图标打开书库。"
-            : "把书库放到手机桌面，随时继续阅读。"}
+            ? "已安装，可从桌面图标打开书架。"
+            : "把书架放到手机桌面，随时继续阅读。"}
         </p>
         {!props.installed && (!dedicated || props.canInstall) && (
           <Button type="button" variant="primary" size="lg" onClick={props.onInstall}>
@@ -416,7 +417,7 @@ export function ReaderInstallHelp(props: {
           </details>
         )}
         {props.open && (
-          <AppOfflinePanel backup={{ label: "备份书库", run: () => setBackupOpen(true) }} />
+          <AppOfflinePanel backup={{ label: "备份书架", run: () => setBackupOpen(true) }} />
         )}
         {backupOpen && (
           <Suspense fallback={<p role="status">正在打开备份工具…</p>}>

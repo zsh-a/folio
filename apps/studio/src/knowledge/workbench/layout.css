@@ -5,17 +5,17 @@
 
 /* ---------- 外壳与侧栏 ---------- */
 
-/* 知识库使用 MiSans 中西文字体；排版设置只作用于文档正文。 */
+/* 界面文字沿用全站的 --font-sans；--font-note 只用于笔记的标题与正文。 */
 .knowledge-app {
-  --font-sans: "MiSans", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-note: "MiSans", "PingFang SC", "Microsoft YaHei", sans-serif;
   --font-reading: "Noto Serif SC Variable", "Songti SC", "Noto Serif CJK SC", Georgia, serif;
   --prose-title: clamp(30px, 2.6vw, 38px);
   --prose-row: var(--text-base);
   /* 标题、属性与正文共用文档列，宽媒体可使用两侧留白。 */
   --prose-font-size: 18px;
   --prose-width: 792px;
-  --kn-gutter: clamp(20px, 5vw, 56px);
-  --kn-library-width: min(100%, 944px);
+  --kn-gutter: var(--page-gutter);
+  --kn-library-width: min(100%, calc(var(--page-width) + 2 * var(--page-gutter)));
   --prose-measure: calc(var(--prose-width) - 2 * var(--space-8));
   --reading-compact: 1.6;
   --reading-standard: 1.8;
@@ -56,37 +56,6 @@
 .knowledge-panel-resize:focus-visible::after,
 .knowledge-panel-resize[data-resizing]::after {
   background: var(--color-accent);
-}
-
-/* 统一 disclosure 标记：手绘 chevron 置于小节头行首，收起转向右侧；
-   默认三角与「▸/▾」字形全部退役，折叠语言只此一种。 */
-:is(.knowledge-context-section, .knowledge-tools-section, .knowledge-file-folder) > summary {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  list-style: none;
-}
-
-:is(.knowledge-context-section, .knowledge-tools-section, .knowledge-file-folder)
-  > summary::-webkit-details-marker {
-  display: none;
-}
-
-:is(.knowledge-context-section, .knowledge-tools-section, .knowledge-file-folder)
-  > summary::before {
-  content: "";
-  flex: 0 0 5px;
-  width: 5px;
-  height: 5px;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: rotate(45deg);
-  transition: transform var(--duration-fast) var(--ease-standard);
-}
-
-:is(.knowledge-context-section, .knowledge-tools-section, .knowledge-file-folder):not([open])
-  > summary::before {
-  transform: rotate(-45deg);
 }
 
 .knowledge-app button:disabled {

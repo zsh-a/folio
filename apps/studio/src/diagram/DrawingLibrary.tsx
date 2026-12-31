@@ -110,8 +110,8 @@ export function DrawingLibrary({
         <ResourceSearch
           ref={search}
           className="diagram-library-resource-search"
-          aria-label="搜索图表"
-          placeholder="搜索图表…"
+          aria-label="搜索画布"
+          placeholder="搜索画布…"
           value={query}
           onValueChange={setQuery}
           onKeyDown={(event) => {
@@ -129,10 +129,10 @@ export function DrawingLibrary({
       {onCreate && (
         <Button variant="default" onClick={onCreate} disabled={disabled}>
           <Plus size={16} />
-          新建图表
+          新建画布
         </Button>
       )}
-      <nav aria-label="图表列表" className="diagram-list">
+      <nav aria-label="画布列表" className="diagram-list">
         {visible.map((item) => (
           <button
             type="button"
@@ -159,8 +159,8 @@ export function DrawingLibrary({
           <div className="diagram-library-empty" role="status">
             <p>
               {needle
-                ? `未找到与「${query.trim().slice(0, 30)}」匹配的图表`
-                : "新建的图表会保存在这里。"}
+                ? `未找到与「${query.trim().slice(0, 30)}」匹配的画布`
+                : "新建的画布会保存在这里。"}
             </p>
             {needle && (
               <Button

@@ -90,7 +90,7 @@ try {
   unavailable.add("/build-manifest.json");
   htmlFallback.add(`/${diagram.file}`);
   await page.keyboard.press("Alt+4");
-  const failure = page.getByRole("region", { name: "绘图加载失败", exact: true });
+  const failure = page.getByRole("region", { name: "画布加载失败", exact: true });
   await failure.waitFor();
   assert.equal(await failure.locator("pre").isVisible(), false);
   await failure.getByText("错误详情", { exact: true }).click();

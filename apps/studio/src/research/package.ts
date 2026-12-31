@@ -436,7 +436,7 @@ export async function researchVolumeStatus(
     ),
   );
   if (readerTransferState().state.library !== state.library)
-    throw new Error("书库在核验期间发生变化，请重新核验来源状态");
+    throw new Error("书架在核验期间发生变化，请重新核验来源状态");
   return prepared.volume.catalog.books.map((entry): ResearchSourceStatus => {
     const book = byId.get(entry.target);
     if (!book) return { ...entry, state: "missing", restored: false };

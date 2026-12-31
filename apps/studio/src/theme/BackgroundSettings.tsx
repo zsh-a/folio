@@ -53,7 +53,7 @@ export function BackgroundSettings() {
     <section className="studio-background-settings" aria-label="背景设置">
       <header>
         <h3>工作区背景</h3>
-        <p>应用于首页与知识库，仅保存在这台设备上。</p>
+        <p>应用于首页与笔记，仅保存在这台设备上。</p>
       </header>
       <fieldset disabled={busy} aria-busy={busy}>
         <label

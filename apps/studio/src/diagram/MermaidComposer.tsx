@@ -101,7 +101,7 @@ export function MermaidComposer({
               {error}
             </p>
           ) : current && "scene" in current ? (
-            <img alt="图表预览" src={current.url} />
+            <img alt="画布预览" src={current.url} />
           ) : source.trim() ? (
             "正在生成预览…"
           ) : (
@@ -118,7 +118,7 @@ export function MermaidComposer({
           disabled={applying || !current || !("scene" in current)}
           onClick={() => void apply()}
         >
-          {left === undefined ? "创建图表" : "插入图形"}
+          {left === undefined ? "创建画布" : "插入图形"}
         </Button>
       </div>
     </Dialog>

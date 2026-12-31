@@ -25,7 +25,7 @@ export function readerTransferState() {
   const runtime = readerRuntime();
   const state = getReaderState();
   if (!runtime || state.status !== "ready")
-    throw new Error("请先打开 Reader，待书库加载完成后再使用完整资料包");
+    throw new Error("请先打开 Reader，待书架加载完成后再使用完整资料包");
   return { runtime, state };
 }
 function transferSnapshot(

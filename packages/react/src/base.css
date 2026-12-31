@@ -7,39 +7,3 @@
 body {
   overflow: hidden;
 }
-
-/* 启动失败自救区：提示与两个动作（重试 / 清除缓存并重载，见 boot-recovery.ts）。 */
-.folio-bootstrap-hint {
-  margin: var(--space-3) 0 0;
-  color: var(--color-muted);
-  font-family: var(--font-sans);
-  font-size: var(--text-sm);
-  line-height: var(--text-sm--line-height);
-}
-
-.folio-bootstrap-actions {
-  display: flex;
-  gap: var(--space-2);
-  margin-top: var(--space-4);
-}
-
-.folio-bootstrap-actions button {
-  min-height: var(--h-control);
-  padding: 0 var(--space-4);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font-family: var(--font-sans);
-  font-size: var(--text-sm);
-  cursor: pointer;
-}
-
-.folio-bootstrap-actions button:hover {
-  background: var(--color-raised);
-}
-
-.folio-bootstrap-actions button:disabled {
-  opacity: 0.5;
-  cursor: default;
-}

@@ -7,7 +7,7 @@
 .knowledge-app[data-page="library"] .knowledge-toolbar {
   width: var(--kn-library-width);
   margin-inline: auto;
-  padding: clamp(var(--space-6), 6dvh, 64px) var(--kn-gutter) var(--space-5);
+  padding: var(--page-top) var(--kn-gutter) var(--space-5);
 }
 .knowledge-toolbar h1 {
   font-size: var(--text-2xl);
@@ -107,12 +107,35 @@
 .knowledge-app .knowledge-status-line {
   max-width: 14vw;
 }
-.knowledge-app .knowledge-status-line:is(.is-muted, .is-synced, [data-saving]) {
+.knowledge-app .knowledge-status-line:is(.is-muted, .is-synced) {
   position: absolute;
   width: 1px;
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
+}
+/* A settled note needs no badge. It returns with the pointer or keyboard, and at once on trouble. */
+@media (hover: hover) {
+  .knowledge-app .knowledge-status-trigger:has(.is-muted, .is-synced) {
+    opacity: 0;
+    transition: opacity var(--duration-fast) var(--ease-standard);
+  }
+  .knowledge-app
+    :is(.knowledge-toolbar, .knowledge-editor-meta):hover
+    .knowledge-status-trigger:has(.is-muted, .is-synced),
+  .knowledge-app .knowledge-status-trigger:is(:focus-visible, [aria-expanded="true"]) {
+    opacity: 1;
+  }
+}
+/* Ordinary saves finish well before this; only a slow one is worth reading about. */
+.knowledge-app .knowledge-status-trigger:has([data-saving]) {
+  opacity: 0;
+  animation: knowledge-status-slow 0s 1.5s forwards;
+}
+@keyframes knowledge-status-slow {
+  to {
+    opacity: 1;
+  }
 }
 .knowledge-app .knowledge-status-trigger:has(.is-error) {
   background: color-mix(in srgb, var(--color-danger) 10%, transparent);

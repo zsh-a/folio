@@ -2,7 +2,7 @@ import { sessionStore } from "@folio/browser-storage";
 import { registerPwaWorker } from "./pwa/register";
 import { captureInstallPrompt, syncInstallMetadata } from "./pwa/install";
 import { pwaAtPath, PWA_APPS } from "./pwa/apps";
-import { appendBootRecovery } from "./boot-recovery";
+import { showBootFailure } from "./boot-recovery";
 
 const dedicated = pwaAtPath(location.pathname);
 // Direct embedded URLs must advertise their own identity, never Reader by default.
@@ -37,16 +37,6 @@ function isStandaloneReader(): boolean {
   return standaloneMedia || iosStandalone;
 }
 
-function showBootstrapError(reason: unknown): void {
-  const message = reason instanceof Error ? reason.message : String(reason);
-  container.replaceChildren();
-  const error = document.createElement("p");
-  error.className = "folio-bootstrap-error";
-  error.textContent = `Folio 启动失败：${message}`;
-  container.append(error);
-  appendBootRecovery(container);
-}
-
 // The installed Reader is a focused PWA surface. Keep the Studio shell out of
 // its initial module graph; desktop/browser Reader routes still use the full
 // Shell so shared search and cross-workspace handoffs remain available there.
@@ -56,4 +46,4 @@ const entry = dedicated
     ? import("./reader-main").then(({ mountReader }) => mountReader(container))
     : import("./studio-main").then(({ mountStudio }) => mountStudio(container));
 
-void entry.catch(showBootstrapError);
+void entry.catch((reason: unknown) => showBootFailure(container, "Folio", reason));

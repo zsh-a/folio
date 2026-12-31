@@ -239,7 +239,7 @@ export class GitHubKnowledge implements KnowledgeRemote {
     const managed = entries.filter(
       (entry) => typeof entry.path === "string" && isManagedPath(entry.path),
     );
-    if (managed.length > 11_010) throw new Error("远端知识库文件数量超过限制");
+    if (managed.length > 11_010) throw new Error("远端笔记文件数量超过限制");
     let bytes = 0;
     for (const entry of managed) {
       if (
@@ -249,10 +249,10 @@ export class GitHubKnowledge implements KnowledgeRemote {
         entry.size < 0 ||
         entry.size > FILE_LIMIT
       )
-        throw new Error("知识库中存在不支持的文件或符号链接");
+        throw new Error("笔记中存在不支持的文件或符号链接");
       bytes += entry.size;
     }
-    if (bytes > TRANSFER_LIMIT) throw new Error("知识库同步内容超过 16 MiB，请减少内容");
+    if (bytes > TRANSFER_LIMIT) throw new Error("笔记同步内容超过 16 MiB，请减少内容");
     // Select the wire format before encoding the baseline. This avoids fetching
     // every unchanged Markdown blob when an existing repository still uses v1.0.
     const files: Record<string, string> = {};
@@ -366,7 +366,7 @@ export class GitHubKnowledge implements KnowledgeRemote {
     if (sizes.some((size) => size > FILE_LIMIT))
       throw new Error("笔记或引用快照超过单文件 2 MiB 限制");
     if (sizes.reduce((sum, size) => sum + size, 0) > TRANSFER_LIMIT)
-      throw new Error("知识库同步内容超过 16 MiB");
+      throw new Error("笔记同步内容超过 16 MiB");
     const changes: {
       path: string;
       mode: string;

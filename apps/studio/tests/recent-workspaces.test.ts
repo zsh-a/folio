@@ -64,11 +64,17 @@ describe("recent workspace navigation", () => {
     };
     expect(recentWorkspaceDocument(entry, app, [document])).toMatchObject({
       title: "正在读的书",
-      subtitle: "阅读器",
+      subtitle: "书架",
       route: entry.href,
     });
+    // A passage of the same book is indexed first; the book still names the entry.
+    const deep = { ...entry, href: "/reader?book=one&section=7" };
+    const passage = { ...document, id: "s", kind: "reader-section" as const, title: "段落 7" };
+    expect(
+      recentWorkspaceDocument(deep, app, [{ ...passage, route: deep.href }, document]),
+    ).toMatchObject({ title: "正在读的书", route: deep.href });
     expect(recentWorkspaceDocument(entry, app, [])).toMatchObject({
-      title: "阅读器",
+      title: "书架",
       route: entry.href,
     });
   });

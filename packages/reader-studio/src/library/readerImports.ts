@@ -204,12 +204,12 @@ export async function importReaderExportBundle(
   try {
     value = JSON.parse(await file.text()) as unknown;
   } catch {
-    throw new Error(`${file.name} 不是有效的 Document Export Bundle`);
+    throw new Error(`${file.name} 不是 Folio 导出的文件`);
   }
   const bundle = decodeDocumentExportBundle(value);
-  if (bundle === undefined) throw new Error(`${file.name} 的 Export Bundle 契约校验失败`);
+  if (bundle === undefined) throw new Error(`${file.name} 内容不完整，或来自不兼容的版本`);
   if (bundle.content.format === "image") {
-    throw new Error("视觉 Export Bundle 请交给 Manga Studio；Reader 只接收文本出版物");
+    throw new Error("这是漫画项目文件，请用漫画翻译打开");
   }
   return importReaderContentPackage(runtime, file, bundle.content, bundle.translation, signal);
 }
@@ -239,7 +239,7 @@ async function fileFromHandoffArtifact(
   handoff: DocumentHandoff,
 ): Promise<File> {
   if (handoff.sourceRef === undefined) {
-    throw new Error("Document handoff 缺少可恢复的 source Artifact");
+    throw new Error("原文件已不在本机，请回到来源重新打开");
   }
   const blob = await Effect.runPromise(artifacts.getBlob(handoff.sourceRef));
   return new File([blob], handoff.name, {
@@ -257,10 +257,10 @@ async function packageFromArtifact<T>(
   try {
     value = JSON.parse(new TextDecoder().decode(bytes)) as unknown;
   } catch {
-    throw new Error(`Document handoff Artifact ${ref.id} 不是有效 JSON`);
+    throw new Error("传来的内容已损坏，请回到来源重新打开");
   }
   const decoded = decode(value);
-  if (decoded === undefined) throw new Error(`Document handoff Artifact ${ref.id} 契约校验失败`);
+  if (decoded === undefined) throw new Error("传来的内容已损坏，请回到来源重新打开");
   return decoded;
 }
 
@@ -320,7 +320,7 @@ export async function prepareReaderDocumentHandoff(
 ): Promise<ReaderDocumentHandoffPayload> {
   const source = book.source.ref;
   if (source === undefined) {
-    throw new Error("示例读物没有可交接的源 Artifact，请先导入原始文件");
+    throw new Error("示例读物没有原文件，请先导入");
   }
   const sourceArtifact: ArtifactRef = {
     id: source.id,

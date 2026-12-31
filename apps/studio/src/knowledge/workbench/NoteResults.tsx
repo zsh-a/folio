@@ -1,3 +1,4 @@
+import { noteTitle } from "@folio/knowledge-core/noteTitle";
 import { useLayoutEffect, useRef, useState } from "react";
 import { defaultRangeExtractor, useVirtualizer } from "@tanstack/react-virtual";
 import { IconButton, useAdaptiveLayout } from "@folio/react";
@@ -91,7 +92,7 @@ export function NoteResults({
                 className="knowledge-result"
                 data-library-note={note.id}
                 data-result-index={row.index}
-                aria-label={note.title || "未命名笔记"}
+                aria-label={noteTitle(note)}
                 aria-description={preview || notePath(note)}
                 aria-current={activeId === note.id ? "page" : undefined}
                 tabIndex={row.index === focused ? 0 : -1}
@@ -133,7 +134,7 @@ export function NoteResults({
                         className="kn-favorite"
                       />
                     )}
-                    <Highlight text={note.title || "未命名笔记"} query={query} />
+                    <Highlight text={noteTitle(note)} query={query} />
                   </span>
                   {preview ? (
                     <span className="knowledge-result-preview">
@@ -151,7 +152,7 @@ export function NoteResults({
                 </span>
               </button>
               <IconButton
-                label={`笔记操作：${note.title || "未命名笔记"}`}
+                label={`笔记操作：${noteTitle(note)}`}
                 aria-haspopup="menu"
                 onClick={(event) => onMenu(event, { kind: "note", id: note.id })}
               >

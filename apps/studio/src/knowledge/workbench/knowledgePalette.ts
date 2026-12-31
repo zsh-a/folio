@@ -148,7 +148,7 @@ export function knowledgePaletteActions(context: KnowledgePaletteContext): Palet
     },
     {
       id: "export-all",
-      label: "导出知识库",
+      label: "导出全部笔记",
       run: async () => {
         await run(exportAll);
       },

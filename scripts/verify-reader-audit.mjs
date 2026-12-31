@@ -84,7 +84,7 @@ try {
   );
 
   await page.keyboard.press("Control+f");
-  await page.getByLabel("在书库中搜索", { exact: true }).fill("needle");
+  await page.getByLabel("在书架中搜索", { exact: true }).fill("needle");
   await page.waitForFunction(
     () => document.querySelectorAll(".reader-search-result").length === 80,
   );
@@ -218,7 +218,7 @@ try {
     sizes.length === 2 && sizes.every((size) => size.width >= 44 && size.height >= 44),
     JSON.stringify(sizes),
   );
-  await mobile.getByRole("button", { name: "打开书库", exact: true }).click();
+  await mobile.getByRole("button", { name: "打开书架", exact: true }).click();
   await (
     await openBookMenu(mobile, "touch-delete", { touch: true })
   )

@@ -64,7 +64,7 @@ export interface ResearchCaptureService {
 
 const Context = createContext<ResearchCaptureService | null>(null);
 export function ResearchCaptureProvider(props: {
-  service: ResearchCaptureService;
+  service: ResearchCaptureService | null;
   children: ReactNode;
 }) {
   return createElement(Context.Provider, { value: props.service }, props.children);

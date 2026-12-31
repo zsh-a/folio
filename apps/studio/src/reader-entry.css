@@ -6,14 +6,3 @@
 body {
   overflow: hidden;
 }
-
-.folio-bootstrap-error {
-  box-sizing: border-box;
-  min-height: 100%;
-  margin: 0;
-  padding: var(--space-6);
-  color: var(--color-danger);
-  font-family: var(--font-sans);
-  font-size: var(--text-base);
-  line-height: var(--text-base--line-height);
-}

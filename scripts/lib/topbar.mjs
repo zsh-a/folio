@@ -3,8 +3,11 @@ export async function openTopBar(page) {
   const rail = page.locator(".workspace-rail");
   const launcher = page.locator(".studio-navigation-surface");
   await page.locator(".studio-shell-frame").waitFor();
-  if (await rail.getByRole("button", { name: "打开全局搜索", exact: true }).isVisible())
-    return rail;
+  // The rail is swapped for the launcher one frame after the viewport narrows.
+  await page.evaluate(
+    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+  );
+  if (await rail.getByRole("button", { name: "搜索与命令", exact: true }).isVisible()) return rail;
   if (await launcher.isVisible()) return launcher;
   // A focused writing surface makes room for the software keyboard.
   await page.evaluate(() => document.activeElement?.blur());
@@ -43,4 +46,20 @@ export async function runWorkspaceCommand(page, title) {
   await palette.getByRole("combobox", { name: "搜索命令", exact: true }).fill("> " + title);
   await palette.locator("[data-command-id]").click();
   await palette.waitFor({ state: "hidden" });
+}
+
+/** Leave the collections view; the search view has no switch of its own. */
+export async function showSearch(page) {
+  const back = page.getByRole("button", { name: "工作区搜索", exact: true });
+  const field = page.getByRole("combobox", { name: "全局搜索", exact: true });
+  await back.or(field).first().waitFor();
+  if (await back.isVisible()) await back.click();
+  await field.waitFor();
+}
+
+/** The shortcut belongs to the page again only after a previous panel has faded out. */
+export async function openGlobalSearch(page) {
+  await page.locator(".studio-command-center").waitFor({ state: "hidden" });
+  await page.keyboard.press("Control+Shift+f");
+  await page.getByRole("dialog", { name: "全局搜索", exact: true }).waitFor();
 }

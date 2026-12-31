@@ -1,3 +1,4 @@
+import { useReaderPaper } from "../state/useReaderPaper";
 import { Button, IconButton, ChoiceSelect, ResourceViews, useAdaptiveLayout } from "@folio/react";
 import { useEffect, useState } from "react";
 import { Check, Minus, Plus, X } from "lucide-react";
@@ -74,12 +75,13 @@ export function ReaderSettingsSheet(props: {
       books: { ...books, [bookId]: { ...prefs, pdfText: { ...prefs?.pdfText, ...change } } },
     });
   };
+  const paper = useReaderPaper();
   const fixed = props.fixedLayout || props.comicMode;
   const [tab, setTab] = useState<"reading" | "typography">("reading");
   useEffect(() => {
     if (props.open) setTab("reading");
   }, [props.open]);
-  const themes: ReadonlyArray<ReaderTheme> = ["day", "paper", "sage", "night"];
+  const themes: ReadonlyArray<ReaderTheme> = ["auto", "day", "paper", "sage", "night"];
   return (
     <ReaderSheet open={props.open} onClose={props.onClose} labelId="reader-mobile-settings-title">
       <section
@@ -279,8 +281,7 @@ export function ReaderSettingsSheet(props: {
                       className="reader-mobile-setting-option reader-pdf-color-option"
                       data-pdf-color={value}
                       aria-pressed={
-                        (pdfColor ?? (props.settings.theme === "night" ? "night" : "original")) ===
-                        value
+                        (pdfColor ?? (paper === "night" ? "night" : "original")) === value
                       }
                       onClick={() => {
                         if (!bookId) return;
@@ -296,8 +297,9 @@ export function ReaderSettingsSheet(props: {
                       <span>
                         {value === "original" ? "原色" : value === "paper" ? "柔和纸色" : "夜间"}
                       </span>
-                      {(pdfColor ?? (props.settings.theme === "night" ? "night" : "original")) ===
-                        value && <Check className="reader-icon" aria-hidden="true" />}
+                      {(pdfColor ?? (paper === "night" ? "night" : "original")) === value && (
+                        <Check className="reader-icon" aria-hidden="true" />
+                      )}
                     </button>
                   ))}
                 </div>

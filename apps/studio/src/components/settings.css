@@ -216,9 +216,6 @@
   background: var(--color-pressed);
   transition-duration: var(--duration-press);
 }
-.settings-page .kn-typesetting {
-  font-family: MiSans, var(--font-sans);
-}
 .settings-page .kn-type-row {
   grid-template-columns: 1fr min(70%, 14rem);
   min-height: var(--h-toolbar);

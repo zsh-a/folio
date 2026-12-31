@@ -46,6 +46,32 @@ textarea::placeholder {
   accent-color: var(--color-accent);
 }
 
+/* 折叠标记：全站同一枚箭头，收起朝右、展开朝下。各处只调字号与间距，不再自画标记。 */
+:where(summary) {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  list-style: none;
+  cursor: pointer;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+:where(summary)::before {
+  content: "";
+  flex: none;
+  width: 5px;
+  height: 5px;
+  margin-inline: 2px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  rotate: -45deg;
+  transition: rotate var(--duration-fast) var(--ease-standard);
+}
+:where(details[open] > summary)::before {
+  rotate: 45deg;
+}
+
 /* 全站唯一的焦点语言。 */
 :focus-visible {
   outline: 2px solid color-mix(in srgb, var(--color-focus) 88%, transparent);

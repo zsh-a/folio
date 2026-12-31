@@ -7,11 +7,11 @@ import {
 export const OCR_MODEL_MANIFESTS: ReadonlyArray<MangaOcrModelManifest> = [
   {
     id: "review.manual",
-    label: "Review / 手工区域",
+    label: "手动框选",
     runtime: "review",
     languages: ["ja", "en", "ko"],
     status: "ready",
-    detail: "固化人工区域，不读取像素",
+    detail: "使用手动框选和输入的文字",
   },
   {
     id: "vision.onnx",
@@ -20,7 +20,7 @@ export const OCR_MODEL_MANIFESTS: ReadonlyArray<MangaOcrModelManifest> = [
     runtime: "wasm",
     languages: ["en"],
     status: "experimental",
-    detail: "浏览器内按区域识别；模型主要面向 Latin 印刷体",
+    detail: "浏览器内按区域识别；主要适合英文印刷体",
   },
   {
     id: "manga.onnx",
@@ -37,11 +37,11 @@ export const OCR_MODEL_MANIFESTS: ReadonlyArray<MangaOcrModelManifest> = [
 export const TRANSLATION_MODEL_MANIFESTS: ReadonlyArray<MangaTranslationModelManifest> = [
   {
     id: "fixture",
-    label: "Fixture / 离线演示",
+    label: "内置示例",
     models: {},
     runtime: "fixture",
     status: "ready",
-    detail: "确定性离线映射，适合审校 UI 与队列回归",
+    detail: "内置的示例译文，仅供试用",
   },
   {
     id: "local",
@@ -53,7 +53,7 @@ export const TRANSLATION_MODEL_MANIFESTS: ReadonlyArray<MangaTranslationModelMan
     },
     runtime: "wasm",
     status: "experimental",
-    detail: "浏览器内懒加载多语 NLLB；模型较大，译文仍需人工审校",
+    detail: "首次使用时下载，文件较大；译文仍需人工审校",
   },
 ];
 
@@ -64,13 +64,13 @@ export const CLEAN_MODEL_MANIFESTS: ReadonlyArray<MangaCleanModelManifest> = [
     label: "Fill / 稳定",
     runtime: "fixture",
     status: "ready",
-    detail: "基于区域掩码的可追溯填充，适合预览与导出",
+    detail: "用周围底色盖住原文，适合预览与导出",
   },
   {
     id: "inpaint.onnx",
     label: "Inpaint / 实验",
     runtime: "wasm",
     status: "experimental",
-    detail: "生成式修复尚未接入；当前请求会显式回退 Fill",
+    detail: "生成式修复尚未接入；目前会改用填充背景",
   },
 ];

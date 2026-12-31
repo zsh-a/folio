@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import {
   Button,
   EmptyState,
+  Skeleton,
   Spinner,
   useAdaptiveLayout,
   useLocationSearch,
@@ -32,6 +33,24 @@ const MacroView = lazy(() => import("./macro/MacroWorkspace"));
 const Pulse = lazy(() => import("./overview/EconomicPulse"));
 const Rotation = lazy(() => import("./sectors/Rotation"));
 const empty = [] as const;
+
+/** The outline of the overview, so quotes land where the eye already is. */
+function OverviewSkeleton() {
+  return (
+    <div className="ma-desk ma-overview-skeleton" aria-hidden="true">
+      <div>
+        <Skeleton className="ma-skeleton-title" />
+        <Skeleton className="ma-skeleton-price" />
+        <Skeleton className="ma-skeleton-chart" />
+      </div>
+      <div className="ma-skeleton-list">
+        {Array.from({ length: 7 }, (_, index) => (
+          <Skeleton key={index} />
+        ))}
+      </div>
+    </div>
+  );
+}
 export function App() {
   const [demo, setDemo] = useState(false);
   return <Workspace key={String(demo)} demo={demo} onDemo={() => setDemo(!demo)} />;
@@ -247,27 +266,36 @@ function Workspace({ demo, onDemo }: { demo: boolean; onDemo: () => void }) {
             {marketActivity}
           </Focus>
         )}
+        {view === "sectors" && needLand && !landscape && refreshing && (
+          <Skeleton className="ma-skeleton-panel" />
+        )}
         {view === "sectors" && needLand && !landscape && !refreshing && (
           <EmptyState title="尚未取得行业快照" description="请刷新行情后重试。" />
         )}
-        {view === "overview" && !snapshot && !atlas.error && (
-          <div className="ma-skeleton ma-desk" aria-label="正在加载主要资产">
-            <Spinner />
-          </div>
-        )}
+        {view === "overview" &&
+          !snapshot &&
+          !atlas.error && (
+            // The notice above already says what is on its way; this keeps its place.
+            <OverviewSkeleton />
+          )}
         {view === "overview" && !snapshot && atlas.error && (
-          <Suspense fallback={<Spinner />}>
+          <Suspense fallback={<Skeleton className="ma-skeleton-panel" />}>
             <Pulse onOpen={() => moveView("macro")} />
           </Suspense>
         )}
         {view === "overview" && !snapshot && marketActivity}
         {view === "sectors" && layer === "rotation" && (
-          <Suspense fallback={<Spinner />}>
+          <Suspense fallback={<Skeleton className="ma-skeleton-panel" />}>
             <Rotation demo={demo} />
           </Suspense>
         )}
         {view === "sectors" && layer !== "rotation" && landscape && (
-          <SectorView flow={layer === "flow"} snapshot={landscape} onSelect={setSector} />
+          <SectorView
+            flow={layer === "flow"}
+            snapshot={landscape}
+            onSelect={setSector}
+            onRefresh={demo ? null : () => void refresh()}
+          />
         )}
         {view === "watchlist" && (
           <WatchView

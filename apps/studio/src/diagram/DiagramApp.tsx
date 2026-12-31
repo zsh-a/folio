@@ -1,7 +1,6 @@
 import "./assets";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
-  AppToolbar,
   Button,
   AdaptiveOverlay,
   IconButton,
@@ -11,7 +10,7 @@ import {
   useLocationSearch,
   useUpdateParticipant,
 } from "@folio/react";
-import { FolderOpen, Shapes, Upload, X } from "lucide-react";
+import { Upload, X } from "lucide-react";
 import { workspaceServices } from "../workspace";
 import type { DiagramDraft } from "@folio/diagram-core/store";
 import { DrawingEditor } from "./DrawingEditor";
@@ -51,7 +50,7 @@ export function DiagramApp() {
     setBusy(true);
     setError("");
     void store
-      .create("未命名图表")
+      .create("未命名画布")
       .then(
         (next) => {
           if (creating.current)
@@ -111,7 +110,7 @@ export function DiagramApp() {
     };
   }, [id, store, active, ready]);
   useUpdateParticipant({
-    blocked: () => (busy ? "绘图正在处理，请稍后更新。" : null),
+    blocked: () => (busy ? "画布正在处理，请稍后更新。" : null),
     save: () => store.flush(),
   });
   async function create(template: Starter = "blank") {
@@ -127,7 +126,7 @@ export function DiagramApp() {
           ? await createGraph(template === "flow" ? flowTemplate : architectureTemplate)
           : undefined;
       const next = await store.create(
-        template === "flow" ? "流程图" : template === "architecture" ? "系统架构" : "未命名图表",
+        template === "flow" ? "流程图" : template === "architecture" ? "系统架构" : "未命名画布",
         scene,
       );
       select(next.getSnapshot().document.id);
@@ -142,7 +141,7 @@ export function DiagramApp() {
     setError("");
     try {
       const next = await store.create(
-        file.name.replace(/\.excalidraw$/i, "") || "导入的图表",
+        file.name.replace(/\.excalidraw$/i, "") || "导入的画布",
         await importFile(file),
       );
       select(next.getSnapshot().document.id);
@@ -153,7 +152,7 @@ export function DiagramApp() {
     }
   }
   return (
-    <main className="diagram-app" aria-label="绘图工作区" aria-busy={busy}>
+    <main className="diagram-app" aria-label="画布工作区" aria-busy={busy}>
       {draft ? (
         <DrawingEditor
           key={draft.getSnapshot().document.id}
@@ -166,17 +165,7 @@ export function DiagramApp() {
           onImport={() => fileInput.current?.click()}
           onOverview={() => navigation.navigate("/diagram")}
         />
-      ) : (
-        <AppToolbar className="diagram-toolbar">
-          <Shapes size={19} />
-          <strong className="diagram-app-label">绘图</strong>
-          <span className="diagram-toolbar-spacer" />
-          <Button variant="ghost" size="sm" onClick={() => setLibrary(true)}>
-            <FolderOpen size={16} />
-            我的图表
-          </Button>
-        </AppToolbar>
-      )}
+      ) : null}
       <input
         ref={fileInput}
         type="file"
@@ -191,8 +180,8 @@ export function DiagramApp() {
       <AdaptiveOverlay
         open={library}
         onClose={() => setLibrary(false)}
-        title="我的图表"
-        closeLabel="关闭图表列表"
+        title="我的画布"
+        closeLabel="关闭画布列表"
         className="diagram-library"
       >
         <DrawingLibrary
@@ -228,15 +217,15 @@ export function DiagramApp() {
           <section className="diagram-welcome" aria-labelledby="diagram-heading">
             <div className="diagram-index">
               <div className="diagram-list-header">
-                <h1 id="diagram-heading">新建图表</h1>
+                <h1 id="diagram-heading">画布</h1>
                 <Button
-                  variant="default"
-                  aria-label="导入图表"
+                  variant="ghost"
+                  aria-label="导入画布"
                   title="导入 .excalidraw"
                   disabled={busy}
                   onClick={() => fileInput.current?.click()}
                 >
-                  <Upload size={16} /> 导入图表
+                  <Upload size={16} /> 导入
                 </Button>
               </div>
               <Starters disabled={busy} onCreate={(type) => void create(type)} />

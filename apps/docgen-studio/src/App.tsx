@@ -9,6 +9,7 @@ import {
   type Notice,
   type NoticeTone,
   AppToolbar,
+  AppTitle,
 } from "@folio/react";
 import {
   Camera,
@@ -206,10 +207,7 @@ export function App() {
   return (
     <div className="docgen-studio">
       <AppToolbar className="docgen-header">
-        <div className="flex shrink-0 items-center gap-2 whitespace-nowrap font-semibold">
-          <FileBadge size={20} className="text-accent" />
-          DocGen Lab
-        </div>
+        <AppTitle icon={<FileBadge />}>票据生成</AppTitle>
         <nav className="docgen-workspace-tabs" aria-label="文档工作区">
           <button
             type="button"

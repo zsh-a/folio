@@ -6,6 +6,7 @@ import "@fontsource/ibm-plex-sans/latin-600.css";
 import "@fontsource/ibm-plex-mono/latin-400.css";
 import "@fontsource/ibm-plex-mono/latin-500.css";
 import "./reader-entry.css";
+import "./theme/browser";
 
 import { createRoot } from "react-dom/client";
 import { App } from "@folio/reader-studio/app";

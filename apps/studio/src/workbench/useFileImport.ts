@@ -1,15 +1,15 @@
-import { useRuntime } from "@folio/react";
+import { useOptionalRuntime } from "@folio/react";
 import { useCallback } from "react";
 import { importFile } from "../runtime";
 import { studio } from "../store";
 import { useSelection } from "./useSelection";
 
 export function useFileImport() {
-  const services = useRuntime();
+  const services = useOptionalRuntime();
   const { select } = useSelection();
   const accept = useCallback(
     async (file?: File) => {
-      if (!file) return;
+      if (!file || !services) return;
       try {
         const ref = await importFile(services, file);
         studio.setImportError(null);

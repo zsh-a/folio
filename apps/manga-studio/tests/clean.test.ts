@@ -20,7 +20,7 @@ describe("manga clean capability", () => {
     });
     expect(CLEAN_MODEL_MANIFESTS.find((manifest) => manifest.id === "inpaint.onnx")).toMatchObject({
       status: "experimental",
-      detail: expect.stringContaining("回退 Fill"),
+      detail: expect.stringContaining("改用填充背景"),
     });
   });
 });

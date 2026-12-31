@@ -1,6 +1,6 @@
 import { hostDefinitions, KNOWLEDGE_PATH } from "./host-definitions";
 export { KNOWLEDGE_PATH };
-import { LayoutGrid, NotebookPen, Shapes } from "lucide-react";
+import { LayoutGrid, SquarePen, Shapes } from "lucide-react";
 import type { AppManifest } from "@folio/shell-contract";
 import { knowledgePlugin } from "../knowledge/plugin";
 import { diagramPlugin } from "../diagram/plugin";
@@ -19,7 +19,7 @@ export const STUDIO_MANIFEST = {
 export const KNOWLEDGE_MANIFEST = {
   ...hostDefinitions.knowledge,
   plugins: [knowledgePlugin],
-  icon: NotebookPen,
+  icon: SquarePen,
   load: async () => ({ App: (await import("../knowledge/workbench/KnowledgeApp")).KnowledgeApp }),
 } as const satisfies AppManifest;
 

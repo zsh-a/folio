@@ -198,7 +198,7 @@ export function KnowledgeLibrary({ controller }: { controller: KnowledgeWorkbenc
                           : view === "recent"
                             ? "打开过的笔记会出现在这里。"
                             : view === "quotes"
-                              ? "从阅读器保存的摘录会出现在这里。"
+                              ? "从书架保存的摘录会出现在这里。"
                               : view === "inbox"
                                 ? "所有笔记都已整理。"
                                 : "写下想法，也可以导入已有的 Markdown。"}

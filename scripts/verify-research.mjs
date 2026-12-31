@@ -15,7 +15,7 @@ const errors = [];
 page.on("pageerror", (error) => errors.push(error.message));
 async function openSearch(query) {
   await openTopBar(page);
-  await page.getByRole("button", { name: "打开全局搜索" }).click();
+  await page.keyboard.press("Control+Shift+f");
   await page.getByRole("combobox", { name: "全局搜索", exact: true }).fill(query);
 }
 async function saveCurrent() {
@@ -65,7 +65,7 @@ try {
   });
   await page.getByText("导入完成", { exact: true }).waitFor();
   await openSearch("独特研究证据");
-  await page.getByRole("tab", { name: /^阅读器/u }).click();
+  await page.getByRole("tab", { name: /^书架/u }).click();
   await page.getByRole("option").filter({ hasText: "独特研究证据" }).first().waitFor();
   await collections();
   await page.getByLabel("新集合名称").fill("跨格式研究");
@@ -174,9 +174,13 @@ try {
       mimeType: "text/markdown",
       buffer: Buffer.from(`# ${name}\n\n${marker} 保留完整来源。`),
     });
-    await page.locator(".document-job-copy strong", { hasText: name }).waitFor();
-    await page.locator(".document-stage-card", { hasText: "Extract" }).click();
-    await page.getByRole("button", { name: "运行 Extract", exact: true }).click();
+    await page.locator(".document-head h1", { hasText: name }).waitFor();
+    if (!(await page.locator(".document-pipeline").isVisible()))
+      await page.getByText("处理步骤", { exact: true }).click();
+    // The step stays expanded when the next document opens.
+    const step = page.locator(".document-stage-card", { hasText: "提取文字" });
+    if ((await step.getAttribute("aria-expanded")) !== "true") await step.click();
+    await page.getByRole("button", { name: "开始提取文字", exact: true }).click();
     await page.locator(".document-content-card").waitFor();
   }
   await openSearch("文档证据甲");

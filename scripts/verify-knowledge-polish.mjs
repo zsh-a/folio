@@ -1,4 +1,4 @@
-import { openTabs, openTree } from "./lib/knowledge-source.mjs";
+import { openWritingTools, openTabs, openTree } from "./lib/knowledge-source.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { launchEphemeralBrowser, collectPageErrors, ensureShots } from "./lib/browser.mjs";
@@ -45,7 +45,7 @@ async function imported(name, path, body = "用于验证标签和定位。") {
 }
 async function attach(name, mimeType, text) {
   const chooser = page.waitForEvent("filechooser");
-  await page.getByRole("button", { name: "更多写作工具", exact: true }).click();
+  await openWritingTools(page);
   await page.getByRole("button", { name: "插入附件", exact: true }).click();
   await (await chooser).setFiles({ name, mimeType, buffer: Buffer.from(text) });
   await page.waitForFunction(

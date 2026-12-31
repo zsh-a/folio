@@ -48,7 +48,6 @@
 
 .reader-recovery-details summary {
   cursor: pointer;
-  list-style-position: inside;
 }
 
 .reader-recovery-details ul {

@@ -139,7 +139,7 @@ export function commitReaderBooks(
           await saveCurrent(runtime, true);
         } catch (repairError) {
           const failure = new Error(
-            `恢复尚未提交，当前书库重新保存也失败，请重试：${String(repairError)}`,
+            `恢复尚未提交，当前书架重新保存也失败，请重试：${String(repairError)}`,
             { cause: error },
           );
           reader.markSaveFailed(failure);

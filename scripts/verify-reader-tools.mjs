@@ -42,7 +42,7 @@ try {
   await page.waitForTimeout(300);
   const before = await scroll.evaluate((element) => element.scrollTop);
   await page.keyboard.press("Control+f");
-  await page.getByLabel("在书库中搜索", { exact: true }).fill("needle");
+  await page.getByLabel("在书架中搜索", { exact: true }).fill("needle");
   await page.waitForFunction(() => document.querySelectorAll(".reader-search-result").length === 4);
   await page.locator(".reader-search-result").last().click();
   await page.waitForTimeout(500);
@@ -152,7 +152,7 @@ try {
   await jumpPdf(page, 6);
   await page.locator(".reader-pdf-page").nth(5).locator(".is-ready").waitFor();
   await page.keyboard.press("Control+f");
-  await page.getByLabel("在书库中搜索", { exact: true }).fill("Readable page 8");
+  await page.getByLabel("在书架中搜索", { exact: true }).fill("Readable page 8");
   await page.waitForFunction(() => document.querySelectorAll(".reader-search-result").length === 1);
   await page.locator(".reader-search-result").click();
   await page.locator(".reader-pdf-text-layer mark.is-current").waitFor();
@@ -177,7 +177,7 @@ try {
   await page.getByRole("button", { name: "前进到跳转位置", exact: true }).click();
   await page.waitForTimeout(500);
   assert.equal(await pdf.getAttribute("data-page"), "8");
-  await page.getByRole("button", { name: "打开书库", exact: true }).click();
+  await page.getByRole("button", { name: "打开书架", exact: true }).click();
   await libraryTool(page, "备份与恢复");
   await page.getByRole("button", { name: "生成完整备份", exact: true }).click();
   const link = page.locator(".reader-data-download");
@@ -202,7 +202,7 @@ try {
   restored.on("pageerror", (error) => errors.push(error.message));
   await restored.goto(base);
   await restored.locator(".reader-reading-scroll").waitFor();
-  await restored.getByRole("button", { name: "打开书库", exact: true }).click();
+  await restored.getByRole("button", { name: "打开书架", exact: true }).click();
   await libraryTool(restored, "备份与恢复");
   await restored.getByLabel("选择 Reader 备份", { exact: true }).setInputFiles(archive);
   await restored

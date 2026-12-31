@@ -1,5 +1,5 @@
 import { selectChoice } from "./lib/choice.mjs";
-import { openTopBar } from "./lib/topbar.mjs";
+import { openGlobalSearch, openTopBar, showSearch } from "./lib/topbar.mjs";
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
@@ -13,7 +13,7 @@ page.on("pageerror", (error) => errors.push(error.message));
 const note = () => page.getByRole("textbox", { name: /^笔记：/u });
 const saved = () => page.getByRole("status").filter({ hasText: "已保存到本地" }).waitFor();
 async function search(query) {
-  await page.getByRole("button", { name: "工作区搜索", exact: true }).click();
+  await showSearch(page);
   await page.getByRole("combobox", { name: "全局搜索", exact: true }).fill(query);
 }
 async function collection() {
@@ -34,7 +34,7 @@ try {
   });
   await page.getByText("导入完成", { exact: true }).waitFor();
   await openTopBar(page);
-  await page.getByRole("button", { name: "打开全局搜索" }).click();
+  await openGlobalSearch(page);
   await collection();
   const first = await create("笔记集合甲");
   await search("集合原始证据");
@@ -112,7 +112,7 @@ try {
   await saved();
   await page.reload({ waitUntil: "networkidle" });
   await openTopBar(page);
-  await page.getByRole("button", { name: "打开全局搜索" }).click();
+  await openGlobalSearch(page);
   await search("更新后的笔记标记");
   await page
     .getByRole("listbox", { name: "搜索结果" })
@@ -135,7 +135,7 @@ try {
   await page.waitForURL(/\/reader\?.*start=/u);
   await page.locator('[data-reader-search-match="true"]').first().waitFor();
   await openTopBar(page);
-  await page.getByRole("button", { name: "打开全局搜索" }).click();
+  await openGlobalSearch(page);
   await search("更新后的笔记标记");
   await page.getByRole("listbox", { name: "搜索结果" }).getByRole("option").first().click();
   await page.getByRole("button", { name: "移除摘录", exact: true }).click();

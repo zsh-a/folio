@@ -31,7 +31,7 @@ export function useReaderDocumentHandoff(
     if (active === undefined || runtime === null || documentHandoffBusy) return;
     const hostArtifacts = hostServices?.artifacts;
     if (hostArtifacts === undefined) {
-      setNotice("请从 Studio Shell 打开 Reader，才能把内容交给 Document Studio");
+      setNotice("请在 Folio 工作区中打开书架后再试");
       return;
     }
     setDocumentHandoffBusy(true);
@@ -48,12 +48,12 @@ export function useReaderDocumentHandoff(
           contentRef,
           content,
         });
-        setNotice(`${active.title} 正在交给 Document Studio；结构化内容与源文件已托管`);
+        setNotice(`${active.title} 正在文档识别中打开`);
         window.location.assign(`/documents?handoff=${encodeURIComponent(handoffId)}`);
       })
       .catch((reason: unknown) => {
         setNotice(
-          `交给 Document Studio 失败：${reason instanceof Error ? reason.message : String(reason)}`,
+          `无法在文档识别中打开：${reason instanceof Error ? reason.message : String(reason)}`,
         );
       })
       .finally(() => setDocumentHandoffBusy(false));
@@ -72,8 +72,8 @@ export function useReaderDocumentHandoff(
       setHandoffRecovery(true);
       setNotice(
         marker?.id !== handoffId || marker.target !== "reader"
-          ? "Document handoff 已过期；请从 Document Studio 重新导入源文件"
-          : `Document handoff「${marker.name}」已过期；请从 Document Studio 重新导入源文件`,
+          ? "链接已过期，请在文档识别中重新导入原文件"
+          : `「${marker.name}」的链接已过期，请在文档识别中重新导入原文件`,
       );
       return;
     }
@@ -87,13 +87,13 @@ export function useReaderDocumentHandoff(
           await indexBook(runtime, book);
           setNotice(
             handoff.translation !== undefined || handoff.translationRef !== undefined
-              ? `${book.title} 已从 Translation Package 加入书库`
+              ? `${book.title} 已从 Translation Package 加入书架`
               : handoff.content !== undefined || handoff.contentRef !== undefined
-                ? `${book.title} 已从 Content Package 加入书库`
-                : `${book.title} 已从源 Artifact 加入书库`,
+                ? `${book.title} 已从 Content Package 加入书架`
+                : `${book.title} 已加入书架`,
           );
         } else {
-          setNotice(`${handoff.name} 已在书库`);
+          setNotice(`${handoff.name} 已在书架`);
         }
       } catch (reason) {
         const message = reason instanceof Error ? reason.message : String(reason);

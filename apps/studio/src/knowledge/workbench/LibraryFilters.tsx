@@ -7,7 +7,7 @@ import {
   ResourceViews,
   useMediaQuery,
 } from "@folio/react";
-import { ChevronDown, FolderPlus, List, ListTree, SlidersHorizontal, X } from "lucide-react";
+import { FolderPlus, List, ListTree, SlidersHorizontal, X } from "lucide-react";
 import type { KnowledgeWorkbench } from "./useKnowledgeWorkbench";
 import { localDay } from "../editor/format";
 
@@ -189,9 +189,7 @@ function Activity({ controller: c }: { controller: KnowledgeWorkbench }) {
   }, [c.notes]);
   return (
     <details className="kn-activity" open={!c.mobile && !shortViewport}>
-      <summary>
-        最后修改 · 最近 24 周 <ChevronDown size={14} />
-      </summary>
+      <summary>最后修改 · 最近 24 周</summary>
       <div aria-label="笔记更新分布">
         {days.map((d) => {
           const label = d.key + " · " + d.count + " 篇";

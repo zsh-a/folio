@@ -1,7 +1,7 @@
 import type { DraftEdit } from "./draft";
 import { applyEditorChanges } from "./editorSource";
 import { markdown, markdownLanguage, markdownKeymap } from "@codemirror/lang-markdown";
-import { search, searchKeymap } from "@codemirror/search";
+import { noteFind } from "./noteFind";
 import { HighlightStyle, syntaxHighlighting, type LanguageSupport } from "@codemirror/language";
 import { Annotation, EditorState, type Extension } from "@codemirror/state";
 import {
@@ -89,7 +89,7 @@ export const knowledgeEditorTheme = EditorView.theme(
     ".cm-gutters": { display: "none" },
     ".cm-placeholder": { color: faint },
     ".cm-specialChar": { color: danger },
-    ".cm-panels": { backgroundColor: raised, color: text, borderColor: border },
+    ".cm-panels": { backgroundColor: "transparent", color: text },
     ".cm-tooltip": {
       backgroundColor: raised,
       border: `1px solid ${border}`,
@@ -265,14 +265,8 @@ export function knowledgeEditorExtensions(
     highlightActiveLine(),
     clickToFocus(),
     history(),
-    search({ top: true }),
-    keymap.of([
-      ...markdownKeymap,
-      ...searchKeymap,
-      ...defaultKeymap,
-      ...historyKeymap,
-      indentWithTab,
-    ]),
+    noteFind(),
+    keymap.of([...markdownKeymap, ...defaultKeymap, ...historyKeymap, indentWithTab]),
     EditorView.updateListener.of((update) => {
       if (
         update.docChanged &&

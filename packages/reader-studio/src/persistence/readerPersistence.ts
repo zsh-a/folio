@@ -54,7 +54,7 @@ export async function persistReader(
       check,
     );
     if (!librarySaved.local && !librarySaved.metadata && localLibraryOutdated)
-      throw new Error("书库未能保存：本地存储不可用或空间不足");
+      throw new Error("书架未能保存：本地存储不可用或空间不足");
     if (librarySaved.local) {
       persistedLocalLibrarySignatures.set(runtime, librarySignature);
     }

@@ -34,7 +34,7 @@ export const emptyScene = (): DiagramScene => ({
   files: {},
 });
 export function record(value: unknown): Record<string, unknown> {
-  if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("图表数据无效");
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("画布数据无效");
   return value as Record<string, unknown>;
 }
 export function decodeSummary(value: unknown): DiagramSummary {
@@ -51,7 +51,7 @@ export function decodeSummary(value: unknown): DiagramSummary {
     typeof item.updatedAt !== "number" ||
     !Number.isFinite(item.updatedAt)
   )
-    throw new Error("图表索引损坏，原数据已保留");
+    throw new Error("画布索引损坏，原数据已保留");
   return {
     id: item.id,
     title: item.title,
@@ -64,9 +64,9 @@ export function decodeIndex(raw: string | undefined): DiagramSummary[] {
   if (raw === undefined) return [];
   const data = record(JSON.parse(raw));
   if (data.version !== 1 || !Array.isArray(data.items))
-    throw new Error("图表索引版本不支持，原数据已保留");
+    throw new Error("画布索引版本不支持，原数据已保留");
   const items = data.items.map(decodeSummary);
-  if (new Set(items.map((item) => item.id)).size !== items.length) throw new Error("图表 ID 重复");
+  if (new Set(items.map((item) => item.id)).size !== items.length) throw new Error("画布 ID 重复");
   return items;
 }
 export function decodeScene(value: unknown): DiagramScene {
@@ -154,9 +154,9 @@ export function decodeScene(value: unknown): DiagramScene {
   };
 }
 export function decodeDocument(raw: string): DiagramDocument {
-  if (raw.length > MAX_FILE_BYTES) throw new Error("图表超过 30 MB，请拆分画布或压缩图片");
+  if (raw.length > MAX_FILE_BYTES) throw new Error("画布超过 30 MB，请拆分画布或压缩图片");
   const value = record(JSON.parse(raw));
-  if (value.version !== 1) throw new Error("图表版本不支持，原数据已保留");
+  if (value.version !== 1) throw new Error("画布版本不支持，原数据已保留");
   const scene = decodeScene(value.scene);
   return {
     ...decodeSummary(value),

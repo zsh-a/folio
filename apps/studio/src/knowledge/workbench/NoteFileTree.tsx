@@ -1,3 +1,4 @@
+import { noteTitle } from "@folio/knowledge-core/noteTitle";
 import {
   Ellipsis,
   FileText,
@@ -349,7 +350,7 @@ export function NoteFileTree({
       );
     }
     const { note } = row,
-      title = note.title || "未命名笔记";
+      title = noteTitle(note);
     return (
       <div className="knowledge-file-entry">
         <button

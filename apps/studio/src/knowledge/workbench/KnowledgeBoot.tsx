@@ -5,7 +5,7 @@ import { RefreshCw } from "lucide-react";
 export function KnowledgeBootError({ error, onRetry }: { error: string; onRetry: () => void }) {
   return (
     <div className="knowledge-boot" role="alert">
-      <p className="knowledge-boot-title">知识库没有打开。</p>
+      <p className="knowledge-boot-title">笔记没有打开。</p>
       <p className="knowledge-boot-error">{error}</p>
       <Button variant="primary" onClick={onRetry}>
         <RefreshCw size={15} />
@@ -18,11 +18,7 @@ export function KnowledgeBootError({ error, onRetry }: { error: string; onRetry:
 /** 启动骨架：打开本地笔记时占住列表区域。 */
 export function KnowledgeBootShell() {
   return (
-    <div
-      className="knowledge-app knowledge-boot-shell"
-      role="status"
-      aria-label="正在打开本地知识库"
-    >
+    <div className="knowledge-app knowledge-boot-shell" role="status" aria-label="正在打开本地笔记">
       <AppToolbar className="knowledge-toolbar">
         <Skeleton className="knowledge-skeleton-sm" />
       </AppToolbar>

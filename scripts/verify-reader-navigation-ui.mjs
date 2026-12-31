@@ -68,11 +68,11 @@ try {
     buffer: Buffer.from("第一章 晨光\n\n树影\n\n第二章 晚风\n\n花园"),
   });
   await page.getByText("导入完成", { exact: true }).waitFor();
-  await page.getByRole("button", { name: "打开书库", exact: true }).click();
+  await page.getByRole("button", { name: "打开书架", exact: true }).click();
   const quick = page.locator(".reader-library-quick");
   await quick.locator(".reader-book-row").first().waitFor();
   const card = await quick.locator(".reader-book-row").first().boundingBox();
-  const manage = await quick.getByRole("button", { name: "管理书库", exact: true }).boundingBox();
+  const manage = await quick.getByRole("button", { name: "管理书架", exact: true }).boundingBox();
   const gap = card.y - (manage.y + manage.height);
   assert(
     card.y <= 160 && gap >= 0 && gap <= 16,
@@ -89,18 +89,18 @@ try {
     "the shelf import button must be legible on the reader palette",
   );
   await full.getByRole("button", { name: "未读", exact: true }).click();
-  await full.getByRole("combobox", { name: "书库排序", exact: true }).click();
+  await full.getByRole("combobox", { name: "书架排序", exact: true }).click();
   await page.getByRole("option", { name: "标题", exact: true }).click();
   await full.getByRole("button", { name: "批量管理", exact: true }).click();
   await full.getByRole("button", { name: "选择当前列表", exact: true }).click();
   assert.match(await full.getByRole("status").innerText(), /已选择 1 本/u);
   await full.getByRole("button", { name: "取消选择", exact: true }).click();
-  await full.getByRole("button", { name: "关闭书库管理", exact: true }).click();
+  await full.getByRole("button", { name: "关闭书架管理", exact: true }).click();
   await full.waitFor({ state: "hidden" });
   assert(!(await quick.isVisible()), "closing the shelf returns directly to reading");
 
-  await page.getByRole("button", { name: "打开书库", exact: true }).click();
-  await quick.getByRole("button", { name: "书库操作", exact: true }).click();
+  await page.getByRole("button", { name: "打开书架", exact: true }).click();
+  await quick.getByRole("button", { name: "书架操作", exact: true }).click();
   await quick.getByRole("menuitem", { name: "阅读示例", exact: true }).click();
   await page.getByRole("button", { name: "打开阅读目录", exact: true }).click();
   const drawer = page.locator(".reader-navigation-layer[data-open]");
@@ -226,14 +226,14 @@ try {
     );
     await page.keyboard.press("Escape");
     await panel.waitFor({ state: "hidden" });
-    await page.getByRole("button", { name: "打开书库", exact: true }).click();
+    await page.getByRole("button", { name: "打开书架", exact: true }).click();
     const library = page.locator(".reader-library-sheet");
-    await library.getByRole("button", { name: "书库操作", exact: true }).waitFor();
+    await library.getByRole("button", { name: "书架操作", exact: true }).waitFor();
     await page.waitForTimeout(450);
     const actions = await library.locator(".reader-book-row").first().boundingBox();
     assert(actions.width >= 44 && actions.height >= 44);
     await page.screenshot({ path: `${shots}/reader-mobile-library-${viewport.width}.png` });
-    await library.getByRole("button", { name: "收起书库", exact: true }).click();
+    await library.getByRole("button", { name: "收起书架", exact: true }).click();
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   }
   assert.deepEqual(errors, []);

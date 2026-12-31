@@ -74,6 +74,8 @@ export function NoteEditor({
   contextWidth,
   onContextWidthChange,
   toolbarSlot,
+  toolsOpen,
+  onToolsOpen,
   onSaveStatusChange,
   saveStatus,
   citations,
@@ -99,6 +101,8 @@ export function NoteEditor({
   onContextWidthChange: (width: number | null) => void;
   /** 编辑/阅读切换与写作设置挂到应用工具栏，正文区不再重复一条工具栏。 */
   toolbarSlot: HTMLElement | null;
+  toolsOpen: boolean;
+  onToolsOpen: (open: boolean) => void;
   onSaveStatusChange?: (status: LocalSaveStatus) => void;
   saveStatus: ReactNode;
   citations?: ReactNode;
@@ -310,6 +314,8 @@ export function NoteEditor({
       {toolbarSlot &&
         createPortal(
           <WritingTools
+            toolsOpen={toolsOpen}
+            onToolsOpen={onToolsOpen}
             view={view}
             mobile={mobile}
             disabled={locked || !!initialError}

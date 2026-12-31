@@ -1,4 +1,4 @@
-import { setSource, openLibrary, openTabs, openTree } from "./lib/knowledge-source.mjs";
+import { setSource, openLibrary, openTabs, openTree, newNote } from "./lib/knowledge-source.mjs";
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
@@ -18,7 +18,7 @@ const saved = () =>
     .waitFor({ state: "attached" });
 async function create(name) {
   const old = page.url();
-  await page.getByRole("button", { name: "新建笔记", exact: true }).click();
+  await newNote(page);
   await page.waitForURL((url) => url.href !== old);
   await page.waitForFunction(() => document.querySelector('[aria-label="笔记标题"]')?.value === "");
   await title.fill(name);

@@ -7,6 +7,7 @@ import type { SearchDocument } from "@folio/core";
 import { NavigationBridge } from "./NavigationBridge";
 import {
   Button,
+  Spinner,
   Toast,
   useNavigation,
   RuntimeActivity,
@@ -102,7 +103,8 @@ function ShellContent() {
     }
   }, [recent]);
   const { services, error } = useRuntimeSession(openShell);
-  const independent = !services?.metadata;
+  const ready = services !== null;
+  const independent = ready && !services.metadata;
   useUpdateParticipant({
     blocked: () => (services === null ? "工作台尚未就绪，请稍后更新。" : null),
     save: async () => {},
@@ -172,29 +174,26 @@ function ShellContent() {
     navigation.navigate(route);
   };
 
-  if (error !== null) return <div role="alert">Runtime 启动失败：{error}</div>;
+  if (error !== null) return <div role="alert">启动失败：{error}</div>;
 
-  if (services === null) {
-    return (
-      <div className="flex h-full items-center justify-center">
-        <p className="font-mono text-xs text-faint">正在打开 Folio…</p>
-      </div>
-    );
-  }
-
+  // The frame and home render at once. Whatever needs storage joins when it has opened.
   return (
     <RuntimeProvider services={services}>
       <RuntimeUpdateGuard />
       <FileImportFeedback />
-      <ResearchCaptureBridge enabled={!independent}>
-        <SearchBridge services={services} />
-        <PluginHost plugins={independent ? focusedPlugins : PLUGINS} />
+      {ready && (
+        <>
+          <SearchBridge services={services} />
+          <PluginHost plugins={independent ? focusedPlugins : PLUGINS} />
+        </>
+      )}
+      <ResearchCaptureBridge enabled={ready && !independent}>
         <CommandProvider>
           <WorkspaceNavigation
             dialogOpen={surface !== null}
             active={active}
             targets={targets}
-            writable={!independent}
+            writable={ready && !independent}
             onOpenPalette={openPalette}
             onOpenSearch={openSearch}
             onSettings={openSettings}
@@ -205,7 +204,7 @@ function ShellContent() {
                 recent={recent}
                 saved={location.hash === "saved"}
                 onSearch={openSearch}
-                writable={!independent}
+                writable={ready ? !independent : !focusedPwa}
               />
             </div>
             {MANIFESTS.filter((app) => visited.includes(app.id)).map((app) => (
@@ -215,7 +214,9 @@ function ShellContent() {
                   app.id === active ? "workspace-page relative isolate h-full min-h-0" : "hidden"
                 }
               >
-                {independent && !canRunFocused(app) ? (
+                {!ready ? (
+                  <AppLoading title={app.displayTitle ?? app.title} />
+                ) : independent && !canRunFocused(app) ? (
                   <div
                     className="flex h-full flex-col items-center justify-center gap-4"
                     role="alert"
@@ -228,13 +229,7 @@ function ShellContent() {
                   </div>
                 ) : (
                   <WorkspaceErrorBoundary title={app.title}>
-                    <Suspense
-                      fallback={
-                        <div className="flex h-full items-center justify-center">
-                          <p className="font-mono text-xs text-faint">{app.title} 加载中…</p>
-                        </div>
-                      }
-                    >
+                    <Suspense fallback={<AppLoading title={app.displayTitle ?? app.title} />}>
                       <RuntimeActivity active={app.id === active}>
                         <app.component />
                       </RuntimeActivity>
@@ -244,25 +239,38 @@ function ShellContent() {
               </div>
             ))}
           </WorkspaceNavigation>
-          <CommandCenter
-            mode={surface === "settings" ? null : surface}
-            active={active}
-            recent={recent}
-            targets={targets}
-            onClose={dismiss}
-            onNavigate={openSearchDocument}
-            onSettings={openSettings}
-          />
-          <SettingsPanel
-            open={surface === "settings"}
-            active={active}
-            onClose={dismiss}
-            onOpenPalette={openPalette}
-            onOpenSearch={openSearch}
-          />
+          {ready && (
+            <>
+              <CommandCenter
+                mode={surface === "settings" ? null : surface}
+                active={active}
+                recent={recent}
+                targets={targets}
+                onClose={dismiss}
+                onNavigate={openSearchDocument}
+                onSettings={openSettings}
+              />
+              <SettingsPanel
+                open={surface === "settings"}
+                active={active}
+                onClose={dismiss}
+                onOpenPalette={openPalette}
+                onOpenSearch={openSearch}
+              />
+            </>
+          )}
         </CommandProvider>
       </ResearchCaptureBridge>
     </RuntimeProvider>
+  );
+}
+
+function AppLoading({ title }: { title: string }) {
+  return (
+    <div className="workspace-loading" role="status">
+      <Spinner size="sm" label="" />
+      正在打开{title}…
+    </div>
   );
 }
 

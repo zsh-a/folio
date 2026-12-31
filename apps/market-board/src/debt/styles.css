@@ -15,9 +15,11 @@
 
   color: var(--color-text);
 }
-.debt-country-card:hover,
+.debt-country-card:hover {
+  background: var(--color-hover);
+}
 .debt-country-card[aria-pressed="true"] {
-  background: var(--color-accent-dim);
+  background: var(--color-selected);
 }
 .debt-country-card[aria-pressed="true"] {
   border-bottom-color: var(--color-muted);

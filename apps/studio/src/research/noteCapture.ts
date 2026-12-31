@@ -1,3 +1,4 @@
+import { noteTitle } from "@folio/knowledge-core/noteTitle";
 import { localStore } from "@folio/browser-storage";
 import { withTextCitation } from "@folio/core";
 import { citationRoute } from "@folio/research-core";
@@ -17,7 +18,7 @@ export async function destinations(store: KnowledgeStore, bookId: string) {
     .map(({ id, title, citations, path, body }) => ({
       id,
       title:
-        (title || "未命名笔记") +
+        noteTitle({ title, body }) +
         (path
           ? " · " + path
           : (counts.get(title) ?? 0) > 1
@@ -105,7 +106,7 @@ export async function recordCapture(
     if (!same(store.getSnapshot().notes[id], saved)) throw error;
   }
   return {
-    title: saved!.title || "未命名笔记",
+    title: noteTitle(saved!),
     open: () => navigate("/knowledge?note=" + id),
     undo: () =>
       store.update((state) => {
@@ -142,7 +143,7 @@ export function readerClips(store: KnowledgeStore, navigate: (href: string) => v
           bookId,
           sectionId,
           noteId: note.id,
-          title: note.title || "未命名笔记",
+          title: noteTitle(note),
           comment: c.note,
           quote: anchor ? anchor.exact.slice(anchor.hit.start, anchor.hit.end) : c.text,
           start: anchor ? anchor.start + anchor.hit.start : undefined,

@@ -28,7 +28,7 @@ export function knowledgeManifest(raw: string) {
     (format !== CURRENT && format !== PREVIOUS_KNOWLEDGE_FORMAT) ||
     (version !== 1 && version !== 2 && version !== 3 && version !== 4)
   )
-    throw new Error("远端知识库格式不支持");
+    throw new Error("远端笔记格式不支持");
   return { format, version } as const;
 }
 
@@ -112,11 +112,11 @@ export function filesContent(files: Record<string, string>): KnowledgeContent {
   const result = emptyContent();
   if (manifest.version === 3 || manifest.version === 4) {
     const raw = files[FOLDERS];
-    if (raw === undefined && manifest.version === 3) throw new Error("远端知识库缺少目录清单");
+    if (raw === undefined && manifest.version === 3) throw new Error("远端笔记缺少目录清单");
     result.folders = raw === undefined ? [] : JSON.parse(raw);
-  } else if (files[FOLDERS] !== undefined) throw new Error("远端知识库格式不支持");
+  } else if (files[FOLDERS] !== undefined) throw new Error("远端笔记格式不支持");
   if (manifest.version === 4) {
-    if (files[ATTACHMENTS] === undefined) throw new Error("知识库缺少附件清单");
+    if (files[ATTACHMENTS] === undefined) throw new Error("笔记缺少附件清单");
     result.attachments = decodeAttachments(JSON.parse(files[ATTACHMENTS]));
   } else if (files[ATTACHMENTS] !== undefined) throw new Error("远端附件格式不支持");
   for (const [path, raw] of Object.entries(files)) {

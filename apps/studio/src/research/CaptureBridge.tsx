@@ -1,4 +1,11 @@
-import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import {
   ResearchCaptureProvider,
   useRuntime,
@@ -11,14 +18,21 @@ import { recordCapture, destinations, readerClips } from "./noteCapture";
 import { saveResearchCapture } from "./capture";
 import { workspaceServices } from "../workspace";
 
-export function ResearchCaptureBridge(props: { children: ReactNode; enabled?: boolean }) {
-  return props.enabled === false ? (
-    props.children
-  ) : (
-    <CaptureProvider>{props.children}</CaptureProvider>
+/** The service arrives beside its consumers, so opening the workspace never remounts them. */
+export function ResearchCaptureBridge(props: { children: ReactNode; enabled: boolean }) {
+  const [service, setService] = useState<ResearchCaptureService | null>(null);
+  return (
+    <ResearchCaptureProvider service={service}>
+      {props.enabled && <CaptureService onChange={setService} />}
+      {props.children}
+    </ResearchCaptureProvider>
   );
 }
-function CaptureProvider(props: { children: ReactNode }) {
+function CaptureService({
+  onChange,
+}: {
+  onChange: (service: ResearchCaptureService | null) => void;
+}) {
   const runtime = useRuntime();
   const navigation = useNavigation();
   const store = useMemo(() => workspaceServices(runtime).research, [runtime]);
@@ -29,7 +43,7 @@ function CaptureProvider(props: { children: ReactNode }) {
       !state.ready
         ? "资料库尚未就绪，请稍后更新。"
         : workspaceServices(runtime).knowledge.syncing
-          ? "知识库正在同步，请完成后再更新。"
+          ? "笔记正在同步，请完成后再更新。"
           : null,
     save: async () => {
       await workspaceServices(runtime).knowledge.flush();
@@ -75,5 +89,9 @@ function CaptureProvider(props: { children: ReactNode }) {
     }),
     [state, library, store, runtime, navigation, clips],
   );
-  return <ResearchCaptureProvider service={service}>{props.children}</ResearchCaptureProvider>;
+  useLayoutEffect(() => {
+    onChange(service);
+    return () => onChange(null);
+  }, [service, onChange]);
+  return null;
 }

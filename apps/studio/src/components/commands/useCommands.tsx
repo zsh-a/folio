@@ -9,7 +9,7 @@ import {
   LayoutGrid,
   Trash2,
   Settings,
-  NotebookPen,
+  SquarePen,
   PenTool,
 } from "lucide-react";
 import { useMemo, type ReactNode } from "react";
@@ -19,12 +19,15 @@ import { useStorageMaintenance } from "../../workbench/useStorageMaintenance";
 import { useFileImport } from "../../workbench/useFileImport";
 import { studio } from "../../store";
 import { useActiveCommands } from "./context";
+import { appKeywords } from "./filters";
 
 export interface Command {
   readonly id: string;
   readonly title: string;
   readonly hint?: string | undefined;
   readonly alias?: string;
+  /** Matched by search but never shown. */
+  readonly keywords?: string;
   readonly group?: string;
   readonly icon: ReactNode;
   readonly run: () => void;
@@ -67,7 +70,7 @@ export function useCommands(
               id: "new-note",
               title: "新建笔记",
               group: "常用操作",
-              icon: <NotebookPen size={16} />,
+              icon: <SquarePen size={16} />,
               run: () => navigation.navigate("/knowledge?action=new"),
             },
           ]
@@ -145,6 +148,7 @@ export function useCommands(
             group: "应用",
             title: `打开 ${app.displayTitle ?? app.paletteTitle ?? app.title}`,
             alias: `打开 ${app.paletteTitle ?? app.title}`,
+            keywords: appKeywords(app.id),
             ...(shortcut === undefined ? {} : { hint: shortcut }),
             icon: <app.icon className="size-3.5" />,
             run: () => navigation.navigate(workspaceTarget(app, targets)),

@@ -91,6 +91,11 @@ export interface SearchIndex {
   ) => void;
   readonly removeSource: (source: string) => void;
   readonly search: (query: string, options?: SearchQueryOptions) => ReadonlyArray<SearchResult>;
+  /** Matching documents per kind, so a filter can state its own hits without running a query. */
+  readonly countMatches?: (
+    query: string,
+    sources?: ReadonlyArray<string>,
+  ) => ReadonlyMap<SearchDocumentKind, number>;
   readonly documents: () => ReadonlyArray<SearchDocument>;
   /** Persisted projections are unverified until their owner republishes. */
   readonly isSourceLive: (source: string) => boolean;
@@ -511,6 +516,27 @@ class MemorySearchIndex implements SearchIndex {
       }
     }
     return results;
+  }
+
+  countMatches(
+    query: string,
+    sources?: ReadonlyArray<string>,
+  ): ReadonlyMap<SearchDocumentKind, number> {
+    const counts = new Map<SearchDocumentKind, number>();
+    const terms = queryTerms(query);
+    if (terms.length === 0) return counts;
+    const only = sources === undefined ? undefined : new Set(sources);
+    const add = (document: SearchDocument) => {
+      if (only !== undefined && !only.has(document.source)) return;
+      const { all } = this.fields.get(document)!;
+      if (terms.every((term) => all.includes(term)))
+        counts.set(document.kind, (counts.get(document.kind) ?? 0) + 1);
+    };
+    for (const document of this.entries.values()) add(document);
+    // Late answers from a previous query must not inflate the current one.
+    for (const entry of this.querySources.values())
+      if (entry.query === query) entry.documents.forEach(add);
+    return counts;
   }
 
   documents(): ReadonlyArray<SearchDocument> {

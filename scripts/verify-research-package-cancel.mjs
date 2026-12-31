@@ -90,7 +90,7 @@ try {
   await saved(page);
   await page.getByRole("button", { name: "工作区搜索", exact: true }).click();
   await page.getByRole("combobox", { name: "全局搜索", exact: true }).fill("取消验证证据");
-  await page.getByRole("tab", { name: /^阅读器/u }).click();
+  await page.getByRole("tab", { name: /^书架/u }).click();
   await page.getByRole("listbox", { name: "搜索结果" }).getByRole("option").first().waitFor();
   await page.getByRole("button", { name: "保存当前结果", exact: true }).click();
   await saved(page);

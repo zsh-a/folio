@@ -60,7 +60,7 @@
 }
 .market-atlas .ma-pulse-rows button[aria-pressed="true"] {
   color: var(--color-text);
-  background: var(--color-accent-dim);
+  background: var(--color-selected);
 }
 .ma-pulse-rows strong {
   font-size: var(--text-xl);
@@ -193,8 +193,8 @@
   padding-inline: var(--space-2);
 }
 .ma-pulse .ma-economies button[aria-pressed="true"] {
-  color: var(--color-accent);
-  background: var(--color-accent-dim);
+  color: var(--color-text);
+  background: var(--color-selected);
 }
 .ma-activity .ma-pulse-heading h1 {
   font-size: var(--text-lg);

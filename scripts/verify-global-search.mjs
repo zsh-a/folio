@@ -12,9 +12,9 @@ page.on("pageerror", (error) => fail(`pageerror: ${error.message}`));
 await page.goto(base, { waitUntil: "networkidle" });
 await page.waitForTimeout(1_500);
 await openTopBar(page);
-await page.getByRole("button", { name: "打开全局搜索" }).waitFor();
+await page.getByRole("button", { name: "搜索与命令", exact: true }).waitFor();
 
-await page.getByRole("button", { name: "打开全局搜索" }).click();
+await page.keyboard.press("Control+Shift+f");
 const input = page.getByRole("combobox", { name: "全局搜索" });
 await input.fill(markets.title);
 await page.getByRole("option", { name: new RegExp(markets.title) }).waitFor();
@@ -24,7 +24,7 @@ await page.waitForURL(/\/markets/u);
 await page.goto(base, { waitUntil: "networkidle" });
 await page.waitForTimeout(700);
 await openTopBar(page);
-await page.getByRole("button", { name: "打开全局搜索" }).click();
+await page.keyboard.press("Control+Shift+f");
 await input.fill("贵州茅台");
 await page.getByRole("option", { name: /贵州茅台/u }).waitFor();
 await page.getByRole("tab", { name: /市场/u }).click();
@@ -40,14 +40,14 @@ await page.locator(".ma-stock-detail[data-open]").waitFor({ state: "hidden" });
 await openWorkspaceOptions(page);
 await page.getByRole("button", { name: "打开命令面板" }).click();
 await page.getByLabel("搜索命令", { exact: true }).fill("打开 Reader Studio");
-await page.getByRole("option", { name: /打开 阅读器/u }).click();
+await page.getByRole("option", { name: /打开 书架/u }).click();
 await page.waitForURL(/\/reader(?:\?|$)/u);
 await page.getByLabel("阅读内容").waitFor();
 // The last active book can come from a previous check, and the library is
 // collapsed in focused mode. Verify the indexed fixture in the library.
-const openLibrary = page.getByRole("button", { name: "打开书库", exact: true });
+const openLibrary = page.getByRole("button", { name: "打开书架", exact: true });
 if (await openLibrary.isVisible()) await openLibrary.click();
-await page.getByRole("button", { name: "书库操作", exact: true }).click();
+await page.getByRole("button", { name: "书架操作", exact: true }).click();
 await page.getByRole("menuitem", { name: "阅读示例", exact: true }).click();
 await page.locator(".reader-toolbar-title", { hasText: "把时间还给阅读" }).waitFor();
 await page.waitForTimeout(1_200);
@@ -57,7 +57,7 @@ await page.getByLabel("搜索命令", { exact: true }).fill("打开 Studio 工�
 await page.getByRole("option", { name: /打开 计算工作台/u }).click();
 await page.waitForURL(/\/studio(?:\?|$)/u);
 await openTopBar(page);
-await page.getByRole("button", { name: "打开全局搜索" }).click();
+await page.keyboard.press("Control+Shift+f");
 await input.fill("轻量的内核");
 await page.getByRole("option", { name: /轻量的内核/u }).waitFor();
 await page.getByRole("option", { name: /轻量的内核/u }).click();

@@ -1,11 +1,13 @@
-import { ChevronDown, ListChecks, Upload, WandSparkles } from "lucide-react";
+import { Button, ProgressBar, useMediaQuery } from "@folio/react";
+import { ListChecks, Plus } from "lucide-react";
 import { useEffect, useState, type RefObject } from "react";
-import type { MangaOcrAdapterResolution, MangaState } from "../project/model";
+import type { MangaPage, MangaState } from "../project/model";
 import { manga } from "../project/store";
 import {
   executionLabel,
   fallbackLabel,
-  formatBytes,
+  isTranslated,
+  stageName,
   stageTone,
   statusIcon,
   statusLabel,
@@ -16,10 +18,16 @@ interface MangaProjectPanelProps {
   readonly fileInputRef: RefObject<HTMLInputElement | null>;
   readonly batchRunning: boolean;
   readonly activePageIndex: number;
-  readonly totalSize: number;
-  readonly batchProgress: number;
-  readonly ocrResolution: MangaOcrAdapterResolution;
+  readonly pendingPages: number;
   readonly onImportFiles: (files: ReadonlyArray<File>) => void;
+  readonly onRunQueue: () => void;
+  readonly onOpenSettings: () => void;
+}
+
+function pageStatus(page: MangaPage): string {
+  if (page.stages.some((stage) => stage.status === "running")) return "处理中";
+  if (page.stages.some((stage) => stage.status === "error")) return "未完成";
+  return isTranslated(page.stages) ? "已翻译" : "待翻译";
 }
 
 export function MangaProjectPanel({
@@ -27,20 +35,19 @@ export function MangaProjectPanel({
   fileInputRef,
   batchRunning,
   activePageIndex,
-  totalSize,
-  batchProgress,
-  ocrResolution,
+  pendingPages,
   onImportFiles,
+  onRunQueue,
+  onOpenSettings,
 }: MangaProjectPanelProps) {
-  const [mobile, setMobile] = useState(() => matchMedia("(max-width: 680px)").matches);
-  useEffect(() => {
-    const media = matchMedia("(max-width: 680px)");
-    const update = () => setMobile(media.matches);
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
-  }, []);
+  const mobile = useMediaQuery("(width <= 45em)");
+  const busy = state.running || batchRunning;
+  const batch = state.batch;
+  const resumable = batch?.status === "paused" || batch?.status === "error";
+  const showQueue = state.pages.length > 1 && !busy && (pendingPages > 0 || resumable);
+
   return (
-    <aside className="manga-sidebar manga-sidebar-left">
+    <aside className="manga-sidebar manga-sidebar-left" aria-label="页面与进度">
       <details className="manga-project-disclosure" open={!mobile}>
         <summary>
           <span>页面与进度</span>
@@ -49,64 +56,30 @@ export function MangaProjectPanel({
           </span>
         </summary>
         <div className="manga-project-content">
-          <section className="manga-sidebar-section manga-project-section">
-            <div className="ui-section-label manga-section-kicker">PROJECT / 01</div>
-            <div className="manga-project-name">Spring Notes</div>
-            <div className="manga-project-meta">
-              <span>
-                {state.pages.length} page{state.pages.length === 1 ? "" : "s"}
-              </span>
-              <span>·</span>
-              <span>{formatBytes(totalSize)}</span>
-              <span>·</span>
-              <span className="manga-dot-status">autosaved</span>
-            </div>
-          </section>
-
           <section className="manga-sidebar-section">
-            <div className="ui-section-label manga-section-heading">
-              <span>PAGE QUEUE</span>
-              <span className="manga-count">
-                {String(activePageIndex + 1).padStart(2, "0")} /{" "}
-                {String(state.pages.length).padStart(2, "0")}
-              </span>
-            </div>
+            <h2 className="manga-section-heading">
+              页面 <span className="manga-count">{state.pages.length}</span>
+            </h2>
             <div className="manga-page-queue" aria-label="漫画页面队列">
               {state.pages.map((page, index) => {
-                const completedStages = page.stages.filter(
-                  (stage) => stage.status === "done",
-                ).length;
-                const pageStatus = page.outputReady
-                  ? "translated"
-                  : page.stages.some((stage) => stage.status === "running")
-                    ? "processing"
-                    : "needs review";
+                const active = page.id === state.activePageId;
                 return (
                   <button
                     type="button"
                     key={page.id}
-                    className={`manga-page-card ${
-                      page.id === state.activePageId ? "manga-page-card-active" : ""
-                    }`}
-                    disabled={(state.running || batchRunning) && page.id !== state.activePageId}
+                    className={`manga-page-card ${active ? "manga-page-card-active" : ""}`}
+                    disabled={busy && !active}
                     aria-label={`选择第 ${index + 1} 页：${page.source.name}`}
-                    aria-current={page.id === state.activePageId ? "page" : undefined}
+                    aria-current={active ? "page" : undefined}
                     onClick={() => manga.selectPage(page.id)}
                   >
-                    <span className="manga-page-thumb">
-                      <img src={page.source.objectUrl} alt={`第 ${index + 1} 页缩略图`} />
-                      <span className="manga-page-thumb-overlay">
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
-                    </span>
+                    <img className="manga-page-thumb" src={page.source.objectUrl} alt="" />
                     <span className="manga-page-card-copy">
                       <span className="manga-page-card-name">{page.source.name}</span>
                       <span className="manga-page-card-detail">
-                        {page.regions.length} regions <span>·</span> {pageStatus}
-                        {completedStages > 0 && <span> · {completedStages}/9</span>}
+                        {page.regions.length} 处文字 · {pageStatus(page)}
                       </span>
                     </span>
-                    <ChevronDown className="manga-page-card-chevron size-4" />
                   </button>
                 );
               })}
@@ -114,7 +87,8 @@ export function MangaProjectPanel({
             <button
               type="button"
               className="manga-import-card"
-              disabled={state.running || batchRunning}
+              disabled={busy}
+              title="支持 PNG、JPG、WebP、CBZ、PDF 和 Folio 导出的 JSON"
               onClick={() => fileInputRef.current?.click()}
               onDragOver={(event) => event.preventDefault()}
               onDrop={(event) => {
@@ -123,96 +97,112 @@ export function MangaProjectPanel({
                 if (files.length > 0) onImportFiles(files);
               }}
             >
-              <Upload className="size-4" />
-              <span>
-                <strong>拖入更多页面</strong>
-                <small>PNG / JPG / WEBP / CBZ / PDF / EXPORT JSON</small>
-              </span>
+              <Plus className="size-4" /> 添加页面
             </button>
-            {state.batch !== undefined && (
-              <div
-                className={`manga-batch-card manga-batch-${state.batch.status}`}
-                data-batch-status={state.batch.status}
-              >
-                <div className="manga-batch-heading">
-                  <span>
-                    <ListChecks className="size-3.5" /> QUEUE JOB
-                  </span>
-                  <strong>
-                    {state.batch.completedPageIds.length}/{state.batch.pageIds.length}
-                  </strong>
-                </div>
-                <div className="ui-progress manga-batch-progress" aria-label="批处理进度">
-                  <div className="ui-progress-fill" style={{ width: `${batchProgress * 100}%` }} />
-                </div>
-                <small>
-                  {state.batch.status === "running"
-                    ? `处理中 · ${state.batch.activePageId ? "当前页运行中" : "准备下一页"}`
-                    : state.batch.status === "paused"
-                      ? "已暂停 · 可继续"
-                      : state.batch.status === "completed"
-                        ? "已完成 · 新页面可继续加入"
-                        : `失败 · ${state.batch.error ?? "请重试"}`}
-                </small>
+            {batch !== undefined && (
+              <div className="manga-batch" data-batch-status={batch.status}>
+                <span>
+                  {batch.status === "running"
+                    ? "正在逐页翻译"
+                    : batch.status === "paused"
+                      ? "逐页翻译已暂停"
+                      : batch.status === "completed"
+                        ? "逐页翻译已完成"
+                        : (batch.error ?? "逐页翻译失败，请重试")}
+                </span>
+                <span className="manga-count">
+                  {batch.completedPageIds.length}/{batch.pageIds.length}
+                </span>
+                {batch.status !== "completed" && (
+                  <ProgressBar
+                    label="逐页翻译进度"
+                    value={
+                      batch.pageIds.length === 0
+                        ? 0
+                        : batch.completedPageIds.length / batch.pageIds.length
+                    }
+                  />
+                )}
               </div>
             )}
+            {showQueue && (
+              <Button type="button" className="manga-queue-button" onClick={onRunQueue}>
+                <ListChecks className="size-4" />
+                {batch?.status === "paused"
+                  ? "继续逐页翻译"
+                  : batch?.status === "error"
+                    ? "重试逐页翻译"
+                    : `翻译未完成的 ${pendingPages} 页`}
+              </Button>
+            )}
           </section>
-
-          <section className="manga-sidebar-section manga-pipeline-section">
-            <div className="ui-section-label manga-section-heading">
-              <span>PIPELINE</span>
-              <span className="manga-count">
-                {state.stages.filter((stage) => stage.status === "done").length}/9
-              </span>
-            </div>
-            <div className="manga-stage-list" aria-label="翻译流水线进度">
-              {state.stages.map((stage) => (
-                <div
-                  key={stage.id}
-                  className={`manga-stage-row ${stageTone(stage.status)}`}
-                  data-artifact={stage.artifact?.id}
-                  data-execution={executionLabel(stage.execution)}
-                >
-                  <span className="manga-stage-icon">{statusIcon(stage.status)}</span>
-                  <span className="manga-stage-copy">
-                    <span className="manga-stage-label">{stage.label}</span>
-                    <span className="manga-stage-detail">{stage.detail}</span>
-                    {stage.execution !== undefined && (
-                      <span className="manga-stage-execution">
-                        {executionLabel(stage.execution)}
-                      </span>
-                    )}
-                  </span>
-                  <span className="manga-stage-status">{statusLabel(stage.status)}</span>
-                  {stage.status === "running" && (
-                    <span
-                      className="manga-stage-progress"
-                      style={{ width: `${stage.progress * 100}%` }}
-                    />
-                  )}
-                </div>
-              ))}
-            </div>
-            <div className="manga-adapter-note">
-              <WandSparkles className="size-4" />
-              <span>
-                <strong>
-                  {ocrResolution.execution.requestedAdapter ===
-                  ocrResolution.execution.effectiveAdapter
-                    ? ocrResolution.manifest.label
-                    : `${ocrResolution.execution.requestedAdapter} → ${ocrResolution.execution.effectiveAdapter}`}
-                </strong>
-                <small>{ocrResolution.effectiveManifest.detail}</small>
-                {ocrResolution.execution.fallbackReason !== undefined && (
-                  <small className="manga-config-warning">
-                    {fallbackLabel(ocrResolution.execution.fallbackReason)}
-                  </small>
-                )}
-              </span>
-            </div>
-          </section>
+          <PageProgress state={state} onOpenSettings={onOpenSettings} />
         </div>
       </details>
     </aside>
+  );
+}
+
+/** One bar for the page; the nine steps stay a click away and open by themselves on failure. */
+function PageProgress({
+  state,
+  onOpenSettings,
+}: {
+  readonly state: MangaState;
+  readonly onOpenSettings: () => void;
+}) {
+  const done = state.stages.filter((stage) => stage.status === "done").length;
+  const running = state.stages.find((stage) => stage.status === "running");
+  const failed = state.stages.some((stage) => stage.status === "error");
+  const fallbacks = [
+    ...new Set(state.stages.map((stage) => fallbackLabel(stage.execution?.fallbackReason))),
+  ].filter((label) => label.length > 0);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (failed) setOpen(true);
+  }, [failed]);
+
+  return (
+    <section className="manga-sidebar-section manga-progress">
+      <h2 className="manga-section-heading">
+        本页进度
+        <span className="manga-count">
+          {done}/{state.stages.length}
+        </span>
+      </h2>
+      <ProgressBar
+        label="本页进度"
+        value={(done + (running?.progress ?? 0)) / state.stages.length}
+      />
+      {fallbacks.map((label) => (
+        <p key={label} className="manga-config-warning">
+          {label}
+        </p>
+      ))}
+      {fallbacks.length > 0 && (
+        <Button type="button" size="sm" onClick={onOpenSettings}>
+          调整翻译设置
+        </Button>
+      )}
+      <details open={open} onToggle={(event) => setOpen(event.currentTarget.open)}>
+        <summary>处理步骤</summary>
+        <div className="manga-stage-list">
+          {state.stages.map((stage) => (
+            <div
+              key={stage.id}
+              className={`manga-stage-row ${stageTone(stage.status)}`}
+              data-artifact={stage.artifact?.id}
+              data-execution={executionLabel(stage.execution)}
+              title={stage.detail}
+            >
+              <span className="manga-stage-icon">{statusIcon(stage.status)}</span>
+              <span>{stageName(stage)}</span>
+              <span className="manga-stage-status">{statusLabel(stage.status)}</span>
+              {stage.error !== undefined && <p className="manga-stage-error-text">{stage.error}</p>}
+            </div>
+          ))}
+        </div>
+      </details>
+    </section>
   );
 }

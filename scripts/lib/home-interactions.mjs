@@ -11,7 +11,7 @@ async function selectedIsVisible(list, selector) {
 
 /** Exercise the shortcuts as a user would, without locator.fill silently fixing focus. */
 export async function verifyHomeInteractions(page) {
-  await page.getByRole("button", { name: "工作区命令面板" }).click();
+  await page.getByRole("button", { name: "搜索与命令" }).click();
   const field = page.getByRole("combobox", { name: "搜索命令", exact: true });
   await page.keyboard.insertText("阅读");
   await page.locator('[data-command-id="go-reader"]').waitFor();
@@ -39,7 +39,7 @@ export async function verifyHomeInteractions(page) {
   assert((await search.locator('[role="option"]').first().innerText()).includes("市场"));
   await page.keyboard.press("Control+a");
   await page.keyboard.insertText("阅读");
-  assert((await search.locator('[role="option"]').first().innerText()).includes("阅读器"));
+  assert((await search.locator('[role="option"]').first().innerText()).includes("书架"));
   await page.keyboard.press("Control+a");
   await page.keyboard.press("Backspace");
   for (let index = 0; index < 10; index++) await page.keyboard.press("ArrowDown");
@@ -68,7 +68,7 @@ export async function verifyHomeInteractions(page) {
   assert.equal(await palette.locator('[role="option"]:not([data-command-id])').count(), 0);
   await commandQuery.fill("@应用 阅读");
   await palette
-    .getByRole("option", { name: /阅读器/u })
+    .getByRole("option", { name: /书架/u })
     .first()
     .waitFor();
   assert.equal(await palette.locator("[data-command-id]").count(), 0);

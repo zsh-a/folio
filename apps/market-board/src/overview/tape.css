@@ -59,7 +59,7 @@
   background: var(--color-hover);
 }
 .ma-tape-list > button[aria-pressed="true"] {
-  background: var(--color-accent-dim);
+  background: var(--color-selected);
 }
 .ma-tape-list > button:focus-visible {
   outline-offset: -2px;

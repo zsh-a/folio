@@ -1,10 +1,10 @@
+import { usePdfPageColor } from "../state/useReaderPaper";
 import { Button, IconButton } from "@folio/react";
 import { useEffect, useId, useRef, useState } from "react";
 import { Check, ChevronLeft, ChevronRight, LocateFixed, ArrowLeft, History } from "lucide-react";
 import type { ReaderBook } from "@folio/reader-core";
 import { ReaderHistoryList } from "./ReaderHistoryList";
 import { PdfProgressThumbnail } from "./PdfProgressThumbnail";
-import { useReader } from "../state/useReader";
 
 const PAGE_GROUP = 18;
 export function PdfPageBrowser({
@@ -28,11 +28,7 @@ export function PdfPageBrowser({
   const [error, setError] = useState("");
   const errorId = useId();
   const gridRef = useRef<HTMLDivElement>(null);
-  const color = useReader(
-    (state) =>
-      state.settings.books?.[book.id]?.pdfColor ??
-      (state.settings.theme === "night" ? "night" : "original"),
-  );
+  const color = usePdfPageColor(book.id);
   const currentGroup = Math.floor(activeIndex / PAGE_GROUP) * PAGE_GROUP;
   useEffect(() => setStart(currentGroup), [book.id, currentGroup]);
   const revealCurrent = () => {

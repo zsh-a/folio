@@ -51,7 +51,7 @@ try {
     await page.keyboard.press("Escape");
     assert.equal(await menu.count(), 0);
     assert(await row.evaluate((element) => element === document.activeElement));
-    const commands = await openActionMenu(page, "书库操作");
+    const commands = await openActionMenu(page, "书架操作");
     await page.keyboard.press("Escape");
     await commands.waitFor({ state: "hidden" });
     assert(await row.isVisible(), "Escape closes the toolbar menu before the library");
@@ -192,7 +192,7 @@ try {
     await menu.getByRole("menuitem", { name: "读物详情", exact: true }).click();
     await page.keyboard.press("Escape");
     assert(await manager.isVisible(), "closing child dialog preserves library management");
-    await manager.getByRole("button", { name: "关闭书库管理", exact: true }).click();
+    await manager.getByRole("button", { name: "关闭书架管理", exact: true }).click();
     await openLibrary(page);
     await libraryTool(page, "管理当前读物");
     await menu.waitFor();

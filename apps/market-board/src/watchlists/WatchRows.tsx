@@ -10,7 +10,7 @@ import {
 } from "@folio/react";
 import { ArrowUp, Star } from "lucide-react";
 import { useRef, useState } from "react";
-import { price, qualityLabel, signed, tone } from "../data/marketFormat";
+import { fixed, price, qualityLabel, signed, tone } from "../data/marketFormat";
 import { useQuoteTrends } from "../overview/useQuoteTrends";
 import { alignPrices, returnCorrelation } from "../components/chartData";
 import { SeriesChart, SeriesLegend } from "../components/SeriesChart";
@@ -169,7 +169,7 @@ export function WatchRows({
           <span>证券</span>
           <span>近20日</span>
           <span>现价 / 当日</span>
-          <span>区间涨跌</span>
+          <span>20日涨跌</span>
           <span>{sort === "manual" && !needle ? "排序 · " : ""}自选</span>
         </div>
         <div className="ma-watch-rows">
@@ -287,7 +287,7 @@ export function WatchRows({
           <section>
             <div className="ma-between">
               <h2>
-                区间涨跌 <small>共同交易日 · 本币</small>
+                同期对比 <small>仅计共同交易日 · 本币</small>
               </h2>
               <ResourceViews
                 className="ma-range"
@@ -338,7 +338,7 @@ export function WatchRows({
                                 : undefined,
                             }}
                           >
-                            {data ? data.r.toFixed(2) : "—"}
+                            {data ? fixed(data.r) : "—"}
                           </td>
                         );
                       })}

@@ -14,7 +14,7 @@ await page.waitForTimeout(1_500);
 // Storage shows real artifact usage with an explicit refresh action.
 await openWorkspaceOptions(page);
 await page.getByRole("tab", { name: "存储与运行", exact: true }).click();
-await page.getByRole("button", { name: "刷新本地 Artifact 容量" }).waitFor();
+await page.getByRole("button", { name: "刷新本地文件用量" }).waitFor();
 await page
   .getByRole("tabpanel", { name: "存储与运行", exact: true })
   .getByText(/个对象/u)
@@ -41,7 +41,7 @@ await openWorkspaceOptions(page);
 await page.getByRole("button", { name: "打开命令面板" }).click();
 await page.getByLabel("搜索命令", { exact: true }).fill("清理未追踪 Artifact");
 await page.getByRole("option", { name: /清理未使用的本地文件/u }).click();
-await page.getByText("Artifact 存储清理").waitFor();
+await page.getByRole("dialog", { name: "清理未使用的本地文件", exact: true }).waitFor();
 await page.getByText(/仅清理没有血缘记录/u).waitFor();
 if (orphanCreated) {
   // The dialog intentionally caps the visible list at eight items; canonical

@@ -16,15 +16,6 @@ const fixtureSvg = `
   <path d="M500 612C586 482 760 486 802 650C712 604 620 610 532 700Z" fill="#f0d7cf" stroke="#1b2424" stroke-width="4"/>
   <path d="M86 1012C180 858 344 864 414 1000C302 960 208 986 112 1064Z" fill="#cfe1ea" stroke="#1b2424" stroke-width="4"/>
   <path d="M500 1050C588 904 744 902 802 1056C704 1018 614 1028 520 1104Z" fill="#e7ddc8" stroke="#1b2424" stroke-width="4"/>
-  <g fill="#1b2424" font-family="IBM Plex Sans, Noto Sans JP, sans-serif" text-anchor="middle">
-    <text x="440" y="92" font-size="20" letter-spacing="5">Folio / DEMO PAGE 01</text>
-    <text x="220" y="222" font-size="32" font-weight="600">ここから、始めよう。</text>
-    <text x="664" y="202" font-size="30" font-weight="600">もうすぐ春だね</text>
-    <text x="244" y="570" font-size="34" font-weight="600">見つけた！</text>
-    <text x="652" y="588" font-size="28" font-weight="600">静かな午後</text>
-    <text x="228" y="948" font-size="27" font-weight="600">ページをめくる</text>
-    <text x="650" y="1010" font-size="26" font-weight="600">また明日。</text>
-  </g>
   <g fill="none" stroke="#1b2424" stroke-width="4">
     <ellipse cx="220" cy="182" rx="154" ry="54" fill="#fffdf8"/>
     <ellipse cx="664" cy="170" rx="136" ry="52" fill="#fffdf8"/>
@@ -32,6 +23,15 @@ const fixtureSvg = `
     <ellipse cx="652" cy="558" rx="132" ry="52" fill="#fffdf8"/>
     <ellipse cx="228" cy="922" rx="142" ry="52" fill="#fffdf8"/>
     <ellipse cx="650" cy="984" rx="114" ry="50" fill="#fffdf8"/>
+  </g>
+  <g fill="#1b2424" font-family="IBM Plex Sans, Noto Sans JP, sans-serif" text-anchor="middle">
+    <text x="440" y="92" font-size="20" letter-spacing="5">Folio / DEMO PAGE 01</text>
+    <text x="220" y="192" font-size="26" font-weight="600">ここから、始めよう。</text>
+    <text x="664" y="180" font-size="26" font-weight="600">もうすぐ春だね</text>
+    <text x="244" y="546" font-size="26" font-weight="600">見つけた！</text>
+    <text x="652" y="568" font-size="26" font-weight="600">静かな午後</text>
+    <text x="228" y="932" font-size="26" font-weight="600">ページをめくる</text>
+    <text x="650" y="994" font-size="26" font-weight="600">また明日。</text>
   </g>
   <g fill="#1b2424">
     <circle cx="162" cy="282" r="11"/><circle cx="190" cy="299" r="7"/>
@@ -57,10 +57,10 @@ export const fixtureRegions: ReadonlyArray<TextRegion> = [
   {
     id: "region-01",
     label: "BUBBLE 01",
-    x: 7.5,
-    y: 10.1,
-    width: 27.5,
-    height: 8.6,
+    x: 8.0,
+    y: 10.6,
+    width: 34.1,
+    height: 8.1,
     rotation: 0,
     writingMode: "horizontal-tb",
     sourceText: "ここから、始めよう。",
@@ -71,10 +71,10 @@ export const fixtureRegions: ReadonlyArray<TextRegion> = [
   {
     id: "region-02",
     label: "BUBBLE 02",
-    x: 60.1,
-    y: 9.2,
-    width: 26.2,
-    height: 8.4,
+    x: 60.5,
+    y: 9.8,
+    width: 30.0,
+    height: 7.7,
     rotation: 0,
     writingMode: "horizontal-tb",
     sourceText: "もうすぐ春だね",
@@ -86,9 +86,9 @@ export const fixtureRegions: ReadonlyArray<TextRegion> = [
     id: "region-03",
     label: "BUBBLE 03",
     x: 14.8,
-    y: 39.1,
-    width: 24.8,
-    height: 8.6,
+    y: 39.4,
+    width: 25.9,
+    height: 7.7,
     rotation: 0,
     writingMode: "horizontal-tb",
     sourceText: "見つけた！",
@@ -99,10 +99,10 @@ export const fixtureRegions: ReadonlyArray<TextRegion> = [
   {
     id: "region-04",
     label: "BUBBLE 04",
-    x: 58.4,
-    y: 40.9,
-    width: 29.5,
-    height: 8.4,
+    x: 59.5,
+    y: 41.1,
+    width: 29.1,
+    height: 7.7,
     rotation: 0,
     writingMode: "horizontal-tb",
     sourceText: "静かな午後",
@@ -113,10 +113,10 @@ export const fixtureRegions: ReadonlyArray<TextRegion> = [
   {
     id: "region-05",
     label: "BUBBLE 05",
-    x: 7.3,
-    y: 69.1,
-    width: 31.5,
-    height: 8.4,
+    x: 10.2,
+    y: 70.5,
+    width: 31.4,
+    height: 7.7,
     rotation: 0,
     writingMode: "horizontal-tb",
     sourceText: "ページをめくる",
@@ -127,10 +127,10 @@ export const fixtureRegions: ReadonlyArray<TextRegion> = [
   {
     id: "region-06",
     label: "BUBBLE 06",
-    x: 59.1,
-    y: 74.3,
-    width: 26.2,
-    height: 8.4,
+    x: 61.4,
+    y: 75.6,
+    width: 25.0,
+    height: 7.4,
     rotation: 0,
     writingMode: "horizontal-tb",
     sourceText: "また明日。",

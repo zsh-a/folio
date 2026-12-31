@@ -1,9 +1,10 @@
+import { stageName, visibleStages } from "./stages";
 import { Alert, AlertAction, AlertTitle } from "@folio/react";
-import { Button, ActionMenu, Drawer, Toast, AppToolbar, useMediaQuery } from "@folio/react";
-import { ArrowUpRight, BookOpen, Download, Files, ImagePlus, Sparkles, Upload } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Button, ActionMenu, Toast, AppToolbar, AppTitle } from "@folio/react";
+import { BookOpen, Download, Files, ImagePlus, RefreshCw, Trash2, Upload } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { useUpdateParticipant, StatusDot, useRuntime, useLocationSearch } from "@folio/react";
+import { useUpdateParticipant, useRuntime, useLocationSearch } from "@folio/react";
 import {
   createDocumentJob,
   documentOcrSettings,
@@ -12,9 +13,10 @@ import {
   formatLabel,
   markReadyStages,
   publishDocumentHandoff,
-  stageById,
   type DocumentFormat,
   type DocumentHandoffRecord,
+  type DocumentJob,
+  type DocumentStageId,
 } from "@folio/document-core";
 import {
   ContentPackageCard,
@@ -23,11 +25,9 @@ import {
   JobCard,
   StageCard,
   StageInspector,
-  TranslationPackageCard,
   TranslationReviewCard,
-  sourceIcon,
 } from "./DocumentCards";
-import { activeDocument, documents } from "./store";
+import { DEMO_JOB_ID, activeDocument, documents } from "./store";
 import { useDocumentStudio } from "./useDocumentStudio";
 import { useDocumentArtifacts } from "./useDocumentArtifacts";
 import { useDocumentIntegration } from "./useDocumentIntegration";
@@ -109,21 +109,8 @@ function DocumentInbox() {
   }, []);
   const state = useDocumentStudio((snapshot) => snapshot);
   const active = activeDocument(state);
-  const stages = active.stages.filter((stage) => {
-    switch (stage.id) {
-      case "translate":
-        return !!stage.artifact;
-      case "ocr":
-        return active.format === "image";
-      case "extract":
-        return stage.status !== "blocked";
-      case "export":
-        return !!stage.artifact;
-      default:
-        return stage.id === "ingest" || stage.id === "normalize";
-    }
-  });
-  const selected = stageById(stages, state.selectedStageId) ?? stages.at(-1);
+  const stages = visibleStages(active);
+  const done = stages.filter((stage) => stage.status === "done").length;
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const navigate = useNavigate();
@@ -147,8 +134,15 @@ function DocumentInbox() {
   const [savingOcrReview, setSavingOcrReview] = useState(false);
   const [ocrPreloading, setOcrPreloading] = useState(false);
   const [exportBusy, setExportBusy] = useState<DocumentExportFormat | null>(null);
-  const compact = useMediaQuery("(max-width: 720px)");
-  const [inspectorOpen, setInspectorOpen] = useState(false);
+  const [stepsOpen, setStepsOpen] = useState(false);
+  const [openStage, setOpenStage] = useState<DocumentStageId | null>(null);
+  const jobs = state.jobs.filter((job) => job.id !== DEMO_JOB_ID);
+  const empty = active.id === DEMO_JOB_ID;
+  const running = stages.find((stage) => stage.status === "running");
+  const failed = stages.find((stage) => stage.status === "error");
+  const next = stages.find(
+    (stage) => stage.status !== "done" && canRunDocumentStage(active, stage.id),
+  );
   const sourceAvailable =
     active.sourceRef !== undefined || documents.sourceFile(active.id) !== undefined;
   const feedback = useMemo(
@@ -164,7 +158,7 @@ function DocumentInbox() {
         try {
           const imported = await importDocumentExportBundle(services, file);
           documents.addJob(imported.job, imported.file);
-          documents.setNotice(`${imported.job.name} 已从 Export Bundle 恢复`);
+          documents.setNotice(`${imported.job.name} 已从导出文件恢复`);
         } catch (reason) {
           documents.setNotice(
             `${file.name} 导入失败：${reason instanceof Error ? reason.message : String(reason)}`,
@@ -214,22 +208,21 @@ function DocumentInbox() {
     }
   };
 
+  const removeJob = (job: DocumentJob) => {
+    if (job.sourceUrl !== undefined) URL.revokeObjectURL(job.sourceUrl);
+    documents.removeJob(job.id);
+    setOpenStage(null);
+  };
+
   const openImport = () => fileInputRef.current?.click();
 
   const refreshAvailableStages = () => {
     documents.replaceJob(markReadyStages(active));
-    documents.setNotice("已刷新阶段能力；图片可运行本地 OCR，复杂版面建议交给 Manga");
+    documents.setNotice("已刷新可运行的步骤。图片可在本机识别，复杂版面建议使用漫画翻译");
   };
 
-  const runSelectedStage = () => {
-    if (selected === undefined) return;
-    void runDocumentStage(services, active, selected.id);
-  };
-
-  const cancelSelectedStage = () => {
-    if (selected === undefined) return;
-    void cancelDocumentStage(active.id, selected.id);
-  };
+  const runStage = (id: DocumentStageId) => void runDocumentStage(services, active, id);
+  const cancelStage = (id: DocumentStageId) => void cancelDocumentStage(active.id, id);
 
   const saveReview = () => {
     if (translationPackage === undefined || savingReview) return;
@@ -262,10 +255,10 @@ function DocumentInbox() {
     setOcrPreloading(true);
     const settings = documentOcrSettings(active.ocr);
     void preloadDocumentOcrModel(services, settings)
-      .then(() => documents.setNotice(`${settings.model} 已预热到本地模型缓存`))
+      .then(() => documents.setNotice(`${settings.model} 已下载到本机`))
       .catch((reason: unknown) => {
         documents.setNotice(
-          `OCR 模型预热失败：${reason instanceof Error ? reason.message : String(reason)}`,
+          `识别模型下载失败：${reason instanceof Error ? reason.message : String(reason)}`,
           "error",
         );
       })
@@ -298,7 +291,7 @@ function DocumentInbox() {
   const handoffReader = () => {
     const file = documents.sourceFile(active.id);
     if (file === undefined && active.sourceRef === undefined) {
-      documents.setNotice(`${active.name} 的源文件句柄已离开当前标签页，请重新导入后再交给 Reader`);
+      documents.setNotice(`${active.name} 的原文件不在当前标签页中，请重新导入后再阅读`);
       void navigate({ to: "/reader" });
       return;
     }
@@ -315,14 +308,14 @@ function DocumentInbox() {
       ...(contentPackage === undefined ? {} : { content: contentPackage }),
       ...(translationPackage === undefined ? {} : { translation: translationPackage }),
     });
-    documents.setNotice(`${active.name} 正在交给 Reader Studio；Reader 会接管源文件托管`);
+    documents.setNotice(`${active.name} 正在书架中打开`);
     void navigate({ to: "/reader", search: { document: handoffId } });
   };
 
   const handoffManga = () => {
     const file = documents.sourceFile(active.id);
     if (file === undefined && active.sourceRef === undefined) {
-      documents.setNotice(`${active.name} 的源文件句柄已离开当前标签页，请重新导入后再交给 Manga`);
+      documents.setNotice(`${active.name} 的原文件不在当前标签页中，请重新导入后再翻译`);
       void navigate({ to: "/manga" });
       return;
     }
@@ -339,134 +332,38 @@ function DocumentInbox() {
       ...(contentPackage === undefined ? {} : { content: contentPackage }),
       ...(translationPackage === undefined ? {} : { translation: translationPackage }),
     });
-    documents.setNotice(`${active.name} 正在交给 Manga Studio；图片区域将在翻译工作台审校`);
+    documents.setNotice(`${active.name} 正在漫画翻译中打开`);
     void navigate({ to: "/manga", search: { document: handoffId } });
   };
 
-  const inspectorContent = (
-    <>
-      <div className="document-inspector-heading">
-        <span className="ui-section-label document-eyebrow">处理详情</span>
-        <strong>{selected?.label ?? "Stage"}</strong>
-      </div>
-      {selected !== undefined && (
-        <StageInspector
-          stage={selected}
-          job={active}
-          onRun={runSelectedStage}
-          onCancel={cancelSelectedStage}
-          canRunStage={canRunDocumentStage(active, selected.id)}
-          onOcrSettingsChange={(patch) => documents.updateOcrSettings(active.id, patch)}
-          onPreloadOcr={preloadOcr}
-          ocrPreloading={ocrPreloading}
-        />
-      )}
-      {contentPackage !== undefined && contentStats !== undefined && (
-        <ContentPackageCard content={contentPackage} stats={contentStats} />
-      )}
-      {contentPackage !== undefined && (
-        <DocumentBlockContextCard
-          jobId={active.id}
-          content={contentPackage}
-          translation={translationPackage}
-          focusBlockId={routeBlockId ?? undefined}
-        />
-      )}
-      {contentPackage !== undefined && active.format === "image" && (
-        <DocumentOcrReviewCard
-          content={contentPackage}
-          drafts={ocrReviewDrafts}
-          saving={savingOcrReview}
-          onChange={(id, value) => setOcrReviewDrafts((current) => ({ ...current, [id]: value }))}
-          onSave={saveOcrReview}
-        />
-      )}
-      {translationPackage !== undefined && translationStats !== undefined && (
-        <TranslationPackageCard package={translationPackage} stats={translationStats} />
-      )}
-      {translationPackage !== undefined && (
-        <TranslationReviewCard
-          package={translationPackage}
-          drafts={reviewDrafts}
-          saving={savingReview}
-          onChange={(id, value) => setReviewDrafts((current) => ({ ...current, [id]: value }))}
-          onSave={saveReview}
-        />
-      )}
-      <div className="document-preview-card">
-        <div className="document-preview-heading">
-          <span className="ui-section-label document-eyebrow">SOURCE PREVIEW</span>
-          <span>{formatLabel(active.format)}</span>
-        </div>
-        {active.sourceUrl !== undefined ? (
-          <img src={active.sourceUrl} alt={`${active.name} 预览`} />
-        ) : active.sourceTextPreview !== undefined ? (
-          <p>{active.sourceTextPreview}</p>
-        ) : (
-          <div className="document-preview-empty">
-            {sourceIcon(active.format)}
-            <span>源文件由目标工作台按需读取</span>
-          </div>
-        )}
-      </div>
-      <div className="document-inspector-footer">
-        <span>已保存到本机</span>
-        <span>元数据保存在本地浏览器</span>
-      </div>
-    </>
-  );
+  const dropTarget = {
+    onDragOver: (event: DragEvent) => {
+      event.preventDefault();
+      setDragging(true);
+    },
+    onDragLeave: (event: DragEvent) => {
+      if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false);
+    },
+    onDrop: (event: DragEvent) => {
+      event.preventDefault();
+      setDragging(false);
+      void importFiles([...event.dataTransfer.files]);
+    },
+  };
 
   return (
-    <div className="document-studio">
-      {citationParams.has("cite") &&
-        citationParams.get("job") !== active.id &&
-        !state.jobs.some((job) => job.id === citationParams.get("job")) && (
-          <p className="document-notice" role="status">
-            引用来源尚未载入或已移除，请恢复原资料后重试。
-          </p>
-        )}
-      {citationParams.has("cite") &&
-        citationParams.get("job") === active.id &&
-        contentPackage === undefined && (
-          <p className="document-notice" role="status">
-            引用正文尚未载入或已不可用，请检查文档处理结果。
-          </p>
-        )}
+    <div className="document-studio" {...dropTarget} data-dragging={dragging || undefined}>
       <a className="document-skip-link" href="#document-canvas">
-        跳到流水线
+        跳到文档
       </a>
       <AppToolbar className="document-header">
-        <div className="document-brand">
-          <div className="document-brand-mark">
-            <Files className="document-icon" />
-          </div>
-          <div>
-            <div className="document-brand-title">
-              Document <span>Studio</span>
-            </div>
-            <div className="document-brand-subtitle">整理、处理与阅读</div>
-          </div>
-        </div>
-        <div className="document-header-divider" />
-        <div className="document-header-context">
-          <span className="ui-section-label document-eyebrow">文档工作区</span>
-          <strong>
-            {state.jobs.length} 个本地任务 · {formatLabel(active.format)}
-          </strong>
-        </div>
-        <div className="document-header-spacer" />
-        <span className="document-runtime-chip">
-          <StatusDot status="completed" /> 本地处理
-        </span>
-        <Button
-          type="button"
-          variant="primary"
-          className="document-header-button"
-          onClick={openImport}
-        >
-          <Upload className="document-icon" />
-          <span>导入文件</span>
-        </Button>
+        <AppTitle icon={<Files />}>文档识别</AppTitle>
+        {!empty && (
+          <Button type="button" className="document-header-button" onClick={openImport}>
+            <Upload className="document-icon" />
+            <span>导入文件</span>
+          </Button>
+        )}
       </AppToolbar>
 
       <input
@@ -483,272 +380,277 @@ function DocumentInbox() {
         }}
       />
 
-      <div className="document-workspace">
-        <aside className="document-inbox" aria-label="文档队列">
-          <details className="document-inbox-disclosure" open={!compact}>
-            <summary>文档列表 · {state.jobs.length}</summary>
-            <div className="document-inbox-body">
-              <div className="document-panel-heading">
-                <div>
-                  <span className="ui-section-label document-eyebrow">文档列表</span>
-                  <strong>{state.jobs.length} 个任务</strong>
-                </div>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  iconOnly
-                  aria-label="导入文件"
-                  onClick={openImport}
-                >
-                  <Upload className="document-icon" />
-                </Button>
-              </div>
-              <button
+      <main id="document-canvas" className="document-canvas" aria-label="文档">
+        {citationParams.has("cite") &&
+          citationParams.get("job") !== active.id &&
+          !state.jobs.some((job) => job.id === citationParams.get("job")) && (
+            <p className="document-notice" role="status">
+              引用来源尚未载入或已移除，请恢复原资料后重试。
+            </p>
+          )}
+        {citationParams.has("cite") &&
+          citationParams.get("job") === active.id &&
+          contentPackage === undefined && (
+            <p className="document-notice" role="status">
+              引用正文尚未载入或已不可用，请检查文档处理结果。
+            </p>
+          )}
+        {state.saveError ? (
+          <Alert variant="error" className="document-save-error">
+            <AlertTitle>文档目录未保存：{state.saveError}</AlertTitle>
+            <AlertAction>
+              <Button
                 type="button"
-                className={`document-dropzone ${dragging ? "is-dragging" : ""}`}
-                onClick={openImport}
-                onDragOver={(event) => {
-                  event.preventDefault();
-                  setDragging(true);
-                }}
-                onDragLeave={() => setDragging(false)}
-                onDrop={(event) => {
-                  event.preventDefault();
-                  setDragging(false);
-                  void importFiles([...event.dataTransfer.files]);
-                }}
+                onClick={() =>
+                  void documents.flush().catch(() => {
+                    /* saveError remains visible */
+                  })
+                }
               >
-                <span className="document-dropzone-symbol">
-                  <Upload className="document-icon" />
-                </span>
-                <strong>拖入文档或图片</strong>
-                <span>TXT · EPUB · PDF · CBZ · IMAGE · EXPORT JSON</span>
-              </button>
-              <div className="document-queue-label">
-                <span>队列</span>
-                <span>{state.jobs.length.toString().padStart(2, "0")}</span>
-              </div>
-              <div className="document-job-list">
-                {state.jobs.map((job) => (
-                  <JobCard
-                    key={job.id}
-                    job={job}
-                    active={job.id === active.id}
-                    onSelect={() => documents.selectJob(job.id)}
-                    onRemove={() => {
-                      if (job.sourceUrl !== undefined) URL.revokeObjectURL(job.sourceUrl);
-                      documents.removeJob(job.id);
-                    }}
-                  />
-                ))}
-              </div>
-              <div className="document-inbox-footer">
-                <span>
-                  <StatusDot status="running" /> 保存在本机
-                </span>
-                <span>当前设备</span>
-              </div>
-            </div>
-          </details>
-        </aside>
+                重试
+              </Button>
+            </AlertAction>
+          </Alert>
+        ) : (
+          <Toast notice={feedback} onDismiss={() => documents.setNotice(null)} />
+        )}
 
-        <main id="document-canvas" className="document-canvas" aria-label="文档流水线">
-          <div className="document-canvas-topline">
-            <div>
-              <span className="ui-section-label document-eyebrow">
-                {sourceAvailable ? "当前文档" : "示例文档"}
-              </span>
-              <h1 title={active.name}>{active.name}</h1>
-              <p>
-                {formatBytes(active.size)} · {formatLabel(active.format)} ·{" "}
-                {new Date(active.updatedAt).toLocaleString("zh-CN", {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })}{" "}
-                更新
-              </p>
-            </div>
-            <div className="document-canvas-actions">
+        {empty ? (
+          <button type="button" className="document-dropzone" onClick={openImport}>
+            <Upload aria-hidden="true" />
+            <strong>导入文档或图片</strong>
+            <span>点击选择，或把文件拖到这里</span>
+            <small>TXT、Markdown、HTML、EPUB、PDF、CBZ、图片，文件只保存在这台设备</small>
+          </button>
+        ) : (
+          <>
+            <header className="document-head">
+              <div>
+                <h1 title={active.name}>{active.name}</h1>
+                <p>
+                  {formatLabel(active.format)} · {formatBytes(active.size)} ·{" "}
+                  {new Date(active.updatedAt).toLocaleString("zh-CN", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}{" "}
+                  更新
+                </p>
+              </div>
               <ActionMenu label="更多文档操作">
-                {compact && (
-                  <Button type="button" variant="ghost" onClick={() => setInspectorOpen(true)}>
-                    处理详情
-                  </Button>
-                )}
-                <Button
-                  type="button"
-
-                  onClick={refreshAvailableStages}
-                >
-                  <Sparkles className="document-icon" /> 刷新就绪阶段
-                </Button>
                 {contentPackage !== undefined && (
                   <>
                     <Button
                       type="button"
-
-                      onClick={() => downloadExport("json")}
-                      disabled={exportBusy !== null}
-                    >
-                      <Download className="document-icon" />
-                      {exportBusy === "json" ? "导出中…" : "JSON"}
-                    </Button>
-                    <Button
-                      type="button"
-
+                      variant="ghost"
                       onClick={() => downloadExport("markdown")}
                       disabled={exportBusy !== null}
                     >
                       <Download className="document-icon" />
-                      {exportBusy === "markdown" ? "导出中…" : "Markdown"}
+                      {exportBusy === "markdown" ? "导出中…" : "导出 Markdown"}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      onClick={() => downloadExport("json")}
+                      disabled={exportBusy !== null}
+                    >
+                      <Download className="document-icon" />
+                      {exportBusy === "json" ? "导出中…" : "导出 JSON"}
                     </Button>
                   </>
                 )}
+                <Button type="button" variant="ghost" onClick={refreshAvailableStages}>
+                  <RefreshCw className="document-icon" /> 重新检查步骤
+                </Button>
+                <Button type="button" variant="ghost" onClick={() => removeJob(active)}>
+                  <Trash2 className="document-icon" /> 移除文档
+                </Button>
               </ActionMenu>
-            </div>
-          </div>
+            </header>
 
-          {state.saveError ? (
-            <Alert variant="error" className="document-save-error">
-              <AlertTitle>文档目录未保存：{state.saveError}</AlertTitle>
-              <AlertAction>
-                <Button
-                  type="button"
-
-                  onClick={() =>
-                    void documents.flush().catch(() => {
-                      /* saveError remains visible */
-                    })
-                  }
-                >
-                  重试
-                </Button>
-              </AlertAction>
-            </Alert>
-          ) : (
-            <Toast notice={feedback} onDismiss={() => documents.setNotice(null)} />
-          )}
-
-          <section className="document-handoff-strip">
-            <div className="document-handoff-copy">
-              <span className="ui-section-label document-eyebrow">下一步</span>
-              <strong>
-                {!sourceAvailable
-                  ? "从一份文档开始"
-                  : canOpenInReader(active.format)
-                    ? "开始阅读这份文档"
-                    : "翻译与编辑这张图片"}
-              </strong>
-              <span>
-                {sourceAvailable
-                  ? "内容和编辑进度保存在当前设备。"
-                  : "导入自己的文件，开始整理、处理和阅读。"}
-              </span>
-            </div>
-            <div className="document-handoff-actions">
-              {!sourceAvailable && (
-                <Button type="button" variant="primary" onClick={openImport}>
-                  <Upload className="document-icon" />
-                  导入文档
-                </Button>
-              )}
-
-              {sourceAvailable && canOpenInReader(active.format) && (
-                <Button type="button" variant="primary" onClick={handoffReader}>
-                  <BookOpen className="document-icon" /> 打开 Reader
-                  <ArrowUpRight className="document-icon" />
-                </Button>
-              )}
-              {sourceAvailable && canOpenInManga(active.format) && (
-                <Button type="button" onClick={handoffManga}>
-                  <ImagePlus className="document-icon" /> 打开 Manga
-                  <ArrowUpRight className="document-icon" />
-                </Button>
-              )}
-            </div>
-          </section>
-
-          {compact && sourceAvailable && (active.sourceTextPreview || active.sourceUrl) && (
-            <section className="document-overview" aria-label="文档预览">
-              <span className="ui-section-label document-eyebrow">内容预览</span>
-              {active.sourceUrl ? (
-                <img src={active.sourceUrl} alt={active.name} />
-              ) : (
-                <p>{active.sourceTextPreview}</p>
+            <section className="document-next" aria-label="下一步">
+              <div className="document-progress">
+                <span role="status">
+                  {running
+                    ? `正在${stageName(running)}…`
+                    : failed
+                      ? `${stageName(failed)}失败`
+                      : done === stages.length
+                        ? "处理完成"
+                        : `已完成 ${done}/${stages.length} 步`}
+                </span>
+                <progress
+                  max={stages.length}
+                  value={done + (running?.progress ?? 0)}
+                  aria-label="处理进度"
+                />
+              </div>
+              <div className="document-next-actions">
+                {running ? (
+                  <Button type="button" onClick={() => cancelStage(running.id)}>
+                    停止
+                  </Button>
+                ) : (
+                  next && (
+                    <Button type="button" onClick={() => runStage(next.id)}>
+                      {failed?.id === next.id ? "重试" : stageName(next)}
+                    </Button>
+                  )
+                )}
+                {sourceAvailable && canOpenInReader(active.format) && (
+                  <Button type="button" variant="primary" onClick={handoffReader}>
+                    <BookOpen className="document-icon" /> 在书架中打开
+                  </Button>
+                )}
+                {sourceAvailable && canOpenInManga(active.format) && (
+                  <Button type="button" variant="primary" onClick={handoffManga}>
+                    <ImagePlus className="document-icon" /> 翻译这张图片
+                  </Button>
+                )}
+                {!sourceAvailable && (
+                  <Button type="button" variant="primary" onClick={openImport}>
+                    重新导入原文件
+                  </Button>
+                )}
+              </div>
+              {failed?.error && (
+                <p className="document-inspector-error" role="alert">
+                  {failed.error}
+                </p>
               )}
             </section>
-          )}
 
-          <details className="document-process-disclosure" open={!compact}>
-            <summary>
-              处理阶段 · {stages.filter((stage) => stage.status === "done").length} /{" "}
-              {stages.length} 已完成
-            </summary>
-            <section className="document-pipeline" aria-label="处理阶段">
-              {stages.map((stage, index) => (
-                <StageCard
-                  key={stage.id}
-                  stage={stage}
-                  index={index}
-                  active={stage.id === selected?.id}
+            <details
+              className="document-steps"
+              open={stepsOpen}
+              onToggle={(event) => setStepsOpen(event.currentTarget.open)}
+            >
+              <summary>处理步骤</summary>
+              <section className="document-pipeline" aria-label="处理步骤">
+                {stages.map((stage) => {
+                  const expanded = openStage === stage.id;
+                  return (
+                    <div key={stage.id} className="document-stage">
+                      <StageCard
+                        stage={stage}
+                        expanded={expanded}
+                        onToggle={() => {
+                          documents.selectStage(stage.id);
+                          setOpenStage(expanded ? null : stage.id);
+                        }}
+                      />
+                      {expanded && (
+                        <StageInspector
+                          stage={stage}
+                          job={active}
+                          onRun={() => runStage(stage.id)}
+                          onCancel={() => cancelStage(stage.id)}
+                          canRunStage={canRunDocumentStage(active, stage.id)}
+                          onOcrSettingsChange={(patch) =>
+                            documents.updateOcrSettings(active.id, patch)
+                          }
+                          onPreloadOcr={preloadOcr}
+                          ocrPreloading={ocrPreloading}
+                        />
+                      )}
+                    </div>
+                  );
+                })}
+              </section>
+            </details>
+
+            {(active.sourceUrl !== undefined ||
+              (contentPackage === undefined && active.sourceTextPreview !== undefined)) && (
+              <section className="document-preview-card" aria-label="原文预览">
+                <h2>原文</h2>
+                {active.sourceUrl !== undefined ? (
+                  <img src={active.sourceUrl} alt={`${active.name} 预览`} />
+                ) : (
+                  <p>{active.sourceTextPreview}</p>
+                )}
+              </section>
+            )}
+            {contentPackage !== undefined && contentStats !== undefined && (
+              <ContentPackageCard stats={contentStats}>
+                <DocumentBlockContextCard
+                  jobId={active.id}
+                  content={contentPackage}
+                  translation={translationPackage}
+                  focusBlockId={routeBlockId ?? undefined}
+                />
+              </ContentPackageCard>
+            )}
+            {contentPackage !== undefined && active.format === "image" && (
+              <DocumentOcrReviewCard
+                content={contentPackage}
+                drafts={ocrReviewDrafts}
+                saving={savingOcrReview}
+                onChange={(id, value) =>
+                  setOcrReviewDrafts((current) => ({ ...current, [id]: value }))
+                }
+                onSave={saveOcrReview}
+              />
+            )}
+            {translationPackage !== undefined && translationStats !== undefined && (
+              <TranslationReviewCard
+                package={translationPackage}
+                stats={translationStats}
+                drafts={reviewDrafts}
+                saving={savingReview}
+                onChange={(id, value) =>
+                  setReviewDrafts((current) => ({ ...current, [id]: value }))
+                }
+                onSave={saveReview}
+              />
+            )}
+          </>
+        )}
+
+        {jobs.length > (empty ? 0 : 1) && (
+          <section className="document-jobs" aria-label="全部文档">
+            <h2>全部文档</h2>
+            <div className="document-job-list">
+              {jobs.map((job) => (
+                <JobCard
+                  key={job.id}
+                  job={job}
+                  active={job.id === active.id}
                   onSelect={() => {
-                    documents.selectStage(stage.id);
-                    if (compact) setInspectorOpen(true);
+                    documents.selectJob(job.id);
+                    setOpenStage(null);
                   }}
+                  onRemove={() => removeJob(job)}
                 />
               ))}
-            </section>
-          </details>
-
-          {handoffHistory.length > 0 && (
-            <section className="document-handoff-history" aria-label="最近工作台交接">
-              <div className="document-handoff-history-heading">
-                <div>
-                  <span className="ui-section-label document-eyebrow">最近使用</span>
-                  <strong>最近的工作台交接</strong>
-                </div>
-                <span>仅保存状态，不保存文件内容</span>
-              </div>
-              <div className="document-handoff-history-list" aria-live="polite">
-                {handoffHistory.slice(0, 4).map((record) => (
-                  <div
-                    className={`document-handoff-record is-${record.status}`}
-                    key={record.id}
-                    data-handoff-status={record.status}
-                  >
-                    <span className="document-handoff-record-target">
-                      {record.target === "reader"
-                        ? "READER"
-                        : record.target === "manga"
-                          ? "MANGA"
-                          : "DOCUMENT"}
-                    </span>
-                    <strong>{record.name}</strong>
-                    <span className="document-handoff-record-status">
-                      {handoffStatusLabel(record.status)} ·{" "}
-                      {formatHandoffTime(record.completedAt ?? record.createdAt)}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-        </main>
-
-        {!compact && (
-          <aside className="document-inspector" aria-label="阶段详情">
-            {inspectorContent}
-          </aside>
+            </div>
+          </section>
         )}
-        <Drawer
-          open={compact && inspectorOpen}
-          onClose={() => setInspectorOpen(false)}
-          title="处理详情"
-          className="document-inspector-drawer"
-        >
-          {compact && inspectorContent}
-        </Drawer>
-      </div>
+        {handoffHistory.length > 0 && (
+          <details className="document-handoff-history">
+            <summary>最近打开 · {Math.min(4, handoffHistory.length)}</summary>
+            <div className="document-handoff-history-list">
+              {handoffHistory.slice(0, 4).map((record) => (
+                <div
+                  className="document-handoff-record"
+                  key={record.id}
+                  data-handoff-status={record.status}
+                >
+                  <strong>{record.name}</strong>
+                  <span>
+                    {record.target === "reader"
+                      ? "书架"
+                      : record.target === "manga"
+                        ? "漫画翻译"
+                        : "文档识别"}{" "}
+                    · {handoffStatusLabel(record.status)} ·{" "}
+                    {formatHandoffTime(record.completedAt ?? record.createdAt)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </details>
+        )}
+      </main>
     </div>
   );
 }

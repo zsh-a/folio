@@ -1,3 +1,4 @@
+import { noteTitle } from "@folio/knowledge-core/noteTitle";
 import { useState } from "react";
 import type { KnowledgeNote } from "@folio/knowledge-core/model";
 import { neighborhood, type Relations } from "./index";
@@ -71,7 +72,7 @@ export default function LocalGraph({
             <button
               key={note.id}
               type="button"
-              title={note.title || "未命名笔记"}
+              title={noteTitle(note)}
               style={{ left: x + "%", top: y + "%" }}
               data-level={level}
               onFocus={() => setHover(note.id)}
@@ -81,13 +82,13 @@ export default function LocalGraph({
               disabled={!level}
               onClick={() => onOpen(note.id)}
             >
-              {note.title || "未命名笔记"}
+              {noteTitle(note)}
             </button>
           );
         })}
       </div>
       <div className="kn-graph-caption">
-        {active && active !== root ? active.title || "未命名笔记" : root.title || "未命名笔记"}
+        {active && active !== root ? noteTitle(active) : noteTitle(root)}
       </div>
     </>
   );

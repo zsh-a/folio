@@ -95,7 +95,7 @@ try {
   assert.equal(await lineHeight.inputValue(), "1.8");
   await page.getByRole("button", { name: "关闭阅读设置" }).click();
   await page.setViewportSize({ width: 375, height: 812 });
-  const closeLibrary = page.getByRole("button", { name: "收起书库", exact: true }).first();
+  const closeLibrary = page.getByRole("button", { name: "收起书架", exact: true }).first();
   if (await closeLibrary.isVisible()) await closeLibrary.click();
   await page.getByRole("button", { name: "打开阅读设置", exact: true }).click();
   await page.getByRole("button", { name: "排版", exact: true }).click();

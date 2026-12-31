@@ -19,6 +19,7 @@ import {
 import type { RuntimeServices } from "@folio/react";
 import { Effect, Stream } from "effect";
 import { documents } from "./store";
+import { stageName } from "./stages";
 
 export {
   importDocumentExportBundle,
@@ -248,13 +249,11 @@ export async function runDocumentStage(
   const originalStage = stageById(current.stages, stageId);
   if (originalStage === undefined || originalStage.status === "running") return;
   if (originalStage.capability === "planned") {
-    documents.setNotice(`${originalStage.label} 仍等待对应的本地适配器`);
+    documents.setNotice(`${stageName(originalStage)}暂不支持在本机运行`);
     return;
   }
   if (!canRunDocumentStage(current, stageId)) {
-    documents.setNotice(
-      `${current.name} 的 ${originalStage.label} 缺少上游 Artifact，请先完成前置阶段`,
-    );
+    documents.setNotice(`请先完成前面的步骤，再进行${stageName(originalStage)}`);
     return;
   }
   const prepared = invalidateDownstream(current, stageId);
@@ -263,7 +262,7 @@ export async function runDocumentStage(
   if (stage === undefined || stage.status === "running") return;
   const task = taskFor(prepared, stageId);
   if (task === undefined) {
-    documents.setNotice(`${prepared.name} 的 ${stage.label} 缺少上游 Artifact，请先完成前置阶段`);
+    documents.setNotice(`请先完成前面的步骤，再进行${stageName(stage)}`);
     return;
   }
 
@@ -312,7 +311,7 @@ export async function runDocumentStage(
       ...(artifact === undefined ? {} : { artifact }),
     });
     documents.setNotice(
-      `${prepared.name} ${stage.label} ${handle.cached ? "命中缓存" : "完成"}；Artifact 已就绪`,
+      `${prepared.name}：${stageName(stage)}已完成${handle.cached ? "，沿用上次的结果" : ""}`,
     );
   } catch (reason) {
     if (cancellationRequests.delete(prepared.id)) {
@@ -324,7 +323,7 @@ export async function runDocumentStage(
         completedAt,
         durationMs: completedAt - startedAt,
       });
-      documents.setNotice(`${prepared.name} ${stage.label} 已取消`);
+      documents.setNotice(`${prepared.name}：${stageName(stage)}已取消`);
       return;
     }
     const message = errorMessage(reason);
@@ -336,7 +335,7 @@ export async function runDocumentStage(
       completedAt,
       durationMs: completedAt - startedAt,
     });
-    documents.setNotice(`${prepared.name} ${stage.label} 失败：${message}`, "error");
+    documents.setNotice(`${prepared.name}：${stageName(stage)}失败，${message}`, "error");
   } finally {
     const active = activeTasks.get(prepared.id);
     if (active?.stageId === stageId) activeTasks.delete(prepared.id);

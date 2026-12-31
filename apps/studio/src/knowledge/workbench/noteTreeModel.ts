@@ -1,3 +1,4 @@
+import { noteTitle } from "@folio/knowledge-core/noteTitle";
 import type { KnowledgeNote } from "@folio/knowledge-core/model";
 import { notePath, parentPath, pathKey } from "@folio/knowledge-core/paths";
 
@@ -47,7 +48,7 @@ export function buildNoteTree(
   for (const folder of folders) descend(folder);
   for (const folder of paths.values()) {
     folder.folders.sort((a, b) => a.name.localeCompare(b.name));
-    folder.notes.sort((a, b) => (a.title || "未命名笔记").localeCompare(b.title || "未命名笔记"));
+    folder.notes.sort((a, b) => noteTitle(a).localeCompare(noteTitle(b)));
   }
   return root;
 }

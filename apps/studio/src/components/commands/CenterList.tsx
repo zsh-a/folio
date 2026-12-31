@@ -1,5 +1,5 @@
 import { CommandList, CommandItem } from "@folio/react";
-import { ArrowUpRight, AtSign, CornerDownLeft, FileSearch } from "lucide-react";
+import { ArrowUpRight, AtSign, ChevronDown, CornerDownLeft, FileSearch } from "lucide-react";
 import type { CenterRow } from "./rows";
 import { ResultRow } from "./ResultRow";
 
@@ -35,7 +35,9 @@ export function CenterList({
             ? `${row.result.document.id}:${row.result.match?.start ?? "meta"}`
             : "command" in row
               ? row.command.id
-              : row.filter.id;
+              : "more" in row
+                ? `more:${row.more.book}`
+                : row.filter.id;
         return (
           <div key={key} role="presentation">
             {row.group && row.group !== rows[index - 1]?.group && (
@@ -68,6 +70,16 @@ export function CenterList({
                   {row.command.hint && (
                     <span className="command-center-hint">{row.command.hint}</span>
                   )}
+                </>
+              ) : "more" in row ? (
+                <>
+                  <span className="command-center-icon">
+                    <ChevronDown size={16} />
+                  </span>
+                  <span className="command-center-copy command-center-more">
+                    《{row.more.title}》还有 {row.more.count}
+                    {row.more.capped && "+"} 处
+                  </span>
                 </>
               ) : (
                 <>

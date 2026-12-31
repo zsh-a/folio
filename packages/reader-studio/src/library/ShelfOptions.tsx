@@ -1,5 +1,5 @@
 import { Checkbox, Button, IconButton, ResourceViews, ChoiceSelect } from "@folio/react";
-import { LibraryBig, LayoutGrid, List, Star, X } from "lucide-react";
+import { LayoutGrid, List, Star, X, BookOpen } from "lucide-react";
 import type { ReaderBook } from "@folio/reader-core";
 import type { ReaderReadingStatus } from "../state/model";
 import { ReaderSheet } from "../workbench/ReaderSheet";
@@ -49,7 +49,7 @@ export function ShelfOptions({
           onValueChange={setFilter}
         />
         <ChoiceSelect<LibrarySortMode>
-          label="书库排序"
+          label="书架排序"
           options={[
             { value: "recent", label: "最近阅读" },
             { value: "title", label: "标题" },
@@ -148,7 +148,7 @@ export function BatchSelection({
               <X className="reader-icon" />
             </Button>
           </header>
-          <p>将从本机书库移除以下读物，以及它们的阅读进度、书签和笔记。</p>
+          <p>将从本机书架移除以下读物，以及它们的阅读进度、书签和笔记。</p>
           <ul className="reader-batch-remove-list">
             {selectedBooks.map((book) => (
               <li key={book.id}>{book.title}</li>
@@ -190,7 +190,7 @@ export function QuickShelf({
   return (
     <div className="reader-quick-filter">
       <ResourceViews
-        label="书库筛选"
+        label="书架筛选"
         views={[
           { id: "all", label: "全部" },
           { id: "star", label: "收藏" },
@@ -199,8 +199,8 @@ export function QuickShelf({
         onValueChange={(next) => onFilter(next === "star")}
       />
       <Button variant="ghost" className="reader-shelf-open" onClick={onShelf}>
-        <LibraryBig size={16} />
-        管理书库
+        <BookOpen size={16} />
+        管理书架
       </Button>
     </div>
   );

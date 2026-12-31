@@ -1,4 +1,12 @@
-import { Checkbox, ChoiceSelect, Button, ActionMenu, AppToolbar, EmptyState } from "@folio/react";
+import {
+  Checkbox,
+  ChoiceSelect,
+  Button,
+  ActionMenu,
+  AppToolbar,
+  AppTitle,
+  EmptyState,
+} from "@folio/react";
 import {
   Spinner,
   useLocationSnapshot,
@@ -172,7 +180,7 @@ function Studio() {
       )}
       {/* 顶栏 */}
       <AppToolbar className="media-header">
-        <span className="media-brand">媒体字幕</span>
+        <AppTitle icon={<AudioWaveform />}>媒体字幕</AppTitle>
         {save.pending && !save.error && <span role="status">正在保存…</span>}
         <span className="media-actions ml-auto flex items-center gap-2">
           <ActionMenu label="字幕设置" icon={<Settings2 size={18} />}>

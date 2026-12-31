@@ -1,4 +1,11 @@
-import { setSource, readNote, openLibrary, openTabs } from "./lib/knowledge-source.mjs";
+import {
+  openWritingTools,
+  setSource,
+  readNote,
+  openLibrary,
+  openTabs,
+  newNote,
+} from "./lib/knowledge-source.mjs";
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
@@ -22,7 +29,7 @@ const palette = () => page.locator("[role=dialog].knowledge-switcher");
 const rail = () => page.locator("aside.knowledge-context:visible");
 async function create(name, content) {
   const previous = new URL(page.url()).searchParams.get("note");
-  await page.getByRole("button", { name: "新建笔记", exact: true }).click();
+  await newNote(page);
   await page.waitForURL((url) => url.searchParams.get("note") !== previous);
   await page.waitForFunction(() => document.querySelector('[aria-label="笔记标题"]')?.value === "");
   await title().fill(name);
@@ -268,9 +275,9 @@ try {
   assert.match(raw, /Date: \d{4}-\d{2}-\d{2}/);
   assert.ok(!raw.includes("{{"), "template variables are substituted");
   await source(false);
-  // 编辑器溢出菜单：更多写作工具 -> .knowledge-tools-menu。
+  // 编辑器溢出菜单：写作工具 -> .knowledge-tools-menu。
 
-  await page.getByRole("button", { name: "更多写作工具" }).click();
+  await openWritingTools(page);
   const tools = page.locator(".knowledge-tools-menu");
   await tools.waitFor({ state: "visible" });
   assert.equal(await tools.getByRole("button", { name: "专注模式", exact: true }).count(), 0);
@@ -285,7 +292,7 @@ try {
   await typography.getByRole("group", { name: "阅读字体" }).waitFor();
   await typography.getByText("行高", { exact: true }).waitFor();
   await tools.waitFor({ state: "hidden" });
-  await page.getByRole("button", { name: "更多写作工具" }).click();
+  await openWritingTools(page);
   await typography.waitFor({ state: "hidden" });
   assert.equal(
     await tools.getByRole("button", { name: "源码", exact: true }).count(),
@@ -443,7 +450,7 @@ try {
       await openLibrary(page);
       await page.locator('.knowledge-result[aria-current="page"]').click();
       assert.equal(await page.getByRole("group", { name: "视图模式" }).count(), 0);
-      await page.getByRole("button", { name: "更多写作工具" }).click();
+      await openWritingTools(page);
       const mobileTools = page.locator(".knowledge-tools-menu");
       await mobileTools.getByRole("button", { name: "只读阅读", exact: true }).waitFor();
       assert.equal(await mobileTools.getByRole("button", { name: "源码", exact: true }).count(), 1);

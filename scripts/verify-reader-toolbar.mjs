@@ -77,7 +77,7 @@ try {
         await page.evaluate(() =>
           document.activeElement.textContent.replace(/Ctrl\+F|⌘F/gu, "").trim(),
         ),
-        "搜索书库",
+        "搜索书架",
       );
       await page.keyboard.press("Escape");
       await page
@@ -152,9 +152,9 @@ try {
     await (
       await openActionMenu(page, "更多阅读操作")
     )
-      .getByRole("menuitem", { name: "搜索书库", exact: true })
+      .getByRole("menuitem", { name: "搜索书架", exact: true })
       .click();
-    await page.getByLabel("在书库中搜索", { exact: true }).waitFor();
+    await page.getByLabel("在书架中搜索", { exact: true }).waitFor();
     await page.getByRole("button", { name: "关闭搜索结果", exact: true }).click();
     await page.getByLabel("导入阅读文件", { exact: true }).setInputFiles({
       name: "清晰的工具栏.txt",

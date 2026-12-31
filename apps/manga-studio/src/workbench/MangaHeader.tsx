@@ -1,115 +1,118 @@
-import { Button, ActionMenu, AppToolbar } from "@folio/react";
-import { ArrowUpRight, FileText, FileUp, ListChecks, PanelRight, Play, Square } from "lucide-react";
-import { StatusDot } from "@folio/react";
+import { Button, ActionMenu, AppToolbar, AppTitle, useMediaQuery } from "@folio/react";
+import {
+  ArrowUpRight,
+  Download,
+  FileText,
+  FileUp,
+  PanelRight,
+  Play,
+  ScrollText,
+  SlidersHorizontal,
+  Square,
+  WandSparkles,
+} from "lucide-react";
 import type { RefObject } from "react";
 import type { MangaState } from "../project/model";
-import { sourceLabel } from "./mangaPresentation";
+import { isTranslated } from "./mangaPresentation";
 
 interface MangaHeaderProps {
   readonly state: MangaState;
   readonly fileInputRef: RefObject<HTMLInputElement | null>;
-  readonly mobileToolsOpen: boolean;
+  readonly regionsOpen: boolean;
   readonly batchRunning: boolean;
-  readonly batchPaused: boolean;
-  readonly batchError: boolean;
   readonly documentHandoffBusy: boolean;
-  readonly pendingPages: number;
+  readonly exporting: boolean;
   readonly resumableCurrentPage: boolean;
-  readonly onOpenTools: () => void;
+  readonly onOpenRegions: () => void;
+  readonly onOpenSettings: () => void;
   readonly onOpenDiagnostics: () => void;
   readonly onImportFiles: (files: ReadonlyArray<File>) => void;
   readonly onHandoffDocument: () => void;
   readonly onCancelPage: () => void;
   readonly onCancelQueue: () => void;
   readonly onRunPage: () => void;
-  readonly onRunQueue: () => void;
+  readonly onExportPage: () => void;
 }
 
 export function MangaHeader({
   state,
   fileInputRef,
-  mobileToolsOpen,
+  regionsOpen,
   batchRunning,
-  batchPaused,
-  batchError,
   documentHandoffBusy,
-  pendingPages,
+  exporting,
   resumableCurrentPage,
-  onOpenTools,
+  onOpenRegions,
+  onOpenSettings,
   onOpenDiagnostics,
   onImportFiles,
   onHandoffDocument,
   onCancelPage,
   onCancelQueue,
   onRunPage,
-  onRunQueue,
+  onExportPage,
 }: MangaHeaderProps) {
+  const mobile = useMediaQuery("(width <= 45em)");
+  const busy = state.running || batchRunning;
+  // Once every step is done, taking the page away is the next action; edits must not demote it.
+  const translated = isTranslated(state.stages);
+  const exportButton = (
+    <Button
+      type="button"
+      variant={translated ? "primary" : "default"}
+      disabled={busy || exporting}
+      onClick={onExportPage}
+    >
+      <Download className="size-4" />
+      {exporting ? "正在导出…" : "导出图片"}
+    </Button>
+  );
+  const runButton = (
+    <Button type="button" variant={translated ? "default" : "primary"} onClick={onRunPage}>
+      <Play className="size-4" />
+      {resumableCurrentPage ? "继续当前页" : "翻译当前页"}
+    </Button>
+  );
   return (
     <AppToolbar className="manga-header">
-      <div className="manga-brand-lockup">
-        <div className="manga-brand-mark">M/01</div>
-        <div>
-          <div className="manga-brand-title">Manga Studio</div>
-          <div className="manga-brand-subtitle">local-first comic translation workbench</div>
-        </div>
-      </div>
-
-      <div className="manga-header-status">
-        <span className="ui-badge ui-badge-accent manga-chip">
-          <StatusDot status={state.running ? "running" : "completed"} /> 本地处理
-        </span>
-        <span className="ui-badge manga-chip">{sourceLabel(state.source)}</span>
-        <span className="manga-header-size">
-          {state.source.width} × {state.source.height}
-        </span>
-      </div>
-
+      <AppTitle icon={<WandSparkles />}>漫画翻译</AppTitle>
       <div className="manga-header-actions">
         <Button
           type="button"
-          className="manga-mobile-tools-button"
-          onClick={onOpenTools}
-          aria-label="工具"
-          aria-expanded={mobileToolsOpen}
-          aria-controls="manga-mobile-tools-panel"
+          variant="ghost"
+          iconOnly
+          className="manga-regions-button"
+          onClick={onOpenRegions}
+          aria-label="文字列表"
+          aria-expanded={regionsOpen}
         >
           <PanelRight className="size-4" />
-          <span className="manga-action-label">工具</span>
         </Button>
         {batchRunning ? (
-          <Button type="button" variant="danger" onClick={onCancelQueue}>
+          <Button type="button" onClick={onCancelQueue}>
             <Square className="size-3.5" />
-            暂停队列
+            暂停
           </Button>
         ) : state.running ? (
-          <Button type="button" variant="danger" onClick={onCancelPage}>
+          <Button type="button" onClick={onCancelPage}>
             <Square className="size-3.5" />
-            停止处理
+            停止
           </Button>
         ) : (
-          <Button
-            type="button"
-            variant="primary"
-            aria-label={resumableCurrentPage ? "继续当前页" : "翻译当前页"}
-            onClick={onRunPage}
-          >
-            <Play className="size-4" />
-            <span className="manga-action-label">
-              {resumableCurrentPage ? "继续当前页" : "翻译当前页"}
-            </span>
-            <span className="manga-primary-short" aria-hidden="true">
-              {resumableCurrentPage ? "继续" : "翻译"}
-            </span>
-          </Button>
+          // A phone has room for one command: the next one. The other waits in the menu.
+          (!mobile || !translated) && runButton
         )}
+        {(!mobile || (translated && !busy)) && exportButton}
         <ActionMenu label="更多漫画操作">
-          <Button type="button" variant="ghost" onClick={onOpenDiagnostics}>
-            运行详情
+          {mobile && !busy && (translated ? runButton : exportButton)}
+          <Button type="button" variant="ghost" onClick={onOpenSettings}>
+            <SlidersHorizontal className="size-4" />
+            翻译设置
           </Button>
           <Button
             type="button"
-
-            disabled={state.running || batchRunning || documentHandoffBusy}
+            variant="ghost"
+            disabled={busy || documentHandoffBusy}
             onClick={() => fileInputRef.current?.click()}
           >
             <FileUp className="size-4" />
@@ -117,27 +120,20 @@ export function MangaHeader({
           </Button>
           <Button
             type="button"
-
-            disabled={
-              state.running || batchRunning || documentHandoffBusy || state.source.ref === undefined
-            }
+            variant="ghost"
+            disabled={busy || documentHandoffBusy || state.source.ref === undefined}
             onClick={onHandoffDocument}
-            aria-label="交给 Document Studio"
-            title={state.source.ref === undefined ? "请先导入原始图片" : "交给 Document Studio"}
+            aria-label="在文档识别中打开"
+            title={state.source.ref === undefined ? "请先导入原始图片" : "在文档识别中打开"}
           >
             <FileText className="size-4" />
-            {documentHandoffBusy ? "交接中…" : "交给 Document"}
+            {documentHandoffBusy ? "正在打开…" : "在文档识别中打开"}
             <ArrowUpRight className="size-3.5" />
           </Button>
-          {state.pages.length > 1 &&
-            !state.running &&
-            !batchRunning &&
-            (pendingPages > 0 || batchPaused || batchError) && (
-              <Button type="button" onClick={onRunQueue}>
-                <ListChecks className="size-4" />
-                {batchPaused ? "继续队列" : batchError ? "重试队列" : "处理队列"}
-              </Button>
-            )}
+          <Button type="button" variant="ghost" onClick={onOpenDiagnostics}>
+            <ScrollText className="size-4" />
+            运行详情
+          </Button>
         </ActionMenu>
         <input
           ref={fileInputRef}

@@ -77,7 +77,7 @@ export function ResearchPackagePanel(props: ResearchPackagePanelProps) {
         <a className="text-accent underline" href="/reader">
           打开 Reader
         </a>
-        并等待书库加载。其它类型和无法提供的历史版本会在预览中标明。
+        并等待书架加载。其它类型和无法提供的历史版本会在预览中标明。
       </p>
       {savedTask && !plan && (
         <ResearchPackageResume

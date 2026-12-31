@@ -74,8 +74,8 @@
   color: var(--color-muted);
 }
 .ma-view-nav.ui-resource-views > button[aria-pressed="true"] {
-  color: var(--color-accent);
-  background: var(--color-accent-dim);
+  color: var(--color-text);
+  background: var(--color-selected);
 }
 .ma-header-actions {
   margin-inline-start: 0;
@@ -363,6 +363,20 @@
 
 .ma-content:not(.ma-content-macro):has(> .ma-desk:first-child) {
   padding-top: 0;
+}
+.ma-color-choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
+}
+.ma-color-choice > span {
+  margin-right: auto;
+  font-size: var(--text-sm);
+}
+.ma-color-choice .ui-btn[aria-pressed="true"] {
+  background: var(--color-selected);
+  color: var(--color-text);
 }
 .ma-source-dialog .ma-tabs {
   margin-bottom: var(--space-4);

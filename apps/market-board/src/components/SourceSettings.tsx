@@ -5,11 +5,12 @@ import { useEffect, useState } from "react";
 import { Session } from "../overview/Session";
 import { DataStamp } from "./DataStamp";
 const colorKey = "folio.market.red";
+/** Mainland convention: red rises. An explicit earlier choice always wins. */
 function initialColor() {
   try {
-    return localStore.getItem(colorKey) === "true";
+    return localStore.getItem(colorKey) !== "false";
   } catch {
-    return false;
+    return true;
   }
 }
 export function SourceSettings({
@@ -55,19 +56,17 @@ export function SourceSettings({
     }
   }
   return (
-    <AdaptiveOverlay
-      open={open}
-      onClose={onClose}
-      title="数据来源与市场时段"
-      className="ma-source-dialog"
-    >
-      <div className="ma-tabs">
-        <Button variant="ghost" aria-pressed={!red} onClick={() => choose(false)}>
-          绿涨红跌
-        </Button>
-        <Button variant="ghost" aria-pressed={red} onClick={() => choose(true)}>
+    <AdaptiveOverlay open={open} onClose={onClose} title="行情设置" className="ma-source-dialog">
+      <div className="ma-color-choice" role="group" aria-label="涨跌颜色">
+        <span>涨跌颜色</span>
+        <Button variant="ghost" size="sm" aria-pressed={red} onClick={() => choose(true)}>
           红涨绿跌
         </Button>
+        <Button variant="ghost" size="sm" aria-pressed={!red} onClick={() => choose(false)}>
+          绿涨红跌
+        </Button>
+      </div>
+      <div className="ma-tabs">
         {onRefresh && (
           <Button onClick={onRefresh} disabled={refreshing}>
             {refreshing ? "正在刷新…" : "刷新行情"}

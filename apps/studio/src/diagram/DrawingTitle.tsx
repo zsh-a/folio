@@ -16,7 +16,7 @@ export function DrawingTitle({ draft, state }: { draft: DiagramDraft; state: Dia
     <>
       <input
         className="diagram-title"
-        aria-label="图表名称"
+        aria-label="画布名称"
         value={title}
         maxLength={200}
         onChange={(event) => setTitle(event.target.value)}

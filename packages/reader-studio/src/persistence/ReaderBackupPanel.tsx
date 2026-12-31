@@ -377,7 +377,7 @@ export function ReaderBackupPanel(props: {
                     strict: true,
                   });
                   setPrepared(null);
-                  setMessage("书库与阅读记录已重新保存。");
+                  setMessage("书架与阅读记录已重新保存。");
                 }, "save")
               }
             >

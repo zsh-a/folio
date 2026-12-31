@@ -1,4 +1,4 @@
-import { openLibrary, readNote } from "./lib/knowledge-source.mjs";
+import { openWritingTools, openLibrary, readNote } from "./lib/knowledge-source.mjs";
 import { openActionMenu, openStudioPanel } from "./lib/app-controls.mjs";
 import { closeTopBar, openTopBar, openWorkspaceOptions } from "./lib/topbar.mjs";
 /* 响应式验证：三档语义断点 + 容器降级 + 矮窗/安全区 + reduced-motion。
@@ -240,7 +240,7 @@ await group("2. 400% 缩放等效（320px + root 64px 核心功能可达）", as
   await edit.click();
   await page.getByLabel("笔记正文").waitFor({ state: "visible" });
   await page.locator(".knowledge-prose").waitFor({ state: "detached" });
-  await page.getByRole("button", { name: "更多写作工具" }).click();
+  await openWritingTools(page);
   const menu = page.locator(".knowledge-tools-menu");
   assert.equal(await menu.getByRole("button", { name: /^(编辑|阅读)$/u }).count(), 0);
   await menu.getByRole("button", { name: "源码", exact: true }).click();

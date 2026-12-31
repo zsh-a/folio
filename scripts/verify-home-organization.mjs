@@ -10,8 +10,8 @@ const errors = [];
 const primary = [
   ["markets", "Market"],
   ["reader", "Reader Studio"],
-  ["knowledge", "个人知识库"],
-  ["diagram", "绘图"],
+  ["knowledge", "笔记"],
+  ["diagram", "画布"],
 ];
 const auxiliary = [
   ["media", "Media Studio", ".media-studio"],
@@ -52,7 +52,8 @@ try {
   const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto(origin, { waitUntil: "domcontentloaded" });
-  await page.locator(".desk-reading").waitFor();
+  await page.getByRole("textbox", { name: "随手记", exact: true }).waitFor();
+  assert.equal(await page.locator(".desk-reading").count(), 0, "no sample book on a new home");
   const links = page.locator(".workspace-rail [data-rail-app]");
   assert.deepEqual(await links.evaluateAll((els) => els.map((el) => el.dataset.railApp)), [
     "knowledge",
@@ -139,7 +140,7 @@ try {
           `.studio-shell-frame${width >= 1180 ? "[data-expanded]" : ":not([data-expanded])"}`,
         )
         .waitFor();
-      await fits(page, ".desk-reading");
+      await fits(page, ".desk-paper");
       await fits(page, ".home-recent-link");
       await fits(page, ".workspace-rail [data-rail-app]");
       await summary.click();

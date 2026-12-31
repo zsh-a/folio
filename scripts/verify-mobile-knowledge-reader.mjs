@@ -1,4 +1,4 @@
-import { readNote, openLibrary } from "./lib/knowledge-source.mjs";
+import { openWritingTools, readNote, openLibrary } from "./lib/knowledge-source.mjs";
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
@@ -108,7 +108,7 @@ try {
     .getByRole("heading", { name: "灵感", exact: true })
     .waitFor();
   await button("编辑").click();
-  await button("更多写作工具").click();
+  await openWritingTools(page);
   await page
     .locator(".knowledge-tools-menu")
     .getByRole("button", { name: "源码", exact: true })
@@ -195,7 +195,7 @@ try {
       "document tools overlap the title in the independent entry",
     );
     assert(toolbar.height <= 64, "editing keeps one toolbar row");
-    for (const name of ["返回笔记库", "更多操作", "更多写作工具", "阅读设置", "大纲、链接与属性"])
+    for (const name of ["返回笔记库", "更多操作", "阅读设置", "大纲、链接与属性"])
       await touchTarget(button(name));
     assert.equal(await page.getByRole("group", { name: "视图模式" }).count(), 0);
     await page.screenshot({ path: new URL(`mobile-knowledge-${width}.png`, shots).pathname });
@@ -357,7 +357,7 @@ try {
     welcome.y >= readerToolbar.y + readerToolbar.height - 1,
     "Reader toolbar does not cover the welcome prompt",
   );
-  await button("先读示例").click();
+  await button("关闭导入提示").click();
   await page.reload();
   await page.locator(".reader-reading-scroll").waitFor();
   assert.equal(await page.locator(".reader-welcome").count(), 0, "sample choice survives restart");
@@ -405,14 +405,14 @@ try {
   await search.waitFor({ state: "hidden" });
   await page.locator('[data-reader-search-match="true"]').first().waitFor({ state: "attached" });
 
-  await button("打开书库").click();
-  const books = page.getByRole("dialog", { name: "书库", exact: false });
+  await button("打开书架").click();
+  const books = page.getByRole("dialog", { name: "书架", exact: false });
   await books.locator(".reader-library-panel").waitFor();
   await books.getByRole("button", { name: "读物操作：移动阅读", exact: true }).click();
   await page.getByRole("menuitem", { name: /^重命名/u }).waitFor();
   await page.keyboard.press("Escape");
   assert(await books.isVisible());
-  await books.getByRole("button", { name: "收起书库", exact: true }).click();
+  await books.getByRole("button", { name: "收起书架", exact: true }).click();
   await button("退出搜索导航").click();
   await button("目录").click();
   await page.getByRole("tab", { name: /^笔记/u }).click();
@@ -426,7 +426,7 @@ try {
   ]) {
     await page.setViewportSize(viewport);
     await noOverflow();
-    for (const name of ["打开书库", "在当前读物中搜索", "打开阅读设置", "更多阅读操作"])
+    for (const name of ["打开书架", "在当前读物中搜索", "打开阅读设置", "更多阅读操作"])
       await touchTarget(button(name));
     await button("打开阅读设置").click();
     await button("排版").click();

@@ -43,7 +43,7 @@ export async function writeKnowledgeBackup(
     const bytes = new TextEncoder().encode(text).byteLength;
     total += bytes;
     if (bytes > FILE_LIMIT || total > TRANSFER_LIMIT)
-      throw new Error("知识库超过备份容量限制，未生成不完整备份");
+      throw new Error("笔记超过备份容量限制，未生成不完整备份");
   }
   const { ZipWriter, BlobWriter, BlobReader, TextReader } = await import("./backupArchive");
   const zip = new ZipWriter(new BlobWriter("application/zip"));
@@ -141,7 +141,7 @@ export async function readKnowledgeBackup(
       }
       files[path] = new TextDecoder("utf-8", { fatal: true }).decode(data);
     }
-    if (!Object.hasOwn(files, MANIFEST)) throw new Error("缺少知识库备份清单");
+    if (!Object.hasOwn(files, MANIFEST)) throw new Error("缺少笔记备份清单");
     const content = filesContent(files);
     checkAttachmentReferences(content);
     for (const note of Object.values(content.notes)) {

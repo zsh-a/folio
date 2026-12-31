@@ -125,7 +125,7 @@ try {
   await navigate(2500, { fontSize: 28, lineHeight: 2 });
   await assertVisible(2500);
   await page.keyboard.press("Control+f");
-  await page.getByLabel("在书库中搜索", { exact: true }).fill("4321");
+  await page.getByLabel("在书架中搜索", { exact: true }).fill("4321");
   await page.locator(".reader-search-result").first().click();
   await assertVisible(4321);
   await page.locator('[data-reader-section="section-4322"] mark').first().waitFor();
@@ -146,9 +146,9 @@ try {
   await assertLazyState();
   await page.setViewportSize({ width: 1440, height: 1000 });
   await openTopBar(page);
-  await page.getByRole("button", { name: "打开全局搜索" }).click();
+  await page.keyboard.press("Control+Shift+f");
   await page.getByRole("combobox", { name: "全局搜索", exact: true }).fill("3456");
-  await page.getByRole("tab", { name: /^阅读器/u }).click();
+  await page.getByRole("tab", { name: /^书架/u }).click();
   await page.getByRole("option").filter({ hasText: "3456" }).first().click();
   await assertVisible(3456);
   await assertLazyState();

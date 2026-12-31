@@ -90,17 +90,17 @@ export const validId = (value: unknown): value is string =>
   value !== "prototype";
 export function object(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value))
-    throw new Error("知识库数据格式无效");
+    throw new Error("笔记数据格式无效");
   return value as Record<string, unknown>;
 }
 function string(value: unknown, max: number): string {
   if (typeof value !== "string" || value.length > max)
-    throw new Error("知识库文本无效或超过长度限制");
+    throw new Error("笔记文本无效或超过长度限制");
   return value;
 }
 function time(value: unknown): number {
   if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0)
-    throw new Error("知识库时间无效");
+    throw new Error("笔记时间无效");
   return value;
 }
 export function decodeNote(value: unknown): KnowledgeNote {
@@ -138,7 +138,7 @@ export function decodeContent(value: unknown): KnowledgeContent {
     collections: KnowledgeContent["collections"] = {};
   const entries = Object.entries(object(v.notes));
   if (entries.length > 5_000 || Object.keys(object(v.collections)).length > 1_000)
-    throw new Error("知识库超过首期容量限制");
+    throw new Error("笔记超过首期容量限制");
   for (const [id, raw] of entries) {
     const note = decodeNote(raw);
     if (id !== note.id) throw new Error("笔记身份不一致");
@@ -150,8 +150,7 @@ export function decodeContent(value: unknown): KnowledgeContent {
     collections[id] = collection;
   }
   const rawFolders = v.folders === undefined ? [] : v.folders;
-  if (!Array.isArray(rawFolders) || rawFolders.length > 2_000)
-    throw new Error("知识库目录清单无效");
+  if (!Array.isArray(rawFolders) || rawFolders.length > 2_000) throw new Error("笔记目录清单无效");
   const folders = [...new Set(rawFolders.map((folder) => normalizeFolderPath(folder)))];
   assertUniquePaths(notes, folders);
   const attachments = decodeAttachments(v.attachments);
@@ -179,7 +178,7 @@ export function decodeTarget(value: unknown): GitTarget {
 export function decodeState(raw: string | undefined): KnowledgeState {
   if (raw === undefined) return emptyKnowledge();
   if (new TextEncoder().encode(raw).length > 32 * 1024 * 1024)
-    throw new Error("本地知识库超过 32 MiB 限制");
+    throw new Error("本地笔记超过 32 MiB 限制");
   const s = object(JSON.parse(raw)),
     sync = object(s.sync);
   if (
@@ -187,7 +186,7 @@ export function decodeState(raw: string | undefined): KnowledgeState {
     !Array.isArray(s.history) ||
     !Array.isArray(s.conflicts)
   )
-    throw new Error("知识库版本不支持，原数据已保留");
+    throw new Error("笔记版本不支持，原数据已保留");
   const history = decodeRevisions(s.history);
   const trash = decodeRevisions(s.trash === undefined ? [] : s.trash);
   const conflicts = s.conflicts.map((entry): KnowledgeConflict => {
@@ -261,7 +260,7 @@ function decodeSha(value: unknown): string | null {
  * 输出与 `decodeState(JSON.stringify(next))` 同语义（有单测锁住）。
  */
 export function decodeStateChanges(next: KnowledgeState, previous: KnowledgeState): KnowledgeState {
-  if (next.version !== 1 && next.version !== 2) throw new Error("知识库版本不支持，原数据已保留");
+  if (next.version !== 1 && next.version !== 2) throw new Error("笔记版本不支持，原数据已保留");
   const pending = next.sync.pending;
   if (pending && decodeSha(pending.head) === null) throw new Error("待确认提交无效");
   const knownConflicts = new Set(previous.conflicts);
@@ -317,7 +316,7 @@ function decodeContentChanges(
     collections: KnowledgeContent["collections"] =
       next.collections === previous?.collections ? next.collections : {};
   if (Object.keys(next.notes).length > 5_000 || Object.keys(next.collections).length > 1_000)
-    throw new Error("知识库超过首期容量限制");
+    throw new Error("笔记超过首期容量限制");
   for (const [id, note] of next.notes === previous?.notes ? [] : Object.entries(next.notes)) {
     if (previous?.notes[id] === note) {
       notes[id] = note;
@@ -338,7 +337,7 @@ function decodeContentChanges(
     if (decoded.id !== id) throw new Error("集合身份不一致");
     collections[id] = decoded;
   }
-  if (next.folders.length > 2_000) throw new Error("知识库目录清单无效");
+  if (next.folders.length > 2_000) throw new Error("笔记目录清单无效");
   const folders =
     next.folders === previous?.folders
       ? next.folders

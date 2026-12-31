@@ -1,3 +1,4 @@
+import { usePdfPageColor } from "../state/useReaderPaper";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { PdfSection } from "./PdfReaderView";
 import { ReaderPageContext } from "./ReaderPageContext";
@@ -52,6 +53,7 @@ export function PagedReadingView(props: {
 }) {
   const { docked } = useReadingNavigation();
   const settings = useBookSettings(props.book.id);
+  const pdfColor = usePdfPageColor(props.book.id);
   const activeId = useReader((state) => state.activeSectionId);
   const navigation = useReader((state) => state.navigationSequence);
   const seekSequence = useReader((state) => state.seekSequence);
@@ -579,7 +581,7 @@ export function PagedReadingView(props: {
       >
         <div
           ref={contentRef}
-          className={`reader-page-content ${props.pdf ? `reader-pdf-color-${settings.books?.[props.book.id]?.pdfColor ?? (settings.theme === "night" ? "night" : "original")}` : ""} ${props.book.source.format === "txt" ? `reader-page-text-flow ${settings.txtParagraphStyle !== "spaced" ? "reader-page-text-indent" : ""} reader-txt-pages` : ""}`}
+          className={`reader-page-content ${props.pdf ? `reader-pdf-color-${pdfColor}` : ""} ${props.book.source.format === "txt" ? `reader-page-text-flow ${settings.txtParagraphStyle !== "spaced" ? "reader-page-text-indent" : ""} reader-txt-pages` : ""}`}
         >
           {txt.enabled ? (
             <TxtPageContent spreads={txt.spreads} query={query} />

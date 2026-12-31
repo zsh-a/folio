@@ -2,7 +2,7 @@
 
 [文档](README.md) → PWA
 
-Folio 的应用可分别安装到桌面。同源入口共享本地数据，但拥有独立的安装身份、启动路径和应用外壳缓存；安装不会复制书库或笔记。
+Folio 的应用可分别安装到桌面。同源入口共享本地数据，但拥有独立的安装身份、启动路径和应用外壳缓存；安装不会复制书架或笔记。
 
 ## 入口
 
@@ -11,9 +11,9 @@ Folio 的应用可分别安装到桌面。同源入口共享本地数据，但�
 | 应用       | 工作区路由   | 安装与启动入口      |
 | ---------- | ------------ | ------------------- |
 | 工作区     | `/`          | `/pwa/workspace/`   |
-| Reader     | `/reader`    | `/pwa/reader/`      |
-| 个人知识库 | `/knowledge` | `/notes/knowledge/` |
-| 绘图       | `/diagram`   | `/pwa/diagram/`     |
+| 书架       | `/reader`    | `/pwa/reader/`      |
+| 笔记       | `/knowledge` | `/notes/knowledge/` |
+| 画布       | `/diagram`   | `/pwa/diagram/`     |
 | Media      | `/media`     | `/pwa/media/`       |
 | Documents  | `/documents` | `/pwa/documents/`   |
 | Manga      | `/manga`     | `/pwa/manga/`       |

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Hint, useNavigation, useRuntime } from "@folio/react";
+import { Hint, Skeleton, useNavigation, useOptionalRuntime } from "@folio/react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -13,9 +13,9 @@ import {
   Search,
 } from "lucide-react";
 import { useFileImport } from "../workbench/useFileImport";
+import { BookJacket, jacketColor } from "@folio/reader-studio/jacket";
 import type { RecentWorkspace } from "./recent-workspaces";
 import { deskRows, readPins, writePins, readingCard } from "./desk";
-import { Coast } from "./Coast";
 import { QuickNote } from "./QuickNote";
 
 function stamp(when: number, today: Date) {
@@ -38,7 +38,9 @@ export function Home({
   writable: boolean;
   onSearch: () => void;
 }) {
-  const { search } = useRuntime();
+  const services = useOptionalRuntime();
+  const ready = services !== null;
+  const search = services?.search;
   const { navigate } = useNavigation();
   const { pick } = useFileImport();
   const root = useRef<HTMLElement>(null);
@@ -56,8 +58,8 @@ export function Home({
     [search, active, revision],
   );
   const rows = useMemo(
-    () => deskRows(documents, saved ? pins : recent, saved),
-    [documents, saved, pins, recent],
+    () => (ready ? deskRows(documents, saved ? pins : recent, saved) : []),
+    [ready, documents, saved, pins, recent],
   );
   const reading = useMemo(() => readingCard(documents, recent), [documents, recent]);
   useLayoutEffect(() => {
@@ -132,34 +134,43 @@ export function Home({
         </header>
         {!saved && (
           <>
-            <button type="button" className="desk-reading" onClick={() => navigate(reading.route)}>
-              <Coast />
-              <span className="desk-book">
-                <span className="desk-kicker">
-                  <BookOpen size={16} />
-                  {reading.sample ? "阅读示例" : "继续阅读"}
+            {writable && <QuickNote />}
+            {reading && (
+              <button
+                type="button"
+                className="desk-reading"
+                onClick={() => navigate(reading.route)}
+              >
+                <span
+                  className="desk-cover"
+                  aria-hidden="true"
+                  style={{ backgroundColor: jacketColor(reading.title) }}
+                >
+                  <BookJacket title={reading.title} />
                 </span>
-                <strong>{reading.title}</strong>
-                <span className="desk-author">{reading.subtitle}</span>
-                <span className="desk-read-action">
-                  {reading.sample ? "开始阅读" : "接着读"}
-                  <ArrowRight size={16} />
+                <span className="desk-book">
+                  <span className="desk-kicker">继续阅读</span>
+                  <strong>{reading.title}</strong>
+                  <span className="desk-author">{reading.subtitle}</span>
                   {reading.percentage !== null && (
-                    <>
-                      <progress max="100" value={reading.percentage} />
+                    <span className="desk-progress">
+                      <progress max="100" value={reading.percentage} aria-label="阅读进度" />
                       {reading.percentage}%
-                    </>
+                    </span>
                   )}
                 </span>
-              </span>
-            </button>
-            {writable && <QuickNote />}
+                <span className="desk-read-action">
+                  <span>接着读</span>
+                  <ArrowRight size={16} />
+                </span>
+              </button>
+            )}
           </>
         )}
         <section className="desk-recent">
           {!saved && (
             <header>
-              <h2>{rows.length ? "最近使用" : "快捷操作"}</h2>
+              <h2>{rows.length || !ready ? "最近使用" : "快捷操作"}</h2>
               {rows.length > 0 && (
                 <span>
                   {writable && (
@@ -180,7 +191,15 @@ export function Home({
           <span role="status" className="sr-only">
             {message}
           </span>
-          {rows.length === 0 &&
+          {!ready &&
+            rows.length === 0 &&
+            [58, 42, 50].map((width) => (
+              <div className="desk-row is-loading" key={width} aria-hidden="true">
+                <Skeleton style={{ width: `${width}%`, height: "1.1em" }} />
+              </div>
+            ))}
+          {ready &&
+            rows.length === 0 &&
             (saved ? (
               <div className="desk-empty">
                 <Bookmark size={30} strokeWidth={1.4} />

@@ -24,14 +24,17 @@ export interface DocumentState {
 const STORAGE_KEY = "folio.document-studio.v1";
 const METADATA_KEY = "document-studio.jobs.v1";
 
+/** Placeholder that keeps one job selected before anything is imported. */
+export const DEMO_JOB_ID = "document-demo-atlas";
+
 function demoJob(): DocumentJob {
   return markReadyStages(
     createDocumentJob({
-      id: "document-demo-atlas",
+      id: DEMO_JOB_ID,
       name: "the-atlas-of-small-things.epub",
       format: "epub",
       size: 4_800_000,
-      sourceTextPreview: "一份等待进入 Reader 的 EPUB 出版物。",
+      sourceTextPreview: "一本等待打开的 EPUB 电子书。",
       now: Date.now(),
     }),
   );
@@ -196,9 +199,7 @@ class DocumentStore {
       activeJobId: resolved.id,
       selectedStageId: resolved.stages[0]?.id ?? "ingest",
       notice:
-        existing === undefined
-          ? `${job.name} 已加入 Document Inbox`
-          : `${job.name} 已与现有任务合并（源 Artifact 相同）`,
+        existing === undefined ? `${job.name} 已导入` : `${job.name} 之前导入过，已打开原来的记录`,
       noticeTone: "success",
     });
     return resolved.id;

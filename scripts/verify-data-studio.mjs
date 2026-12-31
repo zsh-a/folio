@@ -12,7 +12,7 @@ page.on("pageerror", (error) => fail(`pageerror: ${error.message}`));
 
 await page.goto(base.toString(), { waitUntil: "domcontentloaded" });
 await page.locator(".data-studio").waitFor({ timeout: 20_000 });
-if (!(await page.locator("body").innerText()).includes("Data Studio")) {
+if (!(await page.locator("body").innerText()).includes("数据表格")) {
   fail("Data Studio 主界面未渲染");
 }
 
@@ -34,7 +34,7 @@ await page.locator(".data-main-heading h1", { hasText: "signals.json" }).waitFor
 if (!(await page.locator(".data-source-line").innerText()).includes("3 行")) {
   fail("JSON 数组没有解析为 3 行表格");
 }
-if (!(await page.locator(".data-schema-strip").textContent()).includes("NUMBER")) {
+if (!(await page.locator(".data-schema-strip").textContent()).includes("数字")) {
   fail("JSON 字段类型推断没有展示");
 }
 await openActionMenu(page, "更多数据操作");
@@ -136,7 +136,7 @@ await page.locator(".data-main-heading h1", { hasText: "events.ndjson" }).waitFo
 if ((await page.locator(".data-table tbody tr").count()) !== 2) {
   fail("NDJSON 没有解析为 2 行表格");
 }
-if (!(await page.locator(".data-schema-strip").textContent()).includes("BOOL")) {
+if (!(await page.locator(".data-schema-strip").textContent()).includes("是否")) {
   fail("NDJSON 布尔字段类型推断没有展示");
 }
 await openActionMenu(page, "更多数据操作");

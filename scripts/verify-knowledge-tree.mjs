@@ -1,4 +1,4 @@
-import { openTree } from "./lib/knowledge-source.mjs";
+import { openTree, newNote } from "./lib/knowledge-source.mjs";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 
@@ -42,7 +42,7 @@ const undo = () =>
 
 async function create(name, content) {
   const old = page.url();
-  await page.getByRole("button", { name: "新建笔记", exact: true }).click();
+  await newNote(page);
   await page.waitForURL((url) => url.href !== old);
   await page.waitForFunction(() => document.querySelector('[aria-label="笔记标题"]')?.value === "");
   await title().fill(name);

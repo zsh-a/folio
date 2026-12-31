@@ -1,3 +1,4 @@
+import { noteTitle } from "@folio/knowledge-core/noteTitle";
 import { lazy, Suspense, useState } from "react";
 import { Network } from "lucide-react";
 import { Button, Dialog } from "@folio/react";
@@ -63,10 +64,10 @@ export function NoteRelations({
             <button
               type="button"
               key={source.id}
-              aria-label={source.title || "未命名笔记"}
+              aria-label={noteTitle(source)}
               onClick={() => onOpen(source.id, link.from)}
             >
-              <strong>{source.title || "未命名笔记"}</strong>
+              <strong>{noteTitle(source)}</strong>
               <small>
                 <Highlight text={excerpt(source.body, link.from, 115)} query={link.label} />
               </small>
@@ -109,10 +110,10 @@ export function NoteRelations({
             <div key={item.source.id} className="kn-mention">
               <button
                 type="button"
-                aria-label={item.source.title || "未命名笔记"}
+                aria-label={noteTitle(item.source)}
                 onClick={() => onOpen(item.source.id, item.offset)}
               >
-                {item.source.title || "未命名笔记"}
+                {noteTitle(item.source)}
                 <small>
                   <Highlight
                     text={excerpt(item.source.body, item.offset, 115)}
@@ -141,7 +142,7 @@ export function NoteRelations({
           <summary className="ui-section-label knowledge-context-heading">相关笔记</summary>
           {related.map(({ source, reason }) => (
             <button type="button" key={source.id} onClick={() => onOpen(source.id)}>
-              {source.title || "未命名笔记"}
+              {noteTitle(source)}
               <small>{reason}</small>
             </button>
           ))}
@@ -173,7 +174,7 @@ export function NoteRelations({
           }}
         >
           <p>
-            将《{pending.source.title || "未命名笔记"}》中的这处提及链接到《{pending.target.title}
+            将《{noteTitle(pending.source)}》中的这处提及链接到《{pending.target.title}
             》？
           </p>
           <blockquote className="kn-confirm">

@@ -62,17 +62,17 @@ export function KnowledgeRestorePanel({
     }
   }
   return (
-    <section className="knowledge-panel" aria-label="恢复知识库备份" aria-busy={busy}>
+    <section className="knowledge-panel" aria-label="恢复笔记备份" aria-busy={busy}>
       <p>
         选择本应用导出的
         ZIP，先校验笔记、引用和附件原文件，再确认恢复。不会删除备份之外的本机笔记，也不会恢复密钥或同步连接。
       </p>
       <label>
-        知识库 ZIP 文件
+        笔记 ZIP 文件
         <Input
           type="file"
           accept=".zip,application/zip"
-          aria-label="选择知识库备份"
+          aria-label="选择笔记备份"
           disabled={busy}
           onChange={(event) => {
             const file = event.target.files?.[0];
@@ -121,8 +121,7 @@ export function KnowledgeRestorePanel({
           )}
           {mode === "replace" && (
             <p className="knowledge-small">
-              替换会修改现有笔记及同 ID
-              集合。笔记旧版本按现有历史保留策略保存；建议先导出当前知识库。
+              替换会修改现有笔记及同 ID 集合。笔记旧版本按现有历史保留策略保存；建议先导出当前笔记。
             </p>
           )}
         </>

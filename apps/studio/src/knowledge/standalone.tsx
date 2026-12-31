@@ -1,6 +1,7 @@
 import { UIProvider } from "@folio/react";
 import { preparePwaAssets, registerPwaWorker } from "../pwa/register";
 import { captureInstallPrompt } from "../pwa/install";
+import { showBootFailure } from "../boot-recovery";
 import "@fontsource/ibm-plex-sans/400.css";
 import "@fontsource/ibm-plex-sans/500.css";
 import "@fontsource/ibm-plex-sans/600.css";
@@ -43,8 +44,9 @@ function NotesRuntime({ children }: { children: ReactNode }) {
   const { services, error } = useRuntimeSession(createRuntimeServices);
   if (error !== null) {
     return (
-      <div role="alert" className="folio-bootstrap-error">
-        笔记库启动失败：{error}
+      <div role="alert" className="folio-boot-failure">
+        <h1>笔记没有打开</h1>
+        <p>{error}</p>
       </div>
     );
   }
@@ -103,9 +105,6 @@ void preparePwaAssets()
     );
   })
   .catch((reason: unknown) => {
-    root.render(
-      <p role="alert">
-        笔记库启动失败：{reason instanceof Error ? reason.message : String(reason)}
-      </p>,
-    );
+    root.unmount();
+    showBootFailure(rootElement, "Folio 笔记", reason);
   });

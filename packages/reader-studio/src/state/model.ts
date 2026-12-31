@@ -19,10 +19,11 @@ export type {
 } from "@folio/reader-core";
 
 export type PdfMode = "flow" | "smart" | "original";
-export type ReaderTheme = "day" | "paper" | "night" | "sage";
+/** `auto` follows the workspace appearance; the others are fixed papers. */
+export type ReaderTheme = "auto" | "day" | "paper" | "night" | "sage";
 export type ReaderLayout = "scroll" | "paged";
 export type ReaderPageAnimation = "slide" | "fade" | "paper" | "none";
-export type ReaderFontFamily = "sans" | "serif" | "kai";
+export type ReaderFontFamily = "system" | "sans" | "serif" | "kai";
 export type ReaderLatinFontFamily = "sans" | "serif" | "mono" | "literata" | "atkinson";
 
 export type ComicLayout = "single" | "spread" | "scroll" | "strip";
@@ -95,7 +96,10 @@ function normalizePdfText(raw: object): PdfTextSettings {
       ? { lineHeight: Math.min(2.4, Math.max(1.3, lineHeight)) }
       : {}),
     ...(layout === "paged" || layout === "scroll" ? { layout } : {}),
-    ...(fontFamily === "serif" || fontFamily === "sans" || fontFamily === "kai"
+    ...(fontFamily === "system" ||
+    fontFamily === "serif" ||
+    fontFamily === "sans" ||
+    fontFamily === "kai"
       ? { fontFamily }
       : {}),
   };
@@ -243,12 +247,12 @@ export interface ReaderHistoryEntry {
 
 export const DEFAULT_READER_SETTINGS: ReaderSettings = {
   navigationWidth: 304,
-  theme: "day",
+  theme: "auto",
   layout: "scroll",
   pageAnimation: "slide",
   txtParagraphStyle: "indent",
   fontSize: 20,
-  fontFamily: "sans",
+  fontFamily: "system",
   latinFontFamily: "sans",
   lineHeight: 1.7,
   fontWeight: 400,

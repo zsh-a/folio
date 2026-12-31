@@ -79,7 +79,7 @@ try {
   await page.reload();
   await page.locator(".reader-workspace").waitFor();
   await openTopBar(page);
-  await page.getByRole("button", { name: "打开全局搜索", exact: true }).click();
+  await page.keyboard.press("Control+Shift+f");
   await page.getByRole("button", { name: /资料集合 ·/u }).click();
   assert.equal(await page.locator('[aria-label="集合摘录"] article').count(), 1);
   assert.equal(
@@ -119,7 +119,7 @@ try {
   await page.reload();
   await marked();
   await page.setViewportSize({ width: 375, height: 812 });
-  await selectQuote("摘录到知识库");
+  await selectQuote("摘录到笔记");
   await mkdir("scripts/shots", { recursive: true });
   await page.screenshot({
     path: "scripts/shots/reader-capture-mobile.png",
@@ -130,13 +130,13 @@ try {
     sheet && sheet.width > 300 && sheet.x >= 0 && sheet.y >= 0 && sheet.y + sheet.height <= 812,
     "capture sheet escaped the mobile viewport",
   );
-  assert(await page.getByRole("button", { name: "保存到知识库", exact: true }).isVisible());
+  assert(await page.getByRole("button", { name: "保存到笔记", exact: true }).isVisible());
   await page.getByLabel("摘录笔记", { exact: true }).fill("选中第二处，直接记录");
   await page.getByLabel("摘录笔记", { exact: true }).press("Control+Enter");
   const receipt = page.locator(".reader-receipt");
   await receipt.waitFor();
   assert.equal(new URL(page.url()).pathname, "/reader");
-  await selectQuote("摘录到知识库");
+  await selectQuote("摘录到笔记");
   const destination = page.getByRole("combobox", { name: "摘录目标笔记", exact: true });
   await page.waitForFunction(
     () => document.querySelector('[aria-label="摘录目标笔记"]')?.dataset.value,
@@ -150,16 +150,16 @@ try {
   assert.equal(await newTitle.inputValue(), "独立摘录草稿");
   await selectChoice(destination, target);
   await page.getByLabel("摘录笔记", { exact: true }).fill("撤销这一条");
-  await page.getByRole("button", { name: "保存到知识库" }).click();
+  await page.getByRole("button", { name: "保存到笔记" }).click();
   await receipt.getByText("撤销").click();
   await page.getByText("已撤销摘录", { exact: true }).waitFor();
-  await selectQuote("摘录到知识库");
+  await selectQuote("摘录到笔记");
   await page.waitForFunction(
     (id) => document.querySelector('[aria-label="摘录目标笔记"]')?.dataset.value === id,
     target,
   );
   await page.getByLabel("摘录笔记", { exact: true }).fill("第二条记录");
-  await page.getByRole("button", { name: "保存到知识库" }).click();
+  await page.getByRole("button", { name: "保存到笔记" }).click();
   await receipt.getByText("查看").click();
   await page.waitForURL(/knowledge\?note=/);
   assert.equal(new URL(page.url()).searchParams.get("note"), target);
@@ -180,13 +180,13 @@ try {
   await page.waitForURL(/reader\?.*cite=/);
   await page.locator('[data-reader-search-match="true"]').first().waitFor();
   assert.deepEqual(JSON.parse(new URL(page.url()).searchParams.get("cite")), citation);
-  await selectQuote("摘录到知识库");
+  await selectQuote("摘录到笔记");
   await page.waitForFunction(
     (id) => document.querySelector('[aria-label="摘录目标笔记"]')?.dataset.value === id,
     target,
   );
   await selectChoice(destination, "");
-  await page.getByRole("button", { name: "保存到知识库" }).click();
+  await page.getByRole("button", { name: "保存到笔记" }).click();
   await receipt.getByText("查看").click();
   await page.waitForURL(/knowledge\?note=/);
   assert.notEqual(new URL(page.url()).searchParams.get("note"), target);
@@ -205,12 +205,12 @@ try {
   assert.equal(await choices.count(), 2);
   await choices.last().check();
   await choices.first().check();
-  await page.getByRole("button", { name: "保存到知识库 · 2" }).click();
+  await page.getByRole("button", { name: "保存到笔记 · 2" }).click();
   await page.waitForFunction(
     () => document.querySelector('[aria-label="摘录目标笔记"]')?.dataset.value,
   );
   await selectChoice(destination, "");
-  await page.getByRole("button", { name: "保存到知识库" }).click();
+  await page.getByRole("button", { name: "保存到笔记" }).click();
   await receipt.getByText("查看").click();
   await page.getByRole("button", { name: "查看全部来源 · 2" }).click();
   // Knowledge shows the most recently appended source first.

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from "react";
-import { Button, ResourceViews, Spinner } from "@folio/react";
+import { Button, ResourceViews, Skeleton } from "@folio/react";
 import { ArrowUpRight } from "lucide-react";
 import type {
   MarketLandscapeSnapshot,
@@ -62,7 +62,7 @@ export function MarketActivity({
       ) : view === "ranking" ? (
         <RankingList snapshot={snapshot} onOpen={onOpen} />
       ) : (
-        <Suspense fallback={<Spinner />}>
+        <Suspense fallback={<Skeleton className="ma-skeleton-panel" />}>
           <Pulse onOpen={onMacro} />
         </Suspense>
       )}

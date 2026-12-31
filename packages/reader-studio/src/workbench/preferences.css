@@ -78,6 +78,10 @@
   color: #25262a;
   background: #fff;
 }
+.reader-paper-option i[data-paper="auto"] {
+  background: linear-gradient(135deg, #fff 50%, #151618 50%);
+  color: var(--color-accent);
+}
 .reader-paper-option i[data-paper="paper"] {
   background: #f6efde;
 }

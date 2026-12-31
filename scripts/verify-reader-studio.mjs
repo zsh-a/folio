@@ -152,8 +152,8 @@ page.on("pageerror", (error) => fail(`pageerror: ${error.message}`));
 
 await page.goto(base.toString(), { waitUntil: "domcontentloaded" });
 await page.locator(".reader-studio").waitFor({ timeout: 20_000 });
-await page.getByRole("button", { name: "打开书库", exact: true }).click();
-await openActionMenu(page, "书库操作");
+await page.getByRole("button", { name: "打开书架", exact: true }).click();
+await openActionMenu(page, "书架操作");
 await page.getByRole("menuitem", { name: "阅读示例", exact: true }).click();
 await page
   .locator(".reader-reading-intro h1", { hasText: "把时间还给阅读" })
@@ -174,21 +174,21 @@ if (
 ) {
   fail("连续阅读没有启用原生 content-visibility 优化");
 }
-await openActionMenu(page, "书库操作");
+await openActionMenu(page, "书架操作");
 if (!(await page.getByRole("menuitem", { name: "备份与恢复", exact: true }).isVisible()))
-  fail("书库缺少备份恢复入口");
+  fail("书架缺少备份恢复入口");
 await page.keyboard.press("Escape");
 
 const workspace = page.locator(".reader-workspace");
 if (await workspace.evaluate((element) => element.classList.contains("sidebar-visible"))) {
-  await page.getByRole("button", { name: "收起书库" }).first().click();
+  await page.getByRole("button", { name: "收起书架" }).first().click();
 }
-const openSidebar = page.getByRole("button", { name: "打开书库" });
+const openSidebar = page.getByRole("button", { name: "打开书架" });
 await openSidebar.waitFor({ state: "visible", timeout: 5_000 });
 await openSidebar.click();
 await workspace.waitFor({ state: "attached" });
 if (!(await workspace.evaluate((element) => element.classList.contains("sidebar-visible")))) {
-  fail("书库收起后没有可用的打开按钮");
+  fail("书架收起后没有可用的打开按钮");
 }
 
 const fullscreenButton = page.getByRole("button", { name: "进入全屏" });
@@ -209,7 +209,7 @@ await page.waitForFunction(() => document.fullscreenElement === null, null, { ti
 // Mobile used to override the chosen size with a fixed 17px rule. Exercise the
 // real settings sheet and computed EPUB/text styles so both CSS and state are covered.
 await page.setViewportSize({ width: 390, height: 844 });
-const closeMobileLibrary = page.getByRole("button", { name: "收起书库", exact: true }).first();
+const closeMobileLibrary = page.getByRole("button", { name: "收起书架", exact: true }).first();
 if (await closeMobileLibrary.isVisible()) {
   await closeMobileLibrary.click();
 }
@@ -339,7 +339,7 @@ await page
 // before the normal debounced snapshot has had 900 ms to run.
 await page.reload({ waitUntil: "domcontentloaded" });
 await page.locator(".reader-studio").waitFor({ timeout: 20_000 });
-await page.getByRole("button", { name: "打开书库", exact: true }).click();
+await page.getByRole("button", { name: "打开书架", exact: true }).click();
 await page
   .locator(".reader-book-row", { hasText: "Reader Export Bundle 验证" })
   .waitFor({ timeout: 20_000 });
@@ -349,7 +349,7 @@ await page
 if (!(await page.locator(".reader-reading-column").innerText()).includes("直接恢复为可搜索章节")) {
   fail("Reader 新增图书后立即重启没有恢复章节内容");
 }
-await openActionMenu(page, "书库操作");
+await openActionMenu(page, "书架操作");
 await page.getByRole("menuitem", { name: "阅读示例", exact: true }).click();
 await page.locator(".reader-reading-intro h1", { hasText: "把时间还给阅读" }).waitFor({
   timeout: 10_000,
@@ -404,7 +404,7 @@ await page
   .first()
   .waitFor({ timeout: 5_000 });
 
-const search = page.getByLabel("在书库中搜索");
+const search = page.getByLabel("在书架中搜索");
 await page.keyboard.press("Control+f");
 await search.fill("Locator");
 await page.locator(".reader-search-result").first().waitFor({ timeout: 10_000 });
@@ -481,10 +481,10 @@ if (
     }),
   );
 }
-if ((await page.getByLabel("在书库中搜索").inputValue()) !== "Locator") {
+if ((await page.getByLabel("在书架中搜索").inputValue()) !== "Locator") {
   fail("刷新后搜索上下文未恢复");
 }
-if ((await page.getByLabel("在书库中搜索").inputValue()) === "Locator") {
+if ((await page.getByLabel("在书架中搜索").inputValue()) === "Locator") {
   await page.locator(".reader-search-result").first().waitFor({ timeout: 10_000 });
 }
 if (

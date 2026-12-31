@@ -112,7 +112,12 @@ export function MetricPanel({
       />
       <footer>
         <span>
-          {countries}/{totalCountries} 国有窗口数据{track?.series.computed ? " · 计算值" : ""}
+          {[
+            countries < totalCountries && `${countries}/${totalCountries} 国有窗口数据`,
+            track?.series.computed && "计算值",
+          ]
+            .filter(Boolean)
+            .join(" · ")}
         </span>
         <button type="button" onClick={onInspect}>
           数据与口径 ↗

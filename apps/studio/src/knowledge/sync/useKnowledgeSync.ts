@@ -112,7 +112,7 @@ export function useKnowledgeSync({
       if (store.syncing || !config.ready) {
         if (manual)
           config.setMessage(
-            store.syncing ? "同步正在进行，完成后状态会自动刷新" : "知识库仍在加载，请稍候再同步",
+            store.syncing ? "同步正在进行，完成后状态会自动刷新" : "笔记仍在加载，请稍候再同步",
           );
         return;
       }

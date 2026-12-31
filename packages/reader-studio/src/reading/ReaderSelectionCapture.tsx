@@ -468,7 +468,7 @@ export function ReaderSelectionCapture(props: {
                   : !service.ready || (!collectionId && !name.trim()))
               }
             >
-              {busy ? "正在保存…" : toNote ? "保存到知识库" : "保存到集合"}
+              {busy ? "正在保存…" : toNote ? "保存到笔记" : "保存到集合"}
             </Button>
           </form>
         ) : null}

@@ -1,4 +1,4 @@
-import { openLibrary } from "./lib/knowledge-source.mjs";
+import { openLibrary, newNote } from "./lib/knowledge-source.mjs";
 import assert from "node:assert/strict";
 import { launchEphemeralBrowser, collectPageErrors, ensureShots } from "./lib/browser.mjs";
 import { openWorkspaceOptions, closeTopBar } from "./lib/topbar.mjs";
@@ -25,7 +25,7 @@ async function action(name) {
 }
 async function create(name, body) {
   const previous = page.url();
-  await page.getByRole("button", { name: "新建笔记", exact: true }).click();
+  await newNote(page);
   await page.waitForURL((url) => url.href !== previous);
   await title().fill(name);
   await page.getByLabel("笔记正文", { exact: true }).fill(body);
@@ -199,7 +199,7 @@ try {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${origin}/reader`);
   await page.locator(".reader-toolbar").waitFor();
-  await page.getByRole("button", { name: "打开书库", exact: true }).click();
+  await page.getByRole("button", { name: "打开书架", exact: true }).click();
   const books = page.locator(".reader-library-quick");
   const bookSearch = books.getByLabel("筛选书名或作者", { exact: true });
   await bookSearch.fill("unmatched-reader-fixture");
@@ -209,7 +209,7 @@ try {
     .click();
   assert.equal(await bookSearch.inputValue(), "");
   assert(await bookSearch.evaluate((el) => el === document.activeElement));
-  await books.getByRole("button", { name: "收起书库", exact: true }).click();
+  await books.getByRole("button", { name: "收起书架", exact: true }).click();
   for (const theme of ["light", "dark"]) {
     await workspaceTheme(theme);
     for (const paper of ["夜间", "纸张"]) {
@@ -219,7 +219,7 @@ try {
         .getByRole("button", { name: paper, exact: true })
         .click();
       await page.getByRole("button", { name: "关闭阅读设置" }).click();
-      await page.getByRole("button", { name: "打开书库", exact: true }).click();
+      await page.getByRole("button", { name: "打开书架", exact: true }).click();
       await books.waitFor();
       const colors = await page.evaluate(() => {
         const token = (selector, name) =>
@@ -242,13 +242,13 @@ try {
       assert.equal(colors.reader, paper === "夜间" ? "night" : "paper");
       assert(colors.chrome.every((color) => color && color === colors.text));
       assert.equal(colors.shelf, colors.accent, "shelf text and surface share one palette");
-      await books.getByRole("button", { name: "收起书库", exact: true }).click();
+      await books.getByRole("button", { name: "收起书架", exact: true }).click();
     }
   }
-  await page.goto(`${origin}/diagram`);
-  await page.getByRole("button", { name: "我的图表", exact: true }).click();
-  const diagrams = page.getByRole("dialog", { name: "我的图表", exact: true });
-  const drawingSearch = diagrams.getByLabel("搜索图表", { exact: true });
+  await page.goto(`${origin}/diagram?action=new`);
+  await page.getByRole("button", { name: "我的画布", exact: true }).click();
+  const diagrams = page.getByRole("dialog", { name: "我的画布", exact: true });
+  const drawingSearch = diagrams.getByLabel("搜索画布", { exact: true });
   await drawingSearch.fill("unmatched-diagram-fixture");
   // Keep the same query, caret and field when switching overlay layouts.
   await drawingSearch.evaluate((input) => input.setSelectionRange(3, 7));
@@ -299,7 +299,7 @@ try {
   await diagrams.waitFor({ state: "hidden" });
   assert(
     await page
-      .getByRole("button", { name: "我的图表", exact: true })
+      .getByRole("button", { name: "我的画布", exact: true })
       .evaluate((el) => el === document.activeElement),
   );
   assert.deepEqual(errors, []);

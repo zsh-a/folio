@@ -124,7 +124,7 @@ async function open(context) {
     };
   });
   await openTopBar(page);
-  await page.getByRole("button", { name: "打开全局搜索" }).click();
+  await page.keyboard.press("Control+Shift+f");
   await page.getByRole("button", { name: /资料集合 ·/u }).click();
   await page.getByText("Reader 完整资料包", { exact: true }).click();
   return page;

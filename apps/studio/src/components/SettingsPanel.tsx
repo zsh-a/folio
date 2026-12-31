@@ -206,17 +206,17 @@ function SyncLinks({ onClose }: { onClose: () => void }) {
       </div>
       <button type="button" className="settings-row" onClick={() => open("sync")}>
         <span>
-          知识库同步<small>管理 GitHub 仓库、访问令牌和自动同步。</small>
+          笔记同步<small>管理 GitHub 仓库、访问令牌和自动同步。</small>
         </span>
         <ChevronRight size={16} aria-hidden="true" />
       </button>
       <button type="button" className="settings-row" onClick={() => open("restore")}>
         <span>
-          恢复 ZIP 备份<small>选择知识库备份，预览后再合并。</small>
+          恢复 ZIP 备份<small>选择笔记备份，预览后再合并。</small>
         </span>
         <ChevronRight size={16} aria-hidden="true" />
       </button>
-      <p className="settings-help">备份入口：知识库 → 更多操作 → 导出知识库。</p>
+      <p className="settings-help">备份入口：笔记 → 更多操作 → 导出全部笔记。</p>
     </>
   );
 }
@@ -237,7 +237,7 @@ function StorageDetails() {
         </span>
         <Button
           onClick={usage.refresh}
-          aria-label="刷新本地 Artifact 容量"
+          aria-label="刷新本地文件用量"
           disabled={usage.status === "loading"}
         >
           <RefreshCw size={15} aria-hidden="true" />

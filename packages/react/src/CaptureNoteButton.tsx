@@ -29,7 +29,7 @@ export function CaptureNoteButton({
   return (
     <>
       <Button type="button" size="sm" disabled={busy || disabled} onClick={() => void save()}>
-        {busy ? "正在保存…" : "保存到知识库"}
+        {busy ? "正在保存…" : "保存到笔记"}
       </Button>
       {error && <span role="alert">{error}</span>}
     </>

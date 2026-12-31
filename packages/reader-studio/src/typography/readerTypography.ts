@@ -44,6 +44,14 @@ export interface ReaderFontOption<Id extends string> {
 
 export const READER_CJK_FONT_OPTIONS: ReadonlyArray<ReaderFontOption<ReaderFontFamily>> = [
   {
+    id: "system",
+    label: "系统黑体",
+    shortLabel: "系统黑体",
+    description: "设备自带 · 无需下载",
+    stack:
+      '"PingFang SC", "HarmonyOS Sans SC", "MiSans", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", system-ui, sans-serif',
+  },
+  {
     id: "sans",
     label: "Noto 黑体",
     shortLabel: "Noto 黑体",
@@ -109,7 +117,7 @@ export const READER_TYPOGRAPHY_PRESETS = [
     label: "宽松阅读",
     description: "较大字号 · 从容行距",
     settings: {
-      fontFamily: "sans",
+      fontFamily: "system",
       latinFontFamily: "sans",
       fontSize: 22,
       fontWeight: 400,
@@ -122,9 +130,9 @@ export const READER_TYPOGRAPHY_PRESETS = [
   {
     id: "screen",
     label: "舒适屏幕",
-    description: "黑体 × Plex Sans · 默认",
+    description: "系统黑体 × Plex Sans · 默认",
     settings: {
-      fontFamily: "sans",
+      fontFamily: "system",
       latinFontFamily: "sans",
       fontWeight: 400,
       lineHeight: 1.7,
@@ -161,7 +169,7 @@ export const READER_TYPOGRAPHY_PRESETS = [
   {
     id: "technical",
     label: "技术资料",
-    description: "黑体 × Atkinson",
+    description: "Noto 黑体 × Atkinson",
     settings: {
       fontFamily: "sans",
       latinFontFamily: "atkinson",

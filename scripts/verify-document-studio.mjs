@@ -14,10 +14,9 @@ page.on("pageerror", (error) => fail(`pageerror: ${error.message}`));
 
 await page.goto(base.toString(), { waitUntil: "domcontentloaded" });
 await page.locator(".document-studio").waitFor({ timeout: 20_000 });
-await page.locator(".document-stage-card").first().waitFor({ timeout: 20_000 });
 
 const initialText = await page.locator("body").innerText();
-if (!initialText.includes("Document Studio") || !initialText.includes("本地处理")) {
+if (!initialText.includes("文档识别") || !/导入(?:文档或图片|文件)/u.test(initialText)) {
   fail("Document Studio 主界面未渲染");
 }
 const input = page.getByLabel("导入文档或图片文件");
@@ -28,10 +27,7 @@ await input.setInputFiles({
     "# Field notes\n\nA local-first document pipeline keeps artifacts inspectable.",
   ),
 });
-await page
-  .locator(".document-job-copy strong", { hasText: "field-notes.md" })
-  .last()
-  .waitFor({ timeout: 10_000 });
+await page.locator(".document-head h1", { hasText: "field-notes.md" }).waitFor({ timeout: 10_000 });
 // A rerun can find a persisted queue row before the new import selects it and
 // loads its preview. Wait for the actual preview, not merely the existing row.
 await page.waitForFunction(
@@ -40,26 +36,27 @@ await page.waitForFunction(
   { timeout: 10_000 },
 );
 
-await page.locator(".document-stage-card", { hasText: "Extract" }).click();
-await page.getByRole("button", { name: "运行 Extract" }).click();
+await page.getByText("处理步骤", { exact: true }).click();
+await page.locator(".document-stage-card", { hasText: "提取文字" }).click();
+await page.getByRole("button", { name: "开始提取文字" }).click();
 await page.waitForFunction(
   () =>
     [...document.querySelectorAll(".document-stage-card")]
-      .find((element) => element.textContent?.includes("Extract"))
-      ?.textContent?.includes("DONE") ?? false,
+      .find((element) => element.textContent?.includes("提取文字"))
+      ?.textContent?.includes("完成") ?? false,
   undefined,
   { timeout: 20_000 },
 );
-if (!(await page.locator(".document-stage-inspector").innerText()).includes("READY")) {
+if (!(await page.locator(".document-stage-details").textContent()).includes("已保存")) {
   fail("Extract 没有生成结构化 Artifact");
 }
-const extractInspector = await page.locator(".document-stage-inspector").innerText();
-if (!extractInspector.includes("RUNTIME") || !extractInspector.includes("CACHE")) {
+const extractInspector = await page.locator(".document-stage-details").textContent();
+if (!extractInspector.includes("运行方式") || !extractInspector.includes("缓存")) {
   fail("Extract 阶段没有展示执行平面与缓存可观测性");
 }
 await page.locator(".document-content-card").waitFor({ timeout: 10_000 });
 const contentSummary = await page.locator(".document-content-card").innerText();
-if (!contentSummary.includes("结构化内容已就绪") || !contentSummary.includes("文本块")) {
+if (!contentSummary.includes("提取结果") || !/\d+ 段/u.test(contentSummary)) {
   fail("标准化 Content Package 摘要未展示");
 }
 
@@ -68,7 +65,7 @@ if (!contentSummary.includes("结构化内容已就绪") || !contentSummary.incl
 // only checking that a download button rendered.
 const exportDownloadPromise = page.waitForEvent("download");
 await openActionMenu(page, "更多文档操作");
-await page.getByRole("button", { name: "JSON", exact: true }).click();
+await page.getByRole("button", { name: "导出 JSON", exact: true }).click();
 const exportDownload = await exportDownloadPromise;
 const exportStream = await exportDownload.createReadStream();
 const exportChunks = [];
@@ -83,17 +80,16 @@ await input.setInputFiles({
   buffer: exportBuffer,
 });
 await page.waitForFunction(
-  () =>
-    document.querySelector(".ui-toast")?.textContent?.includes("从 Export Bundle 恢复") ?? false,
+  () => document.querySelector(".ui-toast")?.textContent?.includes("从导出文件恢复") ?? false,
   undefined,
   { timeout: 10_000 },
 );
-if (!(await page.locator(".document-content-card").innerText()).includes("结构化内容已就绪")) {
+if (!(await page.locator(".document-content-card").innerText()).includes("提取结果")) {
   fail("JSON Export Bundle 回放后没有恢复 Content Package");
 }
 
 await openTopBar(page);
-await page.getByRole("button", { name: "打开全局搜索" }).click();
+await page.keyboard.press("Control+Shift+f");
 const workspaceSearch = page.getByRole("combobox", { name: "全局搜索" });
 await workspaceSearch.fill("local-first document pipeline");
 // The persistent verification profile can contain the same fixture from an
@@ -108,7 +104,7 @@ const stages = await page.locator(".document-stage-card").allTextContents();
 if (stages.some((label) => /Translate|Typeset|OCR/.test(label))) fail("文本不应显示无效阶段");
 if ((await page.locator(".document-stage-card.is-done").count()) < 3) fail("未恢复提取结果");
 await page.screenshot({ path: `${dir}/document-studio.png`, fullPage: true });
-await page.getByRole("button", { name: /打开 Reader/ }).click();
+await page.getByRole("button", { name: /在书架中打开/ }).click();
 await page.locator(".reader-studio").waitFor({ timeout: 20_000 });
 if (!new URL(page.url()).pathname.endsWith("/reader")) fail("Reader handoff 没有更新路由");
 // The progress preview intentionally repeats a small excerpt from the book.
@@ -122,7 +118,7 @@ await page
   .waitFor({ timeout: 10_000 });
 // Focused reading keeps the library collapsed by default. Open it through
 // the public control before checking the imported book, including on reruns.
-const openLibrary = page.getByRole("button", { name: "打开书库", exact: true });
+const openLibrary = page.getByRole("button", { name: "打开书架", exact: true });
 if (await openLibrary.isVisible()) await openLibrary.click();
 await page
   .locator(".reader-book-row", { hasText: /field[- ]notes/iu })
@@ -133,17 +129,14 @@ await page
 // refresh-safe handoff. The target should reopen the same source and expose
 // the projection as a completed Extract stage.
 await openActionMenu(page, "更多阅读操作");
-await page.getByRole("menuitem", { name: "交给 Document Studio", exact: true }).click();
+await page.getByRole("menuitem", { name: "在文档识别中打开", exact: true }).click();
 await page.locator(".document-studio").waitFor({ timeout: 20_000 });
-await page
-  .locator(".document-job-card", { hasText: /field[- ]notes/iu })
-  .last()
-  .waitFor({ timeout: 20_000 });
+await page.locator(".document-head", { hasText: /field[- ]notes/iu }).waitFor({ timeout: 20_000 });
 await page.locator(".document-content-card").waitFor({ timeout: 10_000 });
 if ((await page.locator(".document-stage-card.is-done").count()) < 3) {
   fail("Reader → Document handoff 没有恢复 Ingest / Normalize / Extract 状态");
 }
-if (!(await page.locator(".document-content-card").innerText()).includes("结构化内容已就绪")) {
+if (!(await page.locator(".document-content-card").innerText()).includes("提取结果")) {
   fail("Reader → Document handoff 没有恢复 Content Package");
 }
 
@@ -158,23 +151,17 @@ await page.getByLabel("导入文档或图片文件").setInputFiles({
     "base64",
   ),
 });
-await page
-  .locator(".document-job-card", { hasText: "page.png" })
-  .last()
-  .waitFor({ timeout: 10_000 });
-await page.getByRole("button", { name: /打开 Manga/ }).click();
+await page.locator(".document-head", { hasText: "page.png" }).waitFor({ timeout: 10_000 });
+await page.getByRole("button", { name: /翻译这张图片/ }).click();
 await page.locator(".manga-studio").waitFor({ timeout: 20_000 });
 await page
   .locator(".manga-page-card", { hasText: "page.png" })
   .first()
   .waitFor({ timeout: 20_000 });
 await openActionMenu(page, "更多漫画操作");
-await page.getByRole("button", { name: /交给 Document Studio/ }).click();
+await page.getByRole("button", { name: /在文档识别中打开/ }).click();
 await page.locator(".document-studio").waitFor({ timeout: 20_000 });
-await page
-  .locator(".document-job-card", { hasText: "page.png" })
-  .last()
-  .waitFor({ timeout: 20_000 });
+await page.locator(".document-head", { hasText: "page.png" }).waitFor({ timeout: 20_000 });
 await page.locator(".document-content-card").waitFor({ timeout: 10_000 });
 if ((await page.locator(".document-stage-card.is-done").count()) < 3) {
   fail("Manga → Document handoff 没有恢复视觉 Content Package");

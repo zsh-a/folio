@@ -14,8 +14,8 @@
     box-shadow var(--duration-fast);
 }
 :is(.kn-typesetting, .kn-typography) .ui-resource-views > button[aria-pressed="true"] {
-  color: var(--color-accent);
-  background: var(--color-accent-dim);
+  color: var(--color-text);
+  background: var(--color-selected);
   font-weight: 550;
 }
 .kn-typesetting .kn-fonts {

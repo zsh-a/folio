@@ -24,7 +24,7 @@ function partition(state: KnowledgeState, previous?: ReadonlyMap<string, RecordM
   let total = 0;
   function put(section: string, id: string, value: unknown) {
     const count = (counts.get(section) ?? 0) + 1;
-    if (count > 12000) throw new Error("知识库记录数量超过限制，未写入数据");
+    if (count > 12000) throw new Error("笔记记录数量超过限制，未写入数据");
     counts.set(section, count);
     const key = recordKey(section, id);
     // 引用未变的记录沿用上一轮序列化结果（更新器不可变更新——引用即变更信号，
@@ -33,7 +33,7 @@ function partition(state: KnowledgeState, previous?: ReadonlyMap<string, RecordM
     const memoized = seen !== undefined && seen.source === value;
     const raw = memoized ? seen.raw : JSON.stringify(value);
     const size = memoized ? seen.bytes : bytes(raw);
-    if (records.has(key)) throw new Error("知识库记录身份重复，未写入数据");
+    if (records.has(key)) throw new Error("笔记记录身份重复，未写入数据");
     records.set(key, raw);
     sources.set(key, { source: value, raw, bytes: size });
     total += size;
@@ -77,7 +77,7 @@ function partition(state: KnowledgeState, previous?: ReadonlyMap<string, RecordM
       },
     },
   });
-  if (bytes(manifest) + total > LIMIT) throw new Error("本地知识库超过 32 MiB 限制");
+  if (bytes(manifest) + total > LIMIT) throw new Error("本地笔记超过 32 MiB 限制");
   return { records, manifest, sources };
 }
 
@@ -91,7 +91,7 @@ export class KnowledgePersistence {
 
   async load(): Promise<KnowledgeState> {
     const raw = await this.metadata.get(KNOWLEDGE_KEY);
-    if (raw !== undefined && bytes(raw) > LIMIT) throw new Error("本地知识库超过 32 MiB 限制");
+    if (raw !== undefined && bytes(raw) > LIMIT) throw new Error("本地笔记超过 32 MiB 限制");
     const manifest = raw === undefined ? null : object(JSON.parse(raw));
     if (manifest?.version !== 3 && manifest?.version !== 4 && manifest?.version !== 5) {
       const state = decodeState(raw);
@@ -104,9 +104,8 @@ export class KnowledgePersistence {
       (manifest.format !== FORMAT && manifest.format !== "bcr-knowledge-records") ||
       !validId(manifest.commit)
     )
-      throw new Error("知识库分记录格式不支持，原数据已保留");
-    if (!this.metadata.batch)
-      throw new Error("当前存储不支持知识库原子批量写入，请使用新版运行环境");
+      throw new Error("笔记分记录格式不支持，原数据已保留");
+    if (!this.metadata.batch) throw new Error("当前存储不支持笔记原子批量写入，请使用新版运行环境");
     const shape = object(manifest.state),
       sync = object(shape.sync);
     const records = new Map<string, string>();
@@ -120,16 +119,16 @@ export class KnowledgePersistence {
         value.some((id) => typeof id !== "string" || id.length > 100 || (strict && !validId(id))) ||
         new Set(value).size !== value.length
       )
-        throw new Error("知识库记录清单无效，原数据已保留");
+        throw new Error("笔记记录清单无效，原数据已保留");
       return value as string[];
     }
     const read = async (section: string, id: string) => {
       const key = recordKey(section, id),
         value = await this.metadata.get(key);
       if (value === undefined)
-        throw new Error(`知识库记录缺失：${section}/${id}；已停止加载，未覆盖数据`);
+        throw new Error(`笔记记录缺失：${section}/${id}；已停止加载，未覆盖数据`);
       total += bytes(value);
-      if (total > LIMIT) throw new Error("本地知识库超过 32 MiB 限制");
+      if (total > LIMIT) throw new Error("本地笔记超过 32 MiB 限制");
       records.set(key, value);
       return object(JSON.parse(value));
     };
@@ -146,13 +145,13 @@ export class KnowledgePersistence {
           rawFolders.length > 2_000 ||
           rawFolders.some((folder) => typeof folder !== "string" || folder.length > 500)
         )
-          throw new Error("知识库目录清单无效，原数据已保留");
+          throw new Error("笔记目录清单无效，原数据已保留");
         result.folders = [...rawFolders] as string[];
       }
       for (const field of ["notes", "collections"] as const) {
         for (const id of ids(c[field], true)) {
           const entity = await read(`${prefix}${field}`, id);
-          if (entity.id !== id) throw new Error("知识库记录身份不一致");
+          if (entity.id !== id) throw new Error("笔记记录身份不一致");
           result[field][id] = entity;
         }
       }
@@ -168,7 +167,7 @@ export class KnowledgePersistence {
       const entries = [];
       for (const id of ids(keys, false)) {
         const entry = await read(section, id);
-        if (entry.id !== id) throw new Error("知识库历史身份不一致");
+        if (entry.id !== id) throw new Error("笔记历史身份不一致");
         entries.push(entry);
       }
       return entries;
@@ -177,7 +176,7 @@ export class KnowledgePersistence {
     const trash = manifest.version === 5 ? await revisions("trash", shape.trash) : [];
     const conflicts = [];
     for (const id of ids(shape.conflicts, false)) {
-      if (!/^\d+$/u.test(id)) throw new Error("知识库冲突记录无效");
+      if (!/^\d+$/u.test(id)) throw new Error("笔记冲突记录无效");
       conflicts.push(await read("conflicts", id));
     }
     const pending = sync.pending === null ? null : object(sync.pending);
@@ -198,7 +197,7 @@ export class KnowledgePersistence {
       }),
     );
     if ((await this.metadata.get(KNOWLEDGE_KEY)) !== raw)
-      throw new Error("读取期间知识库已变化，请重新加载，未覆盖数据");
+      throw new Error("读取期间笔记已变化，请重新加载，未覆盖数据");
     this.root = raw;
     this.records = records;
     this.partitioned = true;
@@ -208,7 +207,7 @@ export class KnowledgePersistence {
   async save(state: KnowledgeState): Promise<void> {
     if (!this.metadata.batch) {
       const raw = JSON.stringify(state);
-      if (bytes(raw) > LIMIT) throw new Error("本地知识库超过 32 MiB 限制");
+      if (bytes(raw) > LIMIT) throw new Error("本地笔记超过 32 MiB 限制");
       await this.metadata.set(KNOWLEDGE_KEY, raw);
       this.root = raw;
       return;
@@ -216,7 +215,7 @@ export class KnowledgePersistence {
     // Detect a competing Store before constructing its write set. The application
     // owns one Store per runtime; this is a stale-writer guard, not cross-tab CAS.
     if ((await this.metadata.get(KNOWLEDGE_KEY)) !== this.root)
-      throw new Error("知识库持久化状态已变化，请重新加载后重试");
+      throw new Error("笔记持久化状态已变化，请重新加载后重试");
     const { records, manifest, sources } = partition(state, this.sources);
     const writes: [string, string | undefined][] = [];
     if (

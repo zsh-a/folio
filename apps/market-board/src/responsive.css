@@ -43,8 +43,15 @@
     gap: var(--space-5);
   }
   .ma-market-breadth-strip {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: var(--space-3);
+  }
+  .ma-market-breadth-strip > div {
+    grid-column: span 2;
+  }
+  /* Two wider cells close the second row instead of leaving a hole. */
+  .ma-market-breadth-strip > div:nth-child(n + 4) {
+    grid-column: span 3;
   }
   .ma-market-breadth-strip dd {
     font-size: var(--text-lg);

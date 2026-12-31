@@ -128,9 +128,9 @@ try {
           );
           const project = page.locator(".manga-project-disclosure");
           assert.equal(await project.getAttribute("open"), null);
-          await project.locator("summary").click();
+          await project.locator(":scope > summary").click();
           await page.getByRole("button", { name: /^选择第 1 页/ }).waitFor();
-          await project.locator("summary").click();
+          await project.locator(":scope > summary").click();
         }
         await menuFits(page, "更多漫画操作");
         await page.keyboard.press("Escape");
@@ -186,7 +186,7 @@ try {
 
   await visit(page, "reader", ".reader-toolbar");
   await page.keyboard.press("Control+f");
-  await page.getByLabel("在书库中搜索", { exact: true }).fill("阅读");
+  await page.getByLabel("在书架中搜索", { exact: true }).fill("阅读");
   await page.locator(".reader-search-result").first().waitFor();
   const searchBounds = await page.locator(".reader-search-panel").boundingBox();
   const readingToolbar = await page.locator(".reader-toolbar").boundingBox();
@@ -196,7 +196,7 @@ try {
   );
   await page.locator(".reader-search-result").first().click();
   await page.keyboard.press("Control+f");
-  await page.getByLabel("在书库中搜索", { exact: true }).fill("阅读");
+  await page.getByLabel("在书架中搜索", { exact: true }).fill("阅读");
   await page.locator(".reader-search-result").first().click();
   await page.locator(".reader-search-panel").waitFor({ state: "hidden" });
   await page.screenshot({ path: `${shots}/app-layout-reader-mobile.png` });

@@ -2,7 +2,6 @@
   width: min(860px, 100%);
   max-width: none;
   height: min(640px, 100%);
-  font-family: "MiSans", var(--font-sans);
 }
 .knowledge-switcher-search {
   display: flex;
@@ -174,5 +173,5 @@
   grid-template-rows: minmax(0, 1fr);
 }
 .knowledge-switcher-results [role="option"][data-highlighted] {
-  background: var(--color-accent-dim);
+  background: var(--color-hover);
 }

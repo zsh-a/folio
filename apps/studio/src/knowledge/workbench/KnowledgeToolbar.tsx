@@ -3,9 +3,10 @@ import { PwaInstallDialog } from "../../pwa/PwaInstallDialog";
 import { pwaForApp } from "../../pwa/apps";
 import { AppToolbar, Button, IconButton } from "@folio/react";
 import {
+  ArchiveRestore,
   BookOpenText,
   CalendarDays,
-  SquarePen,
+  SlidersHorizontal,
   ChevronLeft,
   Download,
   Folder,
@@ -116,16 +117,6 @@ export function KnowledgeToolbar({ controller }: { controller: KnowledgeWorkbenc
               <ChevronLeft size={19} />
               笔记
             </Button>
-            {note && !mobile && (
-              <IconButton
-                label="新建笔记"
-                title="新建笔记"
-                disabled={busy}
-                onClick={() => void run(create)}
-              >
-                <SquarePen size={17} />
-              </IconButton>
-            )}
           </>
         )}
         {(!mobile || (!controller.listOpen && !focusMode)) && <NoteTabs controller={controller} />}
@@ -168,8 +159,21 @@ export function KnowledgeToolbar({ controller }: { controller: KnowledgeWorkbenc
               run: () => setInstallationOpen(true),
             },
             {
+              label: "写作工具",
+              icon: <SlidersHorizontal size={15} />,
+              hidden: !note,
+              run: () => controller.setToolsOpen(true),
+            },
+            {
+              hidden: !note,
+              label: focusMode ? "退出专注模式" : "专注模式",
+              icon: <Maximize2 size={15} />,
+              run: () => setFocusMode(!focusMode),
+            },
+            {
               label: "新建笔记",
-              group: "笔记库管理",
+              // While writing on a desktop this is the only visible way to start another note.
+              ...(note && !mobile ? {} : { group: "笔记库管理" as const }),
               icon: <Plus size={15} />,
               disabled: busy,
               run: () => void run(create),
@@ -219,7 +223,7 @@ export function KnowledgeToolbar({ controller }: { controller: KnowledgeWorkbenc
               run: () => void run(importResearch),
             },
             {
-              label: "导出知识库",
+              label: "导出全部笔记",
               group: "笔记库管理",
               icon: <Download size={15} />,
               disabled: busy,
@@ -240,13 +244,12 @@ export function KnowledgeToolbar({ controller }: { controller: KnowledgeWorkbenc
               run: () => void run(exportMarkdown),
             },
             {
+              label: favorite ? "取消收藏" : "收藏当前笔记",
+              icon: <Star size={15} />,
               hidden: !note,
-              label: focusMode ? "退出专注模式" : "专注模式",
-              icon: <Maximize2 size={15} />,
               separator: true,
-              run: () => setFocusMode(!focusMode),
+              run: () => note && workbench.setState((current) => toggleFavorite(current, note.id)),
             },
-
             {
               label: "定位当前笔记",
               icon: <LocateFixed size={15} />,
@@ -269,20 +272,15 @@ export function KnowledgeToolbar({ controller }: { controller: KnowledgeWorkbenc
               run: () => void run(exportNote),
             },
             {
-              label: favorite ? "取消收藏" : "收藏当前笔记",
-              icon: <Star size={15} />,
-              hidden: !note,
-              run: () => note && workbench.setState((current) => toggleFavorite(current, note.id)),
-            },
-            {
               label: "版本历史",
               icon: <History size={15} />,
               run: () => setPanel("history"),
             },
             {
               label: "回收站",
-              hidden: mobile && !!note,
-              icon: <Trash2 size={15} />,
+              // 正文页的菜单只放这篇笔记的操作，避免与「删除」并排混淆。
+              ...(note ? { group: "笔记库管理" as const, separator: true } : {}),
+              icon: <ArchiveRestore size={15} />,
               run: () => setPanel("trash"),
             },
             {

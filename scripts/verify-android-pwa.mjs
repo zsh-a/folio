@@ -206,7 +206,7 @@ try {
   ]);
   const sharedUrl = page.url();
   await page.reload();
-  await page.getByRole("button", { name: "导入书库", exact: true }).click();
+  await page.getByRole("button", { name: "导入书架", exact: true }).click();
   await page.getByRole("dialog", { name: "接收到阅读文件" }).waitFor({ state: "hidden" });
   assert((await page.locator(".reader-studio").innerText()).includes("Android离线分享正文"));
   assert.equal(
@@ -225,14 +225,14 @@ try {
   await panel.getByText("已联网", { exact: true }).waitFor();
   await context.setOffline(true);
   await panel.getByText("当前离线", { exact: true }).waitFor();
-  await panel.getByRole("button", { name: "备份书库", exact: true }).click();
+  await panel.getByRole("button", { name: "备份书架", exact: true }).click();
   const readerBackup = page.getByRole("dialog", { name: "备份与恢复", exact: true });
   await readerBackup.getByRole("button", { name: "生成完整备份", exact: true }).click();
   const readerDownload = page.waitForEvent("download");
   await readerBackup.getByRole("link", { name: /^下载 reader-backup-/u }).click();
   await backupContains(await readerDownload, "Android离线分享正文");
   await readerBackup.getByRole("button", { name: "关闭备份与恢复", exact: true }).click();
-  assert.equal(await page.evaluate(() => document.activeElement?.textContent), "备份书库");
+  assert.equal(await page.evaluate(() => document.activeElement?.textContent), "备份书架");
   await page.keyboard.press("Escape");
   await panel.waitFor({ state: "hidden" });
   await page.goto(sharedUrl);
@@ -243,7 +243,7 @@ try {
     .last()
     .click();
   await share("reader", {}, [{ name: "broken.pdf", mime: "application/pdf", text: "invalid PDF" }]);
-  await page.getByRole("button", { name: "导入书库", exact: true }).click();
+  await page.getByRole("button", { name: "导入书架", exact: true }).click();
   await page
     .getByRole("dialog", { name: "接收到阅读文件" })
     .getByRole("alert")
@@ -257,7 +257,7 @@ try {
   await page.getByRole("button", { name: "移除这份分享" }).click();
   for (const file of [await sharedEpub(), sharedPdf()]) {
     await share("reader", {}, [file]);
-    await page.getByRole("button", { name: "导入书库", exact: true }).click();
+    await page.getByRole("button", { name: "导入书架", exact: true }).click();
     await page.getByRole("dialog", { name: "接收到阅读文件" }).waitFor({ state: "hidden" });
     if (file.name.endsWith(".epub"))
       assert((await page.locator(".reader-studio").innerText()).includes("Shared EPUB content"));

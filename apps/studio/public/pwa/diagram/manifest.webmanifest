@@ -1,7 +1,7 @@
 {
   "id": "/pwa/diagram/",
-  "name": "Folio 绘图",
-  "short_name": "绘图",
+  "name": "Folio 画布",
+  "short_name": "画布",
   "lang": "zh-CN",
   "start_url": "/pwa/diagram/",
   "scope": "/pwa/diagram/",

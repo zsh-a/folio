@@ -3,7 +3,7 @@ import { readerUsesComic, readerUsesPagedText } from "../state/model";
 import { PdfDocumentBoundary } from "./PdfDocumentBoundary";
 import { hasDeferredContent } from "../content/readerContent";
 import { useSectionContent } from "../content/useSectionContent";
-import { LibraryBig, NotebookPen } from "lucide-react";
+import { SquarePen, BookOpen } from "lucide-react";
 import {
   memo,
   useCallback,
@@ -686,11 +686,11 @@ function ReadingEnd({ onShelf }: { onShelf: () => void }) {
   return (
     <footer className="reader-reading-end">
       <button type="button" onClick={() => navigation.openPanel("notes")}>
-        <NotebookPen size={16} />
+        <SquarePen size={16} />
         本书笔记
       </button>
       <button type="button" onClick={onShelf}>
-        <LibraryBig size={16} />
+        <BookOpen size={16} />
         回到书架
       </button>
     </footer>

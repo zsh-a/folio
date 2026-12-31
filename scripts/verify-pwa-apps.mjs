@@ -63,7 +63,7 @@ const selectors = {
   markets: ".market-atlas",
   media: ".media-studio",
   manga: ".manga-studio",
-  documents: ".document-workspace",
+  documents: ".document-studio",
   data: ".data-studio",
   docgen: ".docgen-studio",
   diagram: ".diagram-app",

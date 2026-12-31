@@ -85,28 +85,8 @@
   margin-top: var(--space-2);
 }
 .knowledge-sync-advanced > summary {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
   color: var(--color-muted);
-  cursor: pointer;
-  list-style: none;
   font-size: var(--text-sm);
-}
-.knowledge-sync-advanced > summary::-webkit-details-marker {
-  display: none;
-}
-.knowledge-sync-advanced > summary::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: rotate(-45deg);
-  transition: transform var(--duration-fast) var(--ease-standard);
-}
-.knowledge-sync-advanced[open] > summary::before {
-  transform: rotate(45deg);
 }
 .knowledge-sync-advanced[open] > summary {
   margin-bottom: var(--space-2);

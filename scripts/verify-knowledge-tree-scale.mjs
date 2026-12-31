@@ -46,7 +46,7 @@ try {
     await page.getByRole("menuitem", { name: "笔记库管理", exact: true }).click();
   await restore.click();
   await page
-    .getByLabel("选择知识库备份", { exact: true })
+    .getByLabel("选择笔记备份", { exact: true })
     .setInputFiles({ name: "scale.zip", mimeType: "application/zip", buffer: archive });
   await page.getByRole("button", { name: "确认恢复", exact: true }).click();
   await page.locator(".knowledge-result").first().waitFor();

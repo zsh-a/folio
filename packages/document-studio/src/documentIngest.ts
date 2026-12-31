@@ -68,10 +68,10 @@ async function packageFromArtifact<T>(
   try {
     value = JSON.parse(new TextDecoder().decode(bytes)) as unknown;
   } catch {
-    throw new Error(`Document handoff Artifact ${ref.id} 不是有效 JSON`);
+    throw new Error("传来的内容已损坏，请回到来源重新打开");
   }
   const decoded = decode(value);
-  if (decoded === undefined) throw new Error(`Document handoff Artifact ${ref.id} 契约校验失败`);
+  if (decoded === undefined) throw new Error("传来的内容已损坏，请回到来源重新打开");
   return decoded;
 }
 
@@ -137,7 +137,7 @@ export async function importDocumentHandoff(
           { type: handoff.sourceRef.format ?? mimeForDocumentFormat(handoff.format) },
         ));
   if (file === undefined) {
-    throw new Error("Document handoff 缺少可恢复的 source Artifact，请回到来源工作台重新交接");
+    throw new Error("原文件已不在本机，请回到来源重新打开");
   }
   const sourceRef = await importDocumentFile(services, file);
   const content =
@@ -204,7 +204,7 @@ export async function importDocumentHandoff(
         status: "blocked",
         progress: 0,
         capability: "planned",
-        detail: "该图片内容包没有视觉 OCR provenance，请交给 Manga 或重新运行 OCR",
+        detail: "该图片没有识别记录，请使用漫画翻译或重新识别",
       });
     }
   }
@@ -229,19 +229,19 @@ export async function importDocumentExportBundle(
   try {
     value = JSON.parse(await file.text()) as unknown;
   } catch {
-    throw new Error(`${file.name} 不是有效的 Document Export Bundle`);
+    throw new Error(`${file.name} 不是 Folio 导出的文件`);
   }
   const bundle = decodeDocumentExportBundle(value);
-  if (bundle === undefined) throw new Error(`${file.name} 的 Export Bundle 契约校验失败`);
+  if (bundle === undefined) throw new Error(`${file.name} 内容不完整，或来自不兼容的版本`);
   const sourceRef = bundle.content.sourceRef;
   if (sourceRef === undefined) {
-    throw new Error("Document Export Bundle 缺少 source Artifact，无法恢复源文件");
+    throw new Error("这份导出文件没有关联原文件，无法恢复");
   }
   let sourceBlob: Blob;
   try {
     sourceBlob = await Effect.runPromise(services.artifacts.getBlob(sourceRef));
   } catch {
-    throw new Error(`Document Export Bundle 的 source Artifact 不可用：${sourceRef.id}`);
+    throw new Error("这份导出文件对应的原文件已不在本机");
   }
   // Materialize OPFS-backed data before refreshing the same content-addressed source path.
   const sourceBytes = await sourceBlob.arrayBuffer();

@@ -1,7 +1,7 @@
 /** Exercise the same collection actions with a mouse or a real emulated touch gesture. */
 export async function openLibrary(page) {
   await page.getByLabel("阅读内容", { exact: true }).waitFor();
-  const button = page.getByRole("button", { name: "打开书库", exact: true });
+  const button = page.getByRole("button", { name: "打开书架", exact: true });
   if (await button.isVisible()) await button.click();
 }
 
@@ -32,15 +32,15 @@ export async function openBookMenu(page, title, { touch = false } = {}) {
 export async function openShelf(page) {
   await page
     .locator(".reader-library-quick")
-    .getByRole("button", { name: "管理书库", exact: true })
+    .getByRole("button", { name: "管理书架", exact: true })
     .click();
 }
 
 export async function libraryTool(page, name) {
   const panel = page.locator(".reader-library-quick");
-  await panel.getByRole("button", { name: "书库操作", exact: true }).click();
+  await panel.getByRole("button", { name: "书架操作", exact: true }).click();
   await page
-    .getByRole("menu", { name: "书库操作", exact: true })
+    .getByRole("menu", { name: "书架操作", exact: true })
     .getByRole("menuitem", { name, exact: true })
     .click();
 }

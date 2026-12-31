@@ -1,5 +1,6 @@
 // Production assets, synthetic documents and a fresh storage partition per
 // sample. Gate the amount of work; report timings rather than asserting CPU speed.
+import { openWritingTools } from "./lib/knowledge-source.mjs";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { startPwaServer } from "./lib/pwa-server.mjs";
@@ -15,7 +16,7 @@ const frame = (page) =>
   );
 
 async function measureReading(page) {
-  await button(page, "更多写作工具").click();
+  await openWritingTools(page);
   await page.evaluate(() => {
     window.slow = [];
     document.addEventListener(

@@ -121,14 +121,19 @@ try {
     ![...fontRequests].some((url) => /noto-serif-sc-/u.test(url)),
     "installation does not preload the optional serif font",
   );
-  assert.ok(
-    fontRequests.size > 0 && fontRequests.size < 80,
-    "installation does not download the complete Chinese font set",
-  );
+  // The interface uses system fonts; the note font loads once there is text to show.
+  assert.ok(fontRequests.size < 80, "installation does not download the complete Chinese font set");
 
   await page.getByRole("button", { name: "新建笔记", exact: true }).click();
   await page.getByLabel("笔记标题", { exact: true }).fill("独立 PWA 冒烟笔记");
   await page.getByLabel("笔记正文", { exact: true }).fill("离线阅读字体 Chinese typography");
+  await page.waitForFunction(() =>
+    [...document.fonts].some((font) => font.family === "MiSans" && font.status === "loaded"),
+  );
+  assert.ok(
+    fontRequests.size > 0 && fontRequests.size < 80,
+    "writing loads only the note font subsets in use",
+  );
   await readNote(page);
   await page.getByRole("button", { name: "阅读设置", exact: true }).click();
   await page

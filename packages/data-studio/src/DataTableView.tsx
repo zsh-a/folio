@@ -11,11 +11,11 @@ function formatCell(value: DataCell): string {
 }
 
 export function dataColumnTypeLabel(type: DataColumnType): string {
-  if (type === "number") return "NUMBER";
-  if (type === "boolean") return "BOOL";
-  if (type === "date") return "DATE";
-  if (type === "null") return "EMPTY";
-  return "TEXT";
+  if (type === "number") return "数字";
+  if (type === "boolean") return "是否";
+  if (type === "date") return "日期";
+  if (type === "null") return "空";
+  return "文本";
 }
 
 export function DataTableView(props: {

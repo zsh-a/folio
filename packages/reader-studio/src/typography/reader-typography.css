@@ -51,31 +51,10 @@
   border-top: 1px solid var(--color-border);
 }
 .reader-advanced-typography > summary {
-  display: flex;
   min-height: var(--h-control-lg);
-  align-items: center;
-  justify-content: space-between;
   color: var(--color-text);
-  cursor: pointer;
   font-size: var(--text-base);
   font-weight: 600;
-  list-style: none;
-}
-.reader-advanced-typography > summary::-webkit-details-marker,
-.reader-font-licenses > summary::-webkit-details-marker {
-  display: none;
-}
-.reader-advanced-typography > summary::after,
-.reader-font-licenses > summary::after {
-  color: var(--color-muted);
-  content: "+";
-  font-family: var(--font-mono);
-  font-size: var(--text-lg);
-  font-weight: 400;
-}
-.reader-advanced-typography[open] > summary::after,
-.reader-font-licenses[open] > summary::after {
-  content: "−";
 }
 .reader-advanced-typography-body {
   padding-bottom: var(--space-1);
@@ -109,12 +88,8 @@
   font-size: var(--text-sm);
 }
 .reader-font-licenses summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   min-height: var(--h-control-lg);
   padding-block: var(--space-3);
-  cursor: pointer;
 }
 .reader-font-licenses pre {
   white-space: pre-wrap;

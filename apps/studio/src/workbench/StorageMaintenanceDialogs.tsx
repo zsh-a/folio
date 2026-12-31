@@ -20,7 +20,7 @@ export function StorageMaintenanceDialogs(props: {
         open={controller.cleanup.status !== "idle"}
         closable={!cleanupLocked}
         onClose={controller.closeCleanup}
-        title="Artifact 存储清理"
+        title="清理未使用的本地文件"
         placement="center"
         className="studio-cleanup-dialog"
       >
@@ -69,7 +69,7 @@ function CleanupDialogBody(props: {
     return (
       <div className="flex items-center gap-3 py-6 text-sm text-muted">
         <Spinner size="sm" />
-        {state.status === "loading" ? "正在扫描本地 Artifact…" : "正在安全删除…"}
+        {state.status === "loading" ? "正在扫描本地文件…" : "正在安全删除…"}
       </div>
     );
   }
@@ -99,7 +99,7 @@ function CleanupDialogBody(props: {
 
   const plan = state.plan;
   if (plan.candidates.length === 0) {
-    return <EmptyState message="当前没有符合条件的未追踪 Artifact。" onClose={props.onCancel} />;
+    return <EmptyState message="没有可清理的文件。" onClose={props.onCancel} />;
   }
   return (
     <div className="space-y-4">
@@ -189,7 +189,7 @@ function MaintenanceDialogBody(props: {
       </div>
       <div className="rounded-sm border border-border bg-surface px-3 py-2 text-xs leading-5 text-muted">
         共发现 <span className="font-mono text-accent">{total}</span>{" "}
-        个可整理条目。缓存清理只删除索引元数据， 不会删除 Artifact 内容；任务历史只包含已结束记录。
+        个可整理条目。缓存清理只删除索引元数据， 不会删除文件内容；任务历史只包含已结束记录。
       </div>
       <DialogActions
         onCancel={props.onCancel}

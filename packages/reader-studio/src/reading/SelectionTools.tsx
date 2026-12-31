@@ -147,7 +147,7 @@ export function SelectionTools(props: {
               </button>
               <button
                 className="reader-clip"
-                aria-label="摘录到知识库"
+                aria-label="摘录到笔记"
                 title="选择目标笔记或添加想法"
                 disabled={props.busy}
                 onClick={props.openNote}

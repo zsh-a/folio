@@ -1,3 +1,4 @@
+import { noteTitle } from "../notes/noteTitle";
 import type { SearchIndex, SearchDocument } from "@folio/core";
 import type { KnowledgeContent, KnowledgeNote } from "../session/model";
 
@@ -9,7 +10,7 @@ function noteDocuments(note: KnowledgeNote, subtitle: string): SearchDocument[] 
       id: `knowledge:${note.id}:${offset}`,
       source: "knowledge",
       kind: "knowledge-note",
-      title: note.title || "未命名笔记",
+      title: noteTitle(note),
       body: body.slice(offset, offset + 1800),
       subtitle,
       tags: note.tags,

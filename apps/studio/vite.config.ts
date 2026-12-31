@@ -75,6 +75,30 @@ export default defineConfig({
           .pathname,
       },
       output: {
+        // Every page needs these. Left alone they become dozens of sub-2 KB
+        // files, each paying for its own request. Only code that is already
+        // loaded together is merged, so no page downloads more than before.
+        codeSplitting: {
+          includeDependenciesRecursively: false,
+          groups: [
+            { name: "icons", test: /node_modules[\\/]lucide-react[\\/]/u, minShareCount: 2 },
+            {
+              name: "router",
+              test: /node_modules[\\/]@tanstack[\\/](?:react-)?(?:router|store|history)/u,
+              minShareCount: 2,
+            },
+            {
+              name: "base",
+              test: /[\\/]packages[\\/](?:browser-storage|shell-contract)[\\/]src[\\/]/u,
+              minShareCount: 2,
+            },
+            {
+              name: "core",
+              test: /[\\/]packages[\\/](?:core|storage-opfs)[\\/]src[\\/]/u,
+              minShareCount: 2,
+            },
+          ],
+        },
         entryFileNames: (chunk) =>
           chunk.name === "pwa-assets-worker"
             ? "assets/sw.js"

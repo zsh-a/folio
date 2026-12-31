@@ -27,7 +27,6 @@ export type LiveMark =
   | {
       kind: "table-tools";
       from: number;
-      to: number;
       row: number;
       column: number;
       align: string;
@@ -95,15 +94,22 @@ export function planLiveMarks(
           table.rows.some((row) => row.cells.length > table.align.length)
         )
           return false;
-        const current = tablePosition(table, state.selection.main.head);
-        if (table.separator.from >= from && table.separator.to <= to)
+        const { head } = state.selection.main;
+        if (table.separator.from >= from && table.separator.to <= to) {
+          hide(table.separator.from, table.separator.to);
+          lineMark(doc.lineAt(table.separator.from).from, "knowledge-live-table-separator");
+        }
+        // The tools belong to the cell being edited; a table at rest is only its content.
+        if (head >= table.from && head <= table.to && table.from >= from) {
+          const current = tablePosition(table, head);
           marks.push({
             kind: "table-tools",
-            ...table.separator,
+            from: table.from,
             ...current,
             align: table.align[current.column]!,
             columns: table.align.length,
           });
+        }
         for (const [rowIndex, row] of table.rows.entries()) {
           if (row.to < from || row.from > to) continue;
           marks.push({

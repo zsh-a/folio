@@ -8,6 +8,7 @@
     "./app": "./src/App.tsx",
     "./app-manifest": "./src/app-manifest.ts",
     "./formats": "./src/adapters/formats.ts",
+    "./jacket": "./src/library/BookJacket.tsx",
     "./model": "./src/state/model.ts",
     "./resume": "./src/persistence/resume.ts",
     "./research-transfer": "./src/researchTransfer.ts",

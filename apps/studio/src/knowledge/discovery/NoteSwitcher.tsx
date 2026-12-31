@@ -1,3 +1,4 @@
+import { noteTitle } from "@folio/knowledge-core/noteTitle";
 import { useMemo, useEffect, useRef, useState } from "react";
 import {
   CommandDialog,
@@ -138,7 +139,7 @@ export function NoteSwitcher({
                         {row.kind === "note" ? (
                           <>
                             <strong>
-                              <Highlight text={row.note.title || "未命名笔记"} query={keyword} />
+                              <Highlight text={noteTitle(row.note)} query={keyword} />
                             </strong>
                             <span>
                               <Highlight
@@ -179,7 +180,7 @@ export function NoteSwitcher({
                   {current.note.path ? " · " + current.note.path : ""}
                 </small>
                 <h3>
-                  <Highlight text={current.note.title || "未命名笔记"} query={keyword} />
+                  <Highlight text={noteTitle(current.note)} query={keyword} />
                 </h3>
                 <div>
                   {current.note.tags.map((t) => (

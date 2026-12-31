@@ -225,7 +225,7 @@ export function SharedContentInbox({
                 : !ready
                   ? "正在打开应用…"
                   : app === "reader"
-                    ? "导入书库"
+                    ? "导入书架"
                     : "保存为笔记"}
             </Button>
           )}

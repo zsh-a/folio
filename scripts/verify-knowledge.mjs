@@ -324,10 +324,11 @@ try {
     await a.page.getByRole("button", { name: `移除标签 ${tag}`, exact: true }).waitFor();
   await matchesBody(a.page, "# 独立手写知识\n\n第一段\n\n第三段\n");
 
+  await a.page.keyboard.press("Escape");
   await openTopBar(a.page);
-  await a.page.getByRole("button", { name: "打开全局搜索" }).click();
+  await a.page.keyboard.press("Control+Shift+f");
   await a.page.getByRole("combobox", { name: "全局搜索", exact: true }).fill("独立手写知识");
-  await a.page.getByRole("tab", { name: /^个人笔记/u }).click();
+  await a.page.getByRole("tab", { name: /^笔记/u }).click();
   await a.page.getByRole("option").filter({ hasText: "AI Native 知识系统" }).first().click();
   await closeTopBar(a.page);
   await a.page.getByLabel("笔记正文", { exact: true }).waitFor();
@@ -511,13 +512,13 @@ try {
   await b.page.getByLabel("导入阅读文件").setInputFiles({
     name: "knowledge-source.md",
     mimeType: "text/markdown",
-    buffer: Buffer.from("# 知识来源\n\n独特引用证据，用于知识库整理。"),
+    buffer: Buffer.from("# 知识来源\n\n独特引用证据，用于笔记整理。"),
   });
   await b.page.getByText("导入完成", { exact: true }).waitFor();
   await openTopBar(b.page);
-  await b.page.getByRole("button", { name: "打开全局搜索" }).click();
+  await b.page.keyboard.press("Control+Shift+f");
   await b.page.getByRole("combobox", { name: "全局搜索", exact: true }).fill("独特引用证据");
-  await b.page.getByRole("tab", { name: /^阅读器/u }).click();
+  await b.page.getByRole("tab", { name: /^书架/u }).click();
   await b.page.getByRole("option").filter({ hasText: "独特引用证据" }).first().waitFor();
   await b.page.getByRole("button", { name: /资料集合 ·/u }).click();
   await b.page.getByLabel("新集合名称").fill("引文与思考");

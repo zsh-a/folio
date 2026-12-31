@@ -78,7 +78,7 @@ export function ReaderLibraryBookDialog(props: {
             </dl>
           ) : (
             <>
-              <p>将从本机书库移除「{props.book.title}」，以及它的阅读进度、书签和笔记。</p>
+              <p>将从本机书架移除「{props.book.title}」，以及它的阅读进度、书签和笔记。</p>
               <div className="reader-data-actions">
                 <Button type="button" autoFocus size="lg" onClick={props.onClose}>
                   取消

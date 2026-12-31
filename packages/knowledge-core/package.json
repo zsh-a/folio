@@ -18,6 +18,7 @@
     "./merge": "./src/sync/merge.ts",
     "./model": "./src/session/model.ts",
     "./moveSummary": "./src/notes/moveSummary.ts",
+    "./noteTitle": "./src/notes/noteTitle.ts",
     "./noteRevision": "./src/notes/noteRevision.ts",
     "./paths": "./src/notes/paths.ts",
     "./persistence": "./src/storage/persistence.ts",

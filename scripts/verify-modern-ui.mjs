@@ -180,7 +180,7 @@ try {
     await page.keyboard.press("Escape");
 
     await visit(page, "manga", ".manga-header");
-    await modalContract(page, "工具", "翻译工具");
+    await modalContract(page, "文字列表", "文字列表");
     await page.getByRole("button", { name: "更多漫画操作", exact: true }).click();
     await page.getByRole("button", { name: "运行详情", exact: true }).click();
     const diagnostics = page.getByRole("dialog", { name: "运行详情", exact: true });
@@ -273,15 +273,18 @@ try {
       mimeType: "text/plain",
       buffer: Buffer.from("A document should put its next useful action first."),
     });
-    const read = page.getByRole("button", { name: /打开 Reader/ });
+    const read = page.getByRole("button", { name: /在书架中打开/ });
     await read.waitFor();
     assert((await read.boundingBox()).y < 450, "reading handoff appears before stages");
-    assert.equal(await page.locator(".document-process-disclosure").getAttribute("open"), null);
-    assert.equal(await page.locator(".document-inbox-disclosure").getAttribute("open"), null);
+    const steps = page.locator(".document-steps");
+    assert.equal(await steps.getAttribute("open"), null, "steps stay folded until asked for");
     await page.screenshot({ path: `${shots}/modern-documents-${width}.png` });
-    await page.locator(".document-process-disclosure > summary").click();
-    await modalContract(page, page.locator(".document-stage-card").first(), "处理详情");
-    await page.locator(".document-process-disclosure > summary").click();
+    await steps.locator("> summary").click();
+    const stage = page.locator(".document-stage-card").first();
+    await stage.click();
+    assert.equal(await stage.getAttribute("aria-expanded"), "true");
+    await page.locator(".document-stage-inspector").waitFor();
+    await steps.locator("> summary").click();
 
     await visit(page, "reader", ".reader-toolbar");
     await page.getByRole("button", { name: "导入第一本书", exact: true }).waitFor();
@@ -311,10 +314,12 @@ try {
     );
   }
   const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
-  await visit(page, "documents", ".document-header");
+  await visit(page, "knowledge", ".knowledge-toolbar");
+  const primary = page.getByRole("button", { name: "新建笔记", exact: true });
+  await primary.waitFor();
   for (const theme of ["light", "dark"]) {
     await page.evaluate((value) => (document.documentElement.dataset.theme = value), theme);
-    const contrast = await buttonContrast(page.locator(".document-header-button"));
+    const contrast = await buttonContrast(primary);
     assert(contrast >= 4.5, `${theme}: primary-button contrast ${contrast}`);
   }
   assert.deepEqual(errors, [], "uncaught app errors");

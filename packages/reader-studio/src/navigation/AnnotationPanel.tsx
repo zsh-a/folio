@@ -91,7 +91,7 @@ export function AnnotationPanel({
               setSelected(new Set());
             }}
           >
-            保存到知识库 · {chosen.length}
+            保存到笔记 · {chosen.length}
           </Button>
         )}
       </div>
@@ -180,7 +180,7 @@ export function AnnotationPanel({
                           }}
                         >
                           <span>
-                            {captured && <strong className="rd-saved">已摘录到知识库</strong>}
+                            {captured && <strong className="rd-saved">已摘录到笔记</strong>}
                             {annotation.locator.textAnchor && (
                               <small className="rd-quote">
                                 {annotation.locator.textAnchor.exact}
@@ -194,7 +194,7 @@ export function AnnotationPanel({
                         {research && annotation.locator.textAnchor && (
                           <button
                             className="reader-mark-add"
-                            aria-label="摘录到知识库"
+                            aria-label="摘录到笔记"
                             onClick={() => {
                               onNavigate();
                               onCapture([annotation]);
@@ -218,7 +218,7 @@ export function AnnotationPanel({
         </>
       ) : clips.length ? (
         <button type="button" className="rd-view-clips" onClick={onClips}>
-          查看知识库中的 {clips.length} 条摘录 →
+          查看笔记中的 {clips.length} 条摘录 →
         </button>
       ) : (
         <p className="knowledge-empty-reader">选中正文，即可标记或批注。</p>

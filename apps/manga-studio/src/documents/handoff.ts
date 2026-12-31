@@ -58,7 +58,7 @@ export async function fileFromDocumentHandoff(
 ): Promise<File> {
   if (handoff.file !== undefined) return handoff.file;
   if (handoff.sourceRef === undefined) {
-    throw new Error("Document handoff 缺少可恢复的 source Artifact");
+    throw new Error("原文件已不在本机，请回到来源重新打开");
   }
   const artifacts = upstreamArtifacts ?? runtime.artifacts;
   const blob = await Effect.runPromise(artifacts.getBlob(handoff.sourceRef));
@@ -108,23 +108,23 @@ export async function importMangaExportBundle(
   try {
     value = JSON.parse(await file.text()) as unknown;
   } catch {
-    throw new Error(`${file.name} 不是有效的 Document Export Bundle`);
+    throw new Error(`${file.name} 不是 Folio 导出的文件`);
   }
   const bundle = decodeDocumentExportBundle(value);
-  if (bundle === undefined) throw new Error(`${file.name} 的 Export Bundle 契约校验失败`);
+  if (bundle === undefined) throw new Error(`${file.name} 内容不完整，或来自不兼容的版本`);
   if (bundle.content.format !== "image") {
-    throw new Error("文本 Export Bundle 请交给 Reader Studio；Manga 只接收视觉内容");
+    throw new Error("这是文字内容，请在书架中打开；漫画翻译只接收图片");
   }
   const sourceRef = bundle.content.sourceRef;
   if (sourceRef === undefined) {
-    throw new Error("视觉 Export Bundle 缺少 source Artifact，无法恢复原始页面");
+    throw new Error("这份导出文件没有关联原图，无法恢复");
   }
   const artifacts = upstreamArtifacts ?? runtime.artifacts;
   let blob: Blob;
   try {
     blob = await Effect.runPromise(artifacts.getBlob(sourceRef));
   } catch {
-    throw new Error(`视觉 Export Bundle 的 source Artifact 不可用：${sourceRef.id}`);
+    throw new Error("这份导出文件对应的原文件已不在本机");
   }
   const imageFile = new File([blob], bundle.content.sourceName, {
     type: sourceRef.format ?? "image/png",
@@ -197,7 +197,7 @@ export async function prepareMangaDocumentHandoff(
 ): Promise<MangaDocumentHandoffPayload> {
   const sourceRef = page.source.ref;
   if (sourceRef === undefined) {
-    throw new Error("示例页面没有可交接的源 Artifact，请先导入原始图片");
+    throw new Error("示例页面没有原图，请先导入图片");
   }
   const blob = await Effect.runPromise(runtime.artifacts.getBlob(sourceRef));
   const file = new File([blob], page.source.name, {

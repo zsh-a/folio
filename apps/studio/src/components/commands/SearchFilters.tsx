@@ -1,29 +1,23 @@
-import type { SearchDocument } from "@folio/core";
-import { useState } from "react";
 import type { SearchFilter, SearchFilterId } from "./filters";
 
 export function SearchFilters({
-  documents,
+  searching,
+  counts,
   filters,
   filter,
   onSelect,
 }: {
-  documents: readonly SearchDocument[];
+  /** Matching documents for the query, or everything stored while nothing is typed. */
+  searching: boolean;
+  counts: ReadonlyMap<SearchFilterId, number>;
   filters: readonly SearchFilter[];
   filter: SearchFilterId;
   onSelect: (id: SearchFilterId) => void;
 }) {
-  const [showAllFilters, setShowAllFilters] = useState(false);
-  const filterCount = (item: SearchFilter) =>
-    documents.filter((document) => item.kinds === undefined || item.kinds.includes(document.kind))
-      .length;
+  // An empty scope is a dead end. If nothing matches at all, keep every way out visible.
+  const found = (counts.get("all") ?? 0) > 0;
   const visibleFilters = filters.filter(
-    (item) =>
-      showAllFilters ||
-      item.id === "all" ||
-      item.id === "app" ||
-      item.id === filter ||
-      filterCount(item) > 0,
+    (item) => !found || item.id === "all" || item.id === filter || (counts.get(item.id) ?? 0) > 0,
   );
 
   return (
@@ -52,7 +46,7 @@ export function SearchFilters({
         }}
       >
         {visibleFilters.map((item) => {
-          const count = filterCount(item);
+          const count = counts.get(item.id) ?? 0;
           return (
             <button
               key={item.id}
@@ -70,21 +64,13 @@ export function SearchFilters({
               }`}
             >
               {item.label}
-              {count > 0 && (
-                <span className="studio-search-filter-count font-mono text-xs">{count}</span>
+              {searching && count > 0 && (
+                <span className="studio-search-filter-count text-xs tabular-nums">{count}</span>
               )}
             </button>
           );
         })}
       </div>
-      <button
-        type="button"
-        className="studio-search-filter-toggle"
-        aria-expanded={showAllFilters}
-        onClick={() => setShowAllFilters((value) => !value)}
-      >
-        {showAllFilters ? "收起" : "筛选"}
-      </button>
     </div>
   );
 }

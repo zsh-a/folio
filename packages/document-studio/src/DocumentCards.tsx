@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import { stageName, visibleStages } from "./stages";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Textarea, Input, ChoiceSelect, Button, useLocationSearch } from "@folio/react";
 import { resolveDocumentCitation } from "./documentCitation";
 import {
@@ -9,7 +10,6 @@ import {
   FileCode2,
   FileImage,
   FileText,
-  Link2,
   Play,
   ScanText,
   Sparkles,
@@ -48,10 +48,28 @@ export function sourceIcon(format: DocumentFormat) {
 }
 
 function capabilityLabel(capability: DocumentCapability): string {
-  if (capability === "ready") return "READY";
-  if (capability === "adapter") return "ADAPTER";
-  return "PLANNED";
+  if (capability === "ready") return "可直接运行";
+  if (capability === "adapter") return "需要本地模型";
+  return "尚未接入";
 }
+
+const STATUS_NAMES: Record<DocumentStageState["status"], string> = {
+  idle: "未开始",
+  blocked: "未就绪",
+  running: "处理中",
+  done: "已完成",
+  error: "失败",
+};
+
+/** What each step does, in the reader's terms; stored details describe the implementation. */
+const STAGE_DETAILS: Record<DocumentStageState["id"], string> = {
+  ingest: "文件保存到本机",
+  normalize: "统一编码与章节信息",
+  extract: "提取正文，用于搜索和导出",
+  ocr: "在本机识别图片里的文字",
+  translate: "核对随文档导入的译文",
+  export: "生成 Markdown 或 JSON 文件",
+};
 
 function stageTone(stage: DocumentStageState): string {
   if (stage.status === "done") return "is-done";
@@ -68,82 +86,18 @@ function stageIcon(stage: DocumentStageState) {
   return <span className="document-stage-dot" />;
 }
 
-export function ContentPackageCard(props: {
-  content: DocumentContentPackage;
-  stats: DocumentContentStats;
-}) {
+export function ContentPackageCard(props: { stats: DocumentContentStats; children: ReactNode }) {
+  const { textBlockCount, characterCount, pageCount } = props.stats;
   return (
-    <section className="document-content-card" aria-label="标准化内容包摘要">
-      <div className="document-content-card-heading">
-        <div>
-          <span className="ui-section-label document-eyebrow">CONTENT PACKAGE / V1</span>
-          <strong>结构化内容已就绪</strong>
-        </div>
-        <span className="document-content-version">V{props.content.version}</span>
-      </div>
-      <div className="document-content-meta">
-        <span>{props.content.provenance.adapter}</span>
-        <span title={props.content.id}>{props.content.blocks.length} blocks</span>
-      </div>
-      <div className="document-content-stats" aria-label="内容统计">
-        <div>
-          <strong>{props.stats.textBlockCount}</strong>
-          <span>文本块</span>
-        </div>
-        <div>
-          <strong>{props.stats.characterCount.toLocaleString("zh-CN")}</strong>
-          <span>字符</span>
-        </div>
-        <div>
-          <strong>{props.stats.wordCount.toLocaleString("zh-CN")}</strong>
-          <span>词项</span>
-        </div>
-        <div>
-          <strong>{props.stats.pageCount || "—"}</strong>
-          <span>页</span>
-        </div>
-      </div>
-      <p className="document-content-hint">Reader 和搜索将共用这份标准输入。</p>
-    </section>
-  );
-}
-
-export function TranslationPackageCard(props: {
-  package: DocumentTranslationPackage;
-  stats: DocumentTranslationStats;
-}) {
-  return (
-    <section className="document-translation-card" aria-label="翻译包摘要">
-      <div className="document-content-card-heading">
-        <div>
-          <span className="ui-section-label document-eyebrow">TRANSLATION PACKAGE / V1</span>
-          <strong>译文已生成，等待审校</strong>
-        </div>
-        <span className="document-translation-target">{props.package.targetLanguage}</span>
-      </div>
-      <div className="document-content-meta">
-        <span>{props.package.provenance.adapter}</span>
-        <span title={props.package.sourceContentId}>{props.stats.blockCount} blocks</span>
-      </div>
-      <div className="document-content-stats document-translation-stats">
-        <div>
-          <strong>{props.stats.translatedCount}</strong>
-          <span>已确认</span>
-        </div>
-        <div>
-          <strong>{props.stats.reviewCount}</strong>
-          <span>待审校</span>
-        </div>
-        <div>
-          <strong>{props.stats.sourceCharacterCount.toLocaleString("zh-CN")}</strong>
-          <span>原文字符</span>
-        </div>
-        <div>
-          <strong>{props.stats.translatedCharacterCount.toLocaleString("zh-CN")}</strong>
-          <span>译文字符</span>
-        </div>
-      </div>
-      <p className="document-content-hint">Block ID 与原文保持一致，Typeset 可直接接续。</p>
+    <section className="document-content-card" aria-label="提取结果">
+      <h2>
+        提取结果
+        <small>
+          {textBlockCount} 段 · {characterCount.toLocaleString("zh-CN")} 字
+          {pageCount > 0 && ` · ${pageCount} 页`}
+        </small>
+      </h2>
+      {props.children}
     </section>
   );
 }
@@ -191,14 +145,7 @@ export function DocumentBlockContextCard(props: {
       ? props.content.blocks.slice(0, 3)
       : [focused, ...props.content.blocks.filter((block) => block.id !== focused.id).slice(0, 2)];
   return (
-    <section className="document-block-context" aria-label="内容块上下文">
-      <div className="document-block-context-heading">
-        <div>
-          <span className="ui-section-label document-eyebrow">BLOCK CONTEXT</span>
-          <strong>{props.translation === undefined ? "抽取内容" : "原文 · 译文"}</strong>
-        </div>
-        <span>{props.content.blocks.length} total</span>
-      </div>
+    <div className="document-block-context">
       {resolution && (
         <p role="status" data-document-citation-status={resolution.status}>
           {resolution.status === "exact"
@@ -232,10 +179,10 @@ export function DocumentBlockContextCard(props: {
       </div>
       {props.content.blocks.length > blocks.length && (
         <span className="document-block-context-more">
-          + {props.content.blocks.length - blocks.length} blocks 已加入全局搜索
+          另有 {props.content.blocks.length - blocks.length} 段已加入全局搜索
         </span>
       )}
-    </section>
+    </div>
   );
 }
 
@@ -252,14 +199,10 @@ export function DocumentOcrReviewCard(props: {
   );
   return (
     <section className="document-ocr-review" aria-label="OCR 文本审校">
-      <div className="document-block-context-heading">
-        <div>
-          <span className="ui-section-label document-eyebrow">OCR REVIEW</span>
-          <strong>识别文本审校</strong>
-        </div>
-        <span>{props.content.blocks.length} regions</span>
-      </div>
-      <p className="document-ocr-review-hint">保留区域几何，只修正文案；保存后需重新导出。</p>
+      <h2>
+        校对文字 <small>{props.content.blocks.length} 个区域</small>
+      </h2>
+      <p className="document-ocr-review-hint">只修改文字，区域位置不变；保存后需重新导出。</p>
       <div className="document-ocr-review-list">
         {blocks.map((block, index) => (
           <label className="document-ocr-review-item" key={block.id}>
@@ -268,11 +211,11 @@ export function DocumentOcrReviewCard(props: {
             </span>
             <small>
               {block.geometry === undefined
-                ? "geometry —"
+                ? "未记录位置"
                 : `${Math.round(block.geometry.x)}%, ${Math.round(block.geometry.y)}% · ${Math.round(block.geometry.width)}×${Math.round(block.geometry.height)}%`}
               {block.confidence === undefined
                 ? ""
-                : ` · ${Math.round(block.confidence * 100)}% confidence`}
+                : ` · ${Math.round(block.confidence * 100)}% 置信度`}
             </small>
             <Textarea
               rows={2}
@@ -294,7 +237,7 @@ export function DocumentOcrReviewCard(props: {
       </Button>
       {props.content.blocks.length > blocks.length && (
         <span className="document-block-context-more">
-          仅展示前 {blocks.length} 个区域；完整包仍会保留全部 OCR blocks
+          仅展示前 {blocks.length} 个区域；其余识别结果会完整保留
         </span>
       )}
     </section>
@@ -303,6 +246,7 @@ export function DocumentOcrReviewCard(props: {
 
 export function TranslationReviewCard(props: {
   package: DocumentTranslationPackage;
+  stats: DocumentTranslationStats;
   drafts: Readonly<Record<string, string>>;
   saving: boolean;
   onChange: (id: string, value: string) => void;
@@ -315,13 +259,13 @@ export function TranslationReviewCard(props: {
   );
   return (
     <section className="document-translation-review" aria-label="译文审校">
-      <div className="document-block-context-heading">
-        <div>
-          <span className="ui-section-label document-eyebrow">REVIEW QUEUE</span>
-          <strong>快速审校</strong>
-        </div>
-        <span>{props.package.targetLanguage}</span>
-      </div>
+      <h2>
+        校对译文
+        <small>
+          {props.package.targetLanguage} · 已确认 {props.stats.translatedCount}，待校对{" "}
+          {props.stats.reviewCount}
+        </small>
+      </h2>
       <div className="document-translation-review-list">
         {blocks.map((block, index) => (
           <label className="document-translation-review-item" key={block.id}>
@@ -349,7 +293,7 @@ export function TranslationReviewCard(props: {
       </Button>
       {props.package.blocks.length > blocks.length && (
         <span className="document-block-context-more">
-          仅展示前 {blocks.length} 个 block；完整包仍可由后续审校器处理
+          仅展示前 {blocks.length} 段，其余译文会完整保留
         </span>
       )}
     </section>
@@ -362,7 +306,8 @@ export function JobCard(props: {
   onSelect: () => void;
   onRemove: () => void;
 }) {
-  const done = props.job.stages.filter((stage) => stage.status === "done").length;
+  const stages = visibleStages(props.job);
+  const done = stages.filter((stage) => stage.status === "done").length;
   return (
     <div className={`document-job-card ${props.active ? "is-active" : ""}`}>
       <button
@@ -375,10 +320,10 @@ export function JobCard(props: {
         <span className="document-job-copy">
           <strong>{props.job.name}</strong>
           <span>
-            {formatLabel(props.job.format)} · {done}/7 READY
+            {formatLabel(props.job.format)} ·{" "}
+            {done === stages.length ? "处理完成" : `已完成 ${done}/${stages.length} 步`}
           </span>
         </span>
-        <ChevronRight className="document-icon document-job-arrow" />
       </button>
       <Button
         type="button"
@@ -396,26 +341,23 @@ export function JobCard(props: {
 
 export function StageCard(props: {
   stage: DocumentStageState;
-  index: number;
-  active: boolean;
-  onSelect: () => void;
+  expanded: boolean;
+  onToggle: () => void;
 }) {
   return (
     <button
       type="button"
-      className={`document-stage-card ${stageTone(props.stage)} ${props.active ? "is-selected" : ""}`}
-      onClick={props.onSelect}
-      aria-current={props.active ? "step" : undefined}
+      className={`document-stage-card ${stageTone(props.stage)}`}
+      onClick={props.onToggle}
+      aria-expanded={props.expanded}
     >
-      <span className="document-stage-index">{String(props.index + 1).padStart(2, "0")}</span>
       <span className="document-stage-icon">{stageIcon(props.stage)}</span>
       <span className="document-stage-copy">
-        <strong>{props.stage.label}</strong>
-        <span>{props.stage.detail}</span>
+        <strong>{stageName(props.stage)}</strong>
+        <span>{STAGE_DETAILS[props.stage.id]}</span>
       </span>
-      <span className="document-stage-badge">{capabilityLabel(props.stage.capability)}</span>
-      <span className="document-stage-status">{props.stage.status.toUpperCase()}</span>
-      {props.index < 6 && <ChevronRight className="document-stage-next" />}
+      <span className="document-stage-status">{STATUS_NAMES[props.stage.status]}</span>
+      <ChevronRight className="document-icon document-stage-next" />
     </button>
   );
 }
@@ -439,13 +381,6 @@ function DocumentOcrSettingsCard(props: {
     (props.settings.adapter === "vision.onnx" && props.settings.sourceLanguage !== "en");
   return (
     <section className="document-ocr-settings" aria-label="视觉 OCR 设置">
-      <div className="document-ocr-settings-heading">
-        <div>
-          <span className="ui-section-label document-eyebrow">LOCAL VISION OCR</span>
-          <strong>整页识别配置</strong>
-        </div>
-        <ScanText className="document-icon" />
-      </div>
       <label>
         <span>识别模型</span>
         <ChoiceSelect
@@ -504,8 +439,8 @@ function DocumentOcrSettingsCard(props: {
         />
       </label>
       <p>
-        {modelLabel} 按整页建立一个稳定区域；首次运行会在 Worker 中懒加载模型并写入浏览器缓存。
-        密集气泡、竖排混排或多页文件请交给 Manga Studio。
+        {modelLabel} 把整页当作一个区域识别；首次运行会下载模型并保存在浏览器中。
+        密集气泡、竖排混排或多页文件请改用漫画翻译。
       </p>
       {props.onPreload !== undefined && (
         <Button
@@ -515,13 +450,13 @@ function DocumentOcrSettingsCard(props: {
           disabled={props.disabled || props.preloading}
         >
           <Sparkles className="document-icon" />
-          {props.preloading ? "模型预热中…" : "预热模型到本地缓存"}
+          {props.preloading ? "正在下载模型…" : "提前下载模型"}
         </Button>
       )}
       {languageMismatch && (
         <p className="document-ocr-settings-warning">
           当前模型主要支持 {props.settings.adapter === "manga.onnx" ? "日文" : "Latin 英文"}；
-          不匹配的语言会在 Worker 中拒绝运行，请切换模型或源语言。
+          语言不匹配时无法运行，请切换模型或源语言。
         </p>
       )}
     </section>
@@ -541,75 +476,16 @@ export function StageInspector(props: {
   const isDone = props.stage.status === "done";
   const isPlanned = props.stage.capability === "planned" && !isDone;
   const isRunning = props.stage.status === "running";
-  const formatBlocked =
-    props.stage.status === "blocked" && (props.stage.id === "extract" || props.stage.id === "ocr");
   const ocr =
     props.stage.id === "ocr" && props.job.format === "image"
       ? documentOcrSettings(props.job.ocr)
       : undefined;
   const canRun = props.canRunStage && !isRunning;
-  const stageActionLabel = isDone ? `重新运行 ${props.stage.label}` : `运行 ${props.stage.label}`;
+  const stageActionLabel = isDone
+    ? `重新${stageName(props.stage)}`
+    : `开始${stageName(props.stage)}`;
   return (
     <div className="document-stage-inspector">
-      <div className={`document-inspector-status ${stageTone(props.stage)}`}>
-        {stageIcon(props.stage)}
-        <span>
-          {isDone
-            ? "已完成"
-            : isPlanned
-              ? "等待能力接入"
-              : formatBlocked
-                ? props.stage.id === "ocr"
-                  ? "该格式跳过 OCR"
-                  : "由目标适配器处理"
-                : props.canRunStage
-                  ? "可在本地运行"
-                  : "等待上游 Artifact"}
-        </span>
-      </div>
-      <p>{props.stage.detail}。阶段状态随任务保存，失败时可从当前阶段重试。</p>
-      <dl>
-        <div>
-          <dt>FORMAT</dt>
-          <dd>{formatLabel(props.job.format)}</dd>
-        </div>
-        <div>
-          <dt>CAPABILITY</dt>
-          <dd>{capabilityLabel(props.stage.capability)}</dd>
-        </div>
-        <div>
-          <dt>PROGRESS</dt>
-          <dd>{Math.round(props.stage.progress * 100)}%</dd>
-        </div>
-        <div>
-          <dt>ATTEMPTS</dt>
-          <dd>{props.stage.attempts ?? 0}</dd>
-        </div>
-        <div>
-          <dt>DURATION</dt>
-          <dd>{formatDuration(props.stage.durationMs)}</dd>
-        </div>
-        <div>
-          <dt>RUNTIME</dt>
-          <dd>{props.stage.execution?.runtime?.toUpperCase() ?? "—"}</dd>
-        </div>
-        <div>
-          <dt>CACHE</dt>
-          <dd>{props.stage.execution?.cache?.toUpperCase() ?? "—"}</dd>
-        </div>
-        {props.stage.execution !== undefined && (
-          <div>
-            <dt>OPERATION</dt>
-            <dd title={props.stage.execution.operation}>{props.stage.execution.operation}</dd>
-          </div>
-        )}
-        {props.stage.artifact !== undefined && (
-          <div>
-            <dt>ARTIFACT</dt>
-            <dd title={props.stage.artifact.id}>READY</dd>
-          </div>
-        )}
-      </dl>
       {props.stage.error !== undefined && (
         <div className="document-inspector-error" role="alert">
           <CircleAlert className="document-icon" />
@@ -617,12 +493,7 @@ export function StageInspector(props: {
         </div>
       )}
       {canRun && (
-        <Button
-          type="button"
-          variant="primary"
-          className="document-inspector-run"
-          onClick={props.onRun}
-        >
+        <Button type="button" className="document-inspector-run" onClick={props.onRun}>
           <Play className="document-icon" />
           {stageActionLabel}
         </Button>
@@ -635,7 +506,7 @@ export function StageInspector(props: {
           onClick={props.onCancel}
         >
           <X className="document-icon" />
-          停止 {props.stage.label}
+          停止{stageName(props.stage)}
         </Button>
       )}
       {ocr !== undefined && (
@@ -647,31 +518,56 @@ export function StageInspector(props: {
           preloading={props.ocrPreloading}
         />
       )}
-      {isPlanned ? (
-        <div className="document-inspector-callout">
-          <WandSparkles className="document-icon" />
-          <span>该阶段会在本地模型 / Manga Studio 适配器就绪后解锁。</span>
-        </div>
-      ) : formatBlocked ? (
-        <div className="document-inspector-callout is-neutral">
-          <Link2 className="document-icon" />
-          <span>
-            {props.stage.id === "ocr"
-              ? "文本格式无需 OCR，提取后即可导出或阅读。"
-              : "这是二进制出版物；由 Reader / Manga 直接解析，避免把压缩包当作纯文本。"}
-          </span>
-        </div>
-      ) : props.canRunStage ? (
-        <div className="document-inspector-callout is-neutral">
-          <Play className="document-icon" />
-          <span>{props.stage.adapter ?? "Local adapter"} · 可重入执行，不会覆盖源文件。</span>
-        </div>
-      ) : (
-        <div className="document-inspector-callout is-neutral">
-          <Link2 className="document-icon" />
-          <span>完成前置阶段后解锁；不会覆盖源文件。</span>
-        </div>
+      {!canRun && !isRunning && !isDone && (
+        <p className="document-inspector-hint">
+          {isPlanned ? "需要的本地模型接入后即可使用。" : "先完成上一步，再回到这里。"}
+        </p>
       )}
+      <details className="document-stage-details">
+        <summary>技术详情</summary>
+        <dl>
+          <div>
+            <dt>文件格式</dt>
+            <dd>{formatLabel(props.job.format)}</dd>
+          </div>
+          <div>
+            <dt>运行条件</dt>
+            <dd>{capabilityLabel(props.stage.capability)}</dd>
+          </div>
+          <div>
+            <dt>进度</dt>
+            <dd>{Math.round(props.stage.progress * 100)}%</dd>
+          </div>
+          <div>
+            <dt>运行次数</dt>
+            <dd>{props.stage.attempts ?? 0}</dd>
+          </div>
+          <div>
+            <dt>用时</dt>
+            <dd>{formatDuration(props.stage.durationMs)}</dd>
+          </div>
+          <div>
+            <dt>运行方式</dt>
+            <dd>{props.stage.execution?.runtime?.toUpperCase() ?? "—"}</dd>
+          </div>
+          <div>
+            <dt>缓存</dt>
+            <dd>{props.stage.execution?.cache?.toUpperCase() ?? "—"}</dd>
+          </div>
+          {props.stage.execution !== undefined && (
+            <div>
+              <dt>操作</dt>
+              <dd title={props.stage.execution.operation}>{props.stage.execution.operation}</dd>
+            </div>
+          )}
+          {props.stage.artifact !== undefined && (
+            <div>
+              <dt>结果</dt>
+              <dd title={props.stage.artifact.id}>已保存</dd>
+            </div>
+          )}
+        </dl>
+      </details>
     </div>
   );
 }

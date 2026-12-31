@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { createDocumentJob, markReadyStages, stageById, updateStage } from "@folio/document-core";
+import { visibleStages } from "../src/stages";
 import { documents } from "../src/store";
 
 describe("Document task idempotency", () => {
@@ -77,4 +78,16 @@ it("does not overwrite unreadable jobs or write on selection; failed saves stay 
   await documents.flush();
   expect(documents.hasUnsavedJobs()).toBe(false);
   expect(set).toHaveBeenCalledTimes(2);
+});
+
+describe("Document steps", () => {
+  it("lists only the steps that apply to the file", () => {
+    const steps = (format: "txt" | "image") =>
+      visibleStages(
+        markReadyStages(createDocumentJob({ id: `steps-${format}`, name: "a", format, size: 1 })),
+      ).map((stage) => stage.id);
+    expect(steps("txt")).toEqual(["ingest", "normalize", "extract"]);
+    expect(steps("image")).toContain("ocr");
+    expect(steps("image")).not.toContain("export");
+  });
 });

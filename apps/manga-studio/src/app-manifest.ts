@@ -1,6 +1,6 @@
 import { MANGA_COMPUTE as backends } from "./execution/operations";
 import { definition } from "./app-definition";
-import { BookOpenText } from "lucide-react";
+import { BookImage } from "lucide-react";
 import type { AppManifest } from "@folio/shell-contract";
 
 /**
@@ -14,7 +14,7 @@ const MANGA_COMPUTE = { backends } as const;
 
 export const manifest = {
   ...definition,
-  icon: BookOpenText,
+  icon: BookImage,
   load: () => import("./App"),
   validateSearch: (search) => ({
     document: typeof search["document"] === "string" ? search["document"] : undefined,

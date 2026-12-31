@@ -282,11 +282,10 @@
     padding: var(--space-3) var(--space-5) calc(var(--h-topbar) + var(--space-3));
   }
   .ui-overlay-backdrop:has(
-    + .ui-overlay-viewport
-      > .reader-modal-layer[data-presentation="popover"]
-      :is(.reader-settings-sheet, .reader-note-sheet)
+    + .ui-overlay-viewport > .reader-modal-layer[data-presentation="popover"] .reader-note-sheet
   ) {
     background: transparent;
+    backdrop-filter: none;
   }
   .reader-studio [data-presentation="popover"] > .reader-settings-sheet {
     width: 344px;
@@ -318,6 +317,11 @@
     font-size: var(--text-sm);
     border-radius: var(--radius-sm);
   }
+}
+/* Type settings preview on the page itself, so never dim or blur it. */
+.ui-overlay-backdrop:has(+ .ui-overlay-viewport > .reader-modal-layer .reader-settings-sheet) {
+  background: transparent;
+  backdrop-filter: none;
 }
 @container reader-pane (width < 780px) {
   .reader-navigation-end .reader-history-controls button[aria-label="返回原处"] span,

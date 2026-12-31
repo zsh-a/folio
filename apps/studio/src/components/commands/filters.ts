@@ -23,14 +23,14 @@ export interface SearchFilter {
 export const FILTERS: ReadonlyArray<SearchFilter> = [
   { id: "all", label: "全部" },
   { id: "app", label: "工作区", kinds: ["app"] },
-  { id: "knowledge", label: "个人笔记", kinds: ["knowledge-note"] },
+  { id: "knowledge", label: "笔记", kinds: ["knowledge-note"] },
   { id: "research", label: "资料集合", kinds: ["research-note", "research-excerpt"] },
   { id: "file", label: "文件", kinds: ["file"] },
   { id: "task", label: "任务", kinds: ["task"] },
-  { id: "reader", label: "阅读器", kinds: ["reader-book", "reader-section"] },
+  { id: "reader", label: "书架", kinds: ["reader-book", "reader-section"] },
   { id: "document", label: "文档", kinds: ["document"] },
   { id: "manga", label: "漫画", kinds: ["manga-page", "manga-region"] },
-  { id: "diagram", label: "绘图", kinds: ["diagram"] },
+  { id: "diagram", label: "画布", kinds: ["diagram"] },
   { id: "market", label: "市场", kinds: ["market-instrument"] },
   { id: "media", label: "媒体", kinds: ["media"] },
   { id: "dataset", label: "数据", kinds: ["dataset"] },
@@ -38,12 +38,26 @@ export const FILTERS: ReadonlyArray<SearchFilter> = [
 
 const aliases: Partial<Record<SearchFilterId, string[]>> = {
   app: ["应用", "apps"],
-  knowledge: ["知识库", "笔记", "notes"],
+  knowledge: ["知识库", "个人笔记", "notes"],
   market: ["行情", "markets"],
-  reader: ["书籍", "阅读"],
+  reader: ["阅读器", "书籍", "阅读"],
   research: ["集合", "摘录"],
+  diagram: ["绘图", "图表"],
   dataset: ["data", "表格"],
 };
+
+const APP_SCOPES: Partial<Record<string, SearchFilterId>> = {
+  knowledge: "knowledge",
+  reader: "reader",
+  markets: "market",
+  diagram: "diagram",
+};
+
+/** Former and everyday names, so "阅读" or "绘图" still finds the app under its current name. */
+export function appKeywords(appId: string): string {
+  const scope = APP_SCOPES[appId];
+  return scope === undefined ? "" : (aliases[scope] ?? []).join(" ");
+}
 
 function names(item: SearchFilter) {
   return [item.id, item.label, ...(aliases[item.id] ?? [])];

@@ -1,15 +1,13 @@
-@import "./coast.css";
 .studio-home {
   height: 100%;
   overflow: auto;
   overscroll-behavior: contain;
   container: home / inline-size;
   background: var(--color-surface);
-  padding: clamp(38px, 8dvh, 100px) clamp(24px, 6vw, 96px)
-    max(var(--space-8), env(safe-area-inset-bottom));
+  padding: var(--page-top) var(--page-gutter) max(var(--space-8), env(safe-area-inset-bottom));
 }
 .studio-home-inner {
-  max-width: 866px;
+  max-width: var(--page-width);
   margin-inline: auto;
 }
 .studio-home button,
@@ -25,14 +23,13 @@
   cursor: default;
   opacity: 0.45;
 }
-.studio-home svg:not(.desk-coast) {
+.studio-home svg {
   flex: none;
   stroke-width: 1.7;
 }
 .desk-head,
 .desk-head-actions,
 .desk-add,
-.desk-kicker,
 .desk-receipt,
 .desk-read-action,
 .desk-paper,
@@ -47,14 +44,15 @@
 }
 .desk-head {
   gap: var(--space-4);
-  margin-bottom: var(--space-6);
+  min-height: var(--h-control);
+  margin-bottom: var(--space-5);
 }
 .desk-head h1 {
   margin: 0;
-  font-weight: 625;
-  font-size: clamp(27px, 4cqi, 34px);
-  line-height: 1.3;
-  letter-spacing: -0.045em;
+  font-weight: 600;
+  font-size: var(--text-2xl);
+  line-height: var(--text-2xl--line-height);
+  letter-spacing: -0.035em;
 }
 .desk-head time {
   color: var(--color-muted);
@@ -95,8 +93,86 @@
 .desk-add:hover {
   background: color-mix(in srgb, var(--color-text) 16%, var(--color-accent));
 }
-.desk-capture {
-  margin-top: var(--space-5);
+.desk-reading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  width: 100%;
+  min-height: 116px;
+  padding: var(--space-4) var(--space-5) var(--space-4) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: transparent;
+  color: var(--color-text);
+  text-align: left;
+  margin-top: var(--space-4);
+}
+.desk-cover {
+  position: relative;
+  flex: none;
+  width: 60px;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-control);
+}
+.desk-cover svg {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 78%;
+}
+.desk-book {
+  display: grid;
+  flex: 1;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.desk-kicker,
+.desk-author,
+.desk-progress {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+.desk-book strong,
+.desk-author {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.desk-book strong {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: 1.4;
+}
+.desk-progress {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-variant-numeric: tabular-nums;
+}
+.desk-progress progress {
+  width: min(180px, 50%);
+  height: 3px;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-full);
+  accent-color: var(--color-accent);
+}
+.desk-progress progress::-webkit-progress-bar {
+  background: var(--color-border-strong);
+}
+.desk-progress progress::-webkit-progress-value {
+  background: var(--color-accent);
+}
+.desk-read-action {
+  flex: none;
+  color: var(--color-accent);
+  font-size: var(--text-sm);
+  font-weight: 550;
+}
+.desk-row.is-loading {
+  min-height: 50px;
 }
 .desk-paper {
   border-radius: var(--radius-lg);
@@ -255,7 +331,8 @@
   min-height: var(--h-hit-target);
 }
 @media (hover: hover) {
-  .desk-row:hover,
+  .desk-row:hover:not(.is-loading),
+  button.desk-reading:hover,
   .desk-find:hover,
   .desk-recent header button:hover,
   .desk-back:hover {
@@ -267,6 +344,7 @@
   }
 }
 .desk-row:active,
+button.desk-reading:active,
 .desk-starters button:active {
   background: var(--color-pressed);
 }
@@ -278,7 +356,7 @@
 }
 @media (width <= theme(--bp-md)) {
   .studio-home {
-    padding: max(clamp(20px, 3dvh, 36px), env(safe-area-inset-top)) var(--space-5) var(--space-6);
+    padding: max(var(--space-5), env(safe-area-inset-top)) var(--page-gutter) var(--space-6);
   }
 }
 @media (pointer: coarse) {
@@ -318,34 +396,11 @@
     display: none;
   }
   .desk-reading {
-    padding: var(--space-5);
-    min-height: 212px;
-    align-items: start;
+    gap: var(--space-4);
+    padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3);
   }
-  .desk-coast {
-    width: 100%;
-    height: 65%;
-    mask-image: linear-gradient(to right, transparent, #000 62%);
-  }
-  .desk-book {
-    width: 80%;
-  }
-  .desk-read-action {
-    margin-top: var(--space-5);
-    font-size: var(--text-sm);
-  }
-  .desk-read-action progress {
+  .desk-read-action > span {
     display: none;
-  }
-  .desk-read-action {
-    width: fit-content;
-    border-radius: var(--radius-md);
-    padding: var(--space-1) var(--space-2);
-    margin-left: calc(-1 * var(--space-2));
-    background: color-mix(in srgb, var(--paper) 85%, transparent);
-  }
-  .desk-author {
-    font-size: var(--text-xs);
   }
   .desk-paper {
     padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
@@ -380,15 +435,12 @@
   .desk-head {
     gap: var(--space-1);
   }
-  .desk-head h1 {
-    font-size: 24px;
-  }
   .desk-head time {
     font-size: var(--text-xs);
     white-space: normal;
   }
-  .desk-read-action {
-    margin-top: var(--space-3);
+  .desk-author {
+    display: none;
   }
 }
 @media (height < 480px) {

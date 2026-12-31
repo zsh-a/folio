@@ -34,7 +34,7 @@ try {
   await saved();
   const id = new URL(page.url()).searchParams.get("note");
   const downloading = page.waitForEvent("download");
-  await action(page, "导出知识库");
+  await action(page, "导出全部笔记");
   const download = await downloading;
   const path = await download.path();
   assert.ok(path);
@@ -43,8 +43,8 @@ try {
   await action(page, "恢复 ZIP 备份");
   const dialog = page.getByRole("dialog", { name: "恢复备份", exact: true });
   await dialog.waitFor();
-  const panel = dialog.getByRole("region", { name: "恢复知识库备份", exact: true });
-  await panel.getByLabel("选择知识库备份", { exact: true }).setInputFiles(path);
+  const panel = dialog.getByRole("region", { name: "恢复笔记备份", exact: true });
+  await panel.getByLabel("选择笔记备份", { exact: true }).setInputFiles(path);
   await panel.getByText(/将新增 0 篇/).waitFor();
   assert.equal(await panel.getByRole("radio").count(), 3, "restore mode offers keep/copy/replace");
   await panel.getByText(/替换 0 篇、跳过 1 篇/).waitFor();
@@ -62,14 +62,14 @@ try {
   await saved();
   assert.ok((await body.textContent()).includes("来自备份的正文"));
   await action(page, "恢复 ZIP 备份");
-  await panel.getByLabel("选择知识库备份", { exact: true }).setInputFiles(path);
+  await panel.getByLabel("选择笔记备份", { exact: true }).setInputFiles(path);
   await panel.getByText(/将新增 0 篇/).waitFor();
   await page.getByRole("button", { name: "关闭恢复备份", exact: true }).click();
   await body.fill("预览后的新修改");
   await saved();
   await action(page, "恢复 ZIP 备份");
   await panel.getByRole("button", { name: "确认恢复", exact: true }).click();
-  await panel.getByRole("alert").filter({ hasText: "预览后知识库已变化" }).waitFor();
+  await panel.getByRole("alert").filter({ hasText: "预览后笔记已变化" }).waitFor();
   assert.ok((await body.textContent()).includes("预览后的新修改"));
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const viewport of [

@@ -1,4 +1,4 @@
-import { setSource, readNote } from "./lib/knowledge-source.mjs";
+import { openWritingTools, setSource, readNote, newNote } from "./lib/knowledge-source.mjs";
 import assert from "node:assert/strict";
 import { launchEphemeralBrowser, collectPageErrors, ensureShots } from "./lib/browser.mjs";
 
@@ -35,7 +35,7 @@ async function settle() {
 }
 try {
   await page.goto(`${origin}/knowledge`);
-  await page.getByRole("button", { name: "新建笔记", exact: true }).click();
+  await newNote(page);
   await page.getByLabel("笔记标题", { exact: true }).fill("即时排版写作");
   await body().fill(fixture);
   await page.evaluate(async () => {
@@ -203,7 +203,7 @@ try {
   }
   await page.setViewportSize({ width: 1440, height: 1000 });
   const chooser = page.waitForEvent("filechooser");
-  await page.getByRole("button", { name: "更多写作工具", exact: true }).click();
+  await openWritingTools(page);
   await page.getByRole("button", { name: "插入附件", exact: true }).click();
   await (
     await chooser

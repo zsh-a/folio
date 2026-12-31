@@ -67,7 +67,7 @@ async function measureEpub(page) {
 }
 
 async function measureSearch(page) {
-  const box = page.getByLabel("在书库中搜索", { exact: true });
+  const box = page.getByLabel("在书架中搜索", { exact: true });
   const search = async (query, total) => {
     const started = await page.evaluate(() => {
       window.textRequests = 0;

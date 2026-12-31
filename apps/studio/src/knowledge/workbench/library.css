@@ -107,7 +107,7 @@
   padding-top: var(--space-3);
 }
 .kn-filter-actions,
-.kn-activity :is(footer, summary) {
+.kn-activity footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -117,12 +117,7 @@
   font-size: var(--text-sm);
 }
 .kn-activity summary {
-  cursor: pointer;
-  list-style: none;
   min-height: var(--h-control);
-}
-.kn-activity[open] summary svg {
-  transform: rotate(180deg);
 }
 .kn-activity > div {
   display: grid;

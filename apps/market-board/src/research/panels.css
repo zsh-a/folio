@@ -67,7 +67,7 @@
   border-radius: var(--radius-full);
 }
 .research-matrix [data-focused="true"] {
-  background: var(--color-accent-dim);
+  background: var(--color-selected);
 }
 .research-matrix [data-focused="true"] th button {
   color: var(--color-accent);
@@ -115,8 +115,14 @@
   color: var(--color-faint);
   padding: var(--space-1);
 }
-.research-panel-actions [aria-pressed="true"] {
-  color: var(--color-accent);
+/* The chart comes first; its actions appear with the pointer or the keyboard. */
+@media (hover: hover) {
+  .research-panel-actions .ui-icon-btn:not([aria-label^="取消钉选"]) {
+    opacity: 0;
+  }
+  .research-panel:is(:hover, :focus-within) .research-panel-actions .ui-icon-btn {
+    opacity: 1;
+  }
 }
 .research-panel-reading {
   display: flex;
@@ -218,7 +224,7 @@
 }
 .research-event-rail [aria-pressed="true"] {
   border-color: var(--color-accent);
-  background: var(--color-accent-dim);
+  background: var(--color-selected);
 }
 .research-event-detail {
   padding: var(--space-4);
@@ -320,8 +326,8 @@
   margin-bottom: var(--space-3);
 }
 .research-event-scope .ui-btn[aria-pressed="true"] {
-  color: var(--color-accent);
-  background: var(--color-accent-dim);
+  color: var(--color-text);
+  background: var(--color-selected);
 }
 .research-event-scope > span {
   margin-left: auto;

@@ -234,7 +234,7 @@ try {
   });
   await page.getByRole("heading", { name: "Search continuation", exact: true }).waitFor();
   await page.keyboard.press("Control+f");
-  await page.getByLabel("在书库中搜索", { exact: true }).fill("needle");
+  await page.getByLabel("在书架中搜索", { exact: true }).fill("needle");
   await page.waitForFunction(
     () => document.querySelectorAll(".reader-search-result").length === 80,
   );
@@ -290,6 +290,8 @@ async function verifyFlow(page) {
   const paper = await page.locator(".reader-pdf-page.is-active canvas").elementHandle();
   const bounds = await paper.boundingBox();
   for (const visible of [true, false, true]) {
+    // Two taps within 300 ms are a double tap, which zooms instead.
+    await page.waitForTimeout(350);
     await page.touchscreen.tap(186, 330);
     await page.waitForFunction((visible) => {
       const bars = document.querySelectorAll(".reader-toolbar, .reader-mobile-nav");
@@ -328,7 +330,7 @@ async function verifyFlow(page) {
     "19px",
   );
   await page.keyboard.press("Control+f");
-  await page.getByLabel("在书库中搜索", { exact: true }).fill("Reference website 16");
+  await page.getByLabel("在书架中搜索", { exact: true }).fill("Reference website 16");
   await page.locator(".reader-search-result").first().click();
   const hit = page
     .locator('.reader-pdf-flow-page[data-reader-section="page-16"] mark.is-current')

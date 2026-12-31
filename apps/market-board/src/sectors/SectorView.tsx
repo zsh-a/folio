@@ -10,10 +10,12 @@ export function SectorView({
   snapshot,
   onSelect,
   flow,
+  onRefresh,
 }: {
   snapshot: MarketLandscapeSnapshot;
   onSelect: (s: MarketSectorPulse) => void;
   flow: boolean;
+  onRefresh: (() => void) | null;
 }) {
   const [showChart, setShowChart] = useState(true);
   const [query, setQuery] = useState(""),
@@ -74,12 +76,26 @@ export function SectorView({
             />
           </nav>
         )}
-        <Button variant="ghost" aria-expanded={showChart} onClick={() => setShowChart(!showChart)}>
-          {showChart ? "收起图表" : "展开图表"}
-        </Button>
+        {sectors.length > 0 && (
+          <Button variant="ghost" onClick={() => setShowChart(!showChart)}>
+            {showChart ? "收起图表" : "展开图表"}
+          </Button>
+        )}
       </div>
       {!sectors.length ? (
-        <EmptyState title="没有匹配的行业" description="试试其他名称，或刷新行情。" />
+        snapshot.sectors.length ? (
+          <EmptyState
+            title="没有匹配的行业"
+            description="试试其他名称或代码。"
+            action={<Button onClick={() => setQuery("")}>清除搜索</Button>}
+          />
+        ) : (
+          <EmptyState
+            title="行业行情暂不可用"
+            description="数据源这次没有返回行业数据，可以稍后重试。"
+            action={onRefresh && <Button onClick={onRefresh}>重新获取</Button>}
+          />
+        )
       ) : !showChart ? null : flow ? (
         <Flow sectors={sectors} onSelect={onSelect} />
       ) : (
@@ -89,7 +105,7 @@ export function SectorView({
         <h2>行业明细 · {sectors.length}</h2>
         <DataStamp source={snapshot.provider} quality={snapshot.quality} at={snapshot.receivedAt} />
       </div>
-      <div className="ma-matrix">
+      <div className="ma-matrix" hidden={!sectors.length}>
         <table>
           <thead>
             <tr>

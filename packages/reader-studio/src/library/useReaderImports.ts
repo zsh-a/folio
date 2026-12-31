@@ -122,13 +122,11 @@ export function useReaderImports(
           if (added) {
             await indexBook(runtime, book, controller.signal);
             setNotice(
-              isExportBundle
-                ? `${book.title} 已从 Export Bundle 加入书库`
-                : `${book.title} 已加入书库`,
+              isExportBundle ? `${book.title} 已从导出文件加入书架` : `${book.title} 已加入书架`,
             );
           } else {
             duplicates++;
-            setNotice(`${file.name} 已在书库`);
+            setNotice(`${file.name} 已在书架`);
           }
         } catch (reason) {
           if (isAbortError(reason)) break;
@@ -179,7 +177,7 @@ export function useReaderImports(
         : errors > 0
           ? `导入完成，${errors} 个文件失败`
           : duplicates > 0
-            ? `导入完成 · ${duplicates} 个文件已在书库`
+            ? `导入完成 · ${duplicates} 个文件已在书架`
             : "导入完成";
       setNotice(importNotice);
       importDismissRef.current = window.setTimeout(
